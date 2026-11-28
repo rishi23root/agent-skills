@@ -61,7 +61,8 @@ and PR comments under `../principles/terse-output.md`: short fragments or
 bullets, one or two lines per item, no filler. Keep proof output and
 irreversible rollback steps clear.
 
-The description, in this order:
+The description, in this order, after a first line
+`Needs second approval: <why>` when `../principles/human-gates.md` asks:
 
 1. **Problem.** Broken or missing behaviour, plus the ticket link.
 2. **Change.** Behaviour diff as tight bullets. Note whether a docs pass ran.
@@ -131,6 +132,8 @@ condition 3.
    model `review` gives under "Who reviews". If no other provider could run,
    fewer voices ran, or the level or the model fell short, this condition is
    unmet. Tell the owner, who may waive it in writing on the PR.
+8. A PR flagged for a second approval has the owner's comment line
+   `Factory-Second-Approval: <head commit>`. Only the owner writes it.
 
 When the factory scripts are installed, run the gate check and paste its
 output on the PR. Find the repository as `../principles/locations.md` says:
@@ -139,8 +142,8 @@ output on the PR. Find the repository as `../principles/locations.md` says:
 node <repo>/scripts/gate.mjs <PR number or URL>
 ```
 
-It checks conditions 2, 3, 5 and 6 from the PR's real state. Conditions 1, 4
-and 7 are yours to confirm. Without the script, check each one by hand with
+It checks conditions 2, 3, 5, 6 and 8 from the PR's real state. Conditions
+1, 4 and 7 are yours to confirm. Without the script, check each one by hand with
 `gh pr view` and `gh pr checks`.
 
 A repository with no required checks passes condition 2 with a note. That is
@@ -151,7 +154,8 @@ a weak gate. Say so in the report.
 - **Gate met, no word to merge:** stop. Report that the PR is ready, with its
   link. This is the normal ending.
 - **Gate met, and the owner said to merge this change:** merge with the
-  repository's normal method. Then read the PR back
+  repository's normal method, at the supervised prompt, never by auto-merge
+  (`../principles/human-gates.md`). Then read the PR back
   (`gh pr view <PR> --json state,mergedAt`). A PR that was queued, or set to
   merge automatically, is not merged yet. Report "merged" only when the state
   says so. Then close the ticket, delete the branch and the worktree, and

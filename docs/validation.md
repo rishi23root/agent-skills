@@ -45,7 +45,7 @@ flowchart LR
 | **Ready check** | Can a stranger build this without colliding? | No `Touches`, no seam, an overlap, or a question in the ticket |
 | **Proof** | Did the builder see it work? | A check is unrun, or "passes" is asserted without output |
 | **Review** | Does someone else agree it is right? | A Critical or Important finding is open |
-| **Merge gate** | Is this exact commit safe to merge? | Any of the seven conditions fails on the latest commit |
+| **Merge gate** | Is this exact commit safe to merge? | Any of the eight conditions fails on the latest commit |
 
 A `small` task replaces the first two with three scope lines on the brief
 (`Touches`, `Must not touch`, `Seam to test`). A `trivial` task skips to proof
@@ -102,7 +102,10 @@ which is which.
 | The manager writes the run row | Instruction in `factory` | **Prose only** |
 | The manager runs the gate script | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
-| Merge only on the owner's word | Instruction in `ship` | **Prose only** |
+| Merge only on the owner's word | Instruction in `ship`. In Claude Code in this repository, `gh pr merge` and the T3 merge tool prompt (`.claude/settings.json` and its hook) | **Mechanism** in Claude Code here, once the workspace is trusted. Prose elsewhere |
+| Rewriting git history or turning on auto-merge waits for the owner, in any mode | `skills/principles/human-gates.md`; `.claude/settings.json` ask rules and `.claude/hooks/human-gates.mjs`, tested in CI; GitHub refuses force-push and deletion of `main` | **Mechanism** in Claude Code here; limits in `docs/autonomy.md`, "What is enforced". Prose in other harnesses and repositories |
+| A dispatcher or access-control PR has the owner's second approval | `gate.mjs` condition 8 reads the changed paths and a `Factory-Second-Approval:` comment from the owner | **Mechanism**, once it is called. One shared login, so the gate cannot tell who wrote the line |
+| Autonomy widens only past the 95% bar | `docs/autonomy.md`, guardrail 3; measured by `runlog.mjs summary` | Prose. The measure is a mechanism, the bar is not |
 
 ## Turning the prose-only rows into mechanisms
 

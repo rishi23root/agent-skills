@@ -82,6 +82,31 @@ check(5, 'no changes requested', blocking.length === 0 && d.reviewDecision !== '
 const mergeOk = d.state === 'OPEN' && !d.isDraft && d.mergeable === 'MERGEABLE' && !['BEHIND', 'DIRTY'].includes(d.mergeStateStatus);
 check(6, 'open, not a draft, no conflicts', mergeOk, `state ${d.state}${d.isDraft ? ' (draft)' : ''}, mergeable ${d.mergeable}, ${d.mergeStateStatus}`);
 
+// 8. A PR that changes the dispatcher or access control has the owner's
+// second approval for this commit: a comment line
+// `Factory-Second-Approval: <head commit>` from the repository owner
+// (skills/principles/human-gates.md). The paths below are what the gate can
+// see. They add a condition and never relax another. When the changed files
+// cannot be read, the condition fails rather than passing unseen.
+const SECOND = [
+  /(^|\/)dispatcher[^/]*\.md$/, /^skills\/dispatch\//, /(^|\/)gate\.mjs$/,
+  /(^|\/)CODEOWNERS$/, /^\.claude\/settings[^/]*\.json$/, /^\.claude\/hooks\//,
+  /^\.codex\//, /(^|\/)(auth|permissions?)(\/|\.[a-z]+$)/,
+  /^skills\/principles\/human-gates\.md$/, /^skills\/ship\/SKILL\.md$/, /^docs\/autonomy\.md$/,
+];
+const names = gh('pr', 'diff', pr, '--name-only');
+const files = names.status === 0 ? names.stdout.split('\n').filter(Boolean) : null;
+const hits = files ? files.filter((f) => SECOND.some((re) => re.test(f))) : [];
+const second = (d.comments || [])
+  .filter((c) => c.authorAssociation === 'OWNER')
+  .map((c) => (c.body || '').match(/^Factory-Second-Approval:\s*([0-9a-f]{7,40})\s*$/m))
+  .filter(Boolean)
+  .some((m) => head.startsWith(m[1]));
+check(8, 'second approval for dispatcher or access-control changes', files !== null && (hits.length === 0 || second),
+  files === null ? 'could not read the changed files: ' + (names.stderr || '').trim()
+    : hits.length === 0 ? 'not needed: no dispatcher or access-control path changed'
+      : (second ? 'owner approved this commit' : 'needed, none for this commit') + `; touches ${hits.join(', ')}. GitHub cannot show the owner, not an agent on the owner's login, wrote it`);
+
 console.log(`Merge gate for #${d.number} at ${head.slice(0, 10)}  ${d.url}`);
 for (const r of results) console.log(`  ${r.ok ? 'PASS' : 'FAIL'}  ${r.n}. ${r.name}: ${r.detail}`);
 console.log('  ----  1, 4 and 7 are confirmed by the seat that owns the gate: proof covers the diff, no open findings, other-provider review at the level one seat above the author, and every voice the review called for.');

@@ -132,6 +132,8 @@ Running the fleet day to day.
   costs nothing while it is not running.
 - New T3 Code threads start with full access. Lower that default on day one.
   [dispatch](../skills/dispatch/SKILL.md) sets the mode each role runs in.
+  What waits for the owner in any mode, and when autonomy may widen, is the
+  [autonomy charter](autonomy.md).
 - In T3 Code, set three things:
   - a fallback model on another subscription,
   - auto-resume after a usage limit,

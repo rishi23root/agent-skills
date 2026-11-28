@@ -16,6 +16,8 @@ jobs:
         run: node scripts/validate.mjs
       - name: Test the setup check
         run: node --test scripts/setup.test.mjs
+      - name: Test the human-gate hook
+        run: node --test .claude/hooks/human-gates.test.mjs
       - name: Check the interactive graph page
         run: node scripts/graph.mjs --check
       - name: Check the first page of the site

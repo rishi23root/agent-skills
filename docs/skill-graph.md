@@ -100,7 +100,7 @@ flowchart TD
 | `factory-setup` | 2 Procedures | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
-| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, independent-review.md, locations.md, smallest-change.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
+| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, human-gates.md, independent-review.md, locations.md, smallest-change.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
 | `runlog` | 2 Procedures | no | none | principles | none | reflect.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
@@ -137,18 +137,18 @@ flowchart TD
 | `junior` | 64 | 2446 | 63 |
 | `mid` | 70 | 2749 | 69 |
 | `senior` | 74 | 2898 | 69 |
-| `build` | 99 | 3964 | 127 |
+| `build` | 102 | 4095 | 127 |
 | `dispatch` | 137 | 5784 | 150 |
 | `factory-setup` | 133 | 6925 | 69 |
 | `handoff` | 83 | 3413 | 60 |
 | `improve` | 108 | 5253 | 62 |
-| `principles` | 37 | 1716 | 134 |
+| `principles` | 38 | 1860 | 134 |
 | `review` | 143 | 6440 | 65 |
 | `runlog` | 124 | 4813 | 145 |
-| `ship` | 166 | 7741 | 55 |
+| `ship` | 170 | 8056 | 55 |
 | `spec` | 108 | 3669 | 62 |
 | `tickets` | 72 | 2765 | 136 |
-| **Total** | | **70606** | **1403** |
+| **Total** | | **71196** | **1403** |
 
 Descriptions of the 11 skills you can type: 711 chars.
 
@@ -158,16 +158,16 @@ What a session reads when you call a skill. **Standing cost is zero**: every ski
 
 | You type | Its own `SKILL.md` | With its reference files | Upper bound: everything it can load |
 |---|---|---|---|
-| `/factory` | ~1700 | ~1700 | ~26900 |
-| `/10x` | ~800 | ~800 | ~19200 |
-| `/junior` | ~600 | ~600 | ~21000 |
-| `/mid` | ~700 | ~700 | ~23100 |
-| `/senior` | ~700 | ~700 | ~22100 |
-| `/factory-setup` | ~1700 | ~7300 | ~13900 |
-| `/handoff` | ~900 | ~900 | ~2000 |
-| `/improve` | ~1300 | ~2400 | ~9000 |
-| `/review` | ~1600 | ~4500 | ~14200 |
-| `/ship` | ~1900 | ~1900 | ~16200 |
-| `/spec` | ~900 | ~900 | ~15900 |
+| `/factory` | ~1700 | ~1700 | ~27200 |
+| `/10x` | ~800 | ~800 | ~19300 |
+| `/junior` | ~600 | ~600 | ~21300 |
+| `/mid` | ~700 | ~700 | ~23400 |
+| `/senior` | ~700 | ~700 | ~22400 |
+| `/factory-setup` | ~1700 | ~7300 | ~14100 |
+| `/handoff` | ~900 | ~900 | ~2200 |
+| `/improve` | ~1300 | ~2400 | ~9100 |
+| `/review` | ~1600 | ~4500 | ~14400 |
+| `/ship` | ~2000 | ~2000 | ~16400 |
+| `/spec` | ~900 | ~900 | ~16100 |
 
 The upper bound is never paid in one run. A skill loads another only when its step starts, and reads a principle or reference file only when a line points at it. A worker is a separate session: it pays for its seat and the procedures it uses, not for the manager's.

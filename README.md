@@ -99,6 +99,7 @@ from `docs/skill-graph.html` on `main`.
 | [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and the decisions behind them |
 | [docs/skill-graph.md](docs/skill-graph.md) | Which skill loads which, and how big each one is |
 | [docs/fleet.md](docs/fleet.md) | How the manager, subagents, threads and machines work together |
+| [docs/autonomy.md](docs/autonomy.md) | What waits for the owner in any mode, the seat ladder, and the bar before autonomy widens |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
 | [docs/migration.md](docs/migration.md) | How this maps to the skills in use before, and how to try it safely |
 | [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
