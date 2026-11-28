@@ -71,7 +71,8 @@ You must have seen the output. Report each check as passed, failed or not
 run, as `../principles/evidence.md` defines them.
 
 For a change a user can see, run the product and look at it. A passing unit
-test with everything mocked is not proof that the feature works.
+test with everything mocked is not proof that the feature works. Take the
+before screenshots before your first edit (`../principles/visual-proof.md`).
 
 ## Self-check, then commit
 

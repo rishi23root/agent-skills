@@ -65,8 +65,8 @@ The description, in this order:
 
 1. **Problem.** Broken or missing behaviour, plus the ticket link.
 2. **Change.** Behaviour diff as tight bullets. Note whether a docs pass ran.
-3. **Proof.** Commands and quoted output (fail then pass for bugs;
-   screenshot or steps for UI).
+3. **Proof.** Commands and quoted output (fail then pass for bugs). For UI,
+   a note that screenshots were shown in chat (`../principles/visual-proof.md`).
 4. **Merge danger.** Breakage risk and rollback ("None" only after checking).
 5. **Try before merging.** Manual checks for the owner. After a send-back,
    add what changed since the last round and what is risky in that change.
