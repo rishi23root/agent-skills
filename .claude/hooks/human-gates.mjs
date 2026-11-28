@@ -12,11 +12,12 @@ const ANY = /^/;
 const GIT = [
   ['push', /(\s--force\b|\s--force-with-lease\b|\s--force-if-includes\b|\s-[a-zA-Z]*f\b|\s\+\S)/, 'force-push'],
   ['push', /(\s--delete\b|\s-[a-zA-Z]*d\b|\s:\S)/, 'deletes a remote branch'],
-  ['push', /\s(\S+:)?(refs\/heads\/)?(main|master)\s*$/, 'pushes to the default branch, which is a merge'],
+  ['push', /\s\+?(\S+:)?(refs\/heads\/)?(main|master)(\s|$)/, 'pushes to the default branch, which is a merge'],
+  ['pull', /\s(--rebase\b(?!=false)|-[a-zA-Z]*r\b)/, 'rebase'],
   ['reset', ANY, 'reset'],
   ['rebase', ANY, 'rebase'],
   ['commit', /\s--amend\b/, 'amend'],
-  ['branch', /\s(-[a-zA-Z]*[dDfM]\b|--delete\b|--force\b|--move\b)/, 'deletes or moves a branch'],
+  ['branch', /\s(-[a-zA-Z]*[dDfmM]\b|--delete\b|--force\b|--move\b)/, 'deletes or moves a branch'],
   ['filter-branch', ANY, 'rewrites history'],
   ['filter-repo', ANY, 'rewrites history'],
   ['replace', ANY, 'rewrites history'],
@@ -26,7 +27,7 @@ const GIT = [
   ['switch', /\s(-C|--force-create)\b/, 'resets a branch'],
 ];
 const GH = [
-  ['pr', /^\s*merge\b/, 'merges a PR or turns on auto-merge'],
+  ['pr', /^(\s+(-R|--repo)\s+\S+|\s+-\S+)*\s+merge\b/, 'merges a PR or turns on auto-merge'],
   ['api', /(\/merges?\b|enablePullRequestAutoMerge|mergePullRequest|mergeBranch|enqueuePullRequest)/, 'merges through the API'],
   ['repo', /^\s*edit\b.*--enable-auto-merge\b/, 'turns on auto-merge'],
 ];
@@ -34,7 +35,8 @@ const GH = [
 const VALUED = { git: ['-C', '-c', '--git-dir', '--work-tree', '--namespace'], gh: ['-R', '--repo', '--hostname'] };
 
 function sub(part, bin) {
-  const words = part.trim().split(/\s+/);
+  // Quote-aware split, so `git -C "/a b" rebase` still finds the subcommand.
+  const words = (part.match(/"[^"]*"|'[^']*'|\S+/g) || []).map((w) => w.replace(/^["']|["']$/g, ''));
   const at = words.findIndex((w) => w === bin || w.endsWith('/' + bin));
   if (at < 0) return null;
   let i = at + 1;

@@ -14,12 +14,14 @@ const ask = [
   'gh pr merge 5 --merge', 'gh pr merge 5 --auto --squash', 'gh -R a/b pr merge 5',
   'gh api -X PUT repos/a/b/pulls/5/merge', "gh api graphql -f query='mutation { enablePullRequestAutoMerge(input:{}) { clientMutationId } }'",
   'gh repo edit --enable-auto-merge', '/usr/bin/git push -f', 'git -c a=b push --force',
-  'git push origin feat:main', 'git switch -C feat', 'xargs git branch -D',
+  'git push origin feat:main', 'git push origin HEAD:main --no-verify', 'git push origin factory/x:main -u',
+  'git push origin main --tags', 'git pull --rebase', 'git pull -r origin main', 'git branch -m old new',
+  'gh pr -R a/b merge 5', 'git -C "/a b" rebase main', 'git switch -C feat', 'xargs git branch -D',
 ];
 const pass = [
   'git fetch origin', 'git status', 'git log --oneline -5', 'git diff main',
   'git push -u origin factory/x', 'git push origin feat', 'git commit -m "reset docs"',
-  'git branch', 'git branch -a', 'git checkout -b new', 'git merge-base main HEAD',
+  'git branch', 'git branch -a', 'git pull', 'git pull --rebase=false', 'git push origin feat-main', 'git checkout -b new', 'git merge-base main HEAD',
   'gh pr view 5', 'gh pr create --draft', 'gh pr checks 5', 'gh api repos/a/b/pulls/5',
   'npm install', 'npm ci', 'npm upgrade', 'node scripts/validate.mjs --write',
   'cat .github/workflows/validate.yml', 'grep -n rebase skills/ship/SKILL.md',
