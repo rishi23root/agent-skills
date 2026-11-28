@@ -145,10 +145,10 @@ flowchart TD
 | `principles` | 38 | 1860 | 134 |
 | `review` | 143 | 6440 | 65 |
 | `runlog` | 124 | 4813 | 145 |
-| `ship` | 170 | 8056 | 55 |
+| `ship` | 170 | 8061 | 55 |
 | `spec` | 108 | 3669 | 62 |
 | `tickets` | 72 | 2765 | 136 |
-| **Total** | | **71196** | **1403** |
+| **Total** | | **71201** | **1403** |
 
 Descriptions of the 11 skills you can type: 711 chars.
 

@@ -133,7 +133,7 @@ condition 3.
    fewer voices ran, or the level or the model fell short, this condition is
    unmet. Tell the owner, who may waive it in writing on the PR.
 8. A PR flagged for a second approval has the owner's comment line
-   `Factory-Second-Approval: <head commit>`. Only the owner writes it.
+   `Factory-Second-Approval: <full head commit>`. Only the owner writes it.
 
 When the factory scripts are installed, run the gate check and paste its
 output on the PR. Find the repository as `../principles/locations.md` says:

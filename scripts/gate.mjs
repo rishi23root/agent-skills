@@ -99,9 +99,9 @@ const files = names.status === 0 ? names.stdout.split('\n').filter(Boolean) : nu
 const hits = files ? files.filter((f) => SECOND.some((re) => re.test(f))) : [];
 const second = (d.comments || [])
   .filter((c) => c.authorAssociation === 'OWNER')
-  .map((c) => (c.body || '').match(/^Factory-Second-Approval:\s*([0-9a-f]{7,40})\s*$/m))
+  .map((c) => (c.body || '').match(/^Factory-Second-Approval:\s*([0-9a-f]{40})\s*$/m))
   .filter(Boolean)
-  .some((m) => head.startsWith(m[1]));
+  .some((m) => m[1] === head);
 check(8, 'second approval for dispatcher or access-control changes', files !== null && (hits.length === 0 || second),
   files === null ? 'could not read the changed files: ' + (names.stderr || '').trim()
     : hits.length === 0 ? 'not needed: no dispatcher or access-control path changed'
