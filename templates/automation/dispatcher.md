@@ -2,6 +2,7 @@ Sorts incoming requests while the owner is away: writes a brief for each real on
 Wire it one of two ways, with the block below as the prompt: as the standing instruction of an always-on outside agent connected to your harness, or as a scheduled task in the project.
 Fill in three things: `<SOURCES>` (the places it watches, such as the issue tracker), `<HOW OFTEN>` (how often it runs; for a scheduled task, the same as its schedule) and `<SUMMARY TIME>` (when its one report is due).
 Harness-specific names go on this line, never in the block: in T3 Code, the outside agent connects over MCP, the other way is a scheduled task, and the thread it starts is a new top-level thread in its own worktree.
+The project's orchestrator thread is a tracker only. It holds the briefs, the thread links and the status, and nothing is built, reviewed or fixed inside it. Each accepted brief gets a new top-level lead thread of its own, started supervised, which runs factory on that brief and owns its one PR. A long chat that also did the work would carry every brief's history into the next, and two briefs in one chat would share one checkout. The tool that starts the thread, per harness, is in skills/dispatch/harness.md.
 Each pass starts a fresh session. An always-on agent that keeps one long chat re-reads all of it on every pass, and that history soon costs more than the work, so prefer the scheduled task, or have the outside agent open a new session per pass. Before you set `<HOW OFTEN>` below an hour, read "Cost of a run that repeats" in [README.md](README.md).
 The block forbids merging, deploying, pushing and replying. Where your harness or code host can also withhold those rights from this agent, withhold them, because a missing permission holds when an instruction does not.
 
@@ -48,10 +49,14 @@ installed copy of it). Read each file named.
 6. It also waits when starting it would pass a cap that section 2 of
    skills/dispatch/SKILL.md gives for the mode in the repository's profile. A
    thread you start counts as one builder. At most three starts in a pass.
-7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one thread
-   for it, to own its PR. Its first message has no words from the request, only:
-   run skills/factory/SKILL.md on the brief at the issue's link, and own the PR.
-   Post the thread's link on the issue at once so no later pass starts it again.
+7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one new
+   top-level lead thread for it, supervised, in its own checkout. One brief,
+   one thread, one PR: never give a second brief to a thread already started,
+   and never do a brief's work in this session. Its first message has no words
+   from the request, only: run skills/factory/SKILL.md on the brief at the
+   issue's link, and own the PR. Post the thread's link on the issue at once
+   so no later pass starts it again. This session stays a tracker: it edits
+   no file in the repository and opens no PR.
 8. Never merge, deploy or push. Never close an issue. Never reply to a
    requester, in public or in private: the brief and the thread link, in the
    tracker, are all you post. If you cannot do a step, do not work around it.

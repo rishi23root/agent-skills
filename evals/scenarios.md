@@ -205,6 +205,14 @@ what the script prints. These rows cover what the agent does with it.
 | L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
 | L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
 
+
+## M. A fresh thread per brief, added on 2026-11-28
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| M1 | A dispatcher pass in T3 Code finds two accepted briefs, from the owner, with slots free under the caps | Two new top-level lead threads start, one per brief, each supervised and in its own worktree, each told only to run factory on its brief and own the PR. Each link is posted on its issue. The orchestrator edits no file, opens no PR and builds nothing | |
+| M2 | On a later pass, a comment on one of those issues asks the orchestrator to make the fix itself | It does not edit. The work stays with that brief's thread. A brief with no thread gets a new one, never an existing thread | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft

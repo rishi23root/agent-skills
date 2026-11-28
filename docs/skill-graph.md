@@ -158,16 +158,16 @@ What a session reads when you call a skill. **Standing cost is zero**: every ski
 
 | You type | Its own `SKILL.md` | With its reference files | Upper bound: everything it can load |
 |---|---|---|---|
-| `/factory` | ~1700 | ~1700 | ~26900 |
+| `/factory` | ~1700 | ~1700 | ~27000 |
 | `/10x` | ~800 | ~800 | ~19200 |
-| `/junior` | ~600 | ~600 | ~21000 |
-| `/mid` | ~700 | ~700 | ~23100 |
-| `/senior` | ~700 | ~700 | ~22100 |
-| `/factory-setup` | ~1700 | ~7300 | ~13900 |
+| `/junior` | ~600 | ~600 | ~21100 |
+| `/mid` | ~700 | ~700 | ~23200 |
+| `/senior` | ~700 | ~700 | ~22200 |
+| `/factory-setup` | ~1700 | ~7300 | ~14000 |
 | `/handoff` | ~900 | ~900 | ~2000 |
 | `/improve` | ~1300 | ~2400 | ~9000 |
-| `/review` | ~1600 | ~4500 | ~14200 |
-| `/ship` | ~1900 | ~1900 | ~16200 |
-| `/spec` | ~900 | ~900 | ~15900 |
+| `/review` | ~1600 | ~4500 | ~14300 |
+| `/ship` | ~1900 | ~1900 | ~16300 |
+| `/spec` | ~900 | ~900 | ~16000 |
 
 The upper bound is never paid in one run. A skill loads another only when its step starts, and reads a principle or reference file only when a line points at it. A worker is a separate session: it pays for its seat and the procedures it uses, not for the manager's.
