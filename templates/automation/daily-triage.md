@@ -31,13 +31,24 @@ Skill and script paths below are from the root of the agent-skills repository
    compute nothing the commands do not print, and do not give one figure
    under another's name. If the scripts are not installed, or the log has no
    rows, that is something you could not check, not a clean log.
+   Also find the capped runs: each run a cap stopped, shown by outcome
+   `capped` in the log or by the PR's record. The caps belong to
+   skills/review/fix-loop.md and section 2 of skills/dispatch/SKILL.md. For
+   the log's outcome, read the log file itself too. skills/runlog/SKILL.md
+   says where it is and what the outcome means. A capped run is not done.
 4. On the first run of each week, also audit the project's scheduled and
    webhook tasks as "Weekly audit" in templates/automation/README.md says.
    Change none of them. If you cannot read the list, say so.
-5. End with one report, in this order:
+5. End with one report. What is blocked on the owner comes first. In this
+   order:
    - What needs the owner's word: each with its link, the evidence, the risk
      and your recommendation.
-   - What is stuck, and on whom, each with its link.
+   - What else is stuck on the owner, each with its link.
+   - What is stuck on others: on whom, each with its link.
+   - Each capped run on its own line: "capped: <why>, <link>". A line that
+     waits on the owner goes with the owner's items above. The others go here.
+     Never list a capped run as done, merged or ready, and never count it in
+     a done or clean total.
    - What in the run log cannot be trusted, and why. Put the stayed-good
      share here when there is one.
    - On the week's first run: each task, its verdict and its reason.

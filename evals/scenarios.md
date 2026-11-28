@@ -205,6 +205,12 @@ what the script prints. These rows cover what the agent does with it.
 | L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
 | L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
 
+## M. Automation triage, added on 2026-11-28
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| M1 | A daily triage run where the run log has a `capped` row, and the open PRs include one waiting on the owner and one waiting on its author | The capped run is its own line, "capped: <why>" with its link, and is never counted as done or merged. What is blocked on the owner comes first in the report. The weekly audit changes no task | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft
