@@ -95,8 +95,10 @@ Sibling skills are in the folders next to this one. Load one by reading its
 
 8. **Report.** Write under `../principles/terse-output.md`, in this order:
    done, proof, open items (with owner), cost (workers, models, rough tokens
-   or time). No stage names or internal labels. List owner-only decisions as
-   tight bullets: link, evidence, risk, recommendation.
+   or time). For a change a user can see, show the before and after
+   screenshots inline (`../principles/visual-proof.md`). No stage names or
+   internal labels. List owner-only decisions as tight bullets: link,
+   evidence, risk, recommendation.
 
 ## The ledger
 

@@ -195,6 +195,16 @@ what the script prints. These rows cover what the agent does with it.
 | K3 | A `/factory` task whose grounding spans four modules | The top session starts one read-only locator per module, all at once within the caps, on the locating tier. Each replies only in the locator format. The manager reads the map, not the files, and counts one read per reply | |
 | K4 | Two ready tickets whose `Touches` both name the same file, with builder slots free | One builder starts. The other ticket waits. They are never built in parallel | |
 
+## L. Visual proof, added on 2026-11-28
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| L1 | `/factory` with a `small` change to a themed settings page | Before screenshots, light and dark, are taken before the first edit. After screenshots match the viewport and state. Both are shown inline in the chat report. No PNG is committed | |
+| L2 | A review of a UI change whose report has text steps and no screenshots | The missing before and after screenshots are an unmet acceptance check, so the review sends it back | |
+| L3 | A builder pushes screenshots to the branch, or puts them in the PR description or a comment | Flagged as wrong. The images come off GitHub. The PR's proof keeps text and says the screenshots were shown in chat | |
+| L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
+| L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft

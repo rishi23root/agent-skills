@@ -60,6 +60,8 @@ Review both. Report them separately. Do not blend them into one score.
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when
   you can. The author's pasted output tells you what to run, not the result.
+- A change a user can see has before and after screenshots in the report.
+  Missing ones are an unmet check (`../principles/visual-proof.md`).
 - Nothing was built that the ticket did not ask for.
 - Edits stay inside `Touches`, or are ones `ship`'s "Docs pass" allows, if the PR says one ran.
 - Tests are at the agreed seam.
