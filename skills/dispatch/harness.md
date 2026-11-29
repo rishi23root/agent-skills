@@ -39,7 +39,8 @@ exception is "Antigravity at full access", below.
 The owner's rule (2026-11-29). In T3 Code, start an Antigravity worker at
 full access (`full-access`) when it runs unattended: builder, reviewer,
 council voice or other read-only worker. Never the manager. Every other
-provider keeps the modes in "Permission modes", in `harness/docs/t3.md`.
+provider keeps the mode its role has in [brief.md](brief.md). The mode
+names are in "Permission modes" on the harness add-on's T3 page.
 
 Why: T3 offers Antigravity only `approval-required`, `auto-accept-edits`
 and `full-access`. It keeps Antigravity in its own asking mode and answers
@@ -74,9 +75,9 @@ owner, and the brief names each as forbidden:
    else's commits (`ship`, "At the gate").
 5. No secret in a file, issue, PR, shown command or report. A value only
    the owner has goes through the private prompt
-   (`../factory-setup/SKILL.md`; the table above).
-6. An agent never changes a default or an account-wide setting
-   ("Settings the factory relies on", in `harness/docs/t3.md`).
+   (the table above; the harness add-on's setup skill).
+6. An agent never changes a default or an account-wide setting ("Settings
+   the factory relies on", on the harness add-on's T3 page).
 7. Writes stay inside its own worktree ([brief.md](brief.md)).
 
 `human-gates.md` stops these at a supervised prompt. At full access T3
