@@ -60,7 +60,10 @@ concrete case, skips style, and gives one verdict. A send-back goes to the
 original author, up to the round cap written in `skills/review/SKILL.md`. Then
 the ticket moves up a seat. Every review includes a model from a different
 provider, so that one model's blind spot is not shared by its reviewer. Higher
-risk adds more voices (`skills/review/council.md`).
+risk adds more voices (`skills/review/council.md`). The reviewer and every
+voice run as subagents in the thread that owns the PR, each from a clean
+brief. A synthesizer there judges the voices and posts one comment on the PR.
+Fixes, rechecks and rebases go back to that same thread.
 
 ## Mechanism or prose
 
@@ -101,6 +104,7 @@ which is which.
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
+| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's "Forbidden at full access" line, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no supervised prompt appears. Partly checked: the manager records the PR's remote head, state, reviews and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
 
 ## Turning the prose-only rows into mechanisms
 

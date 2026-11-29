@@ -14,6 +14,7 @@ voices into one machine's quota and caps.
 - **Caps.** The voices count against the caps in `skills/dispatch/SKILL.md`,
   section 2. In pilot mode three voices is the most that fit: wait for free
   slots rather than start fewer.
-- **Start order.** A review already written counts as its provider's answer
-  in round one, so only the missing voices start. Start them all at once, so
-  that none reads another before round two.
+- **Start order.** A review already written counts as its provider's answer,
+  so only the missing voices start. Start them all at once, as subagents of
+  the PR's own thread, so that none reads another. The synthesizer starts
+  only when every voice has answered or been skipped.

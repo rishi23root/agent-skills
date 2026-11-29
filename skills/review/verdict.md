@@ -3,7 +3,8 @@
 The "Recording the verdict" section of `review` points here. Read this before
 you post.
 
-Post findings and verdict on the PR, not in chat. Keep prose terse, and keep
+Post findings and verdict on the PR, not in chat. A council posts once: the
+synthesizer's comment, naming the voices (`council.md`). Keep prose terse, and keep
 `Level:`, `Voices:`, `PASS`/`FAIL`, suspicion count and the final line exact
 (commit reviewed and patch id):
 

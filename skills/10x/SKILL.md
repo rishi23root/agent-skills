@@ -1,11 +1,11 @@
 ---
 name: 10x
 description: Staff seat. Frames fog, big design choices, wide refactors, rescues.
-disable-model-invocation: true
 metadata:
   layer: "1"
   role: seat
   requires: "improve spec dispatch review handoff"
+  reads: "principles"
   escalates: ""
 ---
 
@@ -43,6 +43,10 @@ Exactly one of these, written where the team will find it:
 Then hand back to whoever called you, the manager or `senior`, using
 `../handoff/SKILL.md`. They size the work again and carry it on.
 
+Heavy or case-sensitive work delegated to you (`../dispatch/SKILL.md`
+section 4) is the exception: leave what its brief's Done when asks, a built
+change included. Build it yourself.
+
 ## How you work
 
 - **Design it twice.** For a fork in kind, get two or three different
@@ -58,7 +62,12 @@ Then hand back to whoever called you, the manager or `senior`, using
 
 ## Limits
 
-- You run in the top session, never as a worker, because you start workers.
+- You are never started as a worker, because you start workers. A delegated
+  child under section 4 of `../dispatch/SKILL.md` is the top session of its
+  own context. Any agent may still work under this seat in its own session
+  (`../principles/seat-calls.md`), and then keeps its own limits.
+- If your brief says you are a worker or says not to start workers, start
+  none and report.
 - You may start read-only workers (scouts, council members, design drafts)
   through `../dispatch/SKILL.md`, inside its caps. You do not start builders.
   `senior` does.
@@ -74,3 +83,4 @@ Then hand back to whoever called you, the manager or `senior`, using
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Review as one voice of a council | `../review/SKILL.md` |
 | Hand back | `../handoff/SKILL.md` |
+| A step needs another seat's work, or a brief names a seat | `../principles/seat-calls.md` |

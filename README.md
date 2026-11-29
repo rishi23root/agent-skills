@@ -67,7 +67,9 @@ flowchart LR
 | | `principles` | no | Short rules that several skills share, one file each |
 
 Ten skills are typed by you. Their descriptions total 642 characters.
-Every skill is called by name only, so none of them is loaded until you ask.
+Those ten are also listed to the model, so an agent can call one by name.
+The other skills are read by path only, so none of them is loaded until a
+step points at it.
 
 ### Cost at a glance
 
@@ -77,10 +79,12 @@ Every skill is called by name only, so none of them is loaded until you ask.
 | `/junior` | about 600, plus the procedures it uses | about 8,100 |
 | `/factory` | about 1,600, plus one stage at a time | about 19,500 |
 
-Standing cost is zero. These are bytes divided by 4, not measurements.
-`claude plugin details` reports an always-on cost for these skills, but it
-counts every description and ignores `disable-model-invocation`. To see the
-real cost, run `/context` in a session.
+The table's figures are bytes divided by 4, not measurements. The standing
+cost is measured: the ten listed skills add about 285 tokens to every Claude
+Code session (2026-11-29). `claude plugin details` reports an always-on cost
+for all the skills, but it counts every description and ignores
+`disable-model-invocation`. To see the real cost, run `/context` in a
+session.
 
 The full dependency graph, generated from the skills themselves, is in
 [docs/skill-graph.md](docs/skill-graph.md). An interactive version you can
@@ -154,10 +158,11 @@ node scripts/install.mjs --project <project> --remove
 
 To install into one folder only, name it: `--target <skills dir>`.
 
-Two limits to know. "Called by name only" is a frontmatter flag that Claude
-Code, Cursor, Copilot and OpenCode honour; Codex, Antigravity, Gemini CLI and
-Windsurf do not document it, so there the model may load a skill from its
-description. And an agent that reads both folders (Cursor) may list each skill
+Two limits to know. "Read by path only" is a frontmatter flag
+(`disable-model-invocation`) that Claude Code, Cursor, Copilot and OpenCode
+honour; the ten listed skills leave it out. Codex, Antigravity, Gemini CLI
+and Windsurf do not document it, so there the model may load any skill from
+its description. And an agent that reads both folders (Cursor) may list each skill
 twice.
 
 Per-project settings (tracker, labels, test commands) go in the project as
