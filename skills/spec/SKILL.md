@@ -83,7 +83,8 @@ spans several tickets, so a wrong contract costs several builds, not one.
 
 **Exempt**, whatever the size: Dependabot bumps, typo fixes and docs-only
 changes. Nothing in them can be built against a wrong contract. The brief is
-enough, and the run goes on without stopping.
+enough, and the run goes on without stopping. Write "Spec gate: exempt
+(<which exemption>)" on the parent ticket, so the clone gate can see it.
 
 A spec is **Accepted** when all of these hold:
 
