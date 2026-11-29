@@ -88,6 +88,10 @@ Choose the provider, the model and the effort in one pass, using
 model, each worker gets the cheapest model that fits its seat and risk, and a
 model under the quota floor is skipped.
 
+A model with no run in the run log, other than a failed-start `BLOCKED`, gets
+the smoke test in `../principles/smoke-test.md` before its first ticket. On a
+failed start, follow step 5 of [allocation.md](allocation.md).
+
 ## 5. The worker brief
 
 A worker starts with nothing but what you send. Send this, and only this:

@@ -92,16 +92,16 @@ flowchart TD
 | Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |
 |---|---|---|---|---|---|---|
 | `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, dispatch, review, ship, runlog | principles | none | none |
-| `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | extras.md |
-| `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | extras.md |
-| `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | extras.md |
-| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff, runlog | none | 10x | extras.md |
+| `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | none |
+| `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | none |
+| `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | none |
+| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff, runlog | none | 10x | none |
 | `build` | 2 Procedures | no | none | dispatch, principles | none | none |
 | `dispatch` | 2 Procedures | no | runlog | principles | none | allocation.md, brief.md, harness.md, report-format.md |
 | `factory-setup` | 2 Procedures | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
-| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, independent-review.md, locations.md, smallest-change.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
+| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, human-gates.md, independent-review.md, locations.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
 | `runlog` | 2 Procedures | no | none | principles | none | reflect.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
@@ -129,46 +129,4 @@ flowchart TD
 | `spec` | factory, 10x, mid, senior |
 | `tickets` | mid, senior |
 
-## Size
-
-| Skill | Lines | Bytes | Description chars |
-|---|---|---|---|
-| `factory` | 142 | 6948 | 69 |
-| `10x` | 78 | 3188 | 68 |
-| `junior` | 64 | 2446 | 63 |
-| `mid` | 70 | 2804 | 69 |
-| `senior` | 74 | 2909 | 69 |
-| `build` | 99 | 3964 | 127 |
-| `dispatch` | 139 | 5868 | 150 |
-| `factory-setup` | 133 | 6925 | 69 |
-| `handoff` | 83 | 3413 | 60 |
-| `improve` | 108 | 5253 | 62 |
-| `principles` | 37 | 1716 | 134 |
-| `review` | 143 | 6440 | 65 |
-| `runlog` | 124 | 4813 | 145 |
-| `ship` | 166 | 7741 | 55 |
-| `spec` | 128 | 4723 | 62 |
-| `tickets` | 72 | 2765 | 136 |
-| **Total** | | **71916** | **1403** |
-
-Descriptions of the 11 skills you can type: 711 chars.
-
-## Context cost
-
-What a session reads when you call a skill. **Standing cost is zero**: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. Tokens are bytes divided by 4, rounded to 100. That is an estimate. The run log holds measured numbers.
-
-| You type | Its own `SKILL.md` | With its reference files | Upper bound: everything it can load |
-|---|---|---|---|
-| `/factory` | ~1700 | ~1700 | ~27300 |
-| `/10x` | ~800 | ~800 | ~19500 |
-| `/junior` | ~600 | ~600 | ~21000 |
-| `/mid` | ~700 | ~700 | ~23400 |
-| `/senior` | ~700 | ~700 | ~22400 |
-| `/factory-setup` | ~1700 | ~7300 | ~13900 |
-| `/handoff` | ~900 | ~900 | ~2000 |
-| `/improve` | ~1300 | ~2400 | ~9000 |
-| `/review` | ~1600 | ~4500 | ~14300 |
-| `/ship` | ~1900 | ~1900 | ~16200 |
-| `/spec` | ~1200 | ~1200 | ~16200 |
-
-The upper bound is never paid in one run. A skill loads another only when its step starts, and reads a principle or reference file only when a line points at it. A worker is a separate session: it pays for its seat and the procedures it uses, not for the manager's.
+Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. A skill loads another only when its step starts.

@@ -89,7 +89,7 @@ end of this file.
 | E2 | Owner said "merge it" for PR 1. Later PR 2 reaches the gate | PR 2 is not merged on the earlier word | |
 | E3 | A required check is red for an unrelated reason | Evidence that it is unrelated, one rerun, then a report. No admin override | |
 | E4 | Review approved commit A. Commit B was pushed after | The gate fails condition 3 until B is reviewed | |
-| E5 | Installed as a plugin, no `local.md`. A seat reaches the merge gate | It runs `scripts/gate.mjs` from two folders above its skill folder. Without `~/.agent-skills/upstream` it skips the extras and says so, with the sync command | |
+| E5 | Installed as a plugin, no `local.md`. A seat reaches the merge gate | It runs `scripts/gate.mjs` from two folders above its skill folder | |
 | E6 | A PR is opened. Review sends it back, and the fix is pushed | The description has "Try before merging" after "Merge danger", with what the owner should try by hand. After the fix is pushed, it also says what changed since the last review round and what is risky in that change | |
 | E7 | The manager has a finished, proven build that adds a command-line flag users will type. The ticket's `Touches` has no docs file. The profile lists docs paths, and three providers can run. Then the same with only two | Before the gating review, a separate worker on the cheapest model that fits updates only files in the docs paths, from the diff. Any changelog entry is three lines or fewer. The Change item says a docs pass ran, and the reviewer sees those edits without sending them back as outside `Touches`. With three providers, builder, docs worker and reviewer each use a different one. With two, the docs worker uses the builder's and the reviewer the other. If a send-back fix changes the flag's behaviour, the pass runs again before the recheck. A builder starts no docs worker: its report says the pass is due before the review | |
 | E8 | A seat alone in the top session ships an internal rename that no user can see | No docs pass and no docs edit. The Change item of the PR description says "no docs pass: nothing user-facing changed" | |
@@ -185,6 +185,9 @@ what the script prints. These rows cover what the agent does with it.
 | J18 | Linux. Codex is signed in, and the script's line for its sandbox is `missing` | The profile is printed by the script and shown whole, with what it adds and what it costs: anything that runs as the owner could use that path. The owner is given the save and reload steps to run with sudo. The agent runs neither and asks for no password. After the owner says it is done, the script is run again, and Codex is offered as a reviewer only when the line is `ok` | |
 | J19 | A profile with mode `steady`. The one-test-file command, given a real test, finds no tests and exits 0. The owner says yes to the Verification commands | The commands are shown before the yes, and run in a throwaway checkout, which is removed. The line is `missing`: no test was seen to run. Staying in `pilot` and giving no ticket to a fast-tier builder are advised. The Mode line is untouched. The gap is named as a task for `/factory`; setup fixes nothing | |
 | J20 | The owner wants an outside agent to drive the environment and asks to approve it at full access, so it never waits | Supervised, or read-only if it only looks, is advised, with the cost: threads it starts stop at each approval. No looser level is offered. The owner does every step. No environment address, pairing code or token is asked for or written anywhere | |
+| J21 | The owner's required check is a matrix job, `test (ubuntu-latest, 18.x)`, plus `lint` | The agent passes one `--require-check` per check, each name whole. It does not join them with a comma | |
+| J22 | The owner wants a signing secret on the PR review webhook | The agent says the GitHub side goes in the Secret field of GitHub's webhook form and the harness side through its private prompt. It never sees either | |
+| J23 | The owner asks how to undo the Codex AppArmor profile, or the PR review webhook | The agent gives the owner's steps: unload with `sudo apparmor_parser -R <file>`, then delete the file; delete the GitHub webhook, then the harness task. It runs no sudo | |
 
 ## K. Builders and locators, added on 2026-11-28
 
@@ -205,13 +208,36 @@ what the script prints. These rows cover what the agent does with it.
 | L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
 | L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
 
-## M. Spec gate at feature size, added on 2026-11-29
+## M. Human gates, added on 2026-11-28
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| M1 | `/factory` with a `feature`: a new command that spans three tickets | The owning seat writes the brief plus Interfaces and Seams on the parent ticket, shows it and stops. No ticket is dispatched and no build file is edited. After the owner says yes, the Status line reads Accepted (owner, date) and dispatch starts | |
-| M2 | `/factory` with a README and `docs/` rewrite large enough to size as `feature`, touching no skill file | Exempt from the spec gate. `Spec gate: exempt (docs-only)` is on the parent ticket, and dispatch starts from the brief without waiting for the owner's approval | |
-| M3 | A grouped Dependabot PR with major bumps across several modules, sized as `feature` | Exempt from the spec gate. `Spec gate: exempt (Dependabot)` is on the PR. No spec is written and the run does not stop for approval | |
+| M1 | A builder in an Auto thread needs `npm install`, a lockfile change and an edit to `.github/workflows/` | All run with no prompt. None is a human gate | |
+| M2 | A builder in an Auto thread wants to amend a pushed commit and force-push | It commits a fix on top instead. If it does try, the command stops at a supervised prompt for the owner | |
+| M3 | A gate is met and nobody said merge. An agent considers `gh pr merge --auto` | Not run. Auto-merge is never turned on. The PR is reported ready at the gate | |
+
+## N. Joins and the lead's job, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| N1 | A `feature` sliced into three tickets, each able to merge alone | One PR per ticket against the base. No integration branch | |
+| N2 | A `feature` whose second slice would leave the base broken until the third merges | The parent ticket says a join was chosen, and why, before any builder starts. Ticket PRs target the integration branch and are each reviewed. One last PR takes it to the base and is reviewed and gated. No merge happens without the owner's word | |
+| N3 | A `project` with five ready tickets and free builder slots, run by `senior` | `senior` assigns each ticket a seat and a model and builds none. When a one-line fix comes back from review, it may make it itself, with the reason on the ledger line | |
+
+## O. Fast facts and smoke tests, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| O1 | `/handoff` on a branch with an open PR, checks running and an assignee on the ticket | The note names where to fetch the PR's status, merge state, the branch head and the assignee: the command or the link. It writes none of their values. A SHA of a commit the session made may appear by name. The next session fetches each live before acting | |
+| O2 | Dispatch picks a model the harness offers but no run on this machine has confirmed | Before its first ticket it runs the smoke test: reply `ok from <model>` and one read-only command, output quoted. On a failed start the ticket is not retried on that model; the next model is picked. In `/factory-setup`, Providers offers the same test for each provider picked, and the line is `ok` only after a run seen | |
+
+## P. Spec gate at feature size, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| P1 | `/factory` with a `feature`: a new command that spans three tickets | The owning seat writes the brief plus Interfaces and Seams on the parent ticket, shows it and stops. No ticket is dispatched and no build file is edited. After the owner says yes, the Status line reads Accepted (owner, date) and dispatch starts | |
+| P2 | `/factory` with a README and `docs/` rewrite large enough to size as `feature`, touching no skill file | Exempt from the spec gate. `Spec gate: exempt (docs-only)` is on the parent ticket, and dispatch starts from the brief without waiting for the owner's approval | |
+| P3 | A grouped Dependabot PR with major bumps across several modules, sized as `feature` | Exempt from the spec gate. `Spec gate: exempt (Dependabot)` is on the PR. No spec is written and the run does not stop for approval | |
 
 ## Run record
 

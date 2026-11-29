@@ -85,7 +85,8 @@ owner's own token can merge past a red check. So the line is `ok` only when
 the branch requires at least one check, for administrators too.
 
 - **Which checks.** The owner names the checks a pull request must pass. Give
-  them to the script: `--require-check <name,name>`. Until they are named,
+  them to the script, one `--require-check <name>` per check. Each name is
+  taken whole, so a matrix job with a comma in its name works. Until they are named,
   the script builds no command. It lists what the newest pull request ran,
   as a hint to ask about. Never require a check that runs only after a
   merge, such as a deploy: no PR could pass it, and every merge would stop.

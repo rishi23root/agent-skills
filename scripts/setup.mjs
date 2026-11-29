@@ -3,10 +3,12 @@
 // it runs commands that report state, reads files, and writes nothing. The
 // skill does the asking and, on the owner's yes, the writing.
 //
-//   node scripts/setup.mjs [--project <dir>] [--require-check <name,name>] [--json]
+//   node scripts/setup.mjs [--project <dir>] [--require-check <name>]... [--json]
 //   node scripts/setup.mjs --draft-profile [--project <dir>]
 //   node scripts/setup.mjs --codex-apparmor
 //
+// Give --require-check once per check. Each value is one name, taken whole:
+// a matrix job such as `test (ubuntu-latest, 18.x)` holds a comma.
 // The first form prints one table. Every line is `ok`, `missing` or `unknown`,
 // and every line that is not `ok` says how to fix it. `required` means a
 // factory run cannot finish without it: a logged PR at the merge gate.
@@ -19,19 +21,29 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, loadLock, parseArgs, posix, runlogFile } from './lib.mjs';
+import { ROOT, parseArgs, posix, runlogFile } from './lib.mjs';
 
-const args = parseArgs(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const args = parseArgs(argv);
 // An option that is misspelled or has no value must not be dropped in silence:
 // the table would then answer a question the owner did not ask.
 const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false };
-const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name,name>] [--json] | --draft-profile [--project <dir>] | --codex-apparmor`); process.exit(2); };
+const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor`); process.exit(2); };
 if (args._.length) usage(`unexpected argument: ${args._[0]}`);
 for (const [name, value] of Object.entries(args)) {
   if (name === '_') continue;
   if (!(name in OPTIONS)) usage(`unknown option --${name}${name.includes('=') ? ': write the value after a space, not after "="' : ''}`);
   if (OPTIONS[name] !== (typeof value === 'string')) usage(OPTIONS[name] ? `--${name} needs a value` : `--${name} takes no value`);
 }
+// --require-check may be given more than once, and parseArgs keeps only the
+// last, so every occurrence is read here, each with its own value.
+const want = [];
+argv.forEach((a, i) => {
+  if (a !== '--require-check') return;
+  const v = argv[i + 1];
+  if (v === undefined || v.startsWith('--')) usage('--require-check needs a value');
+  if (v.trim()) want.push(v.trim());
+});
 const project = path.resolve(args.project || process.cwd());
 if (!fs.existsSync(project)) usage('no such folder: ' + project);
 if (args['codex-apparmor']) { process.stdout.write(codexProfile()); process.exit(0); }
@@ -44,7 +56,9 @@ const HOME = os.homedir();
 const plain = (s) => typeof s === 'string' && /^[\p{L}\p{N}_ .:/@+-]+$/u.test(s);
 // For a name that is only shown, never run: keep it readable, and turn any
 // character that could make it look like a command into a question mark.
-const text = (s) => String(s).replace(/[^\p{L}\p{N}_ .:/@+\-()[\],#'=]/gu, '?');
+// A `](` is split by a space, so a name shaped like a Markdown link shows as
+// text, not as a link whose label someone else chose.
+const text = (s) => String(s).replace(/[^\p{L}\p{N}_ .:/@+\-()[\],#'=]/gu, '?').replace(/\]\(/g, '] (');
 const shown = (p, standIn) => { const s = posix(p); return !plain(s.replace(/^~/, '')) ? standIn : /\s/.test(s) ? `"${s}"` : s; };
 const repoPath = shown(ROOT, '<repo>');
 const projectPath = shown(project, '<project>');
@@ -79,10 +93,6 @@ const gitV = run('git', ['--version']);
 const hasGit = gitV.ok;
 add('Machine', 'git', 'required', hasGit ? 'ok' : 'missing', hasGit ? gitV.out.replace(/^git version /, '') : 'not found',
   hasGit ? '' : 'Install git from https://git-scm.com');
-
-const py = ['python3', 'python'].map((c) => run(c, ['--version'])).find((r) => r.ok && /^Python 3\./.test(r.out || r.err));
-add('Machine', 'Python 3', 'optional', py ? 'ok' : 'missing', py ? (py.out || py.err).replace(/^Python /, '') : 'not found',
-  py ? '' : 'Install Python 3. Only the `babysit-pr` extra needs it');
 
 // The signed-in GitHub account, read once. Section 2 reports on it; the git
 // identity fix below offers its noreply address.
@@ -226,21 +236,11 @@ add('Skills', 'Reachable in at least one agent', 'required', anyReach ? 'ok' : r
   anyReach ? 'yes' : 'no agent on this machine can be shown to load the skills',
   anyReach ? '' : 'Use one fix from the lines above, then restart the agent session');
 
-// ---- 4. locations and extras ------------------------------------------------
-const SCRIPTS = ['gate.mjs', 'runlog.mjs', 'install.mjs', 'sync-upstream.mjs'];
+// ---- 4. locations -----------------------------------------------------------
+const SCRIPTS = ['gate.mjs', 'runlog.mjs', 'install.mjs'];
 const lost = SCRIPTS.filter((s) => !fs.existsSync(path.join(ROOT, 'scripts', s)));
 add('Locations', 'Factory scripts', 'required', lost.length ? 'missing' : 'ok', lost.length ? `${repoPath}/scripts lacks ${lost.join(', ')}` : `${repoPath}/scripts`,
   lost.length ? 'This copy of the repository is incomplete. Install it again' : '');
-
-const localUp = (readText(path.join(ROOT, 'skills', 'factory-setup', 'local.md')) || '').match(/^- upstream: `(.+?)`/m);
-const upstream = localUp ? localUp[1] : path.join(HOME, '.agent-skills', 'upstream');
-const sources = Object.entries(loadLock().sources);
-const pinned = sources.filter(([id, src]) => fs.existsSync(path.join(upstream, id, '.git'))
-  && run('git', ['rev-parse', 'HEAD'], { cwd: path.join(upstream, id) }).out === src.commit);
-const extrasOk = pinned.length === sources.length;
-add('Locations', 'Extras, at their pinned commits', 'optional', extrasOk ? 'ok' : 'missing',
-  `${pinned.length} of ${sources.length} in ${posix(upstream)}`,
-  extrasOk ? '' : `node ${repoPath}/scripts/sync-upstream.mjs --dir ${shown(upstream, '<extras folder>')}`);
 
 // ---- 5. providers -----------------------------------------------------------
 // Which agents are signed in. Only a yes or no is taken from each status
@@ -303,7 +303,6 @@ add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a scri
   'The factory-setup skill runs them on a yes: "Verification" in skills/factory-setup/project.md');
 
 // ---- 8. repository guards ---------------------------------------------------
-const want = args['require-check'] ? args['require-check'].split(',').map((s) => s.trim()).filter(Boolean) : [];
 if (!slug || !branch) {
   add('Guards', 'Default branch protected', 'optional', 'unknown', 'the repository could not be read', 'Fix the GitHub lines above, then run this again');
   add('Guards', 'Tracker labels', 'optional', 'unknown', 'the repository could not be read', 'Fix the GitHub lines above, then run this again');
@@ -324,7 +323,7 @@ if (!slug || !branch) {
   const nameThem = () => {
     const pr = json(run('gh', ['pr', 'list', '--repo', slug, '--state', 'all', '--limit', '1', '--json', 'statusCheckRollup']));
     const ran = named(uniq((pr?.[0]?.statusCheckRollup || []).map((c) => c.name || c.context).filter(Boolean)));
-    return `Name the checks a pull request must pass, then run this again with --require-check <name,name>${ran ? `. The newest pull request ran: ${ran}` : ''}`;
+    return `Name the checks a pull request must pass, then run this again with --require-check <name>, once per check${ran ? `. The newest pull request ran: ${ran}` : ''}`;
   };
   const bypass = `A ruleset can let administrators bypass it, and a script cannot read that list. In ${settings}, under Rules, confirm the bypass list is empty`;
   const p = classic.ok ? json(classic) : null;

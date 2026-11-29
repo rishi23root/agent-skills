@@ -72,9 +72,6 @@ which is which.
 |---|---|---|
 | Skill names, layers, links, sizes, no upward edges, no cycles | `scripts/validate.mjs`, run in CI on every push | **Mechanism** |
 | The dependency graph matches the skills | Generated from metadata, CI fails if stale | **Mechanism** |
-| Every extra names a full commit | `upstream.lock.json`, checked by the validator | **Mechanism** |
-| Every pinned extra exists, and any skill it calls from its own library is pinned too (or listed in `ignoredCalls` with a reason) | `validate.mjs --upstream`, run in CI after fetching the pinned commits | **Mechanism**. Calls are found by pattern (Skill tool, `../name/`, `name/SKILL.md`); a bare mention is only a warning |
-| The clones on a machine are at those commits | `scripts/sync-upstream.mjs --status` | Mechanism, once it is run |
 | Install never overwrites other skills | `scripts/install.mjs` refuses | **Mechanism** |
 | The plugin manifests ship every skill and carry a version | `scripts/validate.mjs` checks `.claude-plugin/` | **Mechanism** |
 | A machine and a project have what a factory run needs: tools, git identity, GitHub scopes, skills an agent can load, a protected default branch, tracker labels | `scripts/setup.mjs` prints each as `ok`, `missing` or `unknown` and exits non-zero while a required one is missing | **Mechanism**, once it is called. It reads and never writes |

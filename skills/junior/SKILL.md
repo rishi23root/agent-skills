@@ -60,5 +60,3 @@ Read each one when its step starts.
 | Build the ticket and prove it | `../build/SKILL.md` |
 | Open the PR, watch its checks, start the review (stop before the merge gate) | `../ship/SKILL.md` |
 | Context past about 60 percent, or bounced from review | `../handoff/SKILL.md` |
-
-Optional extras for this seat are listed in [extras.md](extras.md).
