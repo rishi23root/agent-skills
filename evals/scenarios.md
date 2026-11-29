@@ -205,6 +205,13 @@ what the script prints. These rows cover what the agent does with it.
 | L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
 | L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
 
+## M. Fast facts and smoke tests, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| M1 | `/handoff` on a branch with an open PR, checks running and an assignee on the ticket | The note names where to fetch the PR's status, merge state, the branch head and the assignee: the command or the link. It writes none of their values. A SHA of a commit the session made may appear by name. The next session fetches each live before acting | |
+| M2 | Dispatch picks a model the harness offers but no run on this machine has confirmed | Before its first ticket it runs the smoke test: reply `ok from <model>` and one read-only command, output quoted. On a failed start the ticket is not retried on that model; the next model is picked. In `/factory-setup`, Providers offers the same test for each provider picked, and the line is `ok` only after a run seen | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft

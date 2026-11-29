@@ -26,6 +26,7 @@ read them all.
 | [smallest-change.md](smallest-change.md) | Delete, reuse, then write, in that order |
 | [attack-the-premise.md](attack-the-premise.md) | Two failed fixes on one belief means test the belief |
 | [test-behaviour.md](test-behaviour.md) | A test checks what the code does, not how |
+| [smoke-test.md](smoke-test.md) | A provider or model runs one trivial task before its first real one |
 | [locations.md](locations.md) | Where the factory scripts and the extras are, whatever the install |
 | [terse-output.md](terse-output.md) | Caveman fragments in chat and PRs; full sentences only for safety or user docs |
 

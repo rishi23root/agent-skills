@@ -28,13 +28,12 @@ that in writing, PR by PR. So this section comes before anything is built.
    writing on each PR. Then give the way out: sign in to a second provider.
    The line is `missing`. Do not soften it, and do not offer the same
    provider as its own reviewer.
-5. **Offer to prove it.** Signed in is not the same as able to run: a
-   provider whose sandbox cannot start a shell, or whose worker never starts,
-   can prove nothing by a run. On a yes, start one read-only worker on the
-   reviewer's provider, in the mode a reviewer gets, and ask it to run one
-   harmless command and quote the output. Say first that this costs one cold
-   start. If it fails, try the next provider and report each failure with its
-   error. A provider that stops to ask before each command can review only
+5. **Offer to prove it.** A provider whose sandbox cannot start a shell, or
+   whose worker never starts, can prove nothing by a run. Offer the smoke
+   test in `../principles/smoke-test.md` for each provider the owner picked,
+   the reviewer's first, each in the mode its role gets. Say first that each
+   costs one cold start. If one fails, try the next provider and report each
+   failure with its error. A provider that stops to ask before each command can review only
    while the owner is at the desk: say so. The line is `ok` only after a run
    you saw.
    One cause has a known fix. On Linux the script tests Codex's sandbox. When
