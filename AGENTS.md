@@ -25,26 +25,8 @@ node scripts/validate.mjs --write
 ```
 
 It checks names, layers, links and sizes, and regenerates
-`docs/skill-graph.md` and `skills/<seat>/extras.md`. Commit the regenerated
-files with your change. CI fails if they are stale.
-
-If you changed a skill's `metadata`, `upstream.lock.json` or a plan in
-`docs/plans`, also run `node scripts/graph.mjs`. It regenerates
-`docs/skill-graph.html`, which CI checks the same way.
-
-If you changed a skill's `description` or `metadata`, the install section of
-`README.md` or `scripts/site.template.html`, also run `node scripts/site.mjs`.
-It regenerates `docs/index.html`, which CI checks the same way.
-
-If you changed `upstream.lock.json`, also run it against the clones:
-
-```
-node scripts/sync-upstream.mjs
-node scripts/validate.mjs --upstream upstream
-```
-
-It fails when a pinned extra calls a skill from its own library that is not
-pinned.
+`docs/skill-graph.md`. Commit the regenerated file with your change. CI fails
+if it is stale.
 
 If you changed behaviour, add or update a row in `evals/scenarios.md`.
 
@@ -64,10 +46,9 @@ copies update only when it changes.
 
 ## Do not
 
-- Do not edit generated files by hand (`docs/skill-graph.md`,
-  `docs/skill-graph.html`, `docs/index.html`, `extras.md`).
-- Do not copy third-party skill text into this repository. Reference it
-  through `upstream.lock.json`.
+- Do not edit the generated file by hand (`docs/skill-graph.md`).
+- Do not copy third-party skill text into this repository. Link to it
+  instead.
 - Do not install these skills into a user-level skills folder as part of a
   change. Installing is the owner's decision.
 - Do not put client names, private project details or credentials in any file.

@@ -91,10 +91,10 @@ flowchart TD
 | Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |
 |---|---|---|---|---|---|---|
 | `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, dispatch, review, ship, runlog | principles | none | none |
-| `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | extras.md |
-| `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | extras.md |
-| `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | extras.md |
-| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff, runlog | none | 10x | extras.md |
+| `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | none |
+| `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | none |
+| `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | none |
+| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff, runlog | none | 10x | none |
 | `build` | 2 Procedures | no | none | dispatch, principles | none | none |
 | `dispatch` | 2 Procedures | no | runlog | principles | none | allocation.md, brief.md, harness.md, report-format.md |
 | `factory-setup` | 2 Procedures | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
@@ -128,46 +128,4 @@ flowchart TD
 | `spec` | 10x, mid, senior |
 | `tickets` | mid, senior |
 
-## Size
-
-| Skill | Lines | Bytes | Description chars |
-|---|---|---|---|
-| `factory` | 141 | 6842 | 69 |
-| `10x` | 78 | 3188 | 68 |
-| `junior` | 64 | 2446 | 63 |
-| `mid` | 70 | 2749 | 69 |
-| `senior` | 74 | 2898 | 69 |
-| `build` | 99 | 3964 | 127 |
-| `dispatch` | 137 | 5784 | 150 |
-| `factory-setup` | 133 | 6925 | 69 |
-| `handoff` | 83 | 3413 | 60 |
-| `improve` | 108 | 5253 | 62 |
-| `principles` | 37 | 1716 | 134 |
-| `review` | 143 | 6440 | 65 |
-| `runlog` | 124 | 4813 | 145 |
-| `ship` | 166 | 7741 | 55 |
-| `spec` | 108 | 3669 | 62 |
-| `tickets` | 72 | 2765 | 136 |
-| **Total** | | **70606** | **1403** |
-
-Descriptions of the 11 skills you can type: 711 chars.
-
-## Context cost
-
-What a session reads when you call a skill. **Standing cost is zero**: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. Tokens are bytes divided by 4, rounded to 100. That is an estimate. The run log holds measured numbers.
-
-| You type | Its own `SKILL.md` | With its reference files | Upper bound: everything it can load |
-|---|---|---|---|
-| `/factory` | ~1700 | ~1700 | ~26900 |
-| `/10x` | ~800 | ~800 | ~19200 |
-| `/junior` | ~600 | ~600 | ~21000 |
-| `/mid` | ~700 | ~700 | ~23100 |
-| `/senior` | ~700 | ~700 | ~22100 |
-| `/factory-setup` | ~1700 | ~7300 | ~13900 |
-| `/handoff` | ~900 | ~900 | ~2000 |
-| `/improve` | ~1300 | ~2400 | ~9000 |
-| `/review` | ~1600 | ~4500 | ~14200 |
-| `/ship` | ~1900 | ~1900 | ~16200 |
-| `/spec` | ~900 | ~900 | ~15900 |
-
-The upper bound is never paid in one run. A skill loads another only when its step starts, and reads a principle or reference file only when a line points at it. A worker is a separate session: it pays for its seat and the procedures it uses, not for the manager's.
+Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. A skill loads another only when its step starts.

@@ -66,10 +66,6 @@ export function loadSkills() {
     .sort((a, b) => a.layer - b.layer || a.dir.localeCompare(b.dir));
 }
 
-export function loadLock() {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, 'upstream.lock.json'), 'utf8'));
-}
-
 export function parseArgs(argv) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i++) {

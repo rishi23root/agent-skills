@@ -2,8 +2,8 @@
 // Makes the skills visible to an agent by linking (or copying) each skill
 // folder into a skills directory you name. It never picks a directory itself.
 //
-//   node scripts/install.mjs --project <project dir> [--copy] [--upstream <dir>] [--dry-run]
-//   node scripts/install.mjs --target <skills dir>   [--copy] [--upstream <dir>] [--dry-run]
+//   node scripts/install.mjs --project <project dir> [--copy] [--dry-run]
+//   node scripts/install.mjs --target <skills dir>   [--copy] [--dry-run]
 //   node scripts/install.mjs (--project <dir> | --target <dir>) --remove
 //
 // --project covers every agent in one project: it installs into
@@ -27,7 +27,6 @@ if (named(args.project) === named(args.target)) {
 const targets = named(args.project)
   ? ['.claude', '.agents'].map((d) => path.resolve(args.project, d, 'skills'))
   : [path.resolve(args.target)];
-const upstream = path.resolve(typeof args.upstream === 'string' ? args.upstream : path.join(ROOT, 'upstream'));
 const dry = !!args['dry-run'];
 const say = (m) => console.log((dry ? '[dry run] ' : '') + m);
 const skills = loadSkills().filter((s) => !s.missing);
@@ -63,7 +62,6 @@ const localNote = [
   '> Written by `scripts/install.mjs`. Machine-specific, not in git.',
   '',
   `- repo: \`${posix(ROOT)}\``,
-  `- upstream: \`${posix(upstream)}\` (${fs.existsSync(upstream) ? 'present' : 'absent: run scripts/sync-upstream.mjs to install the extras'})`,
   '',
 ].join('\n');
 

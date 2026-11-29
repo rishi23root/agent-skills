@@ -66,5 +66,3 @@ opened has its review started, or reported as due when you are a worker
 | Review a junior PR | `../review/SKILL.md` |
 | Open, watch and bring a PR to the gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |
-
-Optional extras for this seat are listed in [extras.md](extras.md).
