@@ -65,7 +65,11 @@ work ([SKILL.md](SKILL.md) section 4) is no exception: its child is not a
 worker but the top session of its own context, and works under `10x` there.
 
 **A heavy child.** What it may start, and who may start it, is
-`../principles/depth.md`. Its Seat line names `10x` and its `SKILL.md`. A
+`../principles/depth.md`. Its Seat line names `10x` and its `SKILL.md`. In
+its brief, replace "Do not start workers, apart from one read-only helper to
+locate code" with: "You are a heavy child, not a worker. Build this yourself
+in your own worktree. Start read-only workers only, as
+`<path>/principles/depth.md` says. Start no builder." Keep the rest. A
 reviewer or a council voice is not such a child: it loads no seat skill, as
 `review` says, and takes the model `review` gives it.
 
