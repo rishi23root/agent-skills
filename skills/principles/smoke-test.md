@@ -8,4 +8,4 @@ failed start costs one cold start here, not several retries on a real
 ticket. It passes only on a run you saw.
 
 **Applies when:** setup proves a provider, or dispatch is about to use
-a model that no run on this machine has confirmed.
+a model with no run in the run log.

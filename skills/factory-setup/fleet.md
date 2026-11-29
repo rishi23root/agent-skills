@@ -30,11 +30,13 @@ that in writing, PR by PR. So this section comes before anything is built.
    provider as its own reviewer.
 5. **Offer to prove it.** A provider whose sandbox cannot start a shell, or
    whose worker never starts, can prove nothing by a run. Offer the smoke
-   test in `../principles/smoke-test.md` for each provider the owner picked,
-   the reviewer's first, each in the mode its role gets. Say first that each
-   costs one cold start. If one fails, try the next provider and report each
-   failure with its error. A provider that stops to ask before each command can review only
-   while the owner is at the desk: say so. The line is `ok` only after a run
+   test in `../principles/smoke-test.md` for the builders' and the
+   reviewers' providers, the reviewer's first, each in the mode its role
+   gets. The manager's needs none: it is this session. Say first that each
+   costs one cold start. If a model fails, try the next model on that
+   provider, then the next provider, and report each failure with its error.
+   A provider that stops to ask before each command can review only while
+   the owner is at the desk: say so. The line is `ok` only after a run
    you saw.
    One cause has a known fix. On Linux the script tests Codex's sandbox. When
    that line is `missing`, the system refuses the sandbox a user namespace,
