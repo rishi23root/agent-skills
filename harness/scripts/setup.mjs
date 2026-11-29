@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// The checks behind the factory-setup skill (skills/factory-setup/SKILL.md). It only reads:
+// The checks behind the factory-setup skill (harness/skills/factory-setup/SKILL.md). It only reads:
 // it runs commands that report state, reads files, and writes nothing. The
 // skill does the asking and, on the owner's yes, the writing.
 //
-//   node scripts/setup.mjs [--project <dir>] [--require-check <name>]... [--json]
-//   node scripts/setup.mjs --draft-profile [--project <dir>]
-//   node scripts/setup.mjs --codex-apparmor
+//   node harness/scripts/setup.mjs [--project <dir>] [--require-check <name>]... [--json]
+//   node harness/scripts/setup.mjs --draft-profile [--project <dir>]
+//   node harness/scripts/setup.mjs --codex-apparmor
 //
 // Give --require-check once per check. Each value is one name, taken whole:
 // a matrix job such as `test (ubuntu-latest, 18.x)` holds a comma.
@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, parseArgs, posix, runlogFile } from './lib.mjs';
+import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
@@ -184,8 +184,8 @@ function folder(dir) {
   const skill = path.join(dir, 'factory');
   if (!fs.existsSync(path.join(skill, 'SKILL.md'))) return null;
   const local = (readText(path.join(skill, 'local.md')) || '').match(/^- repo: `(.+?)`/m);
-  const leads = (local && fs.existsSync(path.join(local[1], 'scripts', 'gate.mjs')))
-    || fs.existsSync(path.join(dir, '..', 'scripts', 'gate.mjs'));
+  const leads = (local && fs.existsSync(path.join(local[1], 'scripts', 'lib.mjs')))
+    || fs.existsSync(path.join(dir, '..', 'scripts', 'lib.mjs'));
   return { dir: posix(dir), leads };
 }
 // What an agent's own plugin list says about this plugin: `on`, `off`
@@ -237,9 +237,9 @@ add('Skills', 'Reachable in at least one agent', 'required', anyReach ? 'ok' : r
   anyReach ? '' : 'Use one fix from the lines above, then restart the agent session');
 
 // ---- 4. locations -----------------------------------------------------------
-const SCRIPTS = ['gate.mjs', 'runlog.mjs', 'install.mjs'];
-const lost = SCRIPTS.filter((s) => !fs.existsSync(path.join(ROOT, 'scripts', s)));
-add('Locations', 'Factory scripts', 'required', lost.length ? 'missing' : 'ok', lost.length ? `${repoPath}/scripts lacks ${lost.join(', ')}` : `${repoPath}/scripts`,
+const SCRIPTS = ['scripts/install.mjs', 'harness/scripts/gate.mjs', 'harness/scripts/runlog.mjs'];
+const lost = SCRIPTS.filter((s) => !fs.existsSync(path.join(ROOT, s)));
+add('Locations', 'Factory scripts', 'required', lost.length ? 'missing' : 'ok', lost.length ? `${repoPath} lacks ${lost.join(', ')}` : `${repoPath}/scripts and ${repoPath}/harness/scripts`,
   lost.length ? 'This copy of the repository is incomplete. Install it again' : '');
 
 // ---- 5. providers -----------------------------------------------------------
@@ -281,17 +281,17 @@ if (process.platform === 'linux' && codexState !== 'not found' && fs.existsSync(
   if (box.ok && /^ok$/m.test(box.out)) add('Providers', check, 'optional', 'ok', 'a test command ran inside it');
   else if (restricted && refused) add('Providers', check, 'optional', 'missing',
     'the sandbox cannot start: this system refuses it a user namespace, so a Codex worker can run no command',
-    `\`node ${repoPath}/scripts/setup.mjs --codex-apparmor\` prints an AppArmor profile that allows it. The factory-setup skill shows it, and the two steps that need sudo are yours`);
+    `\`node ${repoPath}/harness/scripts/setup.mjs --codex-apparmor\` prints an AppArmor profile that allows it. The factory-setup skill shows it, and the two steps that need sudo are yours`);
   else add('Providers', check, 'optional', 'unknown', box.slow ? 'the test command did not finish in time' : 'the test command failed for a reason the script does not know',
     'Run `codex sandbox -- echo ok` and read the error');
 }
 
 // ---- 6. harness settings ----------------------------------------------------
 add('Harness', 'Settings the factory relies on', 'optional', 'unknown', 'a script cannot read a harness\'s settings',
-  'The factory-setup skill goes through them with you: "Settings the factory relies on" in skills/dispatch/harness.md');
+  'The factory-setup skill goes through them with you: "Settings the factory relies on" in harness/docs/t3.md');
 
 // ---- 7. project profile -----------------------------------------------------
-const draftCmd = `node ${repoPath}/scripts/setup.mjs --draft-profile --project ${projectPath}`;
+const draftCmd = `node ${repoPath}/harness/scripts/setup.mjs --draft-profile --project ${projectPath}`;
 if (profile === null) add('Project', `Profile \`${PROFILE}\``, 'optional', 'missing', 'no profile: the factory guesses the commands and runs in pilot mode',
   `\`${draftCmd}\` prints a draft. The factory-setup skill asks for the rest and writes it on a yes`);
 else {
@@ -300,7 +300,7 @@ else {
     mode ? '' : `Set the Mode line in ${PROFILE} to \`pilot\`. Only the owner moves it to \`steady\``);
 }
 add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a script does not run a project\'s commands',
-  'The factory-setup skill runs them on a yes: "Verification" in skills/factory-setup/project.md');
+  'The factory-setup skill runs them on a yes: "Verification" in harness/skills/factory-setup/project.md');
 
 // ---- 8. repository guards ---------------------------------------------------
 if (!slug || !branch) {
@@ -387,14 +387,14 @@ if (!slug || !branch) {
 // Every page, one line of events per active webhook.
 const hooks = slug ? run('gh', ['api', '--paginate', `repos/${slug}/hooks`, '--jq', '.[] | select(.active) | .events | join(",")']) : null;
 const firing = hooks?.ok ? hooks.out.split('\n').filter((l) => l.split(',').some((e) => e === 'pull_request' || e === '*')).length : null;
-const WIRE = 'The factory-setup skill wires templates/automation/pr-opened.md on a yes';
+const WIRE = 'The factory-setup skill wires harness/templates/automation/pr-opened.md on a yes';
 if (firing === null) add('Automation', 'A webhook fires when a PR opens', 'optional', 'unknown',
   slug ? 'the webhooks could not be read: that needs an administrator' : 'the repository could not be read', slug ? `${WIRE}, with an administrator's token` : 'Fix the GitHub lines above, then run this again');
 else if (!firing) add('Automation', 'A webhook fires when a PR opens', 'optional', 'missing', 'no webhook: a PR opened outside the skills gets no review until someone starts one', WIRE);
 else add('Automation', 'A webhook fires when a PR opens', 'optional', 'unknown', `${firing} webhook${firing > 1 ? 's fire' : ' fires'} on pull requests. A script cannot tell that it starts the review task`,
   'The factory-setup skill finds the task in the harness\'s list. Do not add a second webhook before that: two would start two reviews');
 add('Automation', 'Daily triage is scheduled', 'optional', 'unknown', 'a script cannot see a harness\'s schedule',
-  'The factory-setup skill reads the harness\'s task list and offers templates/automation/daily-triage.md on a yes');
+  'The factory-setup skill reads the harness\'s task list and offers harness/templates/automation/daily-triage.md on a yes');
 
 // ---- 10. run log ------------------------------------------------------------
 // Checked without writing: the file, or the nearest folder that exists above it.
@@ -475,13 +475,13 @@ function draftProfile() {
   const set = (label, value) => {
     if (!value) return;
     const re = new RegExp(`^(- \\*\\*${label}:\\*\\*).*$`, 'm');
-    if (!re.test(text)) { console.error(`templates/factory.md has no "${label}" line: update draftProfile in scripts/setup.mjs`); process.exit(2); }
+    if (!re.test(text)) { console.error(`templates/factory.md has no "${label}" line: update draftProfile in harness/scripts/setup.mjs`); process.exit(2); }
     text = text.replace(re, (_, head) => `${head} ${value}`);
   };
   const cmd = (purpose, value) => {
     if (!value) return;
     const re = new RegExp(`^\\| ${purpose} \\| \\|$`, 'm');
-    if (!re.test(text)) { console.error(`templates/factory.md has no "${purpose}" command row: update draftProfile in scripts/setup.mjs`); process.exit(2); }
+    if (!re.test(text)) { console.error(`templates/factory.md has no "${purpose}" command row: update draftProfile in harness/scripts/setup.mjs`); process.exit(2); }
     text = text.replace(re, `| ${purpose} | \`${value}\` |`);
   };
   const here = (...names) => names.find((n) => fs.existsSync(path.join(project, n)));

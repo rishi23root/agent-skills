@@ -2,8 +2,9 @@
 
 Detail for five sections of [SKILL.md](SKILL.md). A script cannot see most
 of this: the harness knows it, or only the owner does. The names of the
-harness's tools and settings are in `../dispatch/harness.md`, under "Settings
-the factory relies on". Use the column for the harness you run in.
+harness's tools are in `../dispatch/harness.md`. Its settings are in
+`<repo>/harness/docs/t3.md`, under "Settings the factory relies on". Use the
+column for the harness you run in.
 
 ## Providers
 
@@ -72,7 +73,7 @@ that in writing, PR by PR. So this section comes before anything is built.
 
 ## Harness settings
 
-Read "Settings the factory relies on" in `../dispatch/harness.md`. For each
+Read "Settings the factory relies on" in `<repo>/harness/docs/t3.md`. For each
 row that applies to this harness:
 
 - **The harness can report it:** read it. It is `ok` when it has the value
@@ -93,7 +94,7 @@ setting.
 ### An outside agent
 
 Asked only when the owner says an agent outside the harness should drive it,
-such as an always-on dispatcher. The steps are in `../dispatch/harness.md`,
+such as an always-on dispatcher. The steps are in `<repo>/harness/docs/t3.md`,
 under "Connect an outside agent". All of them are the owner's.
 
 - **Approve it as supervised, or read-only when it only has to look. Never
@@ -109,7 +110,7 @@ under "Connect an outside agent". All of them are the owner's.
 
 ## Automation
 
-Two templates are offered, from the repository's `templates/automation/`
+Two templates are offered, from the repository's `harness/templates/automation/`
 folder. Each needs its own yes. A third, the dispatcher, is not offered here:
 it starts agents from other people's text, and has blanks only the owner can
 fill.

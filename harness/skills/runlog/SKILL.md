@@ -18,10 +18,15 @@ Without a log, every claim about which model or process works better is a
 feeling. The run log is one line per run. It feeds two things: the model
 allocation table, and the record of what improved from one day to the next.
 
+This skill is part of the optional harness add-on. No core skill loads it.
+The core says where it hooks in: step 6 of "When a worker returns" in
+`dispatch`, and the lesson step of `factory`. When it is installed, read it
+at those two points.
+
 ## When
 
-- One row each time a worker run ends, whatever its status. `dispatch` writes
-  it when the worker returns.
+- One row each time a worker run ends, whatever its status, written when the
+  worker returns. A failed start is a `BLOCKED` row.
 - One row for work a seat did in the top session, when it was `small` or
   larger. The manager writes it at the end.
 - No row for `trivial` work, and none for a run that stopped before anything
@@ -38,7 +43,7 @@ When the factory scripts are installed (find them as
 `../principles/locations.md` says):
 
 ```
-node <repo>/scripts/runlog.mjs add --type feature --size small --seat junior \
+node <repo>/harness/scripts/runlog.mjs add --type feature --size small --seat junior \
   --placement subagent --provider <provider> --model <model id> \
   --effort medium --status DONE --outcome pending --ticket <link> \
   --tokens 41200 --minutes 9 --extras "tdd,file-pr" \
@@ -74,14 +79,14 @@ merge, never from the worker's own report. A row starts as `pending`. Close it
 when the PR closes:
 
 ```
-node <repo>/scripts/runlog.mjs close --ticket <link> --outcome merged --rounds 1
+node <repo>/harness/scripts/runlog.mjs close --ticket <link> --outcome merged --rounds 1
 ```
 
 A merge is not the end of the story. When a merged change is later reverted, or
 a defect is traced to it, close the same ticket again:
 
 ```
-node <repo>/scripts/runlog.mjs close --ticket <link> --outcome reverted
+node <repo>/harness/scripts/runlog.mjs close --ticket <link> --outcome reverted
 ```
 
 Use `reverted` when the change was taken out, and `defect-after-merge` when it
@@ -97,7 +102,7 @@ run that hit the round cap must not look like an ordinary send-back.
 ## Reading it
 
 ```
-node <repo>/scripts/runlog.mjs summary
+node <repo>/harness/scripts/runlog.mjs summary
 ```
 
 It prints, for each task type and model, the number of runs, the share that
@@ -109,7 +114,7 @@ PR counts as good until a row says otherwise, so the number is only as true as
 the care taken to log reverts and defects.
 
 ```
-node <repo>/scripts/runlog.mjs audit
+node <repo>/harness/scripts/runlog.mjs audit
 ```
 
 It lists rows that cannot be trusted as they stand: no ticket, a `DONE` with

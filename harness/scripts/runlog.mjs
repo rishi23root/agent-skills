@@ -1,18 +1,18 @@
 #!/usr/bin/env node
-// The run log: one JSON line per worker run. See skills/runlog/SKILL.md.
+// The run log: one JSON line per worker run. See harness/skills/runlog/SKILL.md.
 //
-//   node scripts/runlog.mjs add --type feature --size small --seat junior --placement subagent \
+//   node harness/scripts/runlog.mjs add --type feature --size small --seat junior --placement subagent \
 //        --provider anthropic --model <id> --effort medium --status DONE [--ticket <link>] \
 //        [--tokens N] [--minutes N] [--rounds N] [--outcome pending] [--lesson "..."]
-//   node scripts/runlog.mjs close --ticket <link> --outcome merged [--rounds N]
-//   node scripts/runlog.mjs close --ticket <link> --outcome reverted|defect-after-merge
-//   node scripts/runlog.mjs summary
-//   node scripts/runlog.mjs audit
+//   node harness/scripts/runlog.mjs close --ticket <link> --outcome merged [--rounds N]
+//   node harness/scripts/runlog.mjs close --ticket <link> --outcome reverted|defect-after-merge
+//   node harness/scripts/runlog.mjs summary
+//   node harness/scripts/runlog.mjs audit
 //
 // The file is append-only. `close` adds a closing line; it never rewrites a row.
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseArgs, runlogFile } from './lib.mjs';
+import { parseArgs, runlogFile } from '../../scripts/lib.mjs';
 
 const FILE = runlogFile();
 // What can happen to a merged change later. Only `close` sets these.

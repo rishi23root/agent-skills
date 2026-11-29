@@ -6,6 +6,9 @@
 //   node scripts/install.mjs --target <skills dir>   [--copy] [--dry-run]
 //   node scripts/install.mjs (--project <dir> | --target <dir>) --remove
 //
+// --harness also installs the optional harness add-on (harness/skills/). The
+// core runs without it. --remove takes out both.
+//
 // --project covers every agent in one project: it installs into
 // <project>/.claude/skills (the only folder Claude Code reads) and
 // <project>/.agents/skills (read by Codex, Cursor, Antigravity, Gemini CLI,
@@ -15,7 +18,7 @@
 // ~/.claude/skills, ~/.agents/skills, ~/.cursor/skills.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, SKILLS, loadSkills, parseArgs, posix } from './lib.mjs';
+import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs, posix } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const named = (v) => typeof v === 'string';
@@ -29,10 +32,12 @@ const targets = named(args.project)
   : [path.resolve(args.target)];
 const dry = !!args['dry-run'];
 const say = (m) => console.log((dry ? '[dry run] ' : '') + m);
-const skills = loadSkills().filter((s) => !s.missing);
+const core = loadSkills().filter((s) => !s.missing);
+const addOn = loadSkills(HARNESS_SKILLS).filter((s) => !s.missing);
+const skills = args.harness || args.remove ? [...core, ...addOn] : core;
 
 const isOurLink = (p) => {
-  try { return fs.lstatSync(p).isSymbolicLink() && path.resolve(fs.realpathSync(p)).startsWith(SKILLS); }
+  try { return fs.lstatSync(p).isSymbolicLink() && [SKILLS, HARNESS_SKILLS].some((r) => path.resolve(fs.realpathSync(p)).startsWith(r + path.sep)); }
   catch { return false; }
 };
 const isOurCopy = (p) => fs.existsSync(path.join(p, '.agent-skills-copy'));
@@ -68,7 +73,7 @@ const localNote = [
 for (const target of targets) {
 if (!dry) fs.mkdirSync(target, { recursive: true });
 for (const s of skills) {
-  const src = path.join(SKILLS, s.dir);
+  const src = path.join(s.root, s.dir);
   const dest = path.join(target, s.dir);
   if (args.copy) {
     say('copy ' + s.dir);

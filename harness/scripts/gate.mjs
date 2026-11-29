@@ -2,7 +2,7 @@
 // Checks the parts of the merge gate that can be read from a PR's real state.
 // See skills/ship/SKILL.md. Needs the GitHub CLI (`gh`), run inside the repo.
 //
-//   node scripts/gate.mjs <PR number or URL>
+//   node harness/scripts/gate.mjs <PR number or URL>
 //
 // Exit code 0: every checked condition holds. 1: at least one does not.
 // 2: the PR could not be read. It never merges anything.

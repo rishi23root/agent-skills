@@ -46,7 +46,8 @@ changes. A line that is already `ok` is left alone.
 - **No secret in any file.** A token, a password or a signing secret never
   goes in a file, an issue, a PR, a command you show or your report. You
   never ask the owner to paste one into the conversation. When a step needs
-  one, use the harness's private prompt (`../dispatch/harness.md`).
+  one, use the harness's private prompt (`../dispatch/harness.md`, "A value
+  only the owner has").
 - **What you cannot check is `unknown`.** Give the exact steps. When the
   owner says they did them, that line's Found cell reads "confirmed by the
   owner". Never turn a guess into `ok`.
@@ -57,7 +58,7 @@ Find the repository as `../principles/locations.md` says. Then, from the
 project's folder:
 
 ```
-node <repo>/scripts/setup.mjs
+node <repo>/harness/scripts/setup.mjs
 ```
 
 It reads and never writes. It prints one table. Each line is `ok`, `missing`

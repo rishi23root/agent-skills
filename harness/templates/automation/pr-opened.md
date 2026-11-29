@@ -32,9 +32,9 @@ Skill and script paths below are from the root of the agent-skills repository
 6. Then read the PR back until your verdict comment is listed; try a few times.
    If it never is, do not run the gate, and say so on the PR. If the factory
    scripts are installed (find them as skills/principles/locations.md says),
-   run scripts/gate.mjs as section 3 of skills/ship/SKILL.md says. If it finds
-   no approval for a head your verdict approves, run it once more. Post the last
-   run's output on the PR. A gate that is not met is a normal result. If the
+   run harness/scripts/gate.mjs <PR> for the gate in section 3 of
+   skills/ship/SKILL.md. If it finds no approval for a head your verdict
+   approves, run it once more. Post the last run's output on the PR. A gate that is not met is a normal result. If the
    scripts are not installed, say so on the PR.
 
 Never merge. Never push to the PR's branch or edit it. Never reply, post or

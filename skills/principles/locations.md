@@ -4,7 +4,7 @@ One folder, found in this order. The first that exists wins.
 
 - **Repository**, which holds `scripts/`: the `repo` line in `local.md` next
   to the skill; else two folders above the skill's own folder, when
-  `scripts/gate.mjs` is there (a plugin install).
+  `scripts/lib.mjs` is there (a plugin install).
 
 Not found means not installed: carry on without it and say so in your
 report.

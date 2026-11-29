@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   layer: "0"
   role: manager
-  requires: "improve junior mid senior 10x spec dispatch review ship runlog"
+  requires: "improve junior mid senior 10x spec dispatch review ship"
   reads: "principles"
 ---
 
@@ -90,9 +90,9 @@ Sibling skills are in the folders next to this one. Load one by reading its
    ready at the merge gate. You merge only when the owner has said to merge
    this change. When the gate is not met, the PR stays open and you say why.
 
-7. **Log.** Read `../runlog/SKILL.md`. Check that every run it asks for has
-   its row, and add one sentence on what would make the next run of this kind
-   cheaper or safer.
+7. **Lesson.** Add one sentence to your report on what would make the next
+   run of this kind cheaper or safer. When the harness run log is installed,
+   its own instruction says what to record here.
 
 8. **Report.** Write under `../principles/terse-output.md`, in this order:
    done, proof, open items (with owner), cost (workers, models, rough tokens

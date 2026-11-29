@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   layer: "1"
   role: seat
-  requires: "improve spec tickets dispatch review ship handoff runlog"
+  requires: "improve spec tickets dispatch review ship handoff"
   escalates: "10x"
 ---
 
@@ -25,7 +25,7 @@ yourself for specs, reviews of `mid`'s work and the final gate.
 
 ## Done means
 
-The spec is accepted, the run log has a row for every worker, and every
+The spec is accepted, every worker's report is checked, and every
 ticket is in one of three states: merged, waiting at the merge gate with the
 owner told, or parked with a reason. Merging is the owner's call, so "at the
 gate" is a finished state for you.
@@ -72,5 +72,4 @@ gate" is a finished state for you.
 | Pass the clone gate, pick models, start workers | `../dispatch/SKILL.md` |
 | Review a mid PR, or brief its reviewer | `../review/SKILL.md` |
 | Confirm the merge gate | `../ship/SKILL.md` |
-| Record every run | `../runlog/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |

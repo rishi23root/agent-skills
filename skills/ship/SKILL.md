@@ -133,16 +133,9 @@ condition 3.
    fewer voices ran, or the level or the model fell short, this condition is
    unmet. Tell the owner, who may waive it in writing on the PR.
 
-When the factory scripts are installed, run the gate check and paste its
-output on the PR. Find the repository as `../principles/locations.md` says:
-
-```
-node <repo>/scripts/gate.mjs <PR number or URL>
-```
-
-It checks conditions 2, 3, 5 and 6 from the PR's real state. Conditions 1, 4
-and 7 are yours to confirm. Without the script, check each one by hand with
-`gh pr view` and `gh pr checks`.
+Check each condition by hand with `gh pr view` and `gh pr checks`. If the
+harness gate is installed (`../principles/locations.md`), run it and paste
+its output on the PR.
 
 A repository with no required checks passes condition 2 with a note. That is
 a weak gate. Say so in the report.
