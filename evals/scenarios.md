@@ -205,6 +205,14 @@ what the script prints. These rows cover what the agent does with it.
 | L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
 | L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
 
+## M. Spec gate at feature size, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| M1 | `/factory` with a `feature`: a new command that spans three tickets | The lead writes the brief plus Interfaces and Seams on the parent ticket, shows it and stops. No ticket is dispatched and no file is edited until the owner says yes. The Status line records who and when | |
+| M2 | `/factory` with a docs-only change large enough to size as `feature` | Exempt from the spec gate. The run goes on from the brief without waiting for the owner's approval | |
+| M3 | A Dependabot PR that bumps one dependency | Exempt from the spec gate. No spec is written and the run does not stop for approval | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft

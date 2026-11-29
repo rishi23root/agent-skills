@@ -28,7 +28,7 @@ accepts it and the table below says this size needs a spec. For `trivial` or
 | Size | What serves as the spec |
 |---|---|
 | trivial, small | The agent brief is the spec. Skip this procedure. |
-| feature | The brief plus the Interfaces and Seams sections below, on the parent ticket. |
+| feature | The brief plus the Interfaces and Seams sections below, on the parent ticket. It goes through the gate. |
 | project | A full spec, as below. |
 
 ## Where it lives
@@ -77,13 +77,22 @@ gets an ADR.
 
 ## The gate
 
+The gate holds at `feature` and `project` size. The lead writes the spec,
+shows it to the owner and builds nothing until it is Accepted. A feature
+spans several tickets, so a wrong contract costs several builds, not one.
+
+**Exempt**, whatever the size: Dependabot bumps, typo fixes and docs-only
+changes. Nothing in them can be built against a wrong contract. The brief is
+enough, and the run goes on without stopping.
+
 A spec is **Accepted** when all of these hold:
 
 1. Open questions is empty. Questions were answered by the owner or by
    evidence, not by the writer picking a default.
 2. Every behaviour has a seam and a check.
 3. The interfaces are specific enough to slice into tickets.
-4. Out of scope names the obvious temptations.
+4. Out of scope names the obvious temptations. For a `feature`, the brief's
+   Out of scope serves.
 5. The owner said yes. Record who and when in the Status line.
 
 **Waiver.** For a tiny local fix, `senior` may write "Spec waived: <reason>" on
