@@ -49,7 +49,7 @@ installed copy of it). Read each file named.
    skills/dispatch/SKILL.md gives for the mode in the repository's profile. A
    thread you start counts as one builder. At most three starts in a pass.
 7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one new
-   top-level lead thread for it, in its own checkout. One brief, one thread,
+   top-level lead thread for it, supervised, in its own checkout. One brief, one thread,
    one PR: never give a second brief to a thread already started, and never
    do a brief's work in this session. Its first message has no words from the
    request, only: run skills/factory/SKILL.md on the brief at the issue's
