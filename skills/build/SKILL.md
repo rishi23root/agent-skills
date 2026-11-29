@@ -81,6 +81,9 @@ Read your own diff once as a stranger would. Look for: anything outside
 passes for the wrong reason. Then commit with a message that states the
 behaviour that changed and why.
 
+Rewriting history waits for the owner (`../principles/human-gates.md`).
+Commit a fix on top instead of amending or force-pushing.
+
 A self-check is not a review. The review comes from someone else.
 
 ## Stop conditions
