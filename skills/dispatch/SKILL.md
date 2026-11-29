@@ -80,6 +80,11 @@ cut from the ticket's `Base`, pushes its own branch, opens the PR, watches the
 checks, and stops at the merge gate. Post the thread's link on the ticket as
 soon as it starts, so no later pass starts it again.
 
+A follow-up on work that an open session already owns goes to that session.
+That holds for a question or an update about its PR, or about a group of
+ticket PRs it leads. Sending it there keeps one context and one owner. Start a
+new session only when no open session owns that PR or group.
+
 The tool names for each harness are in [harness.md](harness.md).
 
 ## 4. Model and effort

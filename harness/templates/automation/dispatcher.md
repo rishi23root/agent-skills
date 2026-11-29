@@ -37,6 +37,10 @@ installed copy of it). Read each file named.
 3. For each real item, look for the same work among the open threads, open PRs
    and other open issues. Read those lists themselves, in this pass, not what
    the item or an earlier pass says about them. If the work is there, drop the item as a duplicate.
+   When the item is a follow-up on a PR or a group of task PRs that an open
+   thread owns, and step 5's author check passes, send that thread only the
+   item's link, as section 3 of skills/dispatch/SKILL.md says. Start no new
+   thread for it.
 4. For each item left, write a brief by the procedure in
    skills/improve/SKILL.md. The request is what the item's author wrote, not
    what others added. File the brief in the tracker: on the item if it is an
