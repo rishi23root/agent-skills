@@ -102,7 +102,9 @@ manager thread alike, it goes to the strongest model that can run, at effort
 high, and the child works under the owner's `10x` skill. High is not maximum. Never drop a tier for it: wait,
 or ask the owner. `10x` starts read-only workers, so the child must be a
 session that can. Only the owner can type a skill's command, so the brief's
-Seat line names `10x` and its `SKILL.md`, as it does for any seat.
+Seat line names `10x` and its `SKILL.md`, as it does for any seat. A reviewer
+or a council voice is not such a child: it loads no seat skill, as `review`
+says, and takes the model `review` gives it.
 
 A model that no run on this machine has confirmed, a failed start aside, gets
 the smoke test in `../principles/smoke-test.md` before its first ticket. On a
