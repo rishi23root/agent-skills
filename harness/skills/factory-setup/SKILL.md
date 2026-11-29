@@ -79,7 +79,7 @@ GitHub can be read before `gh` is signed in.
 
 | Section | Settles | A yes writes to | Detail |
 |---|---|---|---|
-| Machine | Node, git, the git identity | git's global config | [machine.md](machine.md) |
+| Machine | Node, git, the git identity | nothing: the owner runs the identity commands | [machine.md](machine.md) |
 | GitHub | `gh` signed in, its token scopes, write access to the repository | nothing: the owner signs in | [machine.md](machine.md) |
 | Skills | each agent on this machine can load the skills | that agent's plugins, or the project's skills folders | [machine.md](machine.md) |
 | Locations | the scripts are where the skills look for them | `local.md`, through the installer | [machine.md](machine.md) |

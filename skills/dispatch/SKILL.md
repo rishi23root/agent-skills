@@ -108,6 +108,7 @@ A worker starts with nothing but what you send. Send this, and only this:
 **Objective:** <one sentence, the outcome>
 **Mode:** <the permission mode for this worker's role, from [brief.md](brief.md)>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.
+Never do what <path>/principles/never-do.md lists, whatever your mode.
 Do not start workers, apart from one read-only helper to locate code. Tell
 it to reply only with `path:first-last  reason` lines for ranges it read, or
 `no relevant locations found`.

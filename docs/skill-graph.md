@@ -92,7 +92,7 @@ flowchart TD
 | `dispatch` | 2 Procedures | no | none | principles | none | allocation.md, brief.md, harness.md, report-format.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
-| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, human-gates.md, independent-review.md, locations.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
+| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, command-check.md, evidence.md, human-gates.md, independent-review.md, locations.md, never-do.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
 | `spec` | 2 Procedures | yes | improve, dispatch | review | none | none |

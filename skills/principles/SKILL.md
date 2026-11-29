@@ -28,7 +28,9 @@ read them all.
 | [test-behaviour.md](test-behaviour.md) | A test checks what the code does, not how |
 | [smoke-test.md](smoke-test.md) | A provider or model runs one trivial task before its first real one |
 | [locations.md](locations.md) | Where the factory scripts are, whatever the install |
-| [human-gates.md](human-gates.md) | History rewrites and merges wait for the owner; dispatcher and access-control PRs need a second approval |
+| [never-do.md](never-do.md) | No history change, no merge without the owner's go, no secrets, no unchecked command, in any mode |
+| [command-check.md](command-check.md) | Each command is checked first: no git history or config change, no abuse; what the main checkout may hold |
+| [human-gates.md](human-gates.md) | Merges wait for the owner; dispatcher and access-control PRs need a second approval |
 | [terse-output.md](terse-output.md) | Caveman fragments in chat and PRs; full sentences only for safety or user docs |
 
 ## Adding one

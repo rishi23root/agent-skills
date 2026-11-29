@@ -123,6 +123,10 @@ write in the ledger goes in your report to the owner instead.
 
 ## Rules that do not bend
 
+- **Four things are never done**, by you or any worker, whatever the mode
+  or model: `../principles/never-do.md`. Each command is checked first by
+  `../principles/command-check.md`, which also says what the main checkout
+  may hold.
 - **Scale the process to the task.** Every stage you run on a trivial task is
   waste. Every stage you skip on a risky one is a debt.
 - **Fan-out is not free.** Each worker pays a cold start, so more workers

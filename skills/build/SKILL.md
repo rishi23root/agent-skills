@@ -81,8 +81,9 @@ Read your own diff once as a stranger would. Look for: anything outside
 passes for the wrong reason. Then commit with a message that states the
 behaviour that changed and why.
 
-Rewriting history waits for the owner (`../principles/human-gates.md`).
-Commit a fix on top instead of amending or force-pushing.
+Commit a fix on top instead of amending or force-pushing. Catch up with the
+base by a merge commit. If only a history change would do, stop and report
+it: you never make one (`../principles/never-do.md`).
 
 A self-check is not a review. The review comes from someone else.
 

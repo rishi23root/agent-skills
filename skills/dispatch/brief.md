@@ -6,8 +6,9 @@ the brief may carry.
 
 For a read-only worker (search, review, research, a council voice), replace
 the Seat line with the one thing it must produce, and Boundaries with "Read
-only. Change nothing." A reviewer is the exception: it changes nothing on the
-branch, but it may run checks in its own worktree of the PR's head.
+only. Change nothing." plus the never-do line. A reviewer is the exception:
+it changes nothing on the branch, but it may run checks in its own worktree
+of the PR's head.
 `review/level.md` has its first line. A worker that only locates code replies
 in the locator format in [report-format.md](report-format.md).
 
@@ -21,7 +22,9 @@ fans out. A worker keeps its one helper.
 
 The role sets the permission mode. Start the worker in it
 ([harness.md](harness.md)): the line in the brief only tells the worker, and
-the harness is what holds it.
+the harness is what holds it. The never-do line is different: a mode that
+asks nobody holds none of it, so the line is the guard. Every brief carries
+it, at every mode.
 
 - **Builder:** may accept its own edits, or run fully on its own, inside its
   own worktree only.

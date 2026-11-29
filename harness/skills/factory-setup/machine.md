@@ -9,7 +9,7 @@ yes allows, and what stays the owner's act.
 | Line | Ask | On a yes |
 |---|---|---|
 | Node, git | Nothing. Give the fix from the table | Nothing. Installing a runtime is the owner's act |
-| git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Run them. They set git's global config, so every repository on the machine gets the identity |
+| git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Nothing. The owner runs them in their own terminal: they write git's global config, which no agent changes (`../principles/command-check.md`). Then run the script again and take the line from it |
 
 - The address the table offers is the GitHub account's noreply address. It
   keeps the owner's real address out of public history, and GitHub still

@@ -98,6 +98,7 @@ which is which.
 | The author does not review their own work | Reviewer is started fresh by the manager | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
+| No agent changes git history, merges without the owner's go, touches a secret, or runs a command that fails the command check, in any mode | `skills/principles/never-do.md` and `command-check.md`, named in every worker brief. A ruleset that blocks force pushes on every branch, and auto-merge turned off in the repository, make two of them mechanisms once the owner sets them | **Prose only** at full access, where no prompt exists. Branch protection cannot tell an agent from the owner |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
