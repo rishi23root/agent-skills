@@ -13,9 +13,10 @@ metadata:
 
 # principles
 
-Each file here holds one rule, written once. A skill that needs the rule links
-to the file. Read a file when the skill you are following points at it. Do not
-read them all.
+Each file holds one rule, written once, and skills link to it. Read a file
+only when the skill you follow points at it, never all of them. A file you
+read this session needs no second read unless your context was summarised
+since.
 
 | File | The rule in one line |
 |---|---|
@@ -30,8 +31,8 @@ read them all.
 | [locations.md](locations.md) | Where the factory scripts are, whatever the install |
 | [human-gates.md](human-gates.md) | History rewrites and merges wait for the owner; dispatcher and access-control PRs need a second approval |
 | [terse-output.md](terse-output.md) | Caveman fragments in chat and PRs; full sentences only for safety or user docs |
-| [depth.md](depth.md) | Only an orchestrator starts builders; a PR's own thread starts its read-only reviewers and at most one heavy child, which builds itself and starts read-only workers only |
-| [seat-calls.md](seat-calls.md) | Any agent uses a seat by reading its `SKILL.md` by path; only an orchestrator starts one as a worker |
+| [depth.md](depth.md) | Only a manager starts builders; a PR thread starts its read-only voices and at most one heavy child, which builds itself |
+| [seat-calls.md](seat-calls.md) | Any agent may work under a seat by reading its `SKILL.md`; who may start one is `depth.md` |
 
 ## Adding one
 

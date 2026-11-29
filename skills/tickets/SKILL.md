@@ -36,7 +36,8 @@ asking anything and without colliding with another builder.
 
 Read the code the ticket will change. Then add the block from
 [ticket-format.md](ticket-format.md) and the `ready-for-agent` label. Read
-that format once per run and reuse it for every ticket you mark.
+that format once per run and reuse it for every ticket you mark; read it
+again if your context was summarised since.
 
 A ticket is not ready if any of these is true:
 
@@ -56,9 +57,9 @@ is reviewed well and can be reverted alone.
 
 In a `feature`, you may join slices instead, but only slices that would leave
 the base broken or misleading if one merged without the rest, not slices that
-are merely related. Cut one integration branch from the base. Each ticket's PR targets it and is
-reviewed as usual. One last PR takes the integration branch to the base, and
-is reviewed and gated like any other. Every merge, into either branch, is
+are merely related. Cut one integration branch from the base. Each ticket's
+PR targets it and is reviewed as usual. One last PR takes the integration
+branch to the base, and is reviewed and gated like any other. Every merge, into either branch, is
 still the owner's call. Write on the parent ticket which you chose, and why,
 before the first builder starts.
 

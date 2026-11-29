@@ -43,9 +43,9 @@ Exactly one of these, written where the team will find it:
 Then hand back to whoever called you, the manager or `senior`, using
 `../handoff/SKILL.md`. They size the work again and carry it on.
 
-Heavy or case-sensitive work delegated to you (`../dispatch/SKILL.md`
-section 4) is the exception: leave what its brief's Done when asks, a built
-change included. Build it yourself.
+The exception is heavy or case-sensitive work delegated to you
+(`../dispatch/SKILL.md` section 4): leave what its brief's Done when asks, a
+built change included, and build it yourself.
 
 ## How you work
 

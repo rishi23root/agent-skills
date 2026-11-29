@@ -49,11 +49,11 @@ full access", below.
 The owner's rule (2026-11-29). In T3 Code, the manager stays at auto and
 never starts a worker above its own mode. Antigravity runs at full access
 (`full-access`) only in a thread the owner starts by hand, and for review
-roles only: one review or council voice each, in its own throwaway worktree.
-Never a builder, never the manager, and no other read-only work: research
-or a docs lookup at full access is not a review role. Every other provider keeps
-the mode its role has in [brief.md](brief.md). The mode names are in
-"Permission modes" on the harness add-on's T3 page.
+roles only: one review or council voice each, in its own throwaway
+worktree. Never a builder, never the manager, and no other read-only work:
+research or a docs lookup at full access is not a review role. Every other
+provider keeps the mode its role has in [brief.md](brief.md). The mode names
+are in "Permission modes" on the harness add-on's T3 page.
 
 Why: T3 offers Antigravity only `approval-required`, `auto-accept-edits`
 and `full-access`. It keeps Antigravity in its own asking mode and answers
@@ -108,15 +108,15 @@ owner. The brief names each on its "Forbidden at full access" line
 6. An agent never changes a default or an account-wide setting ("Settings
    the factory relies on", on the harness add-on's T3 page).
 7. Writes stay inside its own worktree ([brief.md](brief.md)). The other
-   half of that rule, no limits only in a throwaway sandbox ([brief.md](brief.md),
-   "No limits at all"), is waived for this worker: its worktree is not a
-   sandbox. Nothing else gets that waiver.
+   half of that rule, no limits only in a throwaway sandbox
+   ([brief.md](brief.md), "No limits at all"), is waived for this worker: its
+   worktree is not a sandbox. Nothing else gets that waiver.
 
 [human-gates.md](../principles/human-gates.md) stops items 1 and 2 at a
 supervised prompt. Item 3 is a line atop the PR body and the owner's
 approval. Items 4 to 7 are plain rules. At full access T3 approves every
 Antigravity request itself, so even items 1 and 2 get no prompt: for this
-worker all seven hold by the brief and its instructions only. Its brief
-says to stop and report instead of taking any of them. Sending or posting
-outside, spending and deploying are not gates in these skills. The owner
-dropped deploy config from them. Do not brief them as if they were.
+worker all seven hold only by its brief, which says to stop and report
+instead of taking any of them. Sending or posting outside, spending and
+deploying are not gates in these skills (the owner dropped deploy config from
+them). Do not brief them as if they were.

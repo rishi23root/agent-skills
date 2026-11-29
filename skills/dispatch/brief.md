@@ -1,8 +1,8 @@
 # The worker brief
 
 Section 5 of `dispatch` gives the brief. This file holds the rest: the brief
-for a read-only worker, the permission mode each role starts in, and what
-the brief may carry.
+for a read-only worker, a PR thread and a heavy child, the permission mode
+each role starts in, and what the brief may carry.
 
 For a read-only worker (search, review, research, a council voice), replace
 the Seat line with the one thing it must produce, and Boundaries with "Read
@@ -18,12 +18,12 @@ to locate code" with: "You own this PR. Start its review and council voices
 as subagents in this thread, and at most one heavy child, as
 `<path>/principles/depth.md` says. Start no builder." Keep the rest.
 
-A reviewer or a voice runs as a subagent of the PR's own thread, and still
-starts clean: the ticket, the spec section and the diff. It does not inherit
-the thread's conversation, so start it with a fresh context where the harness
-can, and paste nothing the author said.
-`review/level.md` has its first line. A worker that only locates code replies
-in the locator format in [report-format.md](report-format.md).
+A reviewer or a voice runs as a subagent of the PR's own thread and still
+starts clean: the ticket, the spec section and the diff. It inherits nothing
+of the thread's conversation: start it with a fresh context where the harness
+can, and paste nothing the author said. `review/level.md` has its first line.
+A worker that only locates code replies in the locator format in
+[report-format.md](report-format.md).
 
 **Locator fan-out.** When grounding spans three or more areas (modules,
 folders or subsystems), do not read them yourself. Start one read-only locator
@@ -49,32 +49,31 @@ the harness is what holds it.
 - **No limits at all:** only in a throwaway sandbox, and never the manager.
   The one other case is an Antigravity reviewer or council voice in T3 that
   the owner starts by hand, for review roles only ([harness.md](harness.md),
-  "Antigravity at full access").
-  Its brief fills the "Forbidden at full access" line of the template in
-  [SKILL.md](SKILL.md) section 5. Leave that line out of every other brief.
+  "Antigravity at full access"). Its brief fills the "Forbidden at full
+  access" line of the template in [SKILL.md](SKILL.md) section 5. Leave that
+  line out of every other brief.
 
 No worker starts in a mode above the manager's own, so a supervised
 manager's workers are all supervised. A mode that runs checks alone may allow
 edits, so a verdict for another head and patch than you sent is void. Later,
 the gate voids it on any push that changes the patch.
 
-Only `junior` and `mid` are started as workers. `senior` and `10x` are
-never started as one, though any agent may work under them in its own
-session (`../principles/seat-calls.md`). Heavy or case-sensitive delegated
-work ([SKILL.md](SKILL.md) section 4) is no exception: its child is not a
-worker but the top session of its own context, and works under `10x` there.
+Only `junior` and `mid` are started as workers. `senior` and `10x` never
+are, though any agent may work under them in its own session
+(`../principles/seat-calls.md`).
 
-**A heavy child.** What it may start, and who may start it, is
-`../principles/depth.md`. Its Seat line names `10x` and its `SKILL.md`. In
-its brief, replace "Do not start workers, apart from one read-only helper to
-locate code" with: "You are a heavy child, not a worker. Build this yourself
-in your own worktree. Start read-only workers only, as
-`<path>/principles/depth.md` says. Start no builder." Keep the rest. A
-reviewer or a council voice is not such a child: it loads no seat skill, as
+**A heavy child** ([SKILL.md](SKILL.md) section 4) is not a worker either: it
+is the top session of its own context and works under `10x`. What it may
+start, and who may start it, is `../principles/depth.md`. Its Seat line names
+`10x` and its `SKILL.md`. In its brief, replace "Do not start workers, apart
+from one read-only helper to locate code" with: "You are a heavy child, not a
+worker. Build this yourself in your own worktree. Start read-only workers
+only, as `<path>/principles/depth.md` says. Start no builder." Keep the rest.
+A reviewer or a council voice is not such a child: it loads no seat skill, as
 `review` says, and takes the model `review` gives it.
 
-Give links and paths. Do not paste the conversation, a notes folder, or file
-contents. Paths must work from where the worker runs: a worker in another
-worktree or on another machine cannot see files that are not in git. Reading
-is where a worker's tokens go, so a narrow brief is the cheapest saving
-available. One logged read-only run here used over 80,000 tokens.
+Give links and paths. Do not paste the conversation, a notes folder or file
+contents. Paths must work where the worker runs: a worker in another worktree
+or on another machine cannot see files that are not in git. Reading is where
+a worker's tokens go, so a narrow brief is the cheapest saving: one logged
+read-only run here used over 80,000 tokens.

@@ -10,9 +10,9 @@ metadata:
 
 # ship
 
-Ship takes a proven branch to a PR that is ready at the merge gate. By default
-it stops there. Merging is a separate act that needs the owner's word for this
-change.
+Ship takes a proven branch to a PR that is ready at the merge gate, and by
+default stops there. Merging is a separate act that needs the owner's word
+for this change.
 
 ## Typed by the owner, with no ticket
 
@@ -37,10 +37,10 @@ send-back fix changes behaviour, run the pass again before the recheck.
 **Who.** When the manager dispatches, a separate worker does it, on the
 cheapest model that fits (`../dispatch/allocation.md`). That worker is an
 author too, so the reviewer is from a provider that wrote none of the diff.
-Give the docs worker another provider than the builder's only if a further one
-can run the review. With only two that can run, it uses the builder's. A seat
+Give the docs worker a provider other than the builder's only if a third one
+can still run the review; with only two, it uses the builder's. A seat
 working alone in the top session does the pass itself. A builder never starts
-it. Its report says a docs pass is due before the review. The docs worker's
+it: its report says a docs pass is due before the review. The docs worker's
 brief points to this section and to the finished diff.
 
 **What it may edit.** Only the docs paths in the repository's profile
@@ -99,19 +99,19 @@ and without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 cannot be met without it. A docs pass that is due runs first.
 
 - **The top session** (a skill the owner typed, the manager, or a thread
-  that owns this PR, as `../principles/depth.md` says) starts it:
-  read `../review/SKILL.md` and start the reviewer and the voices it picks,
+  that owns this PR, as `../principles/depth.md` says) starts it: read
+  `../review/SKILL.md` and start the reviewer and the voices it picks,
   through `dispatch`, as subagents in this PR's own thread, never in a new
-  thread. With no other provider to run, its "Who reviews"
-  section says what follows. If you can start no worker at all, report the
-  review as due, as a worker does. You never review your own change.
+  thread. With no other provider to run, its "Who reviews" section says what
+  follows. If you can start no worker at all, report the review as due, as a
+  worker does. You never review your own change.
 - **A worker** starts no workers. Its report says the review is due, with
   the PR and its head commit (`../dispatch/report-format.md`). The top
   session starts the review when it reads that report.
 
 A fix pushed after a send-back has no verdict on its head, so the recheck
-starts the same way, in the same thread (`review`, "The fix loop"). A `junior` stops here and
-reports. The seat above takes the PR to the gate.
+starts the same way, in the same thread (`review`, "The fix loop"). A
+`junior` stops here and reports. The seat above takes the PR to the gate.
 
 ## 3. The merge gate
 

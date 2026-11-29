@@ -67,10 +67,10 @@ carries a summary, not the old model's reasoning, so the note must stand alone.
 - Commit or stash work in flight and name the commit. Uncommitted changes in a
   worktree are the most common thing a handoff loses.
 - Fast facts are pointers, never values. Status, head SHA, assignee, price
-  and merge state change between sessions. For each, name where to fetch it:
-  the command, the PR or the page. The next session fetches it live, because
-  a value carried forward is stale by the time someone acts on it. A SHA of a
-  commit you made is fixed and stays; "the branch head is" a SHA does not.
+  and merge state change between sessions: name where to fetch each (the
+  command, the PR or the page), because a value carried forward is stale by
+  the time someone acts on it. A SHA of a commit you made is fixed and stays;
+  "the branch head is" a SHA does not.
 - Do not paste the conversation. The note is shorter than what it replaces.
 - After writing the note, stop. Do not carry on for "one more thing".
 

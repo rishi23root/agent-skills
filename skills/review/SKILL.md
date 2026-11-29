@@ -20,9 +20,8 @@ Review the PR the owner names, else the current branch against its base. With
 no ticket there is nothing to check the Spec axis against: review Standards
 and the project checks only, and say "no ticket: spec axis not checked". If
 this session wrote the change, do not review it: start a fresh subagent in
-this thread with a clean brief, or say so and stop.
-Record the verdict on the PR when there is one. Otherwise report it to the
-owner.
+this thread with a clean brief, or say so and stop. Record the verdict on the
+PR when there is one, else report it to the owner.
 
 ## Who reviews
 
@@ -49,9 +48,9 @@ other-provider review.
 Before you review, pick the row of [council.md](council.md) that fits and
 write the `Voices:` line in your report. The same file says who starts the
 voices: as subagents in the thread that owns the PR, never in a thread of
-their own. A council voice skips this step. When no other provider can run above
-the quota floor (`../dispatch/allocation.md`) on a model that meets the rule
-above, a fresh agent on the strongest model available reviews, and the
+their own. A council voice skips this step. When no other provider can run
+above the quota floor (`../dispatch/allocation.md`) on a model that meets the
+rule above, a fresh agent on the strongest model available reviews, and the
 verdict says "same provider". Gate condition 7, in `ship`, says what follows.
 
 ## Two axes
@@ -64,7 +63,8 @@ Review both. Report them separately. Do not blend them into one score.
 - A change a user can see has before and after screenshots in the report.
   Missing ones are an unmet check (`../principles/visual-proof.md`).
 - Nothing was built that the ticket did not ask for.
-- Edits stay inside `Touches`, or are ones `ship`'s "Docs pass" allows, if the PR says one ran.
+- Edits stay inside `Touches`, or are ones `ship`'s "Docs pass" allows, if
+  the PR says one ran.
 - Tests are at the agreed seam.
 
 **Standards.** Is it safe and sound?
@@ -126,10 +126,10 @@ Exactly one:
 
 ## Recording the verdict
 
-Post findings and verdict as [verdict.md](verdict.md) says. For a council,
-the synthesizer posts one comment for all the voices ([council.md](council.md)). Read it before
-you post: it has the exact final line the merge gate reads, and when a
-verdict stands or is void.
+Read [verdict.md](verdict.md) before you post, and post as it says: it has
+the exact final line the merge gate reads, and when a verdict stands or is
+void. For a council, the synthesizer posts one comment for all the voices
+([council.md](council.md)).
 
 ## The fix loop
 

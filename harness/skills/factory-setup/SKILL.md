@@ -106,8 +106,8 @@ For each section:
 ## The table at the end
 
 After the last write, run the script once more, with the same options, and
-show its table whole, as printed. Do not retype it from memory: the table is the script's, and a line
-you typed is a claim, not a check.
+show its table whole, as printed. Do not retype it from memory: the table is
+the script's, and a line you typed is a claim, not a check.
 
 Change a line only for something the script cannot see, and only to what the
 harness reported, the owner confirmed or a run you saw showed, in this run.

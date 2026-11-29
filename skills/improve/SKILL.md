@@ -10,16 +10,16 @@ metadata:
 
 # improve
 
-The front door of the factory. Someone describes work in their own words. You
-work out what they are asking, check it against the project as it is today, and
-write the brief the next agent will build from. You do not design the diff, open
-issues, or edit the product. You start no workers, except that a top session may
-start the read-only locators in step 3.
+The front door of the factory. Someone describes work in their own words.
+You work out what they are asking, check it against the project as it is
+today, and write the brief the next agent will build from. You do not design
+the diff, open issues or edit the product. You start no workers, except that
+a top session may start the read-only locators in step 3.
 
 Called on its own (`/improve`), you show the brief and stop. Called by
-`factory`, a seat or `spec`, you return the brief to it. The caller does not build
-past an open question: a top session asks the owner, a worker reports the
-question and stops.
+`factory`, a seat or `spec`, you return the brief to it. The caller does not
+build past an open question: a top session asks the owner, a worker reports
+the question and stops.
 
 ## Steps
 
@@ -36,11 +36,10 @@ question and stops.
    repository. If two projects fit or none does, ask which one. One question,
    then stop.
 
-3. **Read the context, with a budget.** At most ten reads, where a search
-   counts as one. This skill's own reference files do not count. You are
-   learning the ground, not designing. When the grounding is spread wide, follow
-   "Locator fan-out" in `../dispatch/brief.md`. Each locator reply counts as
-   one read.
+3. **Read the context, with a budget.** At most ten reads; a search, or a
+   locator reply, counts as one. This skill's own reference files do not
+   count. You are learning the ground, not designing. When the grounding is
+   spread wide, follow "Locator fan-out" in `../dispatch/brief.md`.
    - `docs/agents/factory.md` if it exists. It is the per-repo profile:
      tracker, labels, test and run commands, where the spec and glossary live,
      and any outside notes folder.

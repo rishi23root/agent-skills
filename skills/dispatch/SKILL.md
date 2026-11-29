@@ -15,11 +15,10 @@ metadata:
 
 # dispatch
 
-Dispatch is the orchestration layer. It decides whether a worker may start,
-where it runs, which model runs it, what it is told, and what it must send
-back. Only the top session dispatches, and how deep it may go is
-`../principles/depth.md`. Any agent may still use a seat, as
-`../principles/seat-calls.md` says.
+Dispatch decides whether a worker may start, where it runs, which model runs
+it, what it is told, and what it must send back. Only the top session
+dispatches; how deep it may go is `../principles/depth.md`. Any agent may
+still use a seat (`../principles/seat-calls.md`).
 
 ## 1. The clone gate
 
@@ -81,26 +80,24 @@ cut from the ticket's `Base`, pushes its own branch, opens the PR, watches the
 checks, and stops at the merge gate. Post the thread's link on the ticket as
 soon as it starts, so no later pass starts it again.
 
-A thread is for one PR and that PR's work only: the build, the review, and
-everything else the PR needs. It takes on no unrelated work. The review of a
-PR, and every council voice on it, runs as subagents inside the thread that
-owns the PR, never as a thread of its own. The
-result lands on that PR, so the table above already says subagent.
+A thread is for one PR and that PR's work only: the build, the review and
+everything else the PR needs, and nothing unrelated. The review and every
+council voice run as subagents inside that thread, never as threads of their
+own: their result lands on that PR, so the table already says subagent.
 
-A follow-up on work that an open session already owns goes to that session.
-That holds for a question or an update about its PR, a fix, a re-review or a
-rebase of it, or a group of ticket PRs it leads. Sending it there keeps one
-context and one owner. Start a new session only when no open session owns
-that PR or group.
+A follow-up on work an open session owns goes to that session: a question or
+update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs
+it leads. That keeps one context and one owner. Start a new session only when
+no open session owns that PR or group.
 
 The tool names for each harness are in [harness.md](harness.md).
 
 ## 4. Model and effort
 
-Choose the provider, the model and the effort in one pass, using
+Choose provider, model and effort in one pass, with
 [allocation.md](allocation.md). In short: the manager runs on the strongest
-model, each worker gets the cheapest model that fits its seat and risk, and a
-model under the quota floor is skipped.
+model, each worker on the cheapest that fits its seat and risk, and a model
+under the quota floor is skipped.
 
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or
 deep: a rescue, a wide change, a hard design choice. Case-sensitive is where
@@ -143,10 +140,8 @@ mode, and what the brief may carry.
 
 ## 6. While it runs
 
-Do not poll. The harness tells you when a worker finishes. Use the time for
-work that does not depend on it, or end the turn.
-
-Stop a worker you no longer need. Do not leave it running.
+Do not poll: the harness tells you when a worker finishes. Do work that does
+not depend on it, or end the turn. Stop a worker you no longer need.
 
 ## 7. When it returns
 

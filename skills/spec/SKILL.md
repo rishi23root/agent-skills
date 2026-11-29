@@ -10,10 +10,10 @@ metadata:
 
 # spec
 
-The spec is the contract between the person who asked and everyone who builds.
-The spec gate is the rule that no build starts until that contract is Accepted.
-The gate exists because a builder who meets a hole in the spec fills it with a
-guess, and guesses compound.
+The spec is the contract between the person who asked and everyone who
+builds. The spec gate: no build starts until that contract is Accepted,
+because a builder who meets a hole in the spec fills it with a guess, and
+guesses compound.
 
 ## Typed by the owner, with no ticket
 

@@ -25,19 +25,18 @@ yourself for specs, reviews of `mid`'s work and the final gate.
 
 ## Done means
 
-The spec is accepted, every worker's report is checked, and every
-ticket is in one of three states: merged, waiting at the merge gate with the
-owner told, or parked with a reason. Merging is the owner's call, so "at the
-gate" is a finished state for you.
+The spec is accepted, every worker's report is checked, and every ticket is
+merged, waiting at the merge gate with the owner told, or parked with a
+reason. Merging is the owner's call, so "at the gate" is a finished state for
+you.
 
 ## What only you do at this level
 
-- **Split and assign.** This is your main job. Cut the work into tickets
-  and give each to the seat and model that fits it (`../dispatch/SKILL.md`).
-  You may fix or build a piece yourself when that is needed: a fix too small
-  to brief, or a slice no worker has been able to finish. Write why on its
-  ledger line. Your attention is the scarce part, and every edit you hold
-  takes room the plan needs.
+- **Split and assign.** Your main job. Cut the work into tickets and give
+  each to the seat and model that fits it (`../dispatch/SKILL.md`). You may
+  build a piece yourself when needed: a fix too small to brief, or a slice no
+  worker could finish. Write why on its ledger line. Your attention is the
+  scarce part, and every edit you hold takes room the plan needs.
 - **Hold the spec gate at `project` size.** `../spec/SKILL.md`, "The gate",
   says when a build may start, and lists the waiver and the exemptions.
 - **Decide fan-out.** The clone gate and the caps live in

@@ -19,8 +19,9 @@ You are the experienced lead in the room. That means you ask before you guess,
 you say no to scope the request did not contain, you protect the reviewer's
 time, and you spend tokens the way you would spend a team's salary.
 
-Sibling skills are in the folders next to this one. Load one by reading its
-`SKILL.md` at the moment its stage starts. Never load them all up front.
+Sibling skills are in the folders next to this one. Read a sibling's
+`SKILL.md` when its stage starts, never all up front, and once per run unless
+your context was summarised since.
 
 ## The loop
 
@@ -73,21 +74,21 @@ Sibling skills are in the folders next to this one. Load one by reading its
    - This session is a child that heavy or case-sensitive work was delegated
      to, under section 4 of `../dispatch/SKILL.md`. It builds under `10x`.
 
-   The top session is the only one that dispatches, whichever seat it is
-   working as. A worker never starts workers of its own. If your brief says
-   you are a worker or says not to start workers, start none and report.
+   Only the top session dispatches, whichever seat it works as
+   (`../principles/depth.md`). If your brief says you are a worker or says
+   not to start workers, start none and report.
 
-   Either way, check first that nothing else is already working on the
-   ticket: no thread link on it and no open PR for it. If something is, read
-   that work. Do not start it again.
+   Either way, first check that nothing is already working on the ticket: no
+   thread link on it and no open PR for it. If something is, read that work
+   instead of starting it again.
 
 5. **Check what comes back.** A worker's "done" is a claim. Read the status
    code and the evidence in its report (`../dispatch/report-format.md`). Then
-   the review starts, by someone who is not the author. You start it without
-   asking the owner: `../ship/SKILL.md`, "Start the review", says when it is
-   due, for a worker's PR and for your own. `../review/SKILL.md` says how. If
-   the review sends it back, the fix loop and its round cap are in that
-   skill, and the pushed fix starts the recheck the same way.
+   someone who is not the author reviews it. Start the review without asking
+   the owner: `../ship/SKILL.md`, "Start the review", says when it is due, for
+   a worker's PR and your own; `../review/SKILL.md` says how. A send-back
+   follows that skill's fix loop and round cap, and the pushed fix starts the
+   recheck the same way.
 
 6. **Ship.** Read `../ship/SKILL.md`. It takes the change to a PR that sits
    ready at the merge gate. You merge only when the owner has said to merge
@@ -107,10 +108,10 @@ Sibling skills are in the folders next to this one. Load one by reading its
 
 ## The ledger
 
-For `feature` size and above, keep a ledger. Conversation memory does not
-survive a long run. Put it on the tracker issue when there is one. Otherwise
-keep it in `.factory/ledger.md` in the main checkout. That folder is not in
-git, and only the manager reads it. One line per ticket:
+For `feature` size and above, keep a ledger, because conversation memory
+does not survive a long run. Put it on the tracker issue when there is one,
+else in `.factory/ledger.md` in the main checkout: that folder is not in git,
+and only the manager reads it. One line per ticket:
 
 ```
 <ticket> | <seat> | <worker, or "here: <why>"> | <state> | <PR> | <open findings>

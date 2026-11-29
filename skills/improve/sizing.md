@@ -29,6 +29,6 @@ Otherwise it is **normal**.
 High risk changes three things:
 
 1. The seat moves up one (`junior` to `mid`, `mid` to `senior`).
-2. A second voice reviews. The level does not move with risk: it stays one
-   seat above the author (`review`, "Who reviews").
+2. A second voice reviews. The reviewer's level does not move with risk: it
+   stays one seat above the author (`review`, "Who reviews").
 3. The owner sees the brief before any build starts.

@@ -2,7 +2,7 @@
 
 ## Tiers
 
-Tiers are classes, not model names. Names change every few months. Ask the
+Tiers are classes, not model names, which change every few months. Ask the
 harness what is available today and place each model in a tier.
 
 | Tier | What it is for | Cost |
@@ -47,10 +47,10 @@ The owner's choice comes first: when the repo profile
 (`docs/agents/factory.md`) has a Families line, use it, and use this table for
 what it leaves out.
 
-This is a preference under the quota floor below, not a rule above it. It
-never puts a model below the floor into play, and never drops a tier. How many
-voices review, and which of them must come from another provider, is decided
-by `review/council.md`. This hint changes neither.
+This is a preference under the quota floor below, not a rule above it: it
+never puts a model below the floor into play, and never drops a tier. How
+many voices review, and which must come from another provider, is
+`review/council.md`'s; this hint changes neither.
 
 ## Before choosing
 
@@ -72,13 +72,13 @@ by `review/council.md`. This hint changes neither.
    rules (`../principles/independent-review.md`, `review/council.md`)
    filter the list first.
 5. **On a failed start, take the next.** A model that fails to start, or
-   errors before it does any work, is skipped. Start another candidate in the
-   tier at once, without asking the owner: a failed start is not a decision for them.
-   Name each skipped model and its error in your report. Ask the owner only when no candidate is left in the tier.
-   For a review, an empty list is not yet that point: run the same-provider
-   review that `review/SKILL.md` gives under "Who reviews", and the gap
-   reaches the owner at the gate. Step 3 still holds: never drop a tier for
-   a high-risk review or a spec.
+   errors before it does any work, is skipped. Start another candidate in
+   the tier at once, without asking the owner: a failed start is not their
+   decision. Name each skipped model and its error in your report. Ask the
+   owner only when no candidate is left in the tier. For a review, an empty
+   list is not yet that point: run the same-provider review `review/SKILL.md`
+   gives under "Who reviews", and the gap reaches the owner at the gate.
+   Step 3 still holds: never drop a tier for a high-risk review or a spec.
 6. **Size the context.** Use a large context window only when the worker truly
    has to hold a large part of the repository. A focused ticket runs on the
    default window.

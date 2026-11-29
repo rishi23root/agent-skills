@@ -1,9 +1,9 @@
 # Council
 
-A council is the same question and the same evidence given to several strong
-models, each from a different provider, who answer apart and never see each
-other's answers. Models from one family share blind spots, and an opinion
-written after reading another is not a second opinion. `review`, `spec` and `10x` use it.
+A council is the same question and evidence given to several strong models,
+each from a different provider, who answer apart and never see each other's
+answers. Models of one family share blind spots, and an opinion written after
+reading another is not a second opinion. `review`, `spec` and `10x` use it.
 
 ## How many voices
 
@@ -28,15 +28,14 @@ council of three. For a review, that is a gap at the merge gate.
 ## How it runs
 
 The top session starts the voices, through `../dispatch/SKILL.md`. For a PR,
-that is the thread that owns the PR: every voice and the synthesizer run as
-subagents inside it, never in a thread an agent starts for them. A thread a
-manager started to own the PR may do this (`../principles/depth.md`). The one
-exception is a voice's thread the owner starts by hand, where
-`../dispatch/harness.md` allows it; its report counts as that voice's answer. A worker does not start
-voices: it puts the `Voices:` line and its reason in its report. Each voice
-runs at the tier `../dispatch/allocation.md` gives a council voice. A voice
-that cannot start as its brief asks is skipped, and the synthesis says which
-and why.
+that is the thread that owns it (`../principles/depth.md`): every voice and
+the synthesizer run as subagents there, never in a thread an agent starts for
+them. One exception: a voice's thread the owner starts by hand, where
+`../dispatch/harness.md` allows it; its report counts as that voice's answer.
+A worker starts no voices: it writes the `Voices:` line and its reason in its
+report. Each voice runs at the tier `../dispatch/allocation.md` gives a
+council voice. A voice that cannot start as its brief asks is skipped, and
+the synthesis says which and why.
 
 1. **Apart.** Each voice gets the same question and the same evidence, with a
    clean context and nothing from the others: for a review, the ticket, the
@@ -64,5 +63,4 @@ workers or call a council of its own.
   and any voice skipped. The `Factory-Review:` line keeps its exact format,
   because the gate reads it.
 - **In spec:** the owner's yes. The synthesizer records the scores under
-  Decisions. A question
-  the voices split on stays under Open questions.
+  Decisions. A question the voices split on stays under Open questions.

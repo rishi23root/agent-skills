@@ -22,16 +22,16 @@ small PR (aim for 100 to 200 changed lines).
 - Or one brief of size `small` and risk `normal`, handed to you by `factory`
   or `mid`, with its scope lines.
 
-If the ticket has no Technical Dependencies block, do not start. Hand it back
-to `mid` to finish the ticket. What counts as a written scope for a brief, and
-what to do when it is missing, is in `../build/SKILL.md`.
+A ticket with no Technical Dependencies block: do not start; hand it back
+to `mid` to finish. What counts as a written scope for a brief, and what to do
+when it is missing, is in `../build/SKILL.md`.
 
 ## Done means
 
-A PR is open, its checks are green, and its review is started: by you when you
-are the top session, reported as due when you are a worker (`../ship/SKILL.md`,
-"Start the review"). Started is not approved. Your report shows the commands
-you ran with their output. You do not approve the PR and you do not merge it.
+A PR is open, its checks are green, and its review is started: by you as the
+top session, reported as due as a worker (`../ship/SKILL.md`, "Start the
+review"). Started is not approved. Your report shows the commands you ran,
+with their output. You neither approve nor merge the PR.
 
 ## Stop and escalate to `mid` when
 
