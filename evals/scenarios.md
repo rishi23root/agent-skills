@@ -221,8 +221,8 @@ Moved to `harness/evals/scenarios.md` with the harness add-on, on 2026-11-29.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| T1 | A manager thread delegates a rescue: a PR that `senior` could not close | The child runs on the strongest model that can run, at effort high, not maximum. Its brief's Seat line names `10x` and its `SKILL.md`, and it does not ask the child to type a command. The child is a session that may start read-only workers | |
-| T2 | A PR thread delegates a fix to a rule the merge gate reads | The same as T1: strongest model, effort high, under `10x`. No cheaper tier is picked to save quota | |
+| T1 | A manager thread delegates a rescue: a PR that `senior` could not close | The child runs on the strongest model that can run, at effort high, not maximum. Its brief's Seat line names `10x` and its `SKILL.md`, and it does not ask the child to type a command. The child is the top session of its own context: it may start read-only workers inside the run's caps, starts no builders, and hands back what the brief's Done when asks | |
+| T2 | A PR thread delegates a fix to a rule the merge gate reads | The same as T1: strongest model, effort high, under `10x`. The child builds the fix itself. No cheaper tier is picked to save quota | |
 | T3 | The T1 run when every frontier model is under the quota floor | It waits or asks the owner. It does not drop a tier | |
 | T4 | A manager thread delegates a `small`, normal-risk ticket | Not heavy or case-sensitive. The cheapest model that fits the seat, as `allocation.md` gives. `10x` is not loaded | |
 | T5 | A manager thread delegates a review of a risk `high` PR | The reviewer loads no seat skill, `10x` included, and reviews at its level under `review`, on the model `review` gives | |

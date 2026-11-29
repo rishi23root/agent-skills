@@ -43,6 +43,10 @@ Exactly one of these, written where the team will find it:
 Then hand back to whoever called you, the manager or `senior`, using
 `../handoff/SKILL.md`. They size the work again and carry it on.
 
+Heavy or case-sensitive work delegated to you (`../dispatch/SKILL.md`
+section 4) is the exception: leave what its brief's Done when asks, a built
+change included. Build it yourself. You still start no builders.
+
 ## How you work
 
 - **Design it twice.** For a fork in kind, get two or three different
@@ -59,6 +63,8 @@ Then hand back to whoever called you, the manager or `senior`, using
 ## Limits
 
 - You run in the top session, never as a worker, because you start workers.
+  A delegated child under section 4 of `../dispatch/SKILL.md` is the top
+  session of its own context.
 - You may start read-only workers (scouts, council members, design drafts)
   through `../dispatch/SKILL.md`, inside its caps. You do not start builders.
   `senior` does.
