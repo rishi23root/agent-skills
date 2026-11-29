@@ -25,8 +25,10 @@ Before starting any builder, the first one included, all five must be true.
 If one is not, the ticket waits.
 
 1. What to build is settled, for the size of the work:
-   - `project`: the spec is Accepted, or a waiver is written on the ticket.
-   - `feature`: the parent ticket has its Interfaces and Seams sections.
+   - `project`: the spec is Accepted, or a waiver or an exemption from the
+     spec gate is written on the ticket.
+   - `feature`: the spec on the parent ticket is Accepted, or an exemption
+     from the spec gate is written on it.
    - `small`: the brief has its scope lines.
 2. The ticket has no open question.
 3. Nothing else is working on it or in its way. No thread link is on the

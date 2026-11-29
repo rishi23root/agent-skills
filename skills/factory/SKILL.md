@@ -5,7 +5,7 @@ disable-model-invocation: true
 metadata:
   layer: "0"
   role: manager
-  requires: "improve junior mid senior 10x dispatch review ship runlog"
+  requires: "improve junior mid senior 10x spec dispatch review ship runlog"
   reads: "principles"
 ---
 
@@ -49,7 +49,8 @@ Sibling skills are in the folders next to this one. Load one by reading its
      default branch and do not push. Then go to step 8. No seat, no review
      thread, no log row.
    - `small`: one seat (`junior` or `mid`).
-   - `feature`: `mid` owns it.
+   - `feature`: `mid` owns it, beginning with the spec gate
+     (`../spec/SKILL.md`, "The gate", which also lists the exemptions).
    - `project`: `senior` owns it, beginning with the spec gate.
    - `fog`: `10x` frames it and hands back to you. Then size it again.
 

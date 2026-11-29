@@ -59,7 +59,7 @@ opened has its review started, or reported as due when you are a worker
 | Step | Read |
 |---|---|
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
-| Write the Interfaces and Seams for the feature on its parent ticket | `../spec/SKILL.md` |
+| Write the Interfaces and Seams on the parent ticket and take them through the spec gate, or record that the work is exempt | `../spec/SKILL.md` |
 | Slice the brief into tickets and mark them ready | `../tickets/SKILL.md` |
 | Build a ticket yourself | `../build/SKILL.md` |
 | Hand a leaf ticket to a junior worker | `../dispatch/SKILL.md` |

@@ -33,6 +33,7 @@ flowchart TD
   s_factory --> s_mid
   s_factory --> s_senior
   s_factory --> s_10x
+  s_factory --> s_spec
   s_factory --> s_dispatch
   s_factory --> s_review
   s_factory --> s_ship
@@ -90,7 +91,7 @@ flowchart TD
 
 | Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |
 |---|---|---|---|---|---|---|
-| `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, dispatch, review, ship, runlog | principles | none | none |
+| `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, dispatch, review, ship, runlog | principles | none | none |
 | `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | none |
 | `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | none |
 | `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | none |
@@ -125,7 +126,7 @@ flowchart TD
 | `review` | factory, 10x, mid, senior, ship |
 | `runlog` | factory, senior, dispatch |
 | `ship` | factory, junior, mid, senior |
-| `spec` | 10x, mid, senior |
+| `spec` | factory, 10x, mid, senior |
 | `tickets` | mid, senior |
 
 Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. A skill loads another only when its step starts.
