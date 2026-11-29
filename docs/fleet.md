@@ -121,6 +121,9 @@ requires the machine to be **linked**, not just paired. Until then the second
 machine is used by hand. A machine with less than 16 GB of memory runs at most
 two active workers.
 
+Waking Grok Bot when a turn ends on backroom is a separate plan, waiting for
+the owner: [grokbot bridge](plans/2026-11-29-grokbot-bridge.md).
+
 ## Operations
 
 Running the fleet day to day.
