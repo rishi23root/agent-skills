@@ -33,12 +33,15 @@ the harness is what holds it.
   its own. It is supervised only when the owner is at the desk and nothing
   runs unattended.
 - **No limits at all:** only in a throwaway sandbox, and never the manager.
-  Antigravity in T3 is the one exception, in [harness.md](harness.md).
+  The one other case is a read-only Antigravity worker in T3 that the owner
+  starts by hand ([harness.md](harness.md), "Antigravity at full access").
+  Its brief fills the "Forbidden at full access" line of the template in
+  [SKILL.md](SKILL.md) section 5. Leave that line out of every other brief.
 
-Outside that exception, no worker starts in a mode above the manager's own,
-so a supervised manager's workers are all supervised. A mode that runs checks
-alone may allow edits, so a verdict for another head and patch than you sent
-is void. Later, the gate voids it on any push that changes the patch.
+No worker starts in a mode above the manager's own, so a supervised
+manager's workers are all supervised. A mode that runs checks alone may allow
+edits, so a verdict for another head and patch than you sent is void. Later,
+the gate voids it on any push that changes the patch.
 
 Only `junior` and `mid` run as workers. `senior` and `10x` work in the top
 session.

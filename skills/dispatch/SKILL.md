@@ -111,6 +111,8 @@ A worker starts with nothing but what you send. Send this, and only this:
 Do not start workers, apart from one read-only helper to locate code. Tell
 it to reply only with `path:first-last  reason` lines for ranges it read, or
 `no relevant locations found`.
+**Forbidden at full access:** <the gated steps>; stop and report instead.
+Only for a worker at full access ([harness.md](harness.md)).
 **Done when:** <the acceptance checks>
 **Stop and report when:** a stop condition in your seat or in the build
 procedure applies.

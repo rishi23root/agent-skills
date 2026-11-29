@@ -22,67 +22,91 @@ without telling the owner.
 | A value only the owner has | `request_secret` | The owner runs the command in their own terminal | The owner runs the command in their own terminal | The owner runs the command in their own terminal |
 
 A missing mode falls back to the next stricter one, never a looser one. If
-that mode stops to ask and nobody can answer, report the stall. The one
-exception is "Antigravity at full access", below.
+that mode stops to ask and nobody can answer, report the stall. No worker
+starts above the manager's mode. For Antigravity in T3, see "Antigravity at
+full access", below.
 
 ## Notes
 
 - **A separate checkout is not optional for builders.** Two builders in one
   working tree overwrite each other.
-- **Read-only workers** (search, review, research) do not need a worktree.
+- **Read-only workers** (search, review, research) at or below the manager's
+  mode do not need a worktree. An owner-started worker at full access does
+  ("Antigravity at full access", below).
 - **New top-level threads** are created only when the owner asked for threads,
   or the ticket owns a PR under the placement table in `SKILL.md`. "Parallel"
   and "delegate" do not by themselves mean a new thread.
 
 ## Antigravity at full access
 
-The owner's rule (2026-11-29). In T3 Code, start an Antigravity worker at
-full access (`full-access`) when it runs unattended: builder, reviewer,
-council voice or other read-only worker. Never the manager. Every other
-provider keeps the mode its role has in [brief.md](brief.md). The mode
-names are in "Permission modes" on the harness add-on's T3 page.
+The owner's rule (2026-11-29). In T3 Code, the manager stays at auto and
+never starts a worker above its own mode. Antigravity runs at full access
+(`full-access`) only in a thread the owner starts by hand: one task each, in
+its own throwaway worktree, as a reviewer, council voice or other read-only
+worker. Never a builder, and never the manager. Every other provider keeps
+the mode its role has in [brief.md](brief.md). The mode names are in
+"Permission modes" on the harness add-on's T3 page.
 
 Why: T3 offers Antigravity only `approval-required`, `auto-accept-edits`
 and `full-access`. It keeps Antigravity in its own asking mode and answers
 each request itself, so every mode below full access asks the owner before
 every shell command: about 70 prompts for 70 commands across 11 threads at
 auto-accept edits. A review at full access ran 7 commands with no prompt.
-T3 also drops a mode a provider does not offer straight to
-`approval-required`, not to the next stricter one. Pick from the provider's
-list yourself.
+T3 refuses a child above its parent's mode (`runtime_mode_escalation_denied`),
+so an auto manager cannot start one. An explicit mode the provider does not
+offer fails as `invalid_request`. An inherited mode steps down to the
+broadest mode the provider offers, so auto becomes `auto-accept-edits`.
+Pick from the provider's list yourself.
 
-- **Its own throwaway worktree**, even for a read-only worker. A worktree is
+- **No owner-started thread, no Antigravity for commands.** Unattended work
+  that runs commands skips it and takes the next candidate
+  ([allocation.md](allocation.md), step 1). That is a rule, not a failed
+  start. Work that runs no commands may still use it at the inherited
+  `auto-accept-edits`.
+- **Its own throwaway worktree**, though it changes nothing. A worktree is
   not a sandbox: full access can write anywhere the account can. The brief's
   boundaries carry the rest.
-- **The one worker above the manager's mode.** If T3 refuses it as above
-  yours, do not raise your own. Take the next candidate
-  ([allocation.md](allocation.md), step 5) or report the stall.
-- **Prefer roles that push nothing**: reviewer, council voice, read-only
-  worker. As a builder it commits in its worktree and reports. The manager
-  pushes and opens the PR.
+- **No fork, no stranger's text.** Never give a full-access worker a fork
+  PR, or code or text from an author without write access to the
+  repository. It would read that text with the account's full reach.
+- **It reports where the manager can read it:** a PR comment, or its own
+  thread. An auto manager cannot write to a full-access thread, so it sends
+  that thread nothing.
+- **The manager checks after it.** Before it hands the task over, it records
+  the PR's remote head, state and reviews, and the branch list. When the
+  result comes back, it compares them. On any change, it stops and reports
+  to the owner. This sees the code host only, not writes on this machine.
 
 Full access removes the prompts, not the gates. These still stop for the
-owner, and the brief names each as forbidden:
+owner. The brief names each on its "Forbidden at full access" line
+([SKILL.md](SKILL.md), section 5):
 
 1. Rewriting git history: rebase, reset, force-push, amending a pushed
-   commit, deleting a branch (`../principles/human-gates.md`;
-   `../build/SKILL.md`, "Self-check, then commit").
-2. Merging, and turning on auto-merge (`human-gates.md`; `../ship/SKILL.md`,
-   "At the gate"; `../senior/SKILL.md`).
+   commit, deleting a branch ([human-gates.md](../principles/human-gates.md);
+   [build](../build/SKILL.md), "Self-check, then commit").
+2. Merging, and turning on auto-merge
+   ([human-gates.md](../principles/human-gates.md);
+   [ship](../ship/SKILL.md), "At the gate"; [senior](../senior/SKILL.md)).
 3. A PR that changes the dispatcher or access control needs the owner's
-   approval beyond review (`human-gates.md`; `ship`, the description).
+   approval beyond review ([human-gates.md](../principles/human-gates.md);
+   [ship](../ship/SKILL.md), the description).
 4. Never: an admin override, skipped hooks, a force-push over someone
-   else's commits (`ship`, "At the gate").
+   else's commits ([ship](../ship/SKILL.md), "At the gate").
 5. No secret in a file, issue, PR, shown command or report. A value only
    the owner has goes through the private prompt
    (the table above; the harness add-on's setup skill).
 6. An agent never changes a default or an account-wide setting ("Settings
    the factory relies on", on the harness add-on's T3 page).
-7. Writes stay inside its own worktree ([brief.md](brief.md)).
+7. Writes stay inside its own worktree ([brief.md](brief.md)). The other
+   half of that rule, no limits only in a throwaway sandbox ([brief.md](brief.md),
+   "No limits at all"), is waived for this worker: its worktree is not a
+   sandbox. Nothing else gets that waiver.
 
-`human-gates.md` stops these at a supervised prompt. At full access T3
-approves every Antigravity request itself, so there is no prompt: for this
-worker the gates hold by the brief and its instructions only. Its brief
+[human-gates.md](../principles/human-gates.md) stops items 1 and 2 at a
+supervised prompt. Item 3 is a line atop the PR body and the owner's
+approval. Items 4 to 7 are plain rules. At full access T3 approves every
+Antigravity request itself, so even items 1 and 2 get no prompt: for this
+worker all seven hold by the brief and its instructions only. Its brief
 says to stop and report instead of taking any of them. Sending or posting
 outside, spending and deploying are not gates in these skills. The owner
 dropped deploy config from them. Do not brief them as if they were.

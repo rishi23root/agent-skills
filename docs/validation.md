@@ -101,7 +101,7 @@ which is which.
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
-| An Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no supervised prompt appears | **Prose only** |
+| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's "Forbidden at full access" line, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no supervised prompt appears. Partly checked: the manager records the PR's remote head, state, reviews and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
 
 ## Turning the prose-only rows into mechanisms
 
