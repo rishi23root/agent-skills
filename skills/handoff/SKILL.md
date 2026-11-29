@@ -1,7 +1,6 @@
 ---
 name: handoff
 description: Writes the note that lets a fresh session continue the work.
-disable-model-invocation: true
 metadata:
   layer: "2"
   role: procedure

@@ -1,6 +1,6 @@
 # Fleet and subagents
 
-How one manager session, its workers, separate threads and more than one
+How one orchestrator session, its workers, separate threads and more than one
 machine work together. The rules themselves live in
 `skills/dispatch/SKILL.md`. This page explains them.
 
@@ -8,10 +8,10 @@ machine work together. The rules themselves live in
 
 | Term | Meaning |
 |---|---|
-| **Manager** | The top session, whichever skill it was started with (`factory`, or a seat called directly). It is the only one that dispatches |
-| **Worker** | Any run the manager starts. A builder works as `junior` or `mid`. `senior` and `10x` never run as workers |
-| **Subagent** | A worker inside the manager's session. Its result comes back to the manager |
-| **Own thread** | A worker that is a separate conversation. It owns one ticket and that ticket's PR |
+| **Orchestrator** | The top session, whichever skill it was started with (`factory`, or a seat called directly), or a lead thread the dispatcher starts to run `factory`. It is the only one that starts builders |
+| **Worker** | A run an orchestrator starts with a worker brief. It starts nothing but one read-only locator. A builder works as `junior` or `mid`. `senior` and `10x` are never started as workers. A thread that owns a PR and a heavy child are not workers (`skills/principles/depth.md`) |
+| **Subagent** | A worker inside the orchestrator's session. Its result comes back to the orchestrator |
+| **Own thread** | A separate conversation an orchestrator starts. It owns one ticket and that ticket's PR, builds it, and starts that PR's review and voices. It is not a worker |
 | **Seat** | The level a worker works at: junior, mid, senior or 10x |
 | **Fleet** | All workers in flight at one time |
 | **Orchestration layer** | `dispatch`, plus the harness tools it calls |
@@ -20,19 +20,23 @@ machine work together. The rules themselves live in
 
 ```mermaid
 flowchart TD
-  O[Owner] --> MG[Manager session<br/>frontier model]
+  O[Owner] --> MG[Orchestrator session<br/>frontier model]
   MG -->|subagent| A[Read-only workers<br/>search, review, research, council]
   MG -->|subagent, worktree| B[Builder on the current PR]
   MG -->|own thread, worktree| C[Builder that owns ticket 1 and its PR]
   MG -->|own thread, worktree| D[Builder that owns ticket 2 and its PR]
-  C -.->|one read-only locator| C1[helper]
+  C -.->|its review and voices, at most one heavy child| C1[read-only helpers]
   A & B & C & D -->|report: status and evidence| MG
   MG --> RV[Reviewer<br/>different agent, clean context]
 ```
 
-Depth is two: manager, then worker. A worker never starts workers, apart from
-one read-only helper to find code. This is deliberate. Every extra level
-multiplies cost and hides failures from the one session that holds the plan.
+Builder depth is two: only an orchestrator starts a builder. A worker never
+starts workers, apart from one read-only helper to find code. This is
+deliberate. Every extra level multiplies cost and hides failures from the one
+session that holds the plan. A thread that owns a PR starts its read-only
+voices and at most one heavy child, which builds itself and starts read-only
+workers only. The rule is `skills/principles/depth.md`, and decision 34 in
+`docs/architecture.md`.
 
 ## Subagent or own thread
 
@@ -42,7 +46,7 @@ The test is where the result lands.
 |---|---|
 | Lands on the branch this session is building | Subagent |
 | Is a finding, not a change (search, review, research) | Subagent |
-| Has to be integrated by the manager before anything is pushed | Subagent |
+| Has to be integrated by the orchestrator before anything is pushed | Subagent |
 | Is its own PR and needs nothing unpublished from this session | Own thread |
 
 Unsure means subagent. An own thread is the more expensive choice: it pays a
@@ -92,10 +96,10 @@ sequence, with a handoff between tickets, when they are not or it does not.
 
 ## Models
 
-The manager runs on the strongest model, because it holds the plan and judges
-the results. Workers run on the cheapest model that fits their seat and risk.
-Search and reading go to the fastest model. A review goes to a model from a
-different provider than the author's every time, because a model from the
+The orchestrator runs on the strongest model, because it holds the plan and
+judges the results. Workers run on the cheapest model that fits their seat and
+risk. Search and reading go to the fastest model. A review goes to a model from
+a different provider than the author's every time, because a model from the
 same family tends to miss what the author missed. With no other provider
 available, only the owner can waive that, PR by PR.
 
@@ -154,7 +158,8 @@ Running the fleet day to day.
 ## The never-do list across the fleet
 
 `skills/principles/never-do.md` holds four limits for every session: the
-manager, each worker and each helper, at every mode, full access included.
+orchestrator, each PR thread, each worker and each helper, at every mode,
+full access included.
 At full access no prompt exists, so the fleet holds them three ways.
 
 - **In every brief.** The worker brief's Boundaries line names the list,
@@ -170,7 +175,7 @@ At full access no prompt exists, so the fleet holds them three ways.
 A broken limit is a finding for the owner. A forced push is never undone by
 another one: the owner repairs history by hand.
 
-## What the manager keeps
+## What the orchestrator keeps
 
 The ledger: ticket, seat, worker, state, PR, open findings. It does not keep
 the workers' transcripts, and it does not poll. When asked how a worker is
@@ -183,7 +188,7 @@ doing, it reads that worker, then answers.
 | Two builders overwrite each other | `Touches` on every ticket, a worktree per builder |
 | A worker says "done" and it is not | Status codes, quoted evidence, independent review |
 | A worker reads the whole repository | The brief gives pointers and boundaries |
-| The manager forgets state after a long run | The ledger, on the ticket or in a file |
+| The orchestrator forgets state after a long run | The ledger, on the ticket or in a file |
 | A PR bounces forever | A round cap, then a stronger seat or model |
 | Fan-out burns a quota | Caps, the quota floor, the review limit |
 | A worker starts its own workers | Depth of two, stated in every worker brief |

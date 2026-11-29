@@ -1,7 +1,6 @@
 ---
 name: factory
 description: Manager. Turns any task into a reviewed result. Start here if unsure.
-disable-model-invocation: true
 metadata:
   layer: "0"
   role: manager
@@ -71,9 +70,12 @@ Sibling skills are in the folders next to this one. Load one by reading its
    - The harness has no way to start workers: the last column of
      `../dispatch/harness.md`.
    - A reason you write in the ledger.
+   - This session is a child that heavy or case-sensitive work was delegated
+     to, under section 4 of `../dispatch/SKILL.md`. It builds under `10x`.
 
    The top session is the only one that dispatches, whichever seat it is
-   working as. A worker never starts workers of its own.
+   working as. A worker never starts workers of its own. If your brief says
+   you are a worker or says not to start workers, start none and report.
 
    Either way, check first that nothing else is already working on the
    ticket: no thread link on it and no open PR for it. If something is, read

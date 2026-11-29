@@ -17,8 +17,9 @@ metadata:
 
 Dispatch is the orchestration layer. It decides whether a worker may start,
 where it runs, which model runs it, what it is told, and what it must send
-back. Only the top session dispatches. A worker never starts another worker,
-apart from one read-only helper to locate code.
+back. Only the top session dispatches, and how deep it may go is
+`../principles/depth.md`. Any agent may still use a seat, as
+`../principles/seat-calls.md` says.
 
 ## 1. The clone gate
 
@@ -80,10 +81,17 @@ cut from the ticket's `Base`, pushes its own branch, opens the PR, watches the
 checks, and stops at the merge gate. Post the thread's link on the ticket as
 soon as it starts, so no later pass starts it again.
 
+A thread is for one PR and that PR's work only: the build, the review, and
+everything else the PR needs. It takes on no unrelated work. The review of a
+PR, and every council voice on it, runs as subagents inside the thread that
+owns the PR, never as a thread of its own. The
+result lands on that PR, so the table above already says subagent.
+
 A follow-up on work that an open session already owns goes to that session.
-That holds for a question or an update about its PR, or about a group of
-ticket PRs it leads. Sending it there keeps one context and one owner. Start a
-new session only when no open session owns that PR or group.
+That holds for a question or an update about its PR, a fix, a re-review or a
+rebase of it, or a group of ticket PRs it leads. Sending it there keeps one
+context and one owner. Start a new session only when no open session owns
+that PR or group.
 
 The tool names for each harness are in [harness.md](harness.md).
 
@@ -93,6 +101,16 @@ Choose the provider, the model and the effort in one pass, using
 [allocation.md](allocation.md). In short: the manager runs on the strongest
 model, each worker gets the cheapest model that fits its seat and risk, and a
 model under the quota floor is skipped.
+
+**Heavy or case-sensitive work is the exception.** Heavy is wide, long or
+deep: a rescue, a wide change, a hard design choice. Case-sensitive is where
+a small slip is costly or hard to undo: risk `high`, or a rule a gate or
+another skill reads. Delegated from a PR thread or a manager thread alike,
+it goes to the strongest model that can run, at effort high (not maximum),
+and the child works under the owner's `10x` skill. Never drop a tier for it:
+wait, or ask the owner. That child is the top session of its own context,
+not a worker. What it may start, and its Seat line, are in
+[brief.md](brief.md), "A heavy child".
 
 A model that no run on this machine has confirmed, a failed start aside, gets
 the smoke test in `../principles/smoke-test.md` before its first ticket. On a
@@ -108,10 +126,11 @@ A worker starts with nothing but what you send. Send this, and only this:
 **Objective:** <one sentence, the outcome>
 **Mode:** <the permission mode for this worker's role, from [brief.md](brief.md)>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.
-Never do what <path>/principles/never-do.md lists, whatever your mode.
-Do not start workers, apart from one read-only helper to locate code. Tell
-it to reply only with `path:first-last  reason` lines for ranges it read, or
-`no relevant locations found`.
+Never do what <path>/principles/never-do.md lists, whatever your mode. Do not
+start workers, apart from one read-only helper to locate code. Tell it to reply
+only with `path:first-last  reason` lines for ranges it read, or `no relevant locations found`.
+**Forbidden at full access:** <the gated steps>; stop and report instead.
+Only for a worker at full access ([harness.md](harness.md)).
 **Done when:** <the acceptance checks>
 **Stop and report when:** a stop condition in your seat or in the build
 procedure applies.
@@ -119,8 +138,8 @@ procedure applies.
 ```
 
 Before you send it, read [brief.md](brief.md). It has the brief for a
-read-only worker, the permission mode each role starts in, and what the
-brief may carry.
+read-only worker and for a thread that owns a PR, each role's permission
+mode, and what the brief may carry.
 
 ## 6. While it runs
 
