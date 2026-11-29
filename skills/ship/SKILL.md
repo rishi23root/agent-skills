@@ -61,7 +61,8 @@ and PR comments under `../principles/terse-output.md`: short fragments or
 bullets, one or two lines per item, no filler. Keep proof output and
 irreversible rollback steps clear.
 
-The description, in this order:
+The description, in this order, after a first line
+`Needs second approval: <why>` when `../principles/human-gates.md` asks:
 
 1. **Problem.** Broken or missing behaviour, plus the ticket link.
 2. **Change.** Behaviour diff as tight bullets. Note whether a docs pass ran.
@@ -151,7 +152,8 @@ a weak gate. Say so in the report.
 - **Gate met, no word to merge:** stop. Report that the PR is ready, with its
   link. This is the normal ending.
 - **Gate met, and the owner said to merge this change:** merge with the
-  repository's normal method. Then read the PR back
+  repository's normal method, at the supervised prompt, never by auto-merge
+  (`../principles/human-gates.md`). Then read the PR back
   (`gh pr view <PR> --json state,mergedAt`). A PR that was queued, or set to
   merge automatically, is not merged yet. Report "merged" only when the state
   says so. Then close the ticket, delete the branch and the worktree, and

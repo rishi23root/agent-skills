@@ -48,6 +48,20 @@ A ticket is not ready if any of these is true:
 
 When risk is `high`, `senior` checks the block before the label goes on.
 
+## One PR per ticket, or a join
+
+Each ticket gets its own PR against the base branch. That is the default,
+because a small PR is reviewed well and can be reverted alone.
+
+For a `feature` whose slices only make sense together, you may join them
+instead. Cut one integration branch from the base. Each ticket's PR targets
+that branch and is reviewed as usual. One last PR takes the integration
+branch to the base, and is reviewed and gated like any other. Every merge,
+into the integration branch or the base, is still the owner's call. Write on
+the parent ticket which you chose, and why, before the first builder starts.
+A join is for slices that would leave the base broken or misleading if one
+merged without the rest. It is not for slices that are merely related.
+
 ## Triage of an issue that already exists
 
 Verify the claim before you size it: reproduce the bug, or find the place in

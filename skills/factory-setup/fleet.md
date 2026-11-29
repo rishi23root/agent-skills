@@ -28,14 +28,15 @@ that in writing, PR by PR. So this section comes before anything is built.
    writing on each PR. Then give the way out: sign in to a second provider.
    The line is `missing`. Do not soften it, and do not offer the same
    provider as its own reviewer.
-5. **Offer to prove it.** Signed in is not the same as able to run: a
-   provider whose sandbox cannot start a shell, or whose worker never starts,
-   can prove nothing by a run. On a yes, start one read-only worker on the
-   reviewer's provider, in the mode a reviewer gets, and ask it to run one
-   harmless command and quote the output. Say first that this costs one cold
-   start. If it fails, try the next provider and report each failure with its
-   error. A provider that stops to ask before each command can review only
-   while the owner is at the desk: say so. The line is `ok` only after a run
+5. **Offer to prove it.** A provider whose sandbox cannot start a shell, or
+   whose worker never starts, can prove nothing by a run. Offer the smoke
+   test in `../principles/smoke-test.md` for the builders' and the
+   reviewers' providers, the reviewer's first, each in the mode its role
+   gets. The manager's needs none: it is this session. Say first that each
+   costs one cold start. If a model fails, try the next model on that
+   provider, then the next provider, and report each failure with its error.
+   A provider that stops to ask before each command can review only while
+   the owner is at the desk: say so. The line is `ok` only after a run
    you saw.
    One cause has a known fix. On Linux the script tests Codex's sandbox. When
    that line is `missing`, the system refuses the sandbox a user namespace,
@@ -60,6 +61,10 @@ that in writing, PR by PR. So this section comes before anything is built.
      password, and you never ask for one in the conversation.
    - Run the script again. The line must read `ok` before Codex is offered
      as a reviewer.
+   - **To remove it**, the owner unloads it first, with
+     `sudo apparmor_parser -R <that file>`, then deletes the file. You run
+     neither. Codex's sandbox then fails again on this machine: say so, and
+     stop offering Codex as a reviewer until the line reads `ok`.
 6. **Write the choice on a yes**, to the Families line in the Fleet section
    of the project's profile: `manager <provider>, builders <provider>,
    reviewers <provider>`. Providers, not models. Change that one line only.
@@ -137,11 +142,21 @@ the skills gets no review until someone starts one.
    address as the payload URL, content type JSON, and only the
    "Pull requests" event. Anyone with admin rights on the repository can
    read the address there, so say that too. A signing secret is the owner's
-   to set, on both sides, through the harness's private prompt. You never
+   to set, on both sides: on GitHub's side in that same webhook form, in its
+   Secret field; on the harness's side through its private prompt. You never
    see it. Wait for them to say it is done.
 5. Run the script again. The webhook line now counts one. Tell the owner to
    open the next PR while they watch, and to approve the task's recurring
    prompts once: a mode that asks before acting stalls with nobody there.
+
+**To remove the PR review webhook**, the owner does both, in this order, so
+no event reaches a task that is gone:
+
+1. In the repository's settings, under Webhooks, delete the webhook whose
+   payload URL is the task's address.
+2. In the harness's list of scheduled and webhook tasks, delete the task.
+
+Run the script again: the webhook line no longer counts it.
 
 **Daily triage** (`daily-triage.md`). Ask for the time of day. On a yes,
 create a task for weekday mornings at that time, with the template's block as

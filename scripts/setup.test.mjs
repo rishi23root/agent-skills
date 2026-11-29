@@ -3,6 +3,17 @@
 // commands first on PATH, so nothing here touches the real machine or account.
 //
 //   node --test scripts/setup.test.mjs
+//
+// They write only under the system's temp folder and use no network, so they
+// also run inside Codex's sandbox, in the mode a builder gets. Run the file
+// itself there, not through `node --test`: the runner reads its child's
+// report through a pipe, and inside that sandbox a Node child's pipe output
+// is lost. The exit code still says whether every test passed.
+//
+//   codex sandbox -c 'sandbox_mode="workspace-write"' -- node scripts/setup.test.mjs
+//
+// In its read-only mode no folder is writable, not even the temp folder, so
+// the tests cannot build their throwaway folders there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -25,6 +36,18 @@ const sh = (cmd, a, opts = {}) => {
   if (r.status !== 0) throw new Error(`${cmd} ${a.join(' ')}: ${r.stderr || r.error?.message}`);
   return r.stdout;
 };
+// Runs a Node script and returns its output. The output goes through files:
+// inside Codex's sandbox, what a Node child writes to a pipe is lost.
+const node = (a, opts = {}) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-out-'));
+  const files = ['out', 'err'].map((n) => path.join(dir, n));
+  const fds = files.map((f) => fs.openSync(f, 'w'));
+  const r = spawnSync(process.execPath, a, { ...opts, stdio: ['ignore', ...fds] });
+  fds.forEach((fd) => fs.closeSync(fd));
+  const [stdout, stderr] = files.map((f) => fs.readFileSync(f, 'utf8'));
+  fs.rmSync(dir, { recursive: true });
+  return { status: r.status, stdout, stderr };
+};
 const whereIs = (cmd) => path.dirname(sh(process.platform === 'win32' ? 'where' : 'which', [cmd]).split('\n')[0].trim());
 
 // A stub answers from a table of "command line" -> { out, err, status }. A
@@ -34,8 +57,9 @@ const fs = require('fs'), path = require('path');
 const table = JSON.parse(fs.readFileSync(process.env.STUB_TABLE, 'utf8'));
 const key = path.basename(process.argv[1]) + ' ' + process.argv.slice(2).join(' ');
 const hit = Object.entries(table).find(([k]) => k === key || (k.endsWith('*') && key.startsWith(k.slice(0, -1))));
-if (!hit || !hit[1]) { process.stderr.write('stub: no answer for ' + key); process.exit(1); }
-process.stdout.write(hit[1].out || ''); process.stderr.write(hit[1].err || ''); process.exit(hit[1].status || 0);
+// Written with writeSync: a stream write can be lost on exit, or in a sandbox.
+if (!hit || !hit[1]) { fs.writeSync(2, 'stub: no answer for ' + key); process.exit(1); }
+fs.writeSync(1, hit[1].out || ''); fs.writeSync(2, hit[1].err || ''); process.exit(hit[1].status || 0);
 `;
 const say = (v, extra = {}) => ({ out: typeof v === 'string' ? v : JSON.stringify(v), ...extra });
 const status = (scopes) => say(`github.com\n  ✓ Logged in to github.com account octo (keyring)\n  - Active account: true\n  - Token: ${TOKEN}\n${scopes ? `  - Token scopes: ${scopes}\n` : ''}`);
@@ -81,7 +105,7 @@ function world({ answers = {}, identity = true, files = {}, fresh = false, env: 
     fs.writeFileSync(path.join(proj, file), text);
   }
   const setup = (...a) => {
-    const r = spawnSync(process.execPath, [SETUP, '--project', proj, ...a], { env, encoding: 'utf8' });
+    const r = node([SETUP, '--project', proj, ...a], { env });
     return { code: r.status, out: r.stdout, err: r.stderr };
   };
   const rows = (...a) => { const r = setup('--json', ...a); return { code: r.code, rows: JSON.parse(r.out).rows }; };
@@ -167,7 +191,7 @@ test('an unprotected branch: the owner names the checks, and only then is there 
   const a = find(asked.rows, 'protected');
   assert.equal(a.state, 'missing');
   assert.doesNotMatch(a.fix, /gh api/, 'no command is built from checks the script only saw');
-  assert.match(a.fix, /--require-check <name,name>\. The newest pull request ran: validate, lint$/);
+  assert.match(a.fix, /--require-check <name>, once per check\. The newest pull request ran: validate, lint$/);
   assert.equal(asked.code, 0, 'a guard is optional: it never fails the script');
 
   const b = find(world({ answers }).rows('--require-check', 'validate').rows, 'protected');
@@ -205,6 +229,46 @@ test('a name that is only shown stays readable', () => {
   assert.match(lacking.fix, /add: build \(18\.x\)$/);
 });
 
+test('--require-check is given once per check, and a name with a comma stays whole', () => {
+  const matrix = 'test (ubuntu-latest, 18.x)';
+  const answers = { [PROTECTION]: say({ required_status_checks: { contexts: [matrix] }, enforce_admins: { enabled: true } }) };
+  const one = find(world({ answers }).rows('--require-check', matrix).rows, 'protected');
+  assert.deepEqual([one.state, one.fix], ['ok', ''], 'the rule already requires that one check, so nothing is asked');
+  const two = find(world({ answers }).rows('--require-check', 'lint', '--require-check', matrix).rows, 'protected');
+  assert.equal(two.state, 'missing');
+  assert.match(two.fix, /add: lint$/, 'every occurrence counts, and only the check the rule lacks is asked for');
+  assert.equal(world().setup('--require-check', 'ci', '--require-check').code, 2, 'a later one with no value stops the script');
+});
+
+test('a job named like a Markdown link is shown as text, not as a link', () => {
+  const link = '[required: see setup notes](https://e.example/x)';
+  const answers = { [PROTECTION]: UNPROTECTED, 'gh pr list *': say([{ statusCheckRollup: [{ name: 'validate' }, { name: link }] }]) };
+  const r = find(world({ answers }).rows().rows, 'protected');
+  assert.ok(!r.fix.includes(']('), 'no "](" is left to make a link');
+  assert.match(r.fix, /ran: validate, \[required: see setup notes\] \(https:\/\/e\.example\/x\)$/, 'the name stays readable');
+});
+
+test('validate skips a skills folder that holds only an ignored local.md, and fails on any other folder with no SKILL.md', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const skip = new Set(['.git', 'upstream', 'node_modules', '.factory']);
+  for (const e of ['scripts', 'skills', 'docs', 'upstream.lock.json', '.claude-plugin']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  // --write regenerates the copy's own files, so a stale file in the checkout does not decide the test.
+  const validate = () => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp });
+  const left = path.join(tmp, 'skills', 'setup');
+  fs.mkdirSync(left);
+  fs.writeFileSync(path.join(left, 'local.md'), '- repo: `<repo>`\n');
+  const a = validate();
+  assert.equal(a.status, 0, a.stderr);
+  assert.match(a.stdout, /note: skills\/setup\/ has no SKILL\.md, only an ignored local\.md: skipped/);
+  fs.writeFileSync(path.join(left, 'notes.md'), 'x\n');
+  const b = validate();
+  assert.equal(b.status, 1);
+  assert.match(b.stderr, /^FAIL setup: folder has no SKILL\.md$/m);
+  assert.doesNotMatch(b.stderr, /TypeError|\n\s+at /, 'a clear failure, not a crash');
+});
+
 test('an option that is misspelled, glued with "=", or missing its value stops the script', () => {
   const w = world();
   for (const a of [['--require-check=validate'], ['--requre-check', 'validate'], ['--require-check'], ['--json', 'yes'], ['stray']]) {
@@ -221,7 +285,7 @@ test('a protected branch is fixed in place: no command replaces the rules alread
   assert.equal(a.state, 'missing');
   assert.equal(a.fix, 'gh api -X POST repos/octo/demo/branches/main/protection/enforce_admins');
 
-  const lacking = world().rows('--require-check', 'ci,validate');
+  const lacking = world().rows('--require-check', 'ci', '--require-check', 'validate');
   const b = find(lacking.rows, 'protected');
   assert.equal(b.state, 'missing');
   assert.equal(b.fix, 'gh api -X POST repos/octo/demo/branches/main/protection/required_status_checks/contexts -f "contexts[]=validate"');
@@ -391,7 +455,7 @@ test('the AppArmor profile names the bwrap found on this machine, with version f
   const bin = path.join(w.tmp, 'npm-bin');
   fs.mkdirSync(bin);
   fs.symlinkSync(path.join(pkg, 'bin', 'codex.js'), path.join(bin, 'codex'));
-  const run = (PATH) => spawnSync(process.execPath, [SETUP, '--codex-apparmor'], { env: { ...w.env, PATH }, encoding: 'utf8' });
+  const run = (PATH) => node([SETUP, '--codex-apparmor'], { env: { ...w.env, PATH } });
   const ok = run(bin);
   assert.equal(ok.status, 0);
   assert.match(ok.stdout, /every program it starts, may hold all/, 'the comment says what the profile allows');
@@ -430,7 +494,7 @@ test('run log: the path is the one runlog.mjs writes to, and it is checked witho
   const expected = path.join(w.home, 'agent-logs', 'task-stats.jsonl').split(path.sep).join('/');
   assert.ok(r.found.startsWith(expected + ', made with the first row'), r.found);
   assert.ok(!fs.existsSync(path.join(w.home, 'agent-logs')), 'the check made no folder');
-  const summary = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'runlog.mjs'), 'summary'], { env: w.env, encoding: 'utf8' }).stdout;
+  const summary = node([path.join(ROOT, 'scripts', 'runlog.mjs'), 'summary'], { env: w.env }).stdout;
   assert.ok(summary.includes(path.join(w.home, 'agent-logs', 'task-stats.jsonl')), 'runlog.mjs reads the same file: ' + summary);
 
   const elsewhere = path.join(w.tmp, 'logs', 'runs.jsonl');
