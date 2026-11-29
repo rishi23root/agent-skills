@@ -1,5 +1,7 @@
 # agent-skills
 
+**[Explore the site](https://rishi23root.github.io/agent-skills/)** · [Skill graph](https://rishi23root.github.io/agent-skills/skill-graph.html)
+
 A small set of agent skills that run a personal software factory: a task goes
 in, in any wording, and a reviewed pull request comes out, waiting for your
 word to merge. This repository
@@ -84,7 +86,10 @@ counts every description and ignores `disable-model-invocation`. To see the
 real cost, run `/context` in a session.
 
 The full dependency graph, generated from the skills themselves, is in
-[docs/skill-graph.md](docs/skill-graph.md).
+[docs/skill-graph.md](docs/skill-graph.md). An interactive version you can
+drag, filter and click through is
+[online](https://rishi23root.github.io/agent-skills/skill-graph.html), built
+from `docs/skill-graph.html` on `main`.
 
 ## Read next
 
@@ -178,6 +183,8 @@ project as `checks/`, one plain-English rule per file. Copy
 | Script | What it does |
 |---|---|
 | `scripts/validate.mjs` | Checks every skill against the rules. Regenerates the graph with `--write`. Runs in CI |
+| `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main`. Frozen during the cleanup: do not run it |
+| `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
 | `scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows. The log is append-only |
 | `scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges |
