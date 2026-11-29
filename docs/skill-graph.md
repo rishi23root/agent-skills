@@ -97,7 +97,7 @@ flowchart TD
 | `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff, runlog | none | 10x | extras.md |
 | `build` | 2 Procedures | no | none | dispatch, principles | none | none |
 | `dispatch` | 2 Procedures | no | runlog | principles | none | allocation.md, brief.md, harness.md, report-format.md |
-| `factory-setup` | 2 Procedures | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
+| `factory-setup` | 2 Procedures | yes | none | principles, dispatch | none | apparmor-strict.md, fleet.md, machine.md, project.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
 | `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, independent-review.md, locations.md, smallest-change.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
@@ -139,7 +139,7 @@ flowchart TD
 | `senior` | 74 | 2898 | 69 |
 | `build` | 99 | 3964 | 127 |
 | `dispatch` | 137 | 5784 | 150 |
-| `factory-setup` | 133 | 6925 | 69 |
+| `factory-setup` | 133 | 6855 | 69 |
 | `handoff` | 83 | 3413 | 60 |
 | `improve` | 108 | 5253 | 62 |
 | `principles` | 37 | 1716 | 134 |
@@ -148,7 +148,7 @@ flowchart TD
 | `ship` | 166 | 7741 | 55 |
 | `spec` | 108 | 3669 | 62 |
 | `tickets` | 72 | 2765 | 136 |
-| **Total** | | **70606** | **1403** |
+| **Total** | | **70536** | **1403** |
 
 Descriptions of the 11 skills you can type: 711 chars.
 
@@ -163,7 +163,7 @@ What a session reads when you call a skill. **Standing cost is zero**: every ski
 | `/junior` | ~600 | ~600 | ~21000 |
 | `/mid` | ~700 | ~700 | ~23100 |
 | `/senior` | ~700 | ~700 | ~22100 |
-| `/factory-setup` | ~1700 | ~7300 | ~13900 |
+| `/factory-setup` | ~1700 | ~8400 | ~15000 |
 | `/handoff` | ~900 | ~900 | ~2000 |
 | `/improve` | ~1300 | ~2400 | ~9000 |
 | `/review` | ~1600 | ~4500 | ~14200 |

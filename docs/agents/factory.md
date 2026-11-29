@@ -37,6 +37,7 @@
 | Lint | `node scripts/validate.mjs` |
 | Unit tests | `node --test scripts/setup.test.mjs` |
 | One test file | `node --test <file>` |
+| Unit tests inside Codex's sandbox | `codex sandbox -c 'sandbox_mode="workspace-write"' -- node scripts/setup.test.mjs` (the file itself: `node --test` loses its child's report there) |
 | Full suite | `node scripts/validate.mjs && node --test scripts/setup.test.mjs && node scripts/graph.mjs --check && node scripts/site.mjs --check` |
 | Run the app | none: open `docs/index.html` or `docs/skill-graph.html` in a browser |
 | Run the app on another port | none |
