@@ -87,12 +87,12 @@ contract:
 
 - A Dependabot bump.
 - A typo fix that renames nothing a caller uses.
-- A docs-only change: no code, no config, and no file an agent reads as
-  instructions, such as a `SKILL.md` or its reference files.
+- A docs-only change: no code, no config, and no skill or agent-instruction
+  file (a `SKILL.md`, its reference files, `AGENTS.md`, `CLAUDE.md`).
 
 The brief is enough, and the run goes on without stopping. Write
-`Spec gate: exempt (<Dependabot | typo | docs-only>)` on the parent ticket.
-That line is the record, as a waiver is.
+`Spec gate: exempt (<Dependabot | typo | docs-only>)` on the parent ticket,
+or on the PR when there is no ticket. That line is the record, as a waiver is.
 
 A spec is **Accepted** when all of these hold. For a `feature`, the brief's
 sections serve where the spec has none.

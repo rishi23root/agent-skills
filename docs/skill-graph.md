@@ -137,7 +137,7 @@ flowchart TD
 | `10x` | 78 | 3188 | 68 |
 | `junior` | 64 | 2446 | 63 |
 | `mid` | 70 | 2804 | 69 |
-| `senior` | 74 | 2898 | 69 |
+| `senior` | 74 | 2909 | 69 |
 | `build` | 99 | 3964 | 127 |
 | `dispatch` | 139 | 5868 | 150 |
 | `factory-setup` | 133 | 6925 | 69 |
@@ -147,9 +147,9 @@ flowchart TD
 | `review` | 143 | 6440 | 65 |
 | `runlog` | 124 | 4813 | 145 |
 | `ship` | 166 | 7741 | 55 |
-| `spec` | 128 | 4672 | 62 |
+| `spec` | 128 | 4723 | 62 |
 | `tickets` | 72 | 2765 | 136 |
-| **Total** | | **71854** | **1403** |
+| **Total** | | **71916** | **1403** |
 
 Descriptions of the 11 skills you can type: 711 chars.
 
@@ -159,8 +159,8 @@ What a session reads when you call a skill. **Standing cost is zero**: every ski
 
 | You type | Its own `SKILL.md` | With its reference files | Upper bound: everything it can load |
 |---|---|---|---|
-| `/factory` | ~1700 | ~1700 | ~27200 |
-| `/10x` | ~800 | ~800 | ~19400 |
+| `/factory` | ~1700 | ~1700 | ~27300 |
+| `/10x` | ~800 | ~800 | ~19500 |
 | `/junior` | ~600 | ~600 | ~21000 |
 | `/mid` | ~700 | ~700 | ~23400 |
 | `/senior` | ~700 | ~700 | ~22400 |

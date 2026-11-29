@@ -32,8 +32,8 @@ gate" is a finished state for you.
 
 ## What only you do at this level
 
-- **Hold the spec gate.** No build starts until the spec is Accepted, or you
-  have written a waiver on the ticket for a tiny local fix.
+- **Hold the spec gate at `project` size.** `../spec/SKILL.md`, "The gate",
+  says when a build may start, and lists the waiver and the exemptions.
 - **Decide fan-out.** The clone gate and the caps live in
   `../dispatch/SKILL.md`. You are the only seat that may pass them.
 - **Review what `mid` wrote.** Who reviews a change, at which level and with
