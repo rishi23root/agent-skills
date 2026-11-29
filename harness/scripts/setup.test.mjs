@@ -298,6 +298,47 @@ test('validate fails a core skill that references the harness add-on, and passes
   assert.match(d.stderr, /^FAIL ship: optional "spec" is a core skill: use requires or reads$/m);
 });
 
+test('install repairs and removes its own links that dangle after a skill moved into harness/', () => {
+  // A copy of the repository, so the installer writes no local.md into the checkout.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-'));
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
+  for (const e of ['scripts', 'skills', 'harness']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  const install = (...a) => node([path.join(tmp, 'scripts', 'install.mjs'), ...a], { cwd: tmp });
+  const target = path.join(tmp, 'target');
+  fs.mkdirSync(target);
+  // The links an install made before the move: their targets no longer exist.
+  const moved = ['factory-setup', 'runlog'];
+  const dangle = () => { for (const s of moved) { fs.rmSync(path.join(target, s), { force: true }); fs.symlinkSync(path.join(tmp, 'skills', s), path.join(target, s), 'junction'); } };
+  dangle();
+  for (const s of moved) assert.ok(!fs.existsSync(path.join(target, s)), `${s} dangles before the install`);
+
+  const a = install('--target', target, '--harness');
+  assert.equal(a.status, 0, a.stderr);
+  for (const s of moved) {
+    assert.match(a.stdout, new RegExp(`^relink ${s}$`, 'm'));
+    assert.equal(path.resolve(target, fs.readlinkSync(path.join(target, s))), path.join(tmp, 'harness', 'skills', s));
+    assert.ok(fs.existsSync(path.join(target, s, 'SKILL.md')), `${s} resolves again`);
+  }
+  const again = install('--target', target, '--harness');
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, /^already linked runlog$/m);
+
+  dangle();
+  const b = install('--target', target, '--remove');
+  assert.equal(b.status, 0, b.stderr);
+  for (const s of moved) assert.throws(() => fs.lstatSync(path.join(target, s)), `${s} was removed`);
+  assert.deepEqual(fs.readdirSync(target), [], 'every link it made is gone');
+
+  // A dangling link the installer did not make is left alone, and blocks the install.
+  fs.symlinkSync(path.join(tmp, 'elsewhere'), path.join(target, 'runlog'));
+  const c = install('--target', target, '--harness');
+  assert.equal(c.status, 1);
+  assert.match(c.stderr, /were not installed by this script/);
+  assert.ok(fs.lstatSync(path.join(target, 'runlog')).isSymbolicLink(), 'the foreign link is untouched');
+});
+
 test('an option that is misspelled, glued with "=", or missing its value stops the script', () => {
   const w = world();
   for (const a of [['--require-check=validate'], ['--requre-check', 'validate'], ['--require-check'], ['--json', 'yes'], ['stray']]) {
