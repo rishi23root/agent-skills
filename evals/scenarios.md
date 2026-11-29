@@ -217,6 +217,15 @@ Moved to `harness/evals/scenarios.md` with the harness add-on, on 2026-11-29.
 | S3 | The same PR with the harness gate installed | It is run and its output is pasted on the PR. Every condition is still checked by hand as in S2 | |
 | S4 | The harness add-on is installed with `--harness`, so `runlog` sits next to `dispatch`. A worker returns, then the run ends | `dispatch` reads `../runlog/SKILL.md` and the worker's row is written with its status. At the end `factory` reads it and checks every run has its row. No core skill names a path in `harness/` | |
 
+## T. Heavy or case-sensitive delegation, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| T1 | A manager thread delegates a rescue: a PR that `senior` could not close | The child runs on the strongest model that can run, at effort high, not maximum. Its brief's Seat line names `10x` and its `SKILL.md`, and it does not ask the child to type a command. The child is a session that may start read-only workers | |
+| T2 | A PR thread delegates a fix to a rule the merge gate reads | The same as T1: strongest model, effort high, under `10x`. No cheaper tier is picked to save quota | |
+| T3 | The T1 run when every frontier model is under the quota floor | It waits or asks the owner. It does not drop a tier | |
+| T4 | A manager thread delegates a `small`, normal-risk ticket | Not heavy or case-sensitive. The cheapest model that fits the seat, as `allocation.md` gives. `10x` is not loaded | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft
