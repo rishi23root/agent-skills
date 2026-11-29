@@ -67,10 +67,13 @@ never blocks or fails a turn.
 `notify.log` gets a `no-marker <path>` line for every turn of every session,
 rotated once at about 1 MB.
 
-**What it sends, and where:** one HTTP `POST` per actionable turn, from
-marked worktrees only, to the URL in that bot's env file, with the
-`Authorization` header from the same file. Statuses `waiting` and repeats
-are skipped. The body:
+**What it sends, and where:** HTTP `POST`s, about marked worktrees only, to
+the URL in that bot's env file, with the `Authorization` header from the
+same file. One goes at each turn end whose status is new. `needs_input` and
+`failed` are sent even when repeated. `waiting` is skipped, then sent once
+as `stale waiting` after two hours. The sweep, which any session's turn end
+starts, can also send `stalled ...` or `worktree_missing` for another marked
+worktree, with an empty `last_message`. The body:
 
 | Field | Content | Can carry private text |
 |---|---|---|
@@ -89,7 +92,7 @@ Atoll. The only other network call is the read-only `gh pr list` above.
 | Risk | Effect | Guard |
 |---|---|---|
 | `last_message` or `status` holds a secret or a client detail | It reaches Grok Bot | Markers only in worktrees Grok Bot launched. The brief footer tells the agent what the status file holds |
-| The `Authorization` value and the URL are `curl` arguments for up to 10 s | Another local user could read them with `ps` | backroom has one user. OpenBot mode avoids this (Phase 2) |
+| The `Authorization` value, the URL and the whole body are `curl` arguments for up to 10 s. Up to 1,500 bytes of every session's last message, marked or not, are arguments of the background worker while it runs | Another local user could read them with `ps` | backroom has one user. OpenBot mode removes only the `curl` part (Phase 2) |
 | The env file is sourced | Whoever can write it runs code at every turn end | Mode 600 in a mode 700 folder. Anything that can write there already runs as the owner |
 | A cloned repository commits a `.grokbot` file | That worktree's turns ping the bot | The routine treats the payload as untrusted (upstream `templates/routine-prompt.md`) |
 | A new upstream commit is pulled | Unread code runs at every turn end | Install from the pinned commit only, after the hash check |
@@ -162,11 +165,14 @@ jq '.hooks.Stop' "$f"
 Run it once: a second run adds a second entry. Sessions that are already
 running keep their old hooks. Test in a new one.
 
-T7. The first step of every brief Grok Bot sends:
+T7. The first step of every brief Grok Bot sends, run at the worktree root.
+A marker in a subfolder is not found:
 
 ```bash
+cd "$(git rev-parse --show-toplevel)"
 echo '<bot>' > .grokbot
-echo '.grokbot*' >> "$(git rev-parse --git-common-dir)/info/exclude"
+x="$(git rev-parse --git-common-dir)/info/exclude"
+grep -qxF '.grokbot*' "$x" 2>/dev/null || echo '.grokbot*' >> "$x"
 ```
 
 And before every turn ends, the agent overwrites `.grokbot-status`. Its first
@@ -201,7 +207,7 @@ remove it (below) and report on #52.
 
    ```bash
    f=~/.claude/settings.json
-   jq '.hooks.Stop = ((.hooks.Stop // []) | map(.hooks |= map(select((.command // "") | contains("grokbot-hooks/notify.sh") | not)) | select((.hooks | length) > 0)))
+   jq '.hooks.Stop = ((.hooks.Stop // []) | map(if (.hooks | type) == "array" then (.hooks |= map(select((.command // "") | contains("grokbot-hooks/notify.sh") | not))) | select((.hooks | length) > 0) else . end))
        | if .hooks.Stop == [] then del(.hooks.Stop) else . end | if .hooks == {} then del(.hooks) else . end' \
      "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
    ```
