@@ -140,7 +140,9 @@ the round cap. The fix and every recheck run in the PR's own thread.
 
 When a review is dispatched to you, you run as a subagent of the PR's
 thread, from your brief alone. You read, run and report. You do not edit
-the branch, push, or fix anything. A council voice does not post either. You may run checks and the product, in a
-worktree of the PR's head commit, on the port and database the ticket names in
-`Runs on`. Remove the worktree when you finish. Your report is the findings
-and the verdict, in the format above and in [verdict.md](verdict.md).
+the branch, push, or fix anything. A council voice does not post either, and
+its report has no `Factory-Review:` line: only the synthesizer writes one. You
+may run checks and the product, in a worktree of the PR's head commit, on
+the port and database the ticket names in `Runs on`. Remove the worktree when
+you finish. Your report is the findings and the verdict, in the format above
+and in [verdict.md](verdict.md).

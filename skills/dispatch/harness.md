@@ -77,13 +77,15 @@ Pick from the provider's list yourself.
 - **No fork, no stranger's text.** Never give a full-access worker a fork
   PR, or code or text from an author without write access to the
   repository. It would read that text with the account's full reach.
-- **It reports where the manager can read it:** a PR comment, or its own
-  thread. An auto manager cannot write to a full-access thread, so it sends
-  that thread nothing.
+- **It reports in its own thread only.** It never posts on the PR, and its
+  report carries no `Factory-Review:` line: only the synthesizer posts the
+  council's verdict ([council.md](../review/council.md)). An auto manager
+  cannot write to a full-access thread, so it sends that thread nothing.
 - **The manager checks after it.** Before it hands the task over, it records
-  the PR's remote head, state and reviews, and the branch list. When the
-  result comes back, it compares them. On any change, it stops and reports
-  to the owner. This sees the code host only, not writes on this machine.
+  the PR's remote head, state, reviews and comments, and the branch list.
+  When the result comes back, it compares them. On any change, a new
+  `Factory-Review:` line above all, it stops and reports to the owner. This
+  sees the code host only, not writes on this machine.
 
 Full access removes the prompts, not the gates. These still stop for the
 owner. The brief names each on its "Forbidden at full access" line
