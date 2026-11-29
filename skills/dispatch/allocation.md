@@ -18,7 +18,7 @@ harness what is available today and place each model in a tier.
 | Manager (`factory`, `senior` when dispatching) | frontier | high |
 | `10x`: framing, council voice, rescue | frontier | high |
 | `senior`: spec | frontier | high |
-| `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high. Delegated at risk `high`, it takes the next row |
+| `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high. Delegated at risk `high`, it takes the heavy or case-sensitive row |
 | Heavy or case-sensitive delegated work, from a PR thread or a manager thread ([SKILL.md](SKILL.md) section 4) | frontier, the strongest that runs. Never dropped a tier | high |
 | `junior`: one ready ticket | workhorse | medium. Use fast for a purely mechanical ticket |
 | Read-only search or locating code | fast | low |

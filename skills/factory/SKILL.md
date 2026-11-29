@@ -71,6 +71,8 @@ Sibling skills are in the folders next to this one. Load one by reading its
    - The harness has no way to start workers: the last column of
      `../dispatch/harness.md`.
    - A reason you write in the ledger.
+   - This session is a child that heavy or case-sensitive work was delegated
+     to, under section 4 of `../dispatch/SKILL.md`. It builds under `10x`.
 
    The top session is the only one that dispatches, whichever seat it is
    working as. A worker never starts workers of its own.

@@ -45,7 +45,7 @@ Then hand back to whoever called you, the manager or `senior`, using
 
 Heavy or case-sensitive work delegated to you (`../dispatch/SKILL.md`
 section 4) is the exception: leave what its brief's Done when asks, a built
-change included. Build it yourself. You still start no builders.
+change included. Build it yourself.
 
 ## How you work
 
