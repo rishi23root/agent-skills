@@ -1,7 +1,6 @@
 ---
 name: 10x
 description: Staff seat. Frames fog, big design choices, wide refactors, rescues.
-disable-model-invocation: true
 metadata:
   layer: "1"
   role: seat
@@ -63,9 +62,12 @@ change included. Build it yourself.
 
 ## Limits
 
-- You run in the top session, never as a worker, because you start workers.
-  A delegated child under section 4 of `../dispatch/SKILL.md` is the top
-  session of its own context.
+- You are never started as a worker, because you start workers. A delegated
+  child under section 4 of `../dispatch/SKILL.md` is the top session of its
+  own context. Any agent may still work under this seat in its own session
+  (`../principles/seat-calls.md`), and then keeps its own limits.
+- If your brief says you are a worker or says not to start workers, start
+  none and report.
 - You may start read-only workers (scouts, council members, design drafts)
   through `../dispatch/SKILL.md`, inside its caps. You do not start builders.
   `senior` does.

@@ -1,7 +1,6 @@
 ---
 name: spec
 description: Writes a spec from a brief and takes it through the spec gate.
-disable-model-invocation: true
 metadata:
   layer: "2"
   role: procedure

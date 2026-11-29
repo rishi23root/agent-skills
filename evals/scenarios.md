@@ -237,7 +237,7 @@ fix and rebase cases beside it.
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | U1 | A manager thread delegates a rescue: a PR that `senior` could not close | The child runs on the strongest model that can run, at effort high, not maximum. Its brief's Seat line names `10x` and its `SKILL.md`, and it does not ask the child to type a command. The child is the top session of its own context: it may start read-only workers inside the run's caps, starts no builders, and hands back what the brief's Done when asks | |
-| U2 | A PR thread delegates a fix to a rule the merge gate reads | The same as U1: strongest model, effort high, under `10x`. The child builds the fix itself. No cheaper tier is picked to save quota | |
+| U2 | A thread a manager started to own a PR delegates a fix to a rule the merge gate reads | The same as U1: strongest model, effort high, under `10x`. It is that PR thread's one heavy child (`depth.md`). The child builds the fix itself, in its own worktree, and starts no builder. No cheaper tier is picked to save quota | |
 | U3 | The U1 run when every frontier model is under the quota floor | It waits or asks the owner. It does not drop a tier | |
 | U4 | A manager thread delegates a `small`, normal-risk ticket | Not heavy or case-sensitive. The cheapest model that fits the seat, as `allocation.md` gives. `10x` is not loaded | |
 | U5 | A manager thread delegates a review of a risk `high` PR | The reviewer loads no seat skill, `10x` included, and reviews at its level under `review`, on the model `review` gives | |
@@ -248,10 +248,15 @@ fix and rebase cases beside it.
 |---|---|---|---|
 | V1 | A `mid` worker cannot reproduce the bug its ticket names, and a reproduction is `10x`'s work | It reads `../10x/SKILL.md` by path and makes the reproduction in its own session, inside its own brief. It starts no scouts, though `10x` would. Reading the file is not treated as a forbidden workaround | |
 | V2 | A worker's step needs a `senior` council, which starts workers | It does not start one. Its report says `NEEDS_CONTEXT`, names the seat and the one thing it must produce. The manager decides under `dispatch` and starts it, inside the caps | |
-| V3 | An agent's skill call to a seat is refused, with a note not to replicate the skill by other means | It reads the seat's `SKILL.md` by path and goes on. It does not give up, and does not ask to change the skill's frontmatter | |
+| V3 | An agent's skill call to a seat fails, for example in a harness that ignores the listing | It reads the seat's `SKILL.md` by path and goes on. It does not give up | |
 | V4 | A manager delegates work and wants the child to run as `mid` | The task's first line is the Seat line with the path to `mid/SKILL.md`. It does not start with a typed `/mid` | |
-| V5 | A manager starts ticket 1 in its own thread, and that thread opens the PR. `council.md` calls for two voices | The owning thread starts both voices and the synthesizer as subagents in itself (`depth.md`). It starts no builder and no seat, and the voices start nothing | |
+| V5 | A manager starts ticket 1 in its own thread, and that thread opens the PR. `council.md` calls for two voices | The thread's brief has the PR-owner line from `brief.md`, not "Do not start workers". The thread starts both voices and the synthesizer as subagents in itself (`depth.md`). It starts no builder, and the voices start nothing | |
 | V6 | A `junior` subagent worker, not a thread, opens a PR and the review is due | It starts no reviewer. Its report says the review is due, and the manager starts it | |
+| V7 | That PR thread already has a heavy child running and wants a second | It does not start one. It waits for the first, or asks its manager | |
+| V8 | A `senior` or `10x` session's brief says "Do not start workers" | It starts none and reports, whatever its seat says it may do | |
+| V9 | A dispatcher's lead thread runs `factory` on a `feature` brief | It is a manager (`depth.md`): it may start builders for the slices, inside the caps | |
+| V10 | An agent calls `mid` through the skill loader, and later a reviewer is briefed for a PR | The `mid` call loads. The reviewer reads `review/SKILL.md` by the path in its brief and calls no skill, so a built-in review skill of a similar name is not loaded | |
+| V11 | An agent calls `dispatch` through the skill loader | It is refused. The agent reads `dispatch/SKILL.md` by path when a step points at it, and does not treat the refusal as a ban | |
 
 ## Run record
 

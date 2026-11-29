@@ -1,7 +1,6 @@
 ---
 name: senior
 description: Senior seat. Owns the spec gate, parallel workers and the merge gate.
-disable-model-invocation: true
 metadata:
   layer: "1"
   role: seat
@@ -61,7 +60,11 @@ gate" is a finished state for you.
 
 ## Limits
 
-- You run in the top session, never as a worker, because you start workers.
+- You are never started as a worker, because you start workers. Any agent
+  may still work under this seat in its own session
+  (`../principles/seat-calls.md`), and then keeps its own limits.
+- If your brief says you are a worker or says not to start workers, start
+  none and report.
 - You never merge a PR you wrote.
 
 ## Procedures

@@ -1,7 +1,6 @@
 ---
 name: review
 description: Independent review on spec and standards, with a capped fix loop.
-disable-model-invocation: true
 metadata:
   layer: "2"
   role: procedure

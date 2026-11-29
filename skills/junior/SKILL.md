@@ -1,7 +1,6 @@
 ---
 name: junior
 description: Junior seat. Builds one ready ticket into one small, proven PR.
-disable-model-invocation: true
 metadata:
   layer: "1"
   role: seat

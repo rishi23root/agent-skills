@@ -7,7 +7,16 @@ the brief may carry.
 For a read-only worker (search, review, research, a council voice), replace
 the Seat line with the one thing it must produce, and Boundaries with "Read
 only. Change nothing." A reviewer is the exception: it changes nothing on the
-branch, but it may run checks in its own worktree of the PR's head.
+branch, but it may run checks in its own worktree of the PR's head. A
+reviewer's or a voice's brief names `<path>/review/SKILL.md` by path and no
+seat. It does not ask the skill loader for `review`: a harness may hold a
+built-in skill of a similar name, and the loader may pick that one.
+
+**A thread that owns a PR.** It is not a worker (`../principles/depth.md`).
+In its brief, replace "Do not start workers, apart from one read-only helper
+to locate code" with: "You own this PR. Start its review and council voices
+as subagents in this thread, and at most one heavy child, as
+`<path>/principles/depth.md` says. Start no builder." Keep the rest.
 
 A reviewer or a voice runs as a subagent of the PR's own thread, and still
 starts clean: the ticket, the spec section and the diff. It does not inherit
@@ -49,17 +58,16 @@ manager's workers are all supervised. A mode that runs checks alone may allow
 edits, so a verdict for another head and patch than you sent is void. Later,
 the gate voids it on any push that changes the patch.
 
-Only `junior` and `mid` run as workers. `senior` and `10x` work in the top
-session. Heavy or case-sensitive delegated work ([SKILL.md](SKILL.md)
-section 4) is no exception: its child is not a worker but the top session of
-its own context, and works under `10x` there.
+Only `junior` and `mid` are started as workers. `senior` and `10x` are
+never started as one, though any agent may work under them in its own
+session (`../principles/seat-calls.md`). Heavy or case-sensitive delegated
+work ([SKILL.md](SKILL.md) section 4) is no exception: its child is not a
+worker but the top session of its own context, and works under `10x` there.
 
-**A heavy child.** It may start read-only workers under `dispatch`, and they
-count against the caps of the run that started it (`../principles/depth.md`). It starts no builders:
-what it must build, it builds. Its Seat line names `10x` and its `SKILL.md`,
-as for any seat (`../principles/seat-calls.md`). A reviewer or a council
-voice is not such a child: it loads no seat skill, as `review` says, and
-takes the model `review` gives it.
+**A heavy child.** What it may start, and who may start it, is
+`../principles/depth.md`. Its Seat line names `10x` and its `SKILL.md`. A
+reviewer or a council voice is not such a child: it loads no seat skill, as
+`review` says, and takes the model `review` gives it.
 
 Give links and paths. Do not paste the conversation, a notes folder, or file
 contents. Paths must work from where the worker runs: a worker in another

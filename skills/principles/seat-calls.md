@@ -1,10 +1,10 @@
 # Calling a seat
 
-Any agent may use a seat: read its `SKILL.md` by path and work under it, in
-your own session and inside your own limits. That is the designed route, not
-a workaround, even when the skill command is refused. A seat never loads
-through a command typed into a delegated prompt. To have a seat run apart
-from you, or for a step of it that starts workers, ask your manager. Only a
-manager starts a seat as a new worker or thread, so depth stays two.
+Any agent may work under a seat (junior, mid, senior, 10x), in its own
+session and inside its own limits: load it through the skill loader, or read
+its `SKILL.md` by path. Both are designed routes. A typed command in a
+delegated prompt is neither. `build`, `dispatch`, `tickets`, `principles`
+and `runlog` are read by path only. Reviewers and voices read `review/SKILL.md` by path
+and load no seat. Who may start a seat as a new run is `depth.md`.
 
 **Applies when:** a step needs another seat's work, or a brief names a seat.
