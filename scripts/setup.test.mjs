@@ -250,8 +250,8 @@ test('a job named like a Markdown link is shown as text, not as a link', () => {
 
 test('validate skips a skills folder that holds only an ignored local.md, and fails on any other folder with no SKILL.md', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
-  const skip = new Set(['.git', 'upstream', 'node_modules', '.factory']);
-  for (const e of ['scripts', 'skills', 'docs', 'upstream.lock.json', '.claude-plugin']) {
+  const skip = new Set(['.git', 'node_modules', '.factory']);
+  for (const e of ['scripts', 'skills', 'docs', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   // --write regenerates the copy's own files, so a stale file in the checkout does not decide the test.

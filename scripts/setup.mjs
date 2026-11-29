@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, loadLock, parseArgs, posix, runlogFile } from './lib.mjs';
+import { ROOT, parseArgs, posix, runlogFile } from './lib.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
@@ -93,10 +93,6 @@ const gitV = run('git', ['--version']);
 const hasGit = gitV.ok;
 add('Machine', 'git', 'required', hasGit ? 'ok' : 'missing', hasGit ? gitV.out.replace(/^git version /, '') : 'not found',
   hasGit ? '' : 'Install git from https://git-scm.com');
-
-const py = ['python3', 'python'].map((c) => run(c, ['--version'])).find((r) => r.ok && /^Python 3\./.test(r.out || r.err));
-add('Machine', 'Python 3', 'optional', py ? 'ok' : 'missing', py ? (py.out || py.err).replace(/^Python /, '') : 'not found',
-  py ? '' : 'Install Python 3. Only the `babysit-pr` extra needs it');
 
 // The signed-in GitHub account, read once. Section 2 reports on it; the git
 // identity fix below offers its noreply address.
@@ -240,21 +236,11 @@ add('Skills', 'Reachable in at least one agent', 'required', anyReach ? 'ok' : r
   anyReach ? 'yes' : 'no agent on this machine can be shown to load the skills',
   anyReach ? '' : 'Use one fix from the lines above, then restart the agent session');
 
-// ---- 4. locations and extras ------------------------------------------------
-const SCRIPTS = ['gate.mjs', 'runlog.mjs', 'install.mjs', 'sync-upstream.mjs'];
+// ---- 4. locations -----------------------------------------------------------
+const SCRIPTS = ['gate.mjs', 'runlog.mjs', 'install.mjs'];
 const lost = SCRIPTS.filter((s) => !fs.existsSync(path.join(ROOT, 'scripts', s)));
 add('Locations', 'Factory scripts', 'required', lost.length ? 'missing' : 'ok', lost.length ? `${repoPath}/scripts lacks ${lost.join(', ')}` : `${repoPath}/scripts`,
   lost.length ? 'This copy of the repository is incomplete. Install it again' : '');
-
-const localUp = (readText(path.join(ROOT, 'skills', 'factory-setup', 'local.md')) || '').match(/^- upstream: `(.+?)`/m);
-const upstream = localUp ? localUp[1] : path.join(HOME, '.agent-skills', 'upstream');
-const sources = Object.entries(loadLock().sources);
-const pinned = sources.filter(([id, src]) => fs.existsSync(path.join(upstream, id, '.git'))
-  && run('git', ['rev-parse', 'HEAD'], { cwd: path.join(upstream, id) }).out === src.commit);
-const extrasOk = pinned.length === sources.length;
-add('Locations', 'Extras, at their pinned commits', 'optional', extrasOk ? 'ok' : 'missing',
-  `${pinned.length} of ${sources.length} in ${posix(upstream)}`,
-  extrasOk ? '' : `node ${repoPath}/scripts/sync-upstream.mjs --dir ${shown(upstream, '<extras folder>')}`);
 
 // ---- 5. providers -----------------------------------------------------------
 // Which agents are signed in. Only a yes or no is taken from each status

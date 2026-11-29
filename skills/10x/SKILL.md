@@ -74,5 +74,3 @@ Then hand back to whoever called you, the manager or `senior`, using
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Review as one voice of a council | `../review/SKILL.md` |
 | Hand back | `../handoff/SKILL.md` |
-
-Optional extras for this seat are listed in [extras.md](extras.md).

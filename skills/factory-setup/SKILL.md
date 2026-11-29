@@ -78,10 +78,10 @@ GitHub can be read before `gh` is signed in.
 
 | Section | Settles | A yes writes to | Detail |
 |---|---|---|---|
-| Machine | Node, git, Python 3, the git identity | git's global config | [machine.md](machine.md) |
+| Machine | Node, git, the git identity | git's global config | [machine.md](machine.md) |
 | GitHub | `gh` signed in, its token scopes, write access to the repository | nothing: the owner signs in | [machine.md](machine.md) |
 | Skills | each agent on this machine can load the skills | that agent's plugins, or the project's skills folders | [machine.md](machine.md) |
-| Locations | the scripts and the extras are where the skills look for them | `local.md`, through the installer, and the extras folder | [machine.md](machine.md) |
+| Locations | the scripts are where the skills look for them | `local.md`, through the installer | [machine.md](machine.md) |
 | Providers | which providers can run, who manages, builds and reviews, and that a second provider can review | the Families line of the profile | [fleet.md](fleet.md) |
 | Harness settings | the settings a run relies on: permission modes, fallback, resume | nothing: the owner sets them | [fleet.md](fleet.md) |
 | Profile | `docs/agents/factory.md` exists and has a mode | that file, in the project | [project.md](project.md) |

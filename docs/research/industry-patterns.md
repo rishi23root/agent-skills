@@ -5,9 +5,6 @@ this repository took from each. Read on 2026-11-24 from the primary sources
 listed. Anything that could not be checked against a primary source is marked
 **unverified**.
 
-A closer reading of the four repos that are pinned as extras is in
-[upstream-skills.md](upstream-skills.md).
-
 ## Matt Pocock, `mattpocock/skills`
 
 **Structure.** Skills are split into user-invoked ones, which you type and

@@ -8,16 +8,16 @@
 
 ## Where things are
 
-- **Spec:** `docs/architecture.md` (layers, contracts, Decisions); plans in `docs/plans/`
+- **Spec:** `docs/architecture.md` (layers, contracts, Decisions)
 - **Glossary:** none
 - **Decision records:** the Decisions section of `docs/architecture.md`
 - **Notes outside the repo:** none
-- **Docs paths:** `README.md`, `docs/architecture.md`, `docs/fleet.md`, `docs/migration.md`, `docs/validation.md`
+- **Docs paths:** `README.md`, `docs/architecture.md`, `docs/fleet.md`, `docs/validation.md`
 - **Checks folder:** none
 
 ## Tracker
 
-- **Kind:** GitHub issues (`rishi23root/agent-skills`); plan tickets also live in `docs/plans/`
+- **Kind:** GitHub issues (`rishi23root/agent-skills`)
 - **Labels**, if they differ from the defaults:
 
 | Default | Used here |
@@ -37,20 +37,19 @@
 | Lint | `node scripts/validate.mjs` |
 | Unit tests | `node --test scripts/setup.test.mjs` |
 | One test file | `node --test <file>` |
-| Full suite | `node scripts/validate.mjs && node --test scripts/setup.test.mjs && node scripts/graph.mjs --check && node scripts/site.mjs --check` |
+| Full suite | `node scripts/validate.mjs && node --test scripts/setup.test.mjs` |
 | Run the app | none: open `docs/index.html` or `docs/skill-graph.html` in a browser |
 | Run the app on another port | none |
-| Build | `node scripts/validate.mjs --write && node scripts/graph.mjs && node scripts/site.mjs` (regenerates the generated files) |
+| Build | `node scripts/validate.mjs --write` (regenerates `docs/skill-graph.md`) |
 
-The commands come from `AGENTS.md` and `.github/workflows/validate.yml`. CI
-also runs `node scripts/sync-upstream.mjs` then
-`node scripts/validate.mjs --upstream upstream`; run those when
-`upstream.lock.json` changes.
+The commands come from `AGENTS.md` and `.github/workflows/validate.yml`.
+Do not run `scripts/graph.mjs` or `scripts/site.mjs`: the graph and site
+pages are frozen until the graph PR at the end of the cleanup.
 
 ## Rules for this repository
 
-- **Never touch:** the generated files by hand (`docs/skill-graph.md`, `docs/skill-graph.html`, `docs/index.html`, `skills/*/extras.md`); `upstream/` and `skills/*/local.md`, which are not in git; any user-level skills folder
-- **High risk here:** `skills/review/`, `skills/ship/` and `scripts/gate.mjs` (the merge gate); `.github/workflows/`; `upstream.lock.json`; `.claude-plugin/plugin.json`
+- **Never touch:** the generated files by hand (`docs/skill-graph.md`, `docs/skill-graph.html`, `docs/index.html`); `skills/*/local.md`, which is not in git; any user-level skills folder
+- **High risk here:** `skills/review/`, `skills/ship/` and `scripts/gate.mjs` (the merge gate); `.github/workflows/`; `.claude-plugin/plugin.json`
 - **Merge method:** merge
 - **Release note:** raise `version` in `.claude-plugin/plugin.json`; installed plugin copies update only when it changes. A merge to `main` also republishes the site from `docs/`
 

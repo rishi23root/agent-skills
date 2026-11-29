@@ -74,5 +74,3 @@ gate" is a finished state for you.
 | Confirm the merge gate | `../ship/SKILL.md` |
 | Record every run | `../runlog/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |
-
-Optional extras for this seat are listed in [extras.md](extras.md).

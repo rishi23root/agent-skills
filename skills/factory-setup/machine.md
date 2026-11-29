@@ -9,7 +9,6 @@ yes allows, and what stays the owner's act.
 | Line | Ask | On a yes |
 |---|---|---|
 | Node, git | Nothing. Give the fix from the table | Nothing. Installing a runtime is the owner's act |
-| Python 3 | Nothing. It is optional: one extra needs it | Nothing |
 | git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Run them. They set git's global config, so every repository on the machine gets the identity |
 
 - The address the table offers is the GitHub account's noreply address. It
@@ -72,10 +71,6 @@ The rule is `../principles/locations.md`. The script follows it.
 |---|---|---|
 | Factory scripts | The folder the script ran from holds the other scripts too | Nothing. If it is `missing`, this copy is incomplete: install again |
 | A skills folder whose `local.md` "does not lead to the scripts" (on a Skills line) | The skills were linked or copied, and `local.md` is gone or names a folder that moved | Run the linker again for that project. It rewrites `local.md`. Never write `local.md` by hand: the installer owns its format |
-| Extras | The optional third-party playbooks are cloned, at their pinned commits | Run the `sync-upstream` line from the table |
 
 - A plugin install has no `local.md` and needs none: the scripts are found
   two folders above each skill.
-- The extras are optional. Before the yes, say what the command does: it
-  clones public repositories into the folder the table names, outside any
-  project, and checks out the pinned commit of each.
