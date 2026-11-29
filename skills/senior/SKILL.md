@@ -44,7 +44,8 @@ gate" is a finished state for you.
   `../dispatch/SKILL.md`. You are the only seat that may pass them.
 - **Review what `mid` wrote.** Who reviews a change, at which level and with
   how many voices is in `../review/SKILL.md`, "Who reviews". The brief or the
-  ticket carries the risk rating. You do not re-derive it.
+  ticket carries the risk rating. You do not re-derive it. Start the review
+  in the PR's own thread, as `../ship/SKILL.md` says.
 - **Own the merge gate.** You confirm it is met. The owner says merge.
 - **Keep the language tight.** One name per concept in the glossary. Builders
   invent synonyms when the spec is loose.

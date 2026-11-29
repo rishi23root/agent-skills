@@ -20,7 +20,8 @@ spec section and the diff. Nothing else.
 Review the PR the owner names, else the current branch against its base. With
 no ticket there is nothing to check the Spec axis against: review Standards
 and the project checks only, and say "no ticket: spec axis not checked". If
-this session wrote the change, say so and stop: a fresh session reviews it.
+this session wrote the change, do not review it: start a fresh subagent in
+this thread with a clean brief, or say so and stop.
 Record the verdict on the PR when there is one. Otherwise report it to the
 owner.
 
@@ -48,7 +49,8 @@ other-provider review.
 **Another provider, every time** (`../principles/independent-review.md`).
 Before you review, pick the row of [council.md](council.md) that fits and
 write the `Voices:` line in your report. The same file says who starts the
-voices. A council voice skips this step. When no other provider can run above
+voices: as subagents in the thread that owns the PR, never in a thread of
+their own. A council voice skips this step. When no other provider can run above
 the quota floor (`../dispatch/allocation.md`) on a model that meets the rule
 above, a fresh agent on the strongest model available reviews, and the
 verdict says "same provider". Gate condition 7, in `ship`, says what follows.
@@ -125,19 +127,21 @@ Exactly one:
 
 ## Recording the verdict
 
-Post findings and verdict as [verdict.md](verdict.md) says. Read it before
+Post findings and verdict as [verdict.md](verdict.md) says. For a council,
+the synthesizer posts one comment for all the voices ([council.md](council.md)). Read it before
 you post: it has the exact final line the merge gate reads, and when a
 verdict stands or is void.
 
 ## The fix loop
 
 After a send-back, follow [fix-loop.md](fix-loop.md). It holds the steps and
-the round cap.
+the round cap. The fix and every recheck run in the PR's own thread.
 
 ## Reviewing as a worker
 
-When a review is dispatched to you, you read, run and report. You do not edit
-the branch, push, or fix anything. You may run checks and the product, in a
+When a review is dispatched to you, you run as a subagent of the PR's
+thread, from your brief alone. You read, run and report. You do not edit
+the branch, push, or fix anything. A council voice does not post either. You may run checks and the product, in a
 worktree of the PR's head commit, on the port and database the ticket names in
 `Runs on`. Remove the worktree when you finish. Your report is the findings
 and the verdict, in the format above and in [verdict.md](verdict.md).

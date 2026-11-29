@@ -60,7 +60,10 @@ concrete case, skips style, and gives one verdict. A send-back goes to the
 original author, up to the round cap written in `skills/review/SKILL.md`. Then
 the ticket moves up a seat. Every review includes a model from a different
 provider, so that one model's blind spot is not shared by its reviewer. Higher
-risk adds more voices (`skills/review/council.md`).
+risk adds more voices (`skills/review/council.md`). The reviewer and every
+voice run as subagents in the thread that owns the PR, each from a clean
+brief. A synthesizer there judges the voices and posts one comment on the PR.
+Fixes, rechecks and rebases go back to that same thread.
 
 ## Mechanism or prose
 

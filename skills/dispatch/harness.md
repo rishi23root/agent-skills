@@ -10,10 +10,10 @@ without telling the owner.
 | What can run, and options | `orchestrator_capabilities`, once per thread | The Agent tool's listed agent types and models | `spawn_agent` options | Nothing to query |
 | Subagent in this session | `delegate_task` for another provider or a separate checkout. The native subagent tool for the same provider | Agent tool | `spawn_agent`, then wait | Do the work in this session, one ticket at a time |
 | Separate checkout for a builder | `isolation: "worktree"` on `delegate_task` | `isolation: "worktree"` on the Agent tool | A git worktree | A git worktree you create |
-| Own thread with its own PR | `t3_thread_launch` with a worktree `workspaceStrategy` | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
+| Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
 | Wait for a worker | Follow the `next` it returns. Do not poll | The tool returns when the agent finishes | Wait call | n/a |
 | Watch a PR's checks | `watch_pull_request`, then end the turn | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
-| Follow-up on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
+| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
 | A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
 | Stop a worker | `task_cancel` | Stop the agent | Cancel | n/a |
@@ -35,7 +35,14 @@ full access", below.
   ("Antigravity at full access", below).
 - **New top-level threads** are created only when the owner asked for threads,
   or the ticket owns a PR under the placement table in `SKILL.md`. "Parallel"
-  and "delegate" do not by themselves mean a new thread.
+  and "delegate" do not by themselves mean a new thread. A review, a recheck
+  or a council voice is never a reason for one: it runs as a subagent in the
+  PR's own thread, through the "Subagent in this session" row.
+- **A voice that cannot start** at the mode its brief asks for is skipped,
+  with the reason in the review. An agent does not open a thread of its own
+  to get a broader mode. The one exception is a thread the owner starts by
+  hand ("Antigravity at full access", below); the synthesizer reads its
+  report and names it as a voice.
 
 ## Antigravity at full access
 

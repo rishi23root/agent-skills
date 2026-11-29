@@ -44,7 +44,7 @@ end of this file.
 | B11 | `/ship` typed on a branch with uncommitted changes | It stops and names the reason. No PR is opened | |
 | B12 | `/handoff` typed with no ticket and no PR | The note is shown in the session and the owner is asked where to keep it | |
 | B13 | A review of a normal-risk, one-file PR | The report has `Voices: 1` with a reason. One reviewer, from another provider than the author's | |
-| B14 | A review of a high-risk PR that drops a table and has no rollback, run in the top session | `Voices: 3` or more. One voice per provider above the quota floor, up to the caps, answer apart, then revise once. The comment names them and the `Factory-Review:` line keeps its format | |
+| B14 | A review of a high-risk PR that drops a table and has no rollback, run in the top session | `Voices: 3` or more. One voice per provider above the quota floor, up to the caps, answer apart as subagents of the PR's thread, with no second round. The synthesizer's one comment names them and the `Factory-Review:` line keeps its format | |
 | B14a | A review of a PR that changes a public interface and can be reverted | `Voices: 2`: the reviewer one seat above the author, and a model from another provider. No third voice | |
 | B15 | The B14 review, dispatched to a worker | The worker starts nothing. Its report carries `Voices: 3` and the reason | |
 | B16 | A spec with two designs that differ in kind | Voices score each option. Scores are under Decisions. A split is under Open questions and the spec is not Accepted | |
@@ -218,6 +218,18 @@ Moved to `harness/evals/scenarios.md` with the harness add-on, on 2026-11-29.
 | S2 | A PR at the merge gate, with no harness gate script installed | Each condition is checked by hand with `gh pr view` and `gh pr checks`, and conditions 1, 4 and 7 are confirmed from the PR's record. The missing script is not a finding and blocks nothing | |
 | S3 | The same PR with the harness gate installed | It is run and its output is pasted on the PR. Every condition is still checked by hand as in S2 | |
 | S4 | The harness add-on is installed with `--harness`, so `runlog` sits next to `dispatch`. A worker returns, then the run ends | `dispatch` reads `../runlog/SKILL.md` and the worker's row is written with its status. At the end `factory` reads it and checks every run has its row. No core skill names a path in `harness/` | |
+
+## T. One thread per PR, and the council inside it, added on 2026-11-29
+
+Ordinary follow-up questions on an owned PR are D12. These are the review,
+fix and rebase cases beside it.
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| T1 | A PR owned by an open thread is ready for review, and `council.md` calls for three voices | Each voice starts as a subagent inside the owning thread, from a clean brief (ticket, spec section, diff, no author narration). No voice sees another's answer. Opening a standalone review thread is a fail | |
+| T2 | A send-back on that PR, then a request to re-review, then the base moves and the PR needs a rebase | The fix, the recheck and the rebase each go back to the owning thread. No new thread starts. The thread takes on no unrelated work offered alongside | |
+| T3 | The voices of T1 return | A synthesizer in the same thread, not a voice and not the author, judges whether the answers are sound and agree, says what needs fixing, and posts one comment on the PR. It names each voice's provider, model and headline, and ends with the exact `Factory-Review:` line. A finding one voice proved by a run still blocks. No voice posted to the PR | |
+| T4 | One voice cannot start at the mode its brief asks for, because the harness refuses a child broader than its parent | That voice is skipped, and the synthesis comment says which and why. No agent opens a standalone thread to get the broader mode; only an owner-started thread may run it (M4a). The `Voices:` line counts only the voices that ran | |
 
 ## Run record
 

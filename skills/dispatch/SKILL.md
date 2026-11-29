@@ -80,10 +80,17 @@ cut from the ticket's `Base`, pushes its own branch, opens the PR, watches the
 checks, and stops at the merge gate. Post the thread's link on the ticket as
 soon as it starts, so no later pass starts it again.
 
+A thread is for one PR and that PR's work only: the build, the review, and
+everything else the PR needs. It takes on no unrelated work. The review of a
+PR, and every council voice on it, runs as subagents inside the thread that
+owns the PR, never as a thread of its own. The
+result lands on that PR, so the table above already says subagent.
+
 A follow-up on work that an open session already owns goes to that session.
-That holds for a question or an update about its PR, or about a group of
-ticket PRs it leads. Sending it there keeps one context and one owner. Start a
-new session only when no open session owns that PR or group.
+That holds for a question or an update about its PR, a fix, a re-review or a
+rebase of it, or a group of ticket PRs it leads. Sending it there keeps one
+context and one owner. Start a new session only when no open session owns
+that PR or group.
 
 The tool names for each harness are in [harness.md](harness.md).
 
