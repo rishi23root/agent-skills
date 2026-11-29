@@ -18,17 +18,24 @@ const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff', 'facto
 // Skills that nothing loads. The owner types them before the factory can run.
 const STANDALONE = ['factory-setup'];
 
+// A folder with no SKILL.md is not a skill. One that holds only the ignored
+// local.md is left over from a renamed skill: it is noted and skipped. Any
+// other such folder is an error. Neither reaches the checks below.
 const errors = [];
 const warn = [];
 const err = (skill, msg) => errors.push(`${skill}: ${msg}`);
-
-const skills = loadSkills();
-const byName = new Map(skills.filter((s) => !s.missing).map((s) => [s.dir, s]));
+const skills = [];
+for (const s of loadSkills()) {
+  if (!s.missing) { skills.push(s); continue; }
+  const files = fs.readdirSync(path.join(SKILLS, s.dir));
+  if (files.every((f) => f === 'local.md')) warn.push(`skills/${s.dir}/ has no SKILL.md, only an ignored local.md: skipped. It is left over from a renamed skill; delete the folder`);
+  else err(s.dir, 'folder has no SKILL.md');
+}
+const byName = new Map(skills.map((s) => [s.dir, s]));
 const seats = skills.filter((s) => s.role === 'seat').map((s) => s.dir);
 
 // ---- per-skill checks -------------------------------------------------------
 for (const s of skills) {
-  if (s.missing) { err(s.dir, 'folder has no SKILL.md'); continue; }
   if (!s.fm) { err(s.dir, 'no frontmatter'); continue; }
   const d = s.fm.data;
   if (s.name !== s.dir) err(s.dir, `name "${s.name}" does not match its folder`);
