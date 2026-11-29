@@ -64,6 +64,10 @@ flowchart TD
   s_spec --> s_improve
   s_spec --> s_dispatch
   s_factory -.-> s_principles
+  s_10x -.-> s_principles
+  s_junior -.-> s_principles
+  s_mid -.-> s_principles
+  s_senior -.-> s_principles
   s_build -.-> s_dispatch
   s_build -.-> s_principles
   s_dispatch -.-> s_principles
@@ -84,15 +88,15 @@ flowchart TD
 | Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |
 |---|---|---|---|---|---|---|
 | `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, dispatch, review, ship | principles | none | none |
-| `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | none |
-| `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | none |
-| `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | none |
-| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff | none | 10x | none |
+| `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | principles | none | none |
+| `junior` | 1 Seats | yes | improve, build, ship, handoff | principles | mid | none |
+| `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | principles | senior | none |
+| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff | principles | 10x | none |
 | `build` | 2 Procedures | no | none | dispatch, principles | none | none |
 | `dispatch` | 2 Procedures | no | none | principles | none | allocation.md, brief.md, harness.md, report-format.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
-| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, human-gates.md, independent-review.md, locations.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
+| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, depth.md, evidence.md, human-gates.md, independent-review.md, locations.md, seat-calls.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
 | `spec` | 2 Procedures | yes | improve, dispatch | review | none | none |

@@ -33,6 +33,9 @@ flowchart TD
 Depth is two: manager, then worker. A worker never starts workers, apart from
 one read-only helper to find code. This is deliberate. Every extra level
 multiplies cost and hides failures from the one session that holds the plan.
+The full rule, with its two read-only exceptions (a thread that owns a PR
+starts its council; a heavy child starts scouts), is
+`skills/principles/depth.md` and decision 34 in `docs/architecture.md`.
 
 ## Subagent or own thread
 

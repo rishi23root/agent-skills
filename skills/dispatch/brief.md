@@ -38,8 +38,9 @@ the harness is what holds it.
   its own. It is supervised only when the owner is at the desk and nothing
   runs unattended.
 - **No limits at all:** only in a throwaway sandbox, and never the manager.
-  The one other case is a read-only Antigravity worker in T3 that the owner
-  starts by hand ([harness.md](harness.md), "Antigravity at full access").
+  The one other case is an Antigravity reviewer or council voice in T3 that
+  the owner starts by hand, for review roles only ([harness.md](harness.md),
+  "Antigravity at full access").
   Its brief fills the "Forbidden at full access" line of the template in
   [SKILL.md](SKILL.md) section 5. Leave that line out of every other brief.
 
@@ -52,6 +53,13 @@ Only `junior` and `mid` run as workers. `senior` and `10x` work in the top
 session. Heavy or case-sensitive delegated work ([SKILL.md](SKILL.md)
 section 4) is no exception: its child is not a worker but the top session of
 its own context, and works under `10x` there.
+
+**A heavy child.** It may start read-only workers under `dispatch`, and they
+count against the caps of the run that started it (`../principles/depth.md`). It starts no builders:
+what it must build, it builds. Its Seat line names `10x` and its `SKILL.md`,
+as for any seat (`../principles/seat-calls.md`). A reviewer or a council
+voice is not such a child: it loads no seat skill, as `review` says, and
+takes the model `review` gives it.
 
 Give links and paths. Do not paste the conversation, a notes folder, or file
 contents. Paths must work from where the worker runs: a worker in another

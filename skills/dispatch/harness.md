@@ -48,9 +48,10 @@ full access", below.
 
 The owner's rule (2026-11-29). In T3 Code, the manager stays at auto and
 never starts a worker above its own mode. Antigravity runs at full access
-(`full-access`) only in a thread the owner starts by hand: one task each, in
-its own throwaway worktree, as a reviewer, council voice or other read-only
-worker. Never a builder, and never the manager. Every other provider keeps
+(`full-access`) only in a thread the owner starts by hand, and for review
+roles only: one review or council voice each, in its own throwaway worktree.
+Never a builder, never the manager, and no other read-only work: research
+or a docs lookup at full access is not a review role. Every other provider keeps
 the mode its role has in [brief.md](brief.md). The mode names are in
 "Permission modes" on the harness add-on's T3 page.
 

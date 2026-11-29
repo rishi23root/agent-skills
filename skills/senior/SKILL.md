@@ -6,6 +6,7 @@ metadata:
   layer: "1"
   role: seat
   requires: "improve spec tickets dispatch review ship handoff"
+  reads: "principles"
   escalates: "10x"
 ---
 
@@ -74,3 +75,4 @@ gate" is a finished state for you.
 | Review a mid PR, or brief its reviewer | `../review/SKILL.md` |
 | Confirm the merge gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |
+| A step needs another seat's work, or a brief names a seat | `../principles/seat-calls.md` |

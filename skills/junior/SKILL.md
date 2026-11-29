@@ -6,6 +6,7 @@ metadata:
   layer: "1"
   role: seat
   requires: "improve build ship handoff"
+  reads: "principles"
   escalates: "mid"
 ---
 
@@ -60,3 +61,4 @@ Read each one when its step starts.
 | Build the ticket and prove it | `../build/SKILL.md` |
 | Open the PR, watch its checks, start the review (stop before the merge gate) | `../ship/SKILL.md` |
 | Context past about 60 percent, or bounced from review | `../handoff/SKILL.md` |
+| A step needs another seat's work, or a brief names a seat | `../principles/seat-calls.md` |

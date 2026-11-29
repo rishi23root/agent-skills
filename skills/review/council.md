@@ -29,7 +29,8 @@ council of three. For a review, that is a gap at the merge gate.
 
 The top session starts the voices, through `../dispatch/SKILL.md`. For a PR,
 that is the thread that owns the PR: every voice and the synthesizer run as
-subagents inside it, never in a thread an agent starts for them. The one
+subagents inside it, never in a thread an agent starts for them. A thread a
+manager started to own the PR may do this (`../principles/depth.md`). The one
 exception is a voice's thread the owner starts by hand, where
 `../dispatch/harness.md` allows it; its report counts as that voice's answer. A worker does not start
 voices: it puts the `Voices:` line and its reason in its report. Each voice

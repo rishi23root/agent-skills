@@ -30,6 +30,8 @@ read them all.
 | [locations.md](locations.md) | Where the factory scripts are, whatever the install |
 | [human-gates.md](human-gates.md) | History rewrites and merges wait for the owner; dispatcher and access-control PRs need a second approval |
 | [terse-output.md](terse-output.md) | Caveman fragments in chat and PRs; full sentences only for safety or user docs |
+| [depth.md](depth.md) | Builder depth is two; a PR's own thread and a heavy child start read-only workers only |
+| [seat-calls.md](seat-calls.md) | Any agent uses a seat by reading its `SKILL.md` by path; only a manager starts one as a worker |
 
 ## Adding one
 

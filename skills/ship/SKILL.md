@@ -99,7 +99,8 @@ names the PR's head commit or its patch id. Start it now, without being asked
 and without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 cannot be met without it. A docs pass that is due runs first.
 
-- **The top session** (a skill the owner typed, or the manager) starts it:
+- **The top session** (a skill the owner typed, the manager, or a thread
+  that owns this PR, as `../principles/depth.md` says) starts it:
   read `../review/SKILL.md` and start the reviewer and the voices it picks,
   through `dispatch`, as subagents in this PR's own thread, never in a new
   thread. With no other provider to run, its "Who reviews"

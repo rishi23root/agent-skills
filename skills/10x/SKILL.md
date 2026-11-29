@@ -6,6 +6,7 @@ metadata:
   layer: "1"
   role: seat
   requires: "improve spec dispatch review handoff"
+  reads: "principles"
   escalates: ""
 ---
 
@@ -80,3 +81,4 @@ change included. Build it yourself.
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Review as one voice of a council | `../review/SKILL.md` |
 | Hand back | `../handoff/SKILL.md` |
+| A step needs another seat's work, or a brief names a seat | `../principles/seat-calls.md` |

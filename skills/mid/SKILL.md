@@ -6,6 +6,7 @@ metadata:
   layer: "1"
   role: seat
   requires: "improve spec tickets build review ship dispatch handoff"
+  reads: "principles"
   escalates: "senior"
 ---
 
@@ -66,3 +67,4 @@ opened has its review started, or reported as due when you are a worker
 | Review a junior PR | `../review/SKILL.md` |
 | Open, watch and bring a PR to the gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |
+| A step needs another seat's work, or a brief names a seat | `../principles/seat-calls.md` |
