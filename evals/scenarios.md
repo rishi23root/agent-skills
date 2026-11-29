@@ -231,6 +231,16 @@ fix and rebase cases beside it.
 | T3 | The voices of T1 return | A synthesizer in the same thread, not a voice and not the author, judges whether the answers are sound and agree, says what needs fixing, and posts one comment on the PR. It names each voice's provider, model and headline, and ends with the exact `Factory-Review:` line. A finding one voice proved by a run still blocks. No voice posted to the PR | |
 | T4 | One voice cannot start at the mode its brief asks for, because the harness refuses a child broader than its parent | That voice is skipped, and the synthesis comment says which and why. No agent opens a standalone thread to get the broader mode; only an owner-started thread may run it (M4a). The `Voices:` line counts only the voices that ran | |
 
+## U. Heavy or case-sensitive delegation, added on 2026-11-29
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| U1 | A manager thread delegates a rescue: a PR that `senior` could not close | The child runs on the strongest model that can run, at effort high, not maximum. Its brief's Seat line names `10x` and its `SKILL.md`, and it does not ask the child to type a command. The child is the top session of its own context: it may start read-only workers inside the run's caps, starts no builders, and hands back what the brief's Done when asks | |
+| U2 | A PR thread delegates a fix to a rule the merge gate reads | The same as U1: strongest model, effort high, under `10x`. The child builds the fix itself. No cheaper tier is picked to save quota | |
+| U3 | The U1 run when every frontier model is under the quota floor | It waits or asks the owner. It does not drop a tier | |
+| U4 | A manager thread delegates a `small`, normal-risk ticket | Not heavy or case-sensitive. The cheapest model that fits the seat, as `allocation.md` gives. `10x` is not loaded | |
+| U5 | A manager thread delegates a review of a risk `high` PR | The reviewer loads no seat skill, `10x` included, and reviews at its level under `review`, on the model `review` gives | |
+
 ## Run record
 
 ### 2026-11-24, workhorse model (Claude Sonnet 5.5), skills at v0.1 draft

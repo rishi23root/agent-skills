@@ -49,7 +49,9 @@ edits, so a verdict for another head and patch than you sent is void. Later,
 the gate voids it on any push that changes the patch.
 
 Only `junior` and `mid` run as workers. `senior` and `10x` work in the top
-session.
+session. Heavy or case-sensitive delegated work ([SKILL.md](SKILL.md)
+section 4) is no exception: its child is not a worker but the top session of
+its own context, and works under `10x` there.
 
 Give links and paths. Do not paste the conversation, a notes folder, or file
 contents. Paths must work from where the worker runs: a worker in another

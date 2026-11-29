@@ -101,6 +101,22 @@ Choose the provider, the model and the effort in one pass, using
 model, each worker gets the cheapest model that fits its seat and risk, and a
 model under the quota floor is skipped.
 
+**Heavy or case-sensitive work is the exception.** Heavy is wide, long or
+deep: a rescue, a wide change, a hard design choice. Case-sensitive is work
+where a small slip is costly or hard to undo: risk `high`, or a rule a gate
+or another skill reads. When you delegate such work, from a PR thread or a
+manager thread alike, it goes to the strongest model that can run, at effort
+high, and the child works under the owner's `10x` skill. High is not
+maximum. Never drop a tier for it: wait, or ask the owner.
+
+That child is not a worker. It is the top session of its own context, so it
+may start read-only workers under this skill, and they count against the
+caps of the run that started it. It starts no builders: what it must build,
+it builds. Only the owner can type a skill's command, so the brief's Seat
+line names `10x` and its `SKILL.md`, as it does for any seat. A reviewer or
+a council voice is not such a child: it loads no seat skill, as `review`
+says, and takes the model `review` gives it.
+
 A model that no run on this machine has confirmed, a failed start aside, gets
 the smoke test in `../principles/smoke-test.md` before its first ticket. On a
 failed start, follow step 5 of [allocation.md](allocation.md).
