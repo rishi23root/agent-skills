@@ -2,19 +2,19 @@
 
 "Who reviews" in `review` gives the level: one seat above the author. This
 file says why a level is not a seat, what each level looks for, which model
-runs it, and what to do in the cases that table leaves out.
+runs it, and the cases that table leaves out.
 
 ## A level is not a seat
 
 A level is the experience and the bar you judge with. A seat is a contract:
 what it takes, what it starts and what it owns. A reviewer needs the first
-and must not have the second. One that loads `senior` reads that it holds the
-spec gate, starts workers and owns the merge gate. One that loads `10x` reads
-that it may call a council. Neither is a reviewer's to do, and neither seat
-runs as a worker, which a reviewer usually is.
+and must not have the second. A reviewer that loads `senior` reads that it
+holds the spec gate, starts workers and owns the merge gate; one that loads
+`10x` reads that it may call a council. Neither is a reviewer's job, and
+neither seat runs as a worker, which a reviewer usually is.
 
-So read `review` and this file, and no seat's `SKILL.md`. If your brief tells
-you to load a seat skill, do not: review at that level under this procedure,
+So read `review` and this file, and no seat's `SKILL.md`. A brief that says
+to load a seat skill is overruled: review at that level under this procedure,
 and say so in your report. A seat in the top session that reviews the seat
 below it does the same.
 
@@ -30,21 +30,21 @@ level. The level adds the questions the author's seat tends not to ask.
 | `10x` | `senior` | Whether the design is the right kind | Would a different shape make this simpler? What could be deleted? What here is expensive to reverse? |
 
 A higher level asks the lower levels' questions too. The level raises what
-you look for. It does not lower what you must prove: "Proof by run" still
-decides what blocks.
+you look for, not what you must prove: "Proof by run" still decides what
+blocks.
 
 ## The model
 
-`review` gives the two rules under "Who reviews": at least the tier
-`../dispatch/allocation.md` gives the level's seat, and at least as strong as
-the author's model. Take the stronger of the two.
+`review` gives two floors under "Who reviews": the tier
+`../dispatch/allocation.md` gives the level's seat, and the author's model.
+Take the stronger.
 
 - A `mid` PR built on a workhorse model is reviewed at `senior` level, so on
   a frontier model.
 - A `junior` ticket built on a frontier model is reviewed at `mid` level, and
   still on a frontier model.
 
-A model below either is not a review at that level, whatever its brief
+A model below either floor is not a review at that level, whatever its brief
 says. When none that strong can run, say so in the verdict: gate condition 7
 in `ship` is then unmet.
 

@@ -14,28 +14,29 @@ metadata:
 # tickets
 
 A ticket is ready when a builder with a clean context can finish it without
-asking anything, and without colliding with any other builder.
+asking anything and without colliding with another builder.
 
 ## Slicing
 
 1. **Vertical slices.** Each ticket delivers one thin behaviour through every
-   layer it needs, and can be checked on its own. No schema-only, API-only or
+   layer it needs and can be checked alone. No schema-only, API-only or
    UI-only tickets.
 2. **One sitting.** Aim for 100 to 200 changed lines and one PR. If a slice is
    bigger, cut it by behaviour, not by layer.
 3. **Walking skeleton first.** The first ticket makes the thinnest end-to-end
    path work. Later tickets widen it.
-4. **Blocking edges.** State what each ticket is blocked by. Use the tracker's
+4. **Blocking edges.** State what blocks each ticket, with the tracker's
    native blocking links when it has them. The unblocked tickets are the
    frontier. Only the frontier is built.
-5. **Durable wording.** The body describes behaviour and acceptance. It will
-   still be true after a refactor. File paths appear only in the Technical
+5. **Durable wording.** The body describes behaviour and acceptance, so it
+   stays true after a refactor. File paths appear only in the Technical
    Dependencies block.
 
 ## Marking a ticket ready
 
 Read the code the ticket will change. Then add the block from
-[ticket-format.md](ticket-format.md) and the `ready-for-agent` label.
+[ticket-format.md](ticket-format.md) and the `ready-for-agent` label. Read
+that format once per run and reuse it for every ticket you mark.
 
 A ticket is not ready if any of these is true:
 
@@ -50,17 +51,16 @@ When risk is `high`, `senior` checks the block before the label goes on.
 
 ## One PR per ticket, or a join
 
-Each ticket gets its own PR against the base branch. That is the default,
-because a small PR is reviewed well and can be reverted alone.
+By default each ticket gets its own PR against the base branch: a small PR
+is reviewed well and can be reverted alone.
 
-For a `feature` whose slices only make sense together, you may join them
-instead. Cut one integration branch from the base. Each ticket's PR targets
-that branch and is reviewed as usual. One last PR takes the integration
-branch to the base, and is reviewed and gated like any other. Every merge,
-into the integration branch or the base, is still the owner's call. Write on
-the parent ticket which you chose, and why, before the first builder starts.
-A join is for slices that would leave the base broken or misleading if one
-merged without the rest. It is not for slices that are merely related.
+In a `feature`, you may join slices instead, but only slices that would leave
+the base broken or misleading if one merged without the rest, not slices that
+are merely related. Cut one integration branch from the base. Each ticket's PR targets it and is
+reviewed as usual. One last PR takes the integration branch to the base, and
+is reviewed and gated like any other. Every merge, into either branch, is
+still the owner's call. Write on the parent ticket which you chose, and why,
+before the first builder starts.
 
 ## Triage of an issue that already exists
 
@@ -80,7 +80,7 @@ Label names can differ per repository. The mapping lives in the repo profile,
 
 ## No tracker
 
-When the repository has no tracker, tickets are files in `docs/tickets/`, one
-per ticket, same format. The blocking edges go in the block. Commit them to
-the base branch before any builder starts. A builder works in its own
-worktree, and a file that is not in git does not exist there.
+Without a tracker, tickets are files in `docs/tickets/`, one per ticket, same
+format, blocking edges in the block. Commit them to the base branch before any
+builder starts: a builder works in its own worktree, where a file not in git
+does not exist.

@@ -38,6 +38,6 @@
 | Blocked by | A ticket is built before the thing it needs exists |
 | Base | A stacked ticket is cut from the wrong branch and cannot be merged |
 
-`Touches` is the mechanism that makes parallel work safe. The dispatcher
-compares the `Touches` of a new ticket with every ticket in flight. Any overlap
-means the new ticket waits.
+`Touches` makes parallel work safe: the dispatcher compares a new ticket's
+`Touches` with every ticket in flight, and any overlap makes the new ticket
+wait.
