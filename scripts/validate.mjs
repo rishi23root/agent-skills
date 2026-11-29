@@ -17,6 +17,11 @@ const PROCEDURES = 2;
 // The procedures the owner may also type. Each says what it does when typed
 // with no ticket. Every other procedure is loaded only.
 const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff'];
+// The skills an agent may load through its harness's skill loader, as well as
+// by path: the manager, the seats and the typed procedures. Named, not taken
+// from the layer. Every other skill sets disable-model-invocation: true and is
+// read by path only. Each one listed costs its description in every session.
+const MODEL_INVOKED = ['factory', 'improve', '10x', 'senior', 'mid', 'junior', 'review', 'ship', 'spec', 'handoff'];
 
 // A folder with no SKILL.md is not a skill. One that holds only the ignored
 // local.md is left over from a renamed skill: it is noted and skipped. Any
@@ -57,7 +62,9 @@ for (const s of [...skills, ...harness]) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.dir) || s.dir.length > 64) err(s.dir, 'name must be lowercase letters, digits and hyphens, 64 max');
   if (!s.description) err(s.dir, 'no description');
   if (s.description.length > LIMITS.descChars) err(s.dir, `description is ${s.description.length} chars (limit ${LIMITS.descChars})`);
-  if (d['disable-model-invocation'] !== 'true') err(s.dir, 'must set disable-model-invocation: true (every skill is called by name)');
+  const invoked = !isHarness && MODEL_INVOKED.includes(s.dir);
+  if (invoked && 'disable-model-invocation' in d) err(s.dir, 'is in MODEL_INVOKED: remove disable-model-invocation so agents can load it');
+  if (!invoked && d['disable-model-invocation'] !== 'true') err(s.dir, 'must set disable-model-invocation: true (only MODEL_INVOKED skills are listed to the model)');
   if (!(s.layer in LAYERS)) err(s.dir, 'metadata.layer must be 0, 1 or 2');
   // The harness add-on has no typed list: each of its skills says whether it is typed.
   const mayType = isHarness ? s.typed : s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
@@ -200,7 +207,8 @@ function graphDoc() {
       '| Skill | Typed by you | Loads | Reads a file from | Read, when installed, by | Reference files |', '|---|---|---|---|---|---|');
     for (const s of harness) out.push(`| \`${s.dir}\` | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${skills.filter((c) => c.optional.includes(s.dir)).map((c) => c.dir).join(', ') || 'none'} | ${refFiles(s).join(', ') || 'none'} |`);
   }
-  out.push('', 'Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model\'s context until it is called. A skill loads another only when its step starts.', '');
+  const listed = skills.filter((s) => MODEL_INVOKED.includes(s.dir)).map((s) => `\`${s.dir}\``);
+  out.push('', `Standing cost: the ${listed.length} skills an agent may load through the skill loader (${listed.join(', ')}) keep their name and description in every session\'s skill listing, about 285 tokens measured in Claude Code (2026-11-29). Every other skill sets \`disable-model-invocation: true\` and costs nothing until it is read. A skill loads another only when its step starts.`, '');
   return out.join('\n');
 }
 

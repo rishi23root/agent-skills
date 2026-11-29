@@ -1,7 +1,6 @@
 ---
 name: ship
 description: Takes a change through PR and checks to the merge gate.
-disable-model-invocation: true
 metadata:
   layer: "2"
   role: procedure
@@ -99,9 +98,11 @@ names the PR's head commit or its patch id. Start it now, without being asked
 and without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 cannot be met without it. A docs pass that is due runs first.
 
-- **The top session** (a skill the owner typed, or the manager) starts it:
+- **The top session** (a skill the owner typed, the manager, or a thread
+  that owns this PR, as `../principles/depth.md` says) starts it:
   read `../review/SKILL.md` and start the reviewer and the voices it picks,
-  through `dispatch`. With no other provider to run, its "Who reviews"
+  through `dispatch`, as subagents in this PR's own thread, never in a new
+  thread. With no other provider to run, its "Who reviews"
   section says what follows. If you can start no worker at all, report the
   review as due, as a worker does. You never review your own change.
 - **A worker** starts no workers. Its report says the review is due, with
@@ -109,7 +110,7 @@ condition 3 cannot be met without it. A docs pass that is due runs first.
   session starts the review when it reads that report.
 
 A fix pushed after a send-back has no verdict on its head, so the recheck
-starts the same way (`review`, "The fix loop"). A `junior` stops here and
+starts the same way, in the same thread (`review`, "The fix loop"). A `junior` stops here and
 reports. The seat above takes the PR to the gate.
 
 ## 3. The merge gate
@@ -152,6 +153,7 @@ a weak gate. Say so in the report.
   says so. Then close the ticket, delete the branch and the worktree, and
   report which tickets are now unblocked.
 - **Gate not met:** the PR stays open. Say which condition failed.
+- **You are a worker:** never merge, whatever was said. Report the PR ready.
 
 Never use an admin override, never skip hooks, and never force-push over
 someone else's commits. If the gate cannot be met, that is a finding for the
