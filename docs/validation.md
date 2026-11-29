@@ -74,9 +74,10 @@ which is which.
 | The dependency graph matches the skills | Generated from metadata, CI fails if stale | **Mechanism** |
 | Install never overwrites other skills | `scripts/install.mjs` refuses | **Mechanism** |
 | The plugin manifests ship every skill and carry a version | `scripts/validate.mjs` checks `.claude-plugin/` | **Mechanism** |
-| A machine and a project have what a factory run needs: tools, git identity, GitHub scopes, skills an agent can load, a protected default branch, tracker labels | `scripts/setup.mjs` prints each as `ok`, `missing` or `unknown` and exits non-zero while a required one is missing | **Mechanism**, once it is called. It reads and never writes |
-| Setup writes only on the owner's yes, and writes no secret | Instruction in `skills/factory-setup/SKILL.md` | **Prose only** |
-| Run rows have valid fields | `scripts/runlog.mjs` rejects bad values | **Mechanism**, once it is called |
+| The core needs no harness add-on: no core skill file references `harness/` or requires a harness skill. A harness skill is read only through `optional` metadata, when installed | `scripts/validate.mjs` checks every file in `skills/`, and checks `harness/skills/` under its own rule | **Mechanism** |
+| A machine and a project have what a factory run needs: tools, git identity, GitHub scopes, skills an agent can load, a protected default branch, tracker labels | `harness/scripts/setup.mjs` prints each as `ok`, `missing` or `unknown` and exits non-zero while a required one is missing | **Mechanism**, once it is called. It reads and never writes |
+| Setup writes only on the owner's yes, and writes no secret | Instruction in `harness/skills/factory-setup/SKILL.md` | **Prose only** |
+| Run rows have valid fields | `harness/scripts/runlog.mjs` rejects bad values | **Mechanism**, once it is called |
 | A logged row is never rewritten | `runlog.mjs close` appends a closing line | **Mechanism**, once it is called |
 | Rows with weak evidence are visible | `runlog.mjs audit` lists them and exits non-zero | **Mechanism**, once it is called |
 | A revert or a later defect is recorded only on a merged ticket | `runlog.mjs` rejects `reverted` and `defect-after-merge` from `add`, and from `close` when the ticket has no merged row | **Mechanism**, once it is called |
@@ -84,34 +85,35 @@ which is which.
 | A revert or a later defect gets logged | Instruction in `runlog` | **Prose only** |
 | A run that hit the round cap is counted as such | Outcome `capped`, shown by `runlog.mjs summary` | **Mechanism**, once it is logged that way |
 | A shared rule exists once, is short, and is cited | `validate.mjs` checks every file in `skills/principles/` | **Mechanism** |
-| An approval survives a rebase only if the change is identical | `gate.mjs` compares the patch id in the verdict with the PR's current diff | **Mechanism**, once it is called |
+| An approval survives a rebase only if the change is identical | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id in the verdict with the PR's current diff | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
 | A review is at the level one seat above the author, and the reviewer loads no seat skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
 | Project rules are applied to every diff | The project's `checks/` folder, read by the reviewer | Prose, with a fixed PASS or FAIL output |
-| A skill is changed only after three matching lessons and the owner's yes | `skills/runlog/reflect.md` | Prose |
-| Required checks green, approval on the head commit, no changes requested, no conflicts | `scripts/gate.mjs` reads the PR | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
+| A skill is changed only after three matching lessons and the owner's yes | `harness/skills/runlog/reflect.md` | Prose |
+| Required checks green, approval on the head commit, no changes requested, no conflicts | `harness/scripts/gate.mjs` reads the PR, when the add-on is installed. Without it, `ship` checks each by hand | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
 | A junior starts no builder and does not approve | Its seat lists no `dispatch` or `review`. The one worker it starts, as a top session, is the reviewer `ship` calls for. Nothing stops an agent reading the file anyway | Prose |
-| A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `templates/automation`, once the owner wires it | **Prose only** |
+| A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
 | The author does not review their own work | Reviewer is started fresh by the manager | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
-| The manager writes the run row | Instruction in `factory` | **Prose only** |
-| The manager runs the gate script | Instruction in `ship` | **Prose only** |
+| The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
+| The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
 
 ## Turning the prose-only rows into mechanisms
 
-In order of value. None of these is installed by this repository.
+In order of value. None of these is installed by this repository. The first
+and third need the harness add-on.
 
 1. **A stop hook that writes the run row.** The harness already emits an event
-   when a session or subagent stops. A hook can call `runlog.mjs` with what the
+   when a session or subagent stops. A hook can call `harness/scripts/runlog.mjs` with what the
    harness knows (model, tokens, time), so the row no longer depends on the
    manager remembering.
 2. **Branch protection.** Require the CI checks and one approval on the
    default branch. Then the gate holds even if an agent ignores `ship`.
-3. **A CI job that runs `gate.mjs`** and reports it as a status check.
+3. **A CI job that runs `harness/scripts/gate.mjs`** and reports it as a status check.
 4. **A `Touches` check in CI.** Compare the PR's changed files with the
    `Touches` line of its ticket and fail on anything outside.
 5. **A second reviewer identity.** A bot account or a second login, so an
@@ -120,9 +122,11 @@ In order of value. None of these is installed by this repository.
 ## How the skills themselves are validated
 
 - **Structure:** `node scripts/validate.mjs` on every push.
-- **Behaviour:** the scenarios in `evals/scenarios.md`. Each gives an input and
+- **Behaviour:** the scenarios in `evals/scenarios.md`, and for the add-on in
+  `harness/evals/scenarios.md`. Each gives an input and
   the behaviour that must result. Run them by hand against a new model or after
   changing `improve`, `factory` or `dispatch`, on a weak model as well as a
   strong one. A skill that only works on the strongest model is too vague.
-- **In use:** the run log's `lesson` field. The same lesson three times means
+- **In use:** the lesson line in each report, and the run log's `lesson`
+  field when the add-on is installed. The same lesson three times means
   the skill that owns the rule changes.

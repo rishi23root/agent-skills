@@ -18,12 +18,10 @@ flowchart TD
   subgraph L2["Layer 2: Procedures"]
     s_build["build"]
     s_dispatch["dispatch"]
-    s_factory_setup["factory-setup"]
     s_handoff["handoff"]
     s_improve["improve"]
     s_principles["principles"]
     s_review["review"]
-    s_runlog["runlog"]
     s_ship["ship"]
     s_spec["spec"]
     s_tickets["tickets"]
@@ -37,7 +35,6 @@ flowchart TD
   s_factory --> s_dispatch
   s_factory --> s_review
   s_factory --> s_ship
-  s_factory --> s_runlog
   s_10x --> s_improve
   s_10x --> s_spec
   s_10x --> s_dispatch
@@ -62,8 +59,6 @@ flowchart TD
   s_senior --> s_review
   s_senior --> s_ship
   s_senior --> s_handoff
-  s_senior --> s_runlog
-  s_dispatch --> s_runlog
   s_review --> s_dispatch
   s_ship --> s_review
   s_spec --> s_improve
@@ -72,13 +67,10 @@ flowchart TD
   s_build -.-> s_dispatch
   s_build -.-> s_principles
   s_dispatch -.-> s_principles
-  s_factory_setup -.-> s_principles
-  s_factory_setup -.-> s_dispatch
   s_handoff -.-> s_principles
   s_improve -.-> s_dispatch
   s_improve -.-> s_principles
   s_review -.-> s_principles
-  s_runlog -.-> s_principles
   s_ship -.-> s_dispatch
   s_ship -.-> s_principles
   s_spec -.-> s_review
@@ -91,19 +83,17 @@ flowchart TD
 
 | Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |
 |---|---|---|---|---|---|---|
-| `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, dispatch, review, ship, runlog | principles | none | none |
+| `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, dispatch, review, ship | principles | none | none |
 | `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | none | none | none |
 | `junior` | 1 Seats | yes | improve, build, ship, handoff | none | mid | none |
 | `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | none | senior | none |
-| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff, runlog | none | 10x | none |
+| `senior` | 1 Seats | yes | improve, spec, tickets, dispatch, review, ship, handoff | none | 10x | none |
 | `build` | 2 Procedures | no | none | dispatch, principles | none | none |
-| `dispatch` | 2 Procedures | no | runlog | principles | none | allocation.md, brief.md, harness.md, report-format.md |
-| `factory-setup` | 2 Procedures | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
+| `dispatch` | 2 Procedures | no | none | principles | none | allocation.md, brief.md, harness.md, report-format.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
 | `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, evidence.md, human-gates.md, independent-review.md, locations.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
-| `runlog` | 2 Procedures | no | none | principles | none | reflect.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
 | `spec` | 2 Procedures | yes | improve, dispatch | review | none | none |
 | `tickets` | 2 Procedures | no | none | none | none | ticket-format.md |
@@ -119,14 +109,21 @@ flowchart TD
 | `senior` | factory |
 | `build` | junior, mid |
 | `dispatch` | factory, 10x, mid, senior, review, spec |
-| `factory-setup` | you, by name |
 | `handoff` | 10x, junior, mid, senior |
 | `improve` | factory, 10x, junior, mid, senior, spec |
 | `principles` | you, by name |
 | `review` | factory, 10x, mid, senior, ship |
-| `runlog` | factory, senior, dispatch |
 | `ship` | factory, junior, mid, senior |
 | `spec` | factory, 10x, mid, senior |
 | `tickets` | mid, senior |
+
+## Harness add-on (optional)
+
+These live in `harness/skills/`. No core skill loads them. Each may read core skills, because it is installed next to them.
+
+| Skill | Typed by you | Loads | Reads a file from | Read, when installed, by | Reference files |
+|---|---|---|---|---|---|
+| `factory-setup` | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
+| `runlog` | no | none | principles | factory, dispatch | reflect.md |
 
 Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. A skill loads another only when its step starts.

@@ -21,12 +21,12 @@ You usually type one of two commands.
   brief for the next agent. Then it stops.
 - **`/factory <task>`** manages everything. It runs `improve`, decides how much
   process the task deserves, gives the work to the right seat, has it reviewed
-  by someone who did not write it, takes it to the merge gate, logs the run and
-  reports back.
+  by someone who did not write it, takes it to the merge gate and reports
+  back.
 
 Behind those are four **seats** you can also call directly (`/junior`, `/mid`,
-`/senior`, `/10x`) and ten **procedures** that the seats load one at a time,
-only when a step needs them. `improve` is one of the ten: a seat loads it
+`/senior`, `/10x`) and nine **procedures** that the seats load one at a time,
+only when a step needs them. `improve` is one of the nine: a seat loads it
 when you hand it rough words. Whichever door you use, the review of a PR
 starts by itself once its checks settle. You are not asked first.
 
@@ -44,8 +44,7 @@ flowchart LR
   J & M & SE --> R[review<br/>not the author]
   R -- send back, capped --> J
   R --> G[ship<br/>merge gate]
-  G --> L[runlog]
-  L -. lessons .-> I
+  G -. lesson .-> I
 ```
 
 ## The skills
@@ -65,11 +64,9 @@ flowchart LR
 | | `review` | yes | Independent review on two axes, capped fix loop, and the council |
 | | `ship` | yes | PR, checks, review start, merge gate |
 | | `handoff` | yes | The note that lets a fresh session continue |
-| | `runlog` | no | One row per run, the lesson, and how a lesson becomes a change |
 | | `principles` | no | Short rules that several skills share, one file each |
-| | `factory-setup` | yes | The first-run interview: checks a machine and a project, asks, and writes on a yes |
 
-Eleven skills are typed by you. Their descriptions total 711 characters.
+Ten skills are typed by you. Their descriptions total 642 characters.
 Every skill is called by name only, so none of them is loaded until you ask.
 
 ### Cost at a glance
@@ -97,7 +94,6 @@ from `docs/skill-graph.html` on `main`.
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and the decisions behind them |
 | [docs/skill-graph.md](docs/skill-graph.md) | Which skill loads which |
-| [docs/fleet.md](docs/fleet.md) | How the manager, subagents, threads and machines work together |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
 | [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
 | [docs/research/findings.md](docs/research/findings.md) | What was tried and measured here, and the rule each finding produced |
@@ -125,14 +121,7 @@ These install for your user, in every project. To try it in one project first,
 add `--scope project` to the Claude Code command. Restart the agent session,
 then type `/factory` or `/improve` followed by a task.
 
-To run checks and reviews when nobody is at the desk, see the prompts in
-[templates/automation](templates/automation/README.md).
-
 Requirements: Node 20 or later, git, and an authenticated GitHub CLI (`gh`).
-On a new machine or in a new
-project, type `/factory-setup` first. It checks all of this, asks for what it cannot
-detect, offers to run the project's checks to see that they catch a wrong
-change, and ends with a table of what is ready and how to fix what is not.
 
 ## Install from a clone (for working on the skills)
 
@@ -186,9 +175,31 @@ project as `checks/`, one plain-English rule per file. Copy
 | `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main`. Frozen during the cleanup: do not run it |
 | `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
-| `scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows. The log is append-only |
-| `scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges |
-| `scripts/setup.mjs` | The checks behind `/factory-setup`. Reads a machine and a project and prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
+
+The harness add-on has three scripts of its own, listed under
+[Harness add-on](#harness-add-on-optional).
+
+## Harness add-on (optional)
+
+The core above is all a project needs. `harness/` holds what one owner's
+machine and harness use on top of it. No core skill loads any of it, and the
+plugin ships it only as files beside the core.
+
+| Part | What it is |
+|---|---|
+| `harness/skills/factory-setup` | `/factory-setup`, the first-run interview: checks a machine and a project, asks for what it cannot detect, and writes only on a yes |
+| `harness/skills/runlog` | One row per run, the lesson, and how a lesson becomes a change. `dispatch` and `factory` read it when it is installed next to them (their `optional` metadata) |
+| `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `ship` runs it when it is installed and checks by hand either way |
+| `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows. The log is append-only |
+| `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
+| `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
+| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps, and the harness decisions |
+| `harness/evals/scenarios.md` | The add-on's cases |
+
+To install the add-on skills too, add `--harness` to the linker:
+`node scripts/install.mjs --project <project> --harness`. `--remove` takes out
+both. With the plugin, link them from the plugin's folder the same way, or
+leave them out.
 
 ## What is proven and what is not
 
@@ -199,10 +210,11 @@ project as `checks/`, one plain-English rule per file. Copy
 | A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, see `evals/scenarios.md` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |
-| The run log, install and gate scripts work | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR, and its patch-id path has only been tested on its parts |
+| The run log, install and gate scripts work (the run log and gate are in the harness add-on) | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR, and its patch-id path has only been tested on its parts |
 | A reviewer from another provider catches more | Reported by others. Not measured here |
 | Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/scenarios.md` |
-| A machine and a project have what a factory run needs | Checked by `scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J18 in `evals/scenarios.md` |
+| A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/scenarios.md` |
+| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/scenarios.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |
 | The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/scenarios.md` |
 

@@ -30,9 +30,7 @@ flowchart TD
     R[review]
     SH[ship]
     H[handoff]
-    RL[runlog]
     PR[principles]
-    SU[factory-setup]
   end
   F --> I
   F --> L1
@@ -43,14 +41,13 @@ flowchart TD
 |---|---|---|
 | 0 Manager | How much process does this task need, and is the result real? | `/factory` |
 | 1 Seats | Who does the work, and what may they decide alone? | `/junior` `/mid` `/senior` `/10x` |
-| 2 Procedures | How is one step done properly? | six of eleven: `/improve` `/review` `/spec` `/ship` `/handoff` `/factory-setup`. The rest are loaded only |
+| 2 Procedures | How is one step done properly? | five of nine: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
 
 `improve` is the front door: the procedure that answers "what is actually
 being asked, in this project, today?". `factory` and every seat load it when a
 task arrives as rough words. `review`, `spec`, `ship` and `handoff` can be
 typed too, for one step on work that has no ticket. Each says what it does in
-that case under "Typed by the owner, with no ticket". `factory-setup` is typed only.
-Nothing loads it, because it runs before the factory can.
+that case under "Typed by the owner, with no ticket".
 
 **The layer rule.** A skill may load only skills in a layer below it.
 Procedures may also use each other. Nothing points up. This is what makes the
@@ -68,7 +65,7 @@ flowchart TD
   F --> J[junior] & M[mid] & S[senior] & X[10x]
   J --> J0[improve] & J1[build] & J2[ship: PR, checks, start the review] & J3[handoff]
   M --> M0[improve] & M1[tickets] & M2[build] & M3[review] & M4[ship] & M5[dispatch: junior leaves] & M6[handoff]
-  S --> S0[improve] & S1[spec] & S2[tickets] & S3[dispatch] & S4[review] & S5[ship: owns the gate] & S6[runlog] & S7[handoff]
+  S --> S0[improve] & S1[spec] & S2[tickets] & S3[dispatch] & S4[review] & S5[ship: owns the gate] & S6[handoff]
   X --> X0[improve] & X1[spec] & X2[dispatch: read-only workers] & X3[review] & X4[handoff]
 ```
 
@@ -88,6 +85,32 @@ Three things follow from this shape.
 A second, optional subtree of third-party **extras**, pinned by commit, used
 to hang under each seat. It was withdrawn on 2026-11-29: the run log showed no
 extra loaded in 194 runs.
+
+## The harness add-on
+
+The core is `skills/` and the scripts beside it. It installs into any project
+and runs with no harness of its own. The optional add-on in `harness/` holds
+what one owner's machine and harness use: the first-run setup and the run log
+(`harness/skills/`), the gate, run log and setup scripts
+(`harness/scripts/`), the automation prompts (`harness/templates/`), the fleet
+notes, the T3 Code settings, the per-machine model state and the harness
+decisions (`harness/docs/`), and their eval rows (`harness/evals/`).
+
+The rule is one way. A harness skill may read core skills, because it is
+installed next to them. No core skill references `harness/` or requires a
+harness skill. Where the core has a step the add-on extends, it names the
+sibling in its `optional` metadata and reads it only if it is installed:
+`dispatch` and `factory` read `../runlog/SKILL.md` that way, so run rows are
+written when the add-on is installed and skipped when it is not.
+`scripts/validate.mjs` enforces the rule: an `optional` skill must be a
+harness skill.
+
+| Artifact | From, to | Owned by |
+|---|---|---|
+| Readiness table: what a machine and a project still lack | factory-setup to the owner | `harness/scripts/setup.mjs` |
+| Run row | every run to the log | `harness/skills/runlog/SKILL.md` |
+| Proposed skill change | a retro to the owner | `harness/skills/runlog/reflect.md` |
+| Harness settings and permission-mode names | the harness to every start | `harness/docs/t3.md` |
 
 ## The flow
 
@@ -112,7 +135,7 @@ sequenceDiagram
     W->>F: fixes and evidence
   end
   F->>F: ship: PR at the merge gate
-  F->>F: runlog: row and lesson
+  F->>F: lesson for the next run
   F->>O: what was done, proof, what is open, cost
 ```
 
@@ -123,7 +146,6 @@ owner.
 
 | Artifact | From, to | Owned by |
 |---|---|---|
-| Readiness table: what a machine and a project still lack | factory-setup to the owner | `scripts/setup.mjs` |
 | Agent brief | improve to factory, a seat or spec | `skills/improve/brief-format.md` |
 | Size and risk | improve to factory | `skills/improve/sizing.md` |
 | Spec | senior to tickets | `skills/spec/SKILL.md` |
@@ -137,10 +159,8 @@ owner.
 | When a review starts, and who starts it | an open PR to the top session | `skills/ship/SKILL.md`, "Start the review" |
 | Merge gate | ship to owner | `skills/ship/SKILL.md` |
 | Handoff note | one session to the next | `skills/handoff/SKILL.md` |
-| Run row | every run to the log | `skills/runlog/SKILL.md` |
 | A rule shared by several skills | any skill to its reader | one file in `skills/principles/` |
 | Project check | a project to every reviewer | the project's `checks/` folder, from `templates/checks` |
-| Proposed skill change | a retro to the owner | `skills/runlog/reflect.md` |
 | Repo profile | a project to every skill | `templates/factory.md` |
 
 ## Design rules
@@ -149,8 +169,8 @@ owner.
    A trivial task runs no seat at all.
 2. **Everything is called by name.** No skill sits in the context waiting to
    be triggered. This came from a measured audit, in `research/findings.md`.
-3. **Few doors.** Eleven typed skills: the manager, four seats and six
-   procedures that make sense as a single step. The other five are reached
+3. **Few doors.** Ten typed skills: the manager, four seats and five
+   procedures that make sense as a single step. The other four are reached
    through them.
 4. **One copy of each rule.** A format or a number lives in one file. Other
    files link to it. A rule that two or more skills rely on is a file in
@@ -174,7 +194,7 @@ owner.
 | 3 | Seats are named `junior`, `mid`, `senior`, `10x` | Different from the older `*-dev` skills, so both sets can be installed side by side during the trial | After migration the old ones are removed |
 | 4 | `client-brief` is folded into `improve` | Client words are one kind of rough input. One front door, one brief format | If client-facing work needs its own output, split it back out |
 | 5 | Subagent or own thread is decided by where the result lands | A testable rule replaces "how related is it", which was never defined | Pilot data showing the rule picks badly |
-| 6 | One quota floor, 15 percent | Three different numbers were in use (5, 10, 15) | Run log data |
+| 6 | Moved to `harness/docs/decisions.md` with the harness add-on (2026-11-29) | | |
 | 7 | Tiers are classes, not model names | Model names go stale in months | n/a |
 | 8 | Dependencies live in each skill's `metadata` | The graph is generated from the same file the agent reads, so it cannot drift | n/a |
 | 9 | Review verdict is a comment line naming the commit | One GitHub account cannot approve its own PR, so a GitHub approval is not available to a solo owner | A second reviewer account, or a bot identity |
@@ -183,16 +203,16 @@ owner.
 | 12 | pstack is a source of ideas, not a runtime. Its few pinned extras were withdrawn on 2026-11-29, with the pstack research note | Its router loads about 11 KB every session, lets workers start workers, and rejects planning, review rounds and asking the owner. Each of those is the opposite of a rule here | n/a |
 | 13 | A blocking review finding needs a run that shows the failure | A reviewer asked to find something always finds something. A command and its output can be checked by the author and the owner | Run log data showing real defects were waved through as suspicions |
 | 14 | A review verdict covers a patch id as well as a commit | A rebase changes the commit and not the change, and used to void every approval | n/a |
-| 15 | The run log is append-only | A row that can be rewritten cannot be audited | n/a |
+| 15 | Moved to `harness/docs/decisions.md` with the harness add-on (2026-11-29) | | |
 | 16 | `improve` is a procedure that stays typeable (2026-11-27) | A seat typed directly with rough words had no way to get a brief: the layer rule stopped it loading a skill above it. As a procedure every seat may load it, and it stays typeable | n/a |
-| 17 | `review`, `spec`, `ship` and `handoff` are typeable; `tickets`, `dispatch`, `build`, `runlog` and `principles` are not (2026-11-27) | Each of the four is a whole step the owner sometimes wants alone, on work with no ticket. The five hidden ones need a ticket, a ledger or a caller to mean anything. The list is one constant in `scripts/validate.mjs` | Run log showing a typed procedure is never typed, or a hidden one is wanted alone |
+| 17 | `review`, `spec`, `ship` and `handoff` are typeable; `tickets`, `dispatch`, `build` and `principles` are not (2026-11-27; `runlog` left the list when it moved to the harness add-on, 2026-11-29) | Each of the four is a whole step the owner sometimes wants alone, on work with no ticket. The hidden ones need a ticket, a ledger or a caller to mean anything. The list is one constant in `scripts/validate.mjs` | Run log showing a typed procedure is never typed, or a hidden one is wanted alone |
 | 18 | The council belongs to `review`, and `spec` and `10x` read it from there (2026-11-27) | It was reachable only through `10x`, so a review or a spec that needed several providers had to escalate two seats to get them. Every review now states `Voices: <number>, <reason>`. The top session starts the voices, so depth stays two | Run log showing councils are called where one reviewer would have found the same thing |
-| 19 | Every review includes a model from another provider; risk sets how many voices, one to three or more (2026-11-27) | The owner's rule. Same-family reviewers share the author's blind spots, and that matters on small PRs too. The cost is one review per PR on another provider, and a written waiver from the owner whenever none can run | Run log showing other-provider reviews on normal-risk PRs find nothing a same-provider review missed |
+| 19 | Moved to `harness/docs/decisions.md` with the harness add-on (2026-11-29) | | |
 | 20 | The repository is also a Claude Code and Codex plugin, from `.claude-plugin/` | One command installs every skill with the scripts beside them and updates itself, the route `mattpocock/skills` uses. A plugin install writes no `local.md`, so `principles/locations.md` says how a skill finds the scripts without it. No setup skill was added then: the extras lists carried the one command, until the extras and their lists were withdrawn on 2026-11-29 | A harness that drops the scripts from its plugin copy |
 | 21 | A change is reviewed at the level one seat above its author, under the review procedure and without loading that seat's skill (2026-11-27) | The owner's rule. A reviewer one step up has the experience to catch what the author missed, without spending the top seat on every risky PR. "Mid or senior" let a peer review a `mid` PR, and risk `high` jumped to `senior` whoever the author was. A reviewer told "review as `senior`" loaded the seat and read duties it must not have: the spec gate, starting workers, the merge gate. Risk still sets the number of voices. The level also sets the model's tier, so a `mid` PR at normal risk now costs a frontier review | Run log showing reviews one seat up find nothing a same-level review on a stronger model would have |
 | 22 | Caveman-style terse output is a core principle for chat and PRs (`skills/principles/terse-output.md`) (2026-11-27) | The owner's rule. Chat reports, PR bodies and PR reviews were too wordy. Upstream `caveman` is an optional extra and explicitly drops terse style on PRs; putting our own rule in `principles` covers every run, keeps PRs short, and preserves exact proof, markers and safety warnings | Run log or owner feedback showing terse PRs hide risk or confuse readers |
-| 23 | `factory-setup` is a typed procedure that nothing loads, with its checks in `scripts/setup.mjs`. It replaces the last sentence of decision 20 (2026-11-27) | The owner's words: setup is needed when setting things up for the first time, and it should ask for everything a factory run may need. The requirements were one prose line that nothing checked. A commit failed for want of a git identity, the plugin was missing from the owner's own session, and the PR webhook was never wired. What can be checked is a script, because prose is not a mechanism. The skill only asks, shows, and writes on a yes. The validator's rule that every skill is reachable from `factory` has one named exception, since setup runs before the factory can | A harness that checks all of this itself, or run log lessons showing the table says `ok` where a run then fails |
-| 24 | Within a tier, the provider families are peers, chosen by fit for the role, spread across families and by quota, with the run log deciding once it has ten rows for a task type (`skills/dispatch/allocation.md`). A failed start moves to another candidate without asking. A provider that asks for approval on each shell command is skipped only for unattended work that runs commands. The different-provider review rule stays, as a filter first (2026-11-28) | The owner's rule. A second review stopped twice to ask which provider to try after one failed, and the profile ranked one reviewer provider above another. The owner does not want any family treated as a lesser fallback: each does well at different work. A fallback is not the owner's decision; only a gap at the gate is. Leaderboards disagree and none measures review, so they only place a model in a tier | Run log rows showing one family clearly better at a task type, or a harness that falls back by itself |
+| 23 | Moved to `harness/docs/decisions.md` with the harness add-on (2026-11-29) | | |
+| 24 | Moved to `harness/docs/decisions.md` with the harness add-on (2026-11-29) | | |
 | 25 | A worker builds every `small` and larger change by default; building in the top session is a stated exception (`skills/factory/SKILL.md` step 4). Grounding spread over several areas is located by parallel read-only workers, and the manager reads their map (`skills/dispatch/brief.md`) (2026-11-28) | The owner's rule. The manager's frontier context was spent on edits and filled with file reads. Builders are now chosen by fit on cheaper tiers (decision 24), so a fresh builder costs less than the manager's context | Run log rows showing worker builds on `small` tickets cost more in total, or fail more, than in-session builds |
 | 26 | Every change a user can see carries static before and after screenshots, shown inline in the chat report, never committed or put on GitHub. The rule is a new principle, `skills/principles/visual-proof.md`, not part of `evidence.md` (2026-11-28) | The owner's rule. Text steps let a broken screen pass as proof. Images on GitHub or in git bloat the history and leak screens. `evidence.md` is at the 600-byte principle cap, so the rule could not fit there | Owner feedback that chat-only images are lost when a review needs them |
 | 27 | History rewrites, merges and turning on auto-merge wait for the owner's word at a supervised prompt, in any thread mode. A PR that changes the dispatcher or access control says so atop its body and needs the owner's approval beyond review. The rule is `skills/principles/human-gates.md` (2026-11-28) | The owner's rule. Auto threads run unattended, so the irreversible steps need a prompt that the mode cannot remove. Dependencies and deploy config were in the first draft and were dropped by the owner | Run log showing the `stayed good` share at 95% or more with easy rollback, which is the bar to widen |

@@ -13,6 +13,8 @@ This repository holds agent skills and the research behind them. Read
    - `requires`: skills whose `SKILL.md` this one loads.
    - `reads`: skills whose reference files this one reads.
    - `escalates`: for seats, the seat it hands problems up to.
+   - `optional`: harness add-on skills this one reads only when they are
+     installed next to it.
 3. Do not add a skill when a section or a reference file will do. A new typed
    skill needs a reason written in `docs/architecture.md` under Decisions.
 4. A rule that a second skill needs is moved to `skills/principles/<name>.md`

@@ -1,8 +1,8 @@
-// Tests for scripts/setup.mjs, at its command line. Each test builds a
+// Tests for harness/scripts/setup.mjs, at its command line. Each test builds a
 // throwaway home folder and project, and puts stub `gh`, `claude` and `codex`
 // commands first on PATH, so nothing here touches the real machine or account.
 //
-//   node --test scripts/setup.test.mjs
+//   node --test harness/scripts/setup.test.mjs
 //
 // They write only under the system's temp folder and use no network, so they
 // also run inside Codex's sandbox, in the mode a builder gets. Run the file
@@ -10,7 +10,7 @@
 // report through a pipe, and inside that sandbox a Node child's pipe output
 // is lost. The exit code still says whether every test passed.
 //
-//   codex sandbox -c 'sandbox_mode="workspace-write"' -- node scripts/setup.test.mjs
+//   codex sandbox -c 'sandbox_mode="workspace-write"' -- node harness/scripts/setup.test.mjs
 //
 // In its read-only mode no folder is writable, not even the temp folder, so
 // the tests cannot build their throwaway folders there.
@@ -21,9 +21,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT } from './lib.mjs';
+import { ROOT } from '../../scripts/lib.mjs';
 
-const SETUP = path.join(ROOT, 'scripts', 'setup.mjs');
+const SETUP = path.join(ROOT, 'harness', 'scripts', 'setup.mjs');
 const TOKEN = 'gho_NEVERPRINTTHISTOKEN';
 const EMAIL = 'never-print@example.com';
 const LABELS = ['needs-triage', 'needs-info', 'ready-for-agent', 'ready-for-human', 'wontfix'];
@@ -251,7 +251,7 @@ test('a job named like a Markdown link is shown as text, not as a link', () => {
 test('validate skips a skills folder that holds only an ignored local.md, and fails on any other folder with no SKILL.md', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
   const skip = new Set(['.git', 'node_modules', '.factory']);
-  for (const e of ['scripts', 'skills', 'docs', '.claude-plugin']) {
+  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   // --write regenerates the copy's own files, so a stale file in the checkout does not decide the test.
@@ -267,6 +267,76 @@ test('validate skips a skills folder that holds only an ignored local.md, and fa
   assert.equal(b.status, 1);
   assert.match(b.stderr, /^FAIL setup: folder has no SKILL\.md$/m);
   assert.doesNotMatch(b.stderr, /TypeError|\n\s+at /, 'a clear failure, not a crash');
+});
+
+test('validate fails a core skill that references the harness add-on, and passes the add-on reading the core', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const skip = new Set(['.git', 'node_modules', '.factory']);
+  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  const validate = () => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp });
+  const clean = validate();
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.match(clean.stdout, /2 harness skills/);
+  const ship = path.join(tmp, 'skills', 'ship', 'SKILL.md');
+  const text = fs.readFileSync(ship, 'utf8');
+  fs.writeFileSync(ship, text + '\nRun harness/scripts/gate.mjs.\n');
+  const a = validate();
+  assert.equal(a.status, 1);
+  assert.match(a.stderr, /^FAIL ship: SKILL\.md:\d+ references harness\/; the core may not depend on the harness add-on$/m);
+  fs.writeFileSync(ship, text.replace('requires: "', 'requires: "runlog ') + '\nRead `../runlog/SKILL.md`.\n');
+  const b = validate();
+  assert.equal(b.status, 1);
+  assert.match(b.stderr, /^FAIL ship: requires "runlog", which does not exist in the core: a core skill may not use the harness add-on$/m);
+  fs.writeFileSync(ship, text.replace('requires: "review"', 'requires: "review"\n  optional: "runlog"') + '\nIf `../runlog/SKILL.md` is installed, read it.\n');
+  const c = validate();
+  assert.equal(c.status, 0, 'an optional harness skill is allowed: ' + c.stderr);
+  fs.writeFileSync(ship, text.replace('requires: "review"', 'requires: "review"\n  optional: "spec"') + '\nIf `../spec/SKILL.md` is installed, read it.\n');
+  const d = validate();
+  assert.equal(d.status, 1);
+  assert.match(d.stderr, /^FAIL ship: optional "spec" is a core skill: use requires or reads$/m);
+});
+
+test('install repairs and removes its own links that dangle after a skill moved into harness/', () => {
+  // A copy of the repository, so the installer writes no local.md into the checkout.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-'));
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
+  for (const e of ['scripts', 'skills', 'harness']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  const install = (...a) => node([path.join(tmp, 'scripts', 'install.mjs'), ...a], { cwd: tmp });
+  const target = path.join(tmp, 'target');
+  fs.mkdirSync(target);
+  // The links an install made before the move: their targets no longer exist.
+  const moved = ['factory-setup', 'runlog'];
+  const dangle = () => { for (const s of moved) { fs.rmSync(path.join(target, s), { force: true }); fs.symlinkSync(path.join(tmp, 'skills', s), path.join(target, s), 'junction'); } };
+  dangle();
+  for (const s of moved) assert.ok(!fs.existsSync(path.join(target, s)), `${s} dangles before the install`);
+
+  const a = install('--target', target, '--harness');
+  assert.equal(a.status, 0, a.stderr);
+  for (const s of moved) {
+    assert.match(a.stdout, new RegExp(`^relink ${s}$`, 'm'));
+    assert.equal(path.resolve(target, fs.readlinkSync(path.join(target, s))), path.join(tmp, 'harness', 'skills', s));
+    assert.ok(fs.existsSync(path.join(target, s, 'SKILL.md')), `${s} resolves again`);
+  }
+  const again = install('--target', target, '--harness');
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, /^already linked runlog$/m);
+
+  dangle();
+  const b = install('--target', target, '--remove');
+  assert.equal(b.status, 0, b.stderr);
+  for (const s of moved) assert.throws(() => fs.lstatSync(path.join(target, s)), `${s} was removed`);
+  assert.deepEqual(fs.readdirSync(target), [], 'every link it made is gone');
+
+  // A dangling link the installer did not make is left alone, and blocks the install.
+  fs.symlinkSync(path.join(tmp, 'elsewhere'), path.join(target, 'runlog'));
+  const c = install('--target', target, '--harness');
+  assert.equal(c.status, 1);
+  assert.match(c.stderr, /were not installed by this script/);
+  assert.ok(fs.lstatSync(path.join(target, 'runlog')).isSymbolicLink(), 'the foreign link is untouched');
 });
 
 test('an option that is misspelled, glued with "=", or missing its value stops the script', () => {
@@ -470,8 +540,8 @@ test('the AppArmor profile names the bwrap found on this machine, with version f
 test('the harness line is one unknown line that points at the settings table', () => {
   const r = find(world().rows().rows, 'Settings the factory relies on');
   assert.equal(r.state, 'unknown');
-  assert.match(r.fix, /skills\/dispatch\/harness\.md/);
-  const harness = fs.readFileSync(path.join(ROOT, 'skills', 'dispatch', 'harness.md'), 'utf8');
+  assert.match(r.fix, /harness\/docs\/t3\.md/);
+  const harness = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 't3.md'), 'utf8');
   assert.ok(harness.includes('## Settings the factory relies on'), 'the section the line names exists');
 });
 
@@ -494,7 +564,7 @@ test('run log: the path is the one runlog.mjs writes to, and it is checked witho
   const expected = path.join(w.home, 'agent-logs', 'task-stats.jsonl').split(path.sep).join('/');
   assert.ok(r.found.startsWith(expected + ', made with the first row'), r.found);
   assert.ok(!fs.existsSync(path.join(w.home, 'agent-logs')), 'the check made no folder');
-  const summary = node([path.join(ROOT, 'scripts', 'runlog.mjs'), 'summary'], { env: w.env }).stdout;
+  const summary = node([path.join(ROOT, 'harness', 'scripts', 'runlog.mjs'), 'summary'], { env: w.env }).stdout;
   assert.ok(summary.includes(path.join(w.home, 'agent-logs', 'task-stats.jsonl')), 'runlog.mjs reads the same file: ' + summary);
 
   const elsewhere = path.join(w.tmp, 'logs', 'runs.jsonl');

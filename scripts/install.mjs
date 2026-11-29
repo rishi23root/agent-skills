@@ -6,6 +6,9 @@
 //   node scripts/install.mjs --target <skills dir>   [--copy] [--dry-run]
 //   node scripts/install.mjs (--project <dir> | --target <dir>) --remove
 //
+// --harness also installs the optional harness add-on (harness/skills/). The
+// core runs without it. --remove takes out both.
+//
 // --project covers every agent in one project: it installs into
 // <project>/.claude/skills (the only folder Claude Code reads) and
 // <project>/.agents/skills (read by Codex, Cursor, Antigravity, Gemini CLI,
@@ -15,7 +18,7 @@
 // ~/.claude/skills, ~/.agents/skills, ~/.cursor/skills.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, SKILLS, loadSkills, parseArgs, posix } from './lib.mjs';
+import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs, posix } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const named = (v) => typeof v === 'string';
@@ -29,11 +32,21 @@ const targets = named(args.project)
   : [path.resolve(args.target)];
 const dry = !!args['dry-run'];
 const say = (m) => console.log((dry ? '[dry run] ' : '') + m);
-const skills = loadSkills().filter((s) => !s.missing);
+const core = loadSkills().filter((s) => !s.missing);
+const addOn = loadSkills(HARNESS_SKILLS).filter((s) => !s.missing);
+const skills = args.harness || args.remove ? [...core, ...addOn] : core;
 
+// A link is read with lstat and readlink, never realpath: a link whose
+// target moved or was deleted (a dangling link) is still ours to repair or
+// remove, and realpath would throw on it.
+const present = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+const linkTarget = (p) => {
+  try { return fs.lstatSync(p).isSymbolicLink() ? path.resolve(path.dirname(p), fs.readlinkSync(p)) : null; }
+  catch { return null; }
+};
 const isOurLink = (p) => {
-  try { return fs.lstatSync(p).isSymbolicLink() && path.resolve(fs.realpathSync(p)).startsWith(SKILLS); }
-  catch { return false; }
+  const to = linkTarget(p);
+  return !!to && [SKILLS, HARNESS_SKILLS].some((r) => to.startsWith(r + path.sep));
 };
 const isOurCopy = (p) => fs.existsSync(path.join(p, '.agent-skills-copy'));
 
@@ -42,14 +55,14 @@ if (args.remove) {
     const dest = path.join(target, s.dir);
     if (isOurLink(dest)) { say('unlink ' + dest); if (!dry) fs.unlinkSync(dest); }
     else if (isOurCopy(dest)) { say('remove copy ' + dest); if (!dry) fs.rmSync(dest, { recursive: true }); }
-    else if (fs.existsSync(dest)) say('left alone (not installed by this script): ' + dest);
+    else if (present(dest)) say('left alone (not installed by this script): ' + dest);
   }
   process.exit(0);
 }
 
 // Refuse to overwrite anything this script did not put there.
 const clashes = targets.flatMap((target) => skills.map((s) => path.join(target, s.dir)))
-  .filter((p) => fs.existsSync(p) && !isOurLink(p) && !isOurCopy(p));
+  .filter((p) => present(p) && !isOurLink(p) && !isOurCopy(p));
 if (clashes.length) {
   console.error('These already exist and were not installed by this script. Nothing was changed:');
   for (const c of clashes) console.error('  ' + c);
@@ -68,7 +81,7 @@ const localNote = [
 for (const target of targets) {
 if (!dry) fs.mkdirSync(target, { recursive: true });
 for (const s of skills) {
-  const src = path.join(SKILLS, s.dir);
+  const src = path.join(s.root, s.dir);
   const dest = path.join(target, s.dir);
   if (args.copy) {
     say('copy ' + s.dir);
@@ -79,8 +92,13 @@ for (const s of skills) {
       fs.writeFileSync(path.join(dest, 'local.md'), localNote);
     }
   } else {
-    if (isOurLink(dest)) say('already linked ' + s.dir);
-    else { say('link ' + s.dir); if (!dry) fs.symlinkSync(src, dest, 'junction'); }
+    if (isOurLink(dest) && linkTarget(dest) === path.resolve(src)) say('already linked ' + s.dir);
+    else {
+      // Ours but pointing elsewhere, such as a skill that moved into harness/: relink it.
+      if (isOurLink(dest)) { say('relink ' + s.dir); if (!dry) fs.unlinkSync(dest); }
+      else say('link ' + s.dir);
+      if (!dry) fs.symlinkSync(src, dest, 'junction');
+    }
     if (!dry) fs.writeFileSync(path.join(src, 'local.md'), localNote);
   }
 }

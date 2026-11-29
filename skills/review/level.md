@@ -1,8 +1,8 @@
 # Review level
 
 "Who reviews" in `review` gives the level: one seat above the author. This
-file says what a level is, what each one looks for, which model runs it, and
-what to do in the cases that table leaves out.
+file says why a level is not a seat, what each level looks for, which model
+runs it, and what to do in the cases that table leaves out.
 
 ## A level is not a seat
 
@@ -13,11 +13,10 @@ spec gate, starts workers and owns the merge gate. One that loads `10x` reads
 that it may call a council. Neither is a reviewer's to do, and neither seat
 runs as a worker, which a reviewer usually is.
 
-So read `review` and this file, and no seat's `SKILL.md`. If your brief says
-"review as `senior`", or tells you to load a seat skill, do not load it:
-review at that level under this procedure, and say so in your report. A seat
-in the top session that reviews the seat below it does the same. It judges
-at its own level, and the review procedure is what it follows.
+So read `review` and this file, and no seat's `SKILL.md`. If your brief tells
+you to load a seat skill, do not: review at that level under this procedure,
+and say so in your report. A seat in the top session that reviews the seat
+below it does the same.
 
 ## What each level looks for
 
@@ -36,9 +35,9 @@ decides what blocks.
 
 ## The model
 
-Two rules, and both hold. The model is on at least the tier
-`../dispatch/allocation.md` gives the level's seat. And it is at least as
-strong as the author's. Take the stronger of the two.
+`review` gives the two rules under "Who reviews": at least the tier
+`../dispatch/allocation.md` gives the level's seat, and at least as strong as
+the author's model. Take the stronger of the two.
 
 - A `mid` PR built on a workhorse model is reviewed at `senior` level, so on
   a frontier model.
@@ -46,8 +45,8 @@ strong as the author's. Take the stronger of the two.
   still on a frontier model.
 
 A model below either is not a review at that level, whatever its brief
-says. When none that strong can run, say so in the verdict. Gate condition 7
-in `ship` is then unmet, and the owner decides.
+says. When none that strong can run, say so in the verdict: gate condition 7
+in `ship` is then unmet.
 
 ## Cases the table leaves out
 
@@ -70,5 +69,5 @@ Whoever starts a reviewer puts this first, in place of a Seat line:
 work under it. Load no seat skill.
 ```
 
-"You review as `senior`" is not that line. A reviewer reads it as an order
-to load the seat.
+Never write "you review as `senior`": a reviewer reads it as an order to load
+the seat.

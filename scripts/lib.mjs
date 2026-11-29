@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SKILLS = path.join(ROOT, 'skills');
+// The optional harness add-on. No core skill loads it.
+export const HARNESS_SKILLS = path.join(ROOT, 'harness', 'skills');
 export const posix = (p) => p.split(path.sep).join('/');
-// Where the run log is written. runlog.mjs writes there and setup.mjs checks
-// it, so the path has one owner. See skills/runlog/SKILL.md.
+// Where the harness run log is written. harness/scripts/runlog.mjs writes there
+// and harness/scripts/setup.mjs checks it, so the path has one owner.
 export const runlogFile = () => process.env.AGENT_RUNLOG || path.join(os.homedir(), 'agent-logs', 'task-stats.jsonl');
 
 // Minimal frontmatter reader: top-level `key: value`, folded `>-` blocks,
@@ -40,18 +42,19 @@ export function parseFrontmatter(text) {
 const unquote = (v) => v.replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1');
 const list = (v) => (v || '').split(/\s+/).filter(Boolean);
 
-export function loadSkills() {
-  return fs.readdirSync(SKILLS, { withFileTypes: true })
+export function loadSkills(root = SKILLS) {
+  if (!fs.existsSync(root)) return [];
+  return fs.readdirSync(root, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => {
-      const file = path.join(SKILLS, d.name, 'SKILL.md');
-      if (!fs.existsSync(file)) return { dir: d.name, missing: true };
+      const file = path.join(root, d.name, 'SKILL.md');
+      if (!fs.existsSync(file)) return { dir: d.name, root, missing: true };
       // Normalise line endings so sizes are the same on Windows and Linux.
       const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
       const fm = parseFrontmatter(text);
       const meta = fm?.data.metadata || {};
       return {
-        dir: d.name, file, text, fm,
+        dir: d.name, root, file, text, fm,
         name: fm?.data.name,
         description: fm?.data.description || '',
         layer: Number(meta.layer),
@@ -60,6 +63,8 @@ export function loadSkills() {
         requires: list(meta.requires),
         reads: list(meta.reads),
         escalates: list(meta.escalates),
+        // Add-on skills this one reads only when they are installed next to it.
+        optional: list(meta.optional),
         body: fm?.body || '',
       };
     })

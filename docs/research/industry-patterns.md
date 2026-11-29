@@ -152,7 +152,7 @@ Sources:
 | The frontier of unblocked tickets | Pocock | `tickets`, `dispatch` |
 | Per-repo facts in a file written once | Pocock | `templates/factory.md` |
 | Two review axes | Pocock | `review` |
-| A merge gate of checkable conditions, and "leave it open" | Theo | `ship`, `scripts/gate.mjs` |
+| A merge gate of checkable conditions, and "leave it open" | Theo | `ship`, `harness/scripts/gate.mjs` |
 | Stop at the gate by default, merge only on a word | Theo (`full-stop`, `full-send`) | `ship` |
 | Council of three providers | Theo | `review/council.md` |
 | Status codes for worker reports | Superpowers | `dispatch/report-format.md` |

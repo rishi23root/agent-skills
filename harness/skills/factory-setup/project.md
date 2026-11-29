@@ -15,7 +15,7 @@ first, so a fact in it is not guessed again on each run. Its template is
 2. **With no profile, print the draft.** From the project's folder:
 
    ```
-   node <repo>/scripts/setup.mjs --draft-profile
+   node <repo>/harness/scripts/setup.mjs --draft-profile
    ```
 
    It prints the template with what the repository shows: name, default

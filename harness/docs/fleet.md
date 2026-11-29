@@ -131,7 +131,7 @@ Running the fleet day to day.
   list short. Where a command-line tool exists, such as `gh`, prefer it. It
   costs nothing while it is not running.
 - New T3 Code threads start with full access. Lower that default on day one.
-  [dispatch](../skills/dispatch/SKILL.md) sets the mode each role runs in.
+  [dispatch](../../skills/dispatch/SKILL.md) sets the mode each role runs in.
 - In T3 Code, set three things:
   - a fallback model on another subscription,
   - auto-resume after a usage limit,

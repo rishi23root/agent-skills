@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Checks every skill against the repo's rules and (re)generates the file that
-// is derived from skill metadata: docs/skill-graph.md.
+// is derived from skill metadata: docs/skill-graph.md. The core is skills/.
+// The optional harness add-on is harness/skills/: a harness skill may read
+// core skills, and no core skill may reference the harness.
 //
 //   node scripts/validate.mjs            check only; fails if the generated file is stale
 //   node scripts/validate.mjs --write    regenerate, then check
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, SKILLS, loadSkills, parseArgs } from './lib.mjs';
+import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
@@ -14,9 +16,7 @@ const LAYERS = { 0: 'Manager', 1: 'Seats', 2: 'Procedures' };
 const PROCEDURES = 2;
 // The procedures the owner may also type. Each says what it does when typed
 // with no ticket. Every other procedure is loaded only.
-const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff', 'factory-setup'];
-// Skills that nothing loads. The owner types them before the factory can run.
-const STANDALONE = ['factory-setup'];
+const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff'];
 
 // A folder with no SKILL.md is not a skill. One that holds only the ignored
 // local.md is left over from a renamed skill: it is noted and skipped. Any
@@ -24,18 +24,33 @@ const STANDALONE = ['factory-setup'];
 const errors = [];
 const warn = [];
 const err = (skill, msg) => errors.push(`${skill}: ${msg}`);
-const skills = [];
-for (const s of loadSkills()) {
-  if (!s.missing) { skills.push(s); continue; }
-  const files = fs.readdirSync(path.join(SKILLS, s.dir));
-  if (files.every((f) => f === 'local.md')) warn.push(`skills/${s.dir}/ has no SKILL.md, only an ignored local.md: skipped. It is left over from a renamed skill; delete the folder`);
-  else err(s.dir, 'folder has no SKILL.md');
-}
+const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
+const load = (root, prefix) => {
+  const out = [];
+  for (const s of loadSkills(root)) {
+    s.label = prefix + s.dir;
+    if (!s.missing) { out.push(s); continue; }
+    const files = fs.readdirSync(path.join(root, s.dir));
+    if (files.every((f) => f === 'local.md')) warn.push(`${rel(root)}/${s.dir}/ has no SKILL.md, only an ignored local.md: skipped. It is left over from a renamed skill; delete the folder`);
+    else err(s.label, 'folder has no SKILL.md');
+  }
+  return out;
+};
+const skills = load(SKILLS, '');
+const harness = load(HARNESS_SKILLS, 'harness/');
 const byName = new Map(skills.map((s) => [s.dir, s]));
+const harnessByName = new Map(harness.map((s) => [s.dir, s]));
 const seats = skills.filter((s) => s.role === 'seat').map((s) => s.dir);
+for (const h of harness) if (byName.has(h.dir)) err(h.label, 'has the same name as a core skill');
+// A harness skill is installed next to the core skills, so its ../x/ links
+// resolve in either folder. A core skill's resolve in the core only.
+const where = (s, target) => [SKILLS, ...(s.root === HARNESS_SKILLS ? [HARNESS_SKILLS] : [])].find((r) => fs.existsSync(path.join(r, target))) || SKILLS;
+const refFiles = (s) => fs.readdirSync(path.join(s.root, s.dir)).filter((f) => f.endsWith('.md') && !['SKILL.md', 'local.md'].includes(f));
 
 // ---- per-skill checks -------------------------------------------------------
-for (const s of skills) {
+for (const s of [...skills, ...harness]) {
+  const isHarness = s.root === HARNESS_SKILLS;
+  const err = (_, msg) => errors.push(`${s.label}: ${msg}`);
   if (!s.fm) { err(s.dir, 'no frontmatter'); continue; }
   const d = s.fm.data;
   if (s.name !== s.dir) err(s.dir, `name "${s.name}" does not match its folder`);
@@ -44,7 +59,8 @@ for (const s of skills) {
   if (s.description.length > LIMITS.descChars) err(s.dir, `description is ${s.description.length} chars (limit ${LIMITS.descChars})`);
   if (d['disable-model-invocation'] !== 'true') err(s.dir, 'must set disable-model-invocation: true (every skill is called by name)');
   if (!(s.layer in LAYERS)) err(s.dir, 'metadata.layer must be 0, 1 or 2');
-  const mayType = s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
+  // The harness add-on has no typed list: each of its skills says whether it is typed.
+  const mayType = isHarness ? s.typed : s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
   if (!mayType && s.typed) err(s.dir, 'this procedure is loaded only: set user-invocable: false, or add it to TYPED_PROCEDURES');
   if (mayType && !s.typed) err(s.dir, 'the manager, the seats and the typed procedures must stay user-invocable');
   if (s.layer === PROCEDURES && s.typed && s.dir !== 'improve' && !s.body.includes('## Typed by the owner, with no ticket')) err(s.dir, 'a typed procedure needs a "## Typed by the owner, with no ticket" section');
@@ -55,17 +71,26 @@ for (const s of skills) {
   if (bytes > LIMITS.bytes) err(s.dir, `SKILL.md is ${bytes} bytes (limit ${LIMITS.bytes})`);
   if (/—/.test(s.text)) warn.push(`${s.dir}: contains an em-dash`);
 
-  // Dependency edges point down the layers only (same layer allowed for procedures).
+  // Dependency edges point down the layers only (same layer allowed for
+  // procedures). A harness skill may use any core skill or harness skill.
   for (const [kind, deps] of [['requires', s.requires], ['reads', s.reads]]) {
     for (const dep of deps) {
-      const t = byName.get(dep);
-      if (!t) { err(s.dir, `${kind} "${dep}", which does not exist`); continue; }
+      const t = byName.get(dep) || (isHarness ? harnessByName.get(dep) : undefined);
+      if (!t) { err(s.dir, `${kind} "${dep}", which does not exist${harnessByName.has(dep) ? ' in the core: a core skill may not use the harness add-on' : ''}`); continue; }
       if (dep === s.dir) err(s.dir, `${kind} itself`);
+      if (isHarness) continue;
       const ok = t.layer > s.layer || (s.layer === PROCEDURES && t.layer === PROCEDURES);
       if (!ok) err(s.dir, `${kind} "${dep}" (layer ${t.layer}) from layer ${s.layer}; edges must point down`);
     }
   }
-  for (const e of s.escalates) {
+  // `optional` names an add-on skill read only when it is installed next to
+  // this one. It must be a harness skill, and adds no edge to the core graph.
+  for (const o of s.optional) {
+    if (isHarness) err(s.dir, 'only a core skill declares optional add-on skills');
+    else if (byName.has(o)) err(s.dir, `optional "${o}" is a core skill: use requires or reads`);
+    else if (fs.existsSync(HARNESS_SKILLS) && !harnessByName.has(o)) err(s.dir, `optional "${o}", which is not a harness skill`);
+  }
+  for (const e of isHarness ? [] : s.escalates) {
     if (!seats.includes(e)) err(s.dir, `escalates to "${e}", which is not a seat`);
     if (s.role !== 'seat') err(s.dir, 'only seats escalate');
   }
@@ -73,30 +98,40 @@ for (const s of skills) {
   // Every ../x/ reference in the body must be declared, and the file must exist.
   const refs = [...s.body.matchAll(/\.\.\/([a-z0-9-]+)\/([A-Za-z0-9._-]+)/g)];
   for (const [, target, file] of refs) {
-    if (!fs.existsSync(path.join(SKILLS, target, file))) err(s.dir, `links to ../${target}/${file}, which does not exist`);
-    const declared = file === 'SKILL.md' ? s.requires : [...s.requires, ...s.reads];
+    const optional = s.optional.includes(target);
+    const home = optional ? HARNESS_SKILLS : where(s, target);
+    if (!(optional && !fs.existsSync(HARNESS_SKILLS)) && !fs.existsSync(path.join(home, target, file))) err(s.dir, `links to ../${target}/${file}, which does not exist`);
+    const declared = file === 'SKILL.md' ? [...s.requires, ...s.optional] : [...s.requires, ...s.reads];
     if (!declared.includes(target)) err(s.dir, `uses ../${target}/${file} but does not declare "${target}" in metadata.${file === 'SKILL.md' ? 'requires' : 'requires or reads'}`);
   }
   // Links from this skill's reference files must point at files that exist.
-  for (const f of fs.readdirSync(path.join(SKILLS, s.dir)).filter((x) => x.endsWith('.md') && !['SKILL.md', 'local.md'].includes(x))) {
-    const refText = fs.readFileSync(path.join(SKILLS, s.dir, f), 'utf8');
+  for (const f of refFiles(s)) {
+    const refText = fs.readFileSync(path.join(s.root, s.dir, f), 'utf8');
     for (const [, target, file] of refText.matchAll(/\.\.\/([a-z0-9-]+)\/([A-Za-z0-9._-]+)/g)) {
-      if (!fs.existsSync(path.join(SKILLS, target, file))) err(s.dir, `${f} links to ../${target}/${file}, which does not exist`);
+      if (!fs.existsSync(path.join(where(s, target), target, file))) err(s.dir, `${f} links to ../${target}/${file}, which does not exist`);
+    }
+  }
+  // The core installs and runs without the harness add-on, so no core file
+  // names a path inside it.
+  if (!isHarness) {
+    for (const f of ['SKILL.md', ...refFiles(s)]) {
+      const lines = fs.readFileSync(path.join(s.root, s.dir, f), 'utf8').split('\n');
+      lines.forEach((line, i) => { if (/(^|[^A-Za-z0-9_-])harness\//.test(line)) err(s.dir, `${f}:${i + 1} references harness/; the core may not depend on the harness add-on`); });
     }
   }
   // Every declared dependency must actually be used.
-  for (const dep of [...s.requires, ...s.reads]) {
+  for (const dep of [...s.requires, ...s.reads, ...s.optional]) {
     if (!s.body.includes(`../${dep}/`) && !s.body.includes('`' + dep + '`')) err(s.dir, `declares "${dep}" but never uses it`);
   }
   // Local reference files linked as [x](file.md) must exist.
   for (const [, file] of s.body.matchAll(/\]\((?!https?:)([A-Za-z0-9._-]+\.md)\)/g)) {
     if (file === 'local.md') continue;
-    if (!fs.existsSync(path.join(SKILLS, s.dir, file))) err(s.dir, `links to ${file}, which does not exist`);
+    if (!fs.existsSync(path.join(s.root, s.dir, file))) err(s.dir, `links to ${file}, which does not exist`);
   }
 }
 
 // ---- whole-graph checks -----------------------------------------------------
-const commandTotal = skills.filter((s) => s.typed).reduce((n, s) => n + s.description.length, 0);
+const commandTotal = [...skills, ...harness].filter((s) => s.typed).reduce((n, s) => n + s.description.length, 0);
 if (commandTotal > LIMITS.commandDescTotal) errors.push(`descriptions of typed skills total ${commandTotal} chars (limit ${LIMITS.commandDescTotal})`);
 
 // Cycle check over requires + reads.
@@ -115,11 +150,7 @@ for (const n of byName.keys()) visit(n, []);
 const reach = new Set();
 const walk = (n) => { if (reach.has(n)) return; reach.add(n); const s = byName.get(n); for (const d of [...(s?.requires || []), ...(s?.reads || [])]) walk(d); };
 walk('factory');
-for (const s of byName.values()) {
-  const loaded = reach.has(s.dir);
-  if (!loaded && !STANDALONE.includes(s.dir)) err(s.dir, 'is not reachable from factory');
-  if (loaded && STANDALONE.includes(s.dir)) err(s.dir, 'is loaded by another skill: remove it from STANDALONE');
-}
+for (const s of byName.values()) if (!reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
 
 // ---- principles: one rule per file, written once ----------------------------
 const PRINCIPLE_BYTES = 600;
@@ -155,13 +186,19 @@ function graphDoc() {
   out.push('```', '', '## Who loads what', '',
     '| Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |', '|---|---|---|---|---|---|---|');
   for (const s of skills) {
-    const refs = fs.readdirSync(path.join(SKILLS, s.dir)).filter((f) => f.endsWith('.md') && !['SKILL.md', 'local.md'].includes(f));
+    const refs = refFiles(s);
     out.push(`| \`${s.dir}\` | ${s.layer} ${LAYERS[s.layer]} | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${s.escalates.join(', ') || 'none'} | ${refs.join(', ') || 'none'} |`);
   }
   out.push('', '## Used by', '', '| Skill | Loaded by |', '|---|---|');
   for (const s of skills) {
     const users = skills.filter((u) => u.requires.includes(s.dir)).map((u) => u.dir);
     out.push(`| \`${s.dir}\` | ${users.join(', ') || 'you, by name'} |`);
+  }
+  if (harness.length) {
+    out.push('', '## Harness add-on (optional)', '',
+      'These live in `harness/skills/`. No core skill loads them. Each may read core skills, because it is installed next to them.', '',
+      '| Skill | Typed by you | Loads | Reads a file from | Read, when installed, by | Reference files |', '|---|---|---|---|---|---|');
+    for (const s of harness) out.push(`| \`${s.dir}\` | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${skills.filter((c) => c.optional.includes(s.dir)).map((c) => c.dir).join(', ') || 'none'} | ${refFiles(s).join(', ') || 'none'} |`);
   }
   out.push('', 'Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model\'s context until it is called. A skill loads another only when its step starts.', '');
   return out.join('\n');
@@ -196,4 +233,4 @@ if (plugin && market) {
 // ---- result -----------------------------------------------------------------
 for (const w of warn) console.log('note: ' + w);
 if (errors.length) { for (const e of errors) console.error('FAIL ' + e); process.exit(1); }
-console.log(`ok: ${byName.size} skills, ${commandTotal} description chars for typed skills`);
+console.log(`ok: ${byName.size} core skills, ${harnessByName.size} harness skills, ${commandTotal} description chars for typed skills`);

@@ -48,10 +48,14 @@ installed copy of it). Read each file named.
 6. It also waits when starting it would pass a cap that section 2 of
    skills/dispatch/SKILL.md gives for the mode in the repository's profile. A
    thread you start counts as one builder. At most three starts in a pass.
-7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one thread
-   for it, to own its PR. Its first message has no words from the request, only:
-   run skills/factory/SKILL.md on the brief at the issue's link, and own the PR.
-   Post the thread's link on the issue at once so no later pass starts it again.
+7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one new
+   top-level lead thread for it, supervised, in its own checkout. One brief, one thread,
+   one PR: never give a second brief to a thread already started, and never
+   do a brief's work in this session. Its first message has no words from the
+   request, only: run skills/factory/SKILL.md on the brief at the issue's
+   link, and own the PR. Post the thread's link on the issue at once so no
+   later pass starts it again. This session stays a tracker: it edits no file
+   in the repository and opens no PR.
 8. Never merge, deploy or push. Never close an issue. Never reply to a
    requester, in public or in private: the brief and the thread link, in the
    tracker, are all you post. If you cannot do a step, do not work around it.
