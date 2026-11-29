@@ -97,10 +97,13 @@ notes, the T3 Code settings, the per-machine model state and the harness
 decisions (`harness/docs/`), and their eval rows (`harness/evals/`).
 
 The rule is one way. A harness skill may read core skills, because it is
-installed next to them. No core skill references `harness/`, and none loads a
-harness skill. Where the core has a step the add-on extends, it says so in one
-line ("when the harness run log is installed, its own instruction says what
-to record"). `scripts/validate.mjs` enforces the rule.
+installed next to them. No core skill references `harness/` or requires a
+harness skill. Where the core has a step the add-on extends, it names the
+sibling in its `optional` metadata and reads it only if it is installed:
+`dispatch` and `factory` read `../runlog/SKILL.md` that way, so run rows are
+written when the add-on is installed and skipped when it is not.
+`scripts/validate.mjs` enforces the rule: an `optional` skill must be a
+harness skill.
 
 | Artifact | From, to | Owned by |
 |---|---|---|

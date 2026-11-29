@@ -7,6 +7,7 @@ metadata:
   role: manager
   requires: "improve junior mid senior 10x spec dispatch review ship"
   reads: "principles"
+  optional: "runlog"
 ---
 
 # factory
@@ -91,8 +92,9 @@ Sibling skills are in the folders next to this one. Load one by reading its
    this change. When the gate is not met, the PR stays open and you say why.
 
 7. **Lesson.** Add one sentence to your report on what would make the next
-   run of this kind cheaper or safer. When the harness run log is installed,
-   its own instruction says what to record here.
+   run of this kind cheaper or safer. If `../runlog/SKILL.md` is installed
+   next to this skill, read it and check that every run it asks for has its
+   row.
 
 8. **Report.** Write under `../principles/terse-output.md`, in this order:
    done, proof, open items (with owner), cost (workers, models, rough tokens

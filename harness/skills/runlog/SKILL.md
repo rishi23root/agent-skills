@@ -18,10 +18,10 @@ Without a log, every claim about which model or process works better is a
 feeling. The run log is one line per run. It feeds two things: the model
 allocation table, and the record of what improved from one day to the next.
 
-This skill is part of the optional harness add-on. No core skill loads it.
-The core says where it hooks in: step 6 of "When a worker returns" in
-`dispatch`, and the lesson step of `factory`. When it is installed, read it
-at those two points.
+This skill is part of the optional harness add-on. No core skill requires
+it. `dispatch` (step 6 of "When a worker returns") and `factory` (the lesson
+step) read it when it is installed next to them, through their `optional`
+metadata.
 
 ## When
 

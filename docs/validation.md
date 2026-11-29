@@ -74,7 +74,7 @@ which is which.
 | The dependency graph matches the skills | Generated from metadata, CI fails if stale | **Mechanism** |
 | Install never overwrites other skills | `scripts/install.mjs` refuses | **Mechanism** |
 | The plugin manifests ship every skill and carry a version | `scripts/validate.mjs` checks `.claude-plugin/` | **Mechanism** |
-| The core needs no harness add-on: no core skill file references `harness/` or uses a harness skill | `scripts/validate.mjs` checks every file in `skills/`, and checks `harness/skills/` under its own rule | **Mechanism** |
+| The core needs no harness add-on: no core skill file references `harness/` or requires a harness skill. A harness skill is read only through `optional` metadata, when installed | `scripts/validate.mjs` checks every file in `skills/`, and checks `harness/skills/` under its own rule | **Mechanism** |
 | A machine and a project have what a factory run needs: tools, git identity, GitHub scopes, skills an agent can load, a protected default branch, tracker labels | `harness/scripts/setup.mjs` prints each as `ok`, `missing` or `unknown` and exits non-zero while a required one is missing | **Mechanism**, once it is called. It reads and never writes |
 | Setup writes only on the owner's yes, and writes no secret | Instruction in `harness/skills/factory-setup/SKILL.md` | **Prose only** |
 | Run rows have valid fields | `harness/scripts/runlog.mjs` rejects bad values | **Mechanism**, once it is called |

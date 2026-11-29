@@ -121,9 +121,9 @@ flowchart TD
 
 These live in `harness/skills/`. No core skill loads them. Each may read core skills, because it is installed next to them.
 
-| Skill | Typed by you | Loads | Reads a file from | Reference files |
-|---|---|---|---|---|
-| `factory-setup` | yes | none | principles, dispatch | fleet.md, machine.md, project.md |
-| `runlog` | no | none | principles | reflect.md |
+| Skill | Typed by you | Loads | Reads a file from | Read, when installed, by | Reference files |
+|---|---|---|---|---|---|
+| `factory-setup` | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
+| `runlog` | no | none | principles | factory, dispatch | reflect.md |
 
 Standing cost is zero: every skill sets `disable-model-invocation: true`, so nothing sits in the model's context until it is called. A skill loads another only when its step starts.

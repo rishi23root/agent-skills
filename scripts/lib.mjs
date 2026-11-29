@@ -63,6 +63,8 @@ export function loadSkills(root = SKILLS) {
         requires: list(meta.requires),
         reads: list(meta.reads),
         escalates: list(meta.escalates),
+        // Add-on skills this one reads only when they are installed next to it.
+        optional: list(meta.optional),
         body: fm?.body || '',
       };
     })

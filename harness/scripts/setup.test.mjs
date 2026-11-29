@@ -289,6 +289,13 @@ test('validate fails a core skill that references the harness add-on, and passes
   const b = validate();
   assert.equal(b.status, 1);
   assert.match(b.stderr, /^FAIL ship: requires "runlog", which does not exist in the core: a core skill may not use the harness add-on$/m);
+  fs.writeFileSync(ship, text.replace('requires: "review"', 'requires: "review"\n  optional: "runlog"') + '\nIf `../runlog/SKILL.md` is installed, read it.\n');
+  const c = validate();
+  assert.equal(c.status, 0, 'an optional harness skill is allowed: ' + c.stderr);
+  fs.writeFileSync(ship, text.replace('requires: "review"', 'requires: "review"\n  optional: "spec"') + '\nIf `../spec/SKILL.md` is installed, read it.\n');
+  const d = validate();
+  assert.equal(d.status, 1);
+  assert.match(d.stderr, /^FAIL ship: optional "spec" is a core skill: use requires or reads$/m);
 });
 
 test('an option that is misspelled, glued with "=", or missing its value stops the script', () => {
