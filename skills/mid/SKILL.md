@@ -1,7 +1,6 @@
 ---
 name: mid
 description: Mid seat. Owns a feature, slices tickets, builds, reviews junior PRs.
-disable-model-invocation: true
 metadata:
   layer: "1"
   role: seat
@@ -51,8 +50,9 @@ opened has its review started, or reported as due when you are a worker
 
 ## Limits
 
-- You hand a leaf ticket to a `junior` worker only when you are the top
-  session. If you were started as a worker, you build it yourself.
+- You hand a leaf ticket to a `junior` worker only when you are a manager.
+  As a worker, or as a thread that owns a PR, you build it yourself
+  (`../principles/depth.md`).
 - You never approve or merge your own PR.
 
 ## Procedures

@@ -8,10 +8,10 @@ machine work together. The rules themselves live in
 
 | Term | Meaning |
 |---|---|
-| **Manager** | The top session, whichever skill it was started with (`factory`, or a seat called directly). It is the only one that dispatches |
-| **Worker** | Any run the manager starts. A builder works as `junior` or `mid`. `senior` and `10x` never run as workers |
+| **Manager** | The top session, whichever skill it was started with (`factory`, or a seat called directly), or a lead thread the dispatcher starts to run `factory`. It is the only one that starts builders |
+| **Worker** | A run a manager starts with a worker brief. It starts nothing but one read-only locator. A builder works as `junior` or `mid`. `senior` and `10x` are never started as workers. A thread that owns a PR and a heavy child are not workers (`skills/principles/depth.md`) |
 | **Subagent** | A worker inside the manager's session. Its result comes back to the manager |
-| **Own thread** | A worker that is a separate conversation. It owns one ticket and that ticket's PR |
+| **Own thread** | A separate conversation a manager starts. It owns one ticket and that ticket's PR, builds it, and starts that PR's review and voices. It is not a worker |
 | **Seat** | The level a worker works at: junior, mid, senior or 10x |
 | **Fleet** | All workers in flight at one time |
 | **Orchestration layer** | `dispatch`, plus the harness tools it calls |
@@ -25,17 +25,18 @@ flowchart TD
   MG -->|subagent, worktree| B[Builder on the current PR]
   MG -->|own thread, worktree| C[Builder that owns ticket 1 and its PR]
   MG -->|own thread, worktree| D[Builder that owns ticket 2 and its PR]
-  C -.->|one read-only locator| C1[helper]
+  C -.->|its review and voices, at most one heavy child| C1[read-only helpers]
   A & B & C & D -->|report: status and evidence| MG
   MG --> RV[Reviewer<br/>different agent, clean context]
 ```
 
-Depth is two: manager, then worker. A worker never starts workers, apart from
-one read-only helper to find code. This is deliberate. Every extra level
-multiplies cost and hides failures from the one session that holds the plan.
-The full rule, with its two read-only exceptions (a thread that owns a PR
-starts its council; a heavy child starts scouts), is
-`skills/principles/depth.md` and decision 34 in `docs/architecture.md`.
+Builder depth is two: only a manager starts a builder. A worker never starts
+workers, apart from one read-only helper to find code. This is deliberate.
+Every extra level multiplies cost and hides failures from the one session
+that holds the plan. A thread that owns a PR starts its read-only voices and
+at most one heavy child, which builds itself and starts read-only workers
+only. The rule is `skills/principles/depth.md`, and decision 34 in
+`docs/architecture.md`.
 
 ## Subagent or own thread
 

@@ -1,7 +1,6 @@
 ---
 name: ship
 description: Takes a change through PR and checks to the merge gate.
-disable-model-invocation: true
 metadata:
   layer: "2"
   role: procedure
@@ -154,6 +153,7 @@ a weak gate. Say so in the report.
   says so. Then close the ticket, delete the branch and the worktree, and
   report which tickets are now unblocked.
 - **Gate not met:** the PR stays open. Say which condition failed.
+- **You are a worker:** never merge, whatever was said. Report the PR ready.
 
 Never use an admin override, never skip hooks, and never force-push over
 someone else's commits. If the gate cannot be met, that is a finding for the

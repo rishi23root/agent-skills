@@ -138,8 +138,8 @@ procedure applies.
 ```
 
 Before you send it, read [brief.md](brief.md). It has the brief for a
-read-only worker, the permission mode each role starts in, and what the
-brief may carry.
+read-only worker and for a thread that owns a PR, each role's permission
+mode, and what the brief may carry.
 
 ## 6. While it runs
 
