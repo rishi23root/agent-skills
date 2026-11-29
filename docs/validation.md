@@ -101,6 +101,7 @@ which is which.
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
+| An Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no supervised prompt appears | **Prose only** |
 
 ## Turning the prose-only rows into mechanisms
 

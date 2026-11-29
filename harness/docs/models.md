@@ -23,8 +23,8 @@ a model run only after a run here has confirmed it.
 | fast | Google | Antigravity, Cursor | offered, 2026-11-28 |
 | not placed | xAI | Cursor | offered, 2026-11-27 |
 
-Antigravity asks the owner to approve each shell command, so step 1 of
-"Before choosing" in `allocation.md` limits it for unattended work. Cursor
+Antigravity asks before each shell command below full access, so start it
+as `skills/dispatch/harness.md` says. Cursor
 failed to start twice on 2026-11-27. The native Grok provider is disabled on
 this machine.
 
