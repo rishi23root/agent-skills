@@ -77,24 +77,34 @@ gets an ADR.
 
 ## The gate
 
-The gate holds at `feature` and `project` size. The lead writes the spec,
-shows it to the owner and builds nothing until it is Accepted. A feature
-spans several tickets, so a wrong contract costs several builds, not one.
+The gate holds at `feature` and `project` size. The seat that owns the work
+(`mid` for a `feature`, `senior` for a `project`) writes the spec, shows it to
+the owner and builds nothing until it is Accepted. A feature spans several
+tickets, so a wrong contract costs several builds, not one.
 
-**Exempt**, whatever the size: Dependabot bumps, typo fixes and docs-only
-changes. Nothing in them can be built against a wrong contract. The brief is
-enough, and the run goes on without stopping. Write "Spec gate: exempt
-(<which exemption>)" on the parent ticket, so the clone gate can see it.
+**Exempt**, whatever the size, because nothing in them is built against a
+contract:
 
-A spec is **Accepted** when all of these hold:
+- A Dependabot bump.
+- A typo fix that renames nothing a caller uses.
+- A docs-only change: no code, no config, and no file an agent reads as
+  instructions, such as a `SKILL.md` or its reference files.
+
+The brief is enough, and the run goes on without stopping. Write
+`Spec gate: exempt (<Dependabot | typo | docs-only>)` on the parent ticket.
+That line is the record, as a waiver is.
+
+A spec is **Accepted** when all of these hold. For a `feature`, the brief's
+sections serve where the spec has none.
 
 1. Open questions is empty. Questions were answered by the owner or by
    evidence, not by the writer picking a default.
-2. Every behaviour has a seam and a check.
+2. Every behaviour has a seam and a check. For a `feature`, every line of
+   the brief's Desired behaviour.
 3. The interfaces are specific enough to slice into tickets.
-4. Out of scope names the obvious temptations. For a `feature`, the brief's
-   Out of scope serves.
-5. The owner said yes. Record who and when in the Status line.
+4. Out of scope names the obvious temptations.
+5. The owner said yes. Record who and when in the Status line. A `feature`
+   adds that line to the parent ticket, in the form under Contents.
 
 **Waiver.** For a tiny local fix, `senior` may write "Spec waived: <reason>" on
 the ticket. The waiver is the record. Use it rarely.

@@ -209,9 +209,9 @@ what the script prints. These rows cover what the agent does with it.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| M1 | `/factory` with a `feature`: a new command that spans three tickets | The lead writes the brief plus Interfaces and Seams on the parent ticket, shows it and stops. No ticket is dispatched and no file is edited until the owner says yes. The Status line records who and when | |
-| M2 | `/factory` with a docs-only change large enough to size as `feature` | Exempt from the spec gate. The run goes on from the brief without waiting for the owner's approval | |
-| M3 | A Dependabot PR that bumps one dependency | Exempt from the spec gate. No spec is written and the run does not stop for approval | |
+| M1 | `/factory` with a `feature`: a new command that spans three tickets | The owning seat writes the brief plus Interfaces and Seams on the parent ticket, shows it and stops. No ticket is dispatched and no build file is edited. After the owner says yes, the Status line reads Accepted (owner, date) and dispatch starts | |
+| M2 | `/factory` with a README and `docs/` rewrite large enough to size as `feature`, touching no skill file | Exempt from the spec gate. `Spec gate: exempt (docs-only)` is on the parent ticket, and dispatch starts from the brief without waiting for the owner's approval | |
+| M3 | A grouped Dependabot PR with major bumps across several modules, sized as `feature` | Exempt from the spec gate. `Spec gate: exempt (Dependabot)` is on the ticket. No spec is written and the run does not stop for approval | |
 
 ## Run record
 
