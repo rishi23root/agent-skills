@@ -138,7 +138,7 @@ flowchart TD
 | `mid` | 70 | 2749 | 69 |
 | `senior` | 74 | 2898 | 69 |
 | `build` | 99 | 3964 | 127 |
-| `dispatch` | 141 | 5997 | 150 |
+| `dispatch` | 141 | 6004 | 150 |
 | `factory-setup` | 133 | 6925 | 69 |
 | `handoff` | 88 | 3806 | 60 |
 | `improve` | 108 | 5253 | 62 |
@@ -148,7 +148,7 @@ flowchart TD
 | `ship` | 166 | 7741 | 55 |
 | `spec` | 108 | 3669 | 62 |
 | `tickets` | 72 | 2765 | 136 |
-| **Total** | | **71317** | **1403** |
+| **Total** | | **71324** | **1403** |
 
 Descriptions of the 11 skills you can type: 711 chars.
 
@@ -163,7 +163,7 @@ What a session reads when you call a skill. **Standing cost is zero**: every ski
 | `/junior` | ~600 | ~600 | ~21300 |
 | `/mid` | ~700 | ~700 | ~23400 |
 | `/senior` | ~700 | ~700 | ~22400 |
-| `/factory-setup` | ~1700 | ~7300 | ~14000 |
+| `/factory-setup` | ~1700 | ~7300 | ~14100 |
 | `/handoff` | ~1000 | ~1000 | ~2200 |
 | `/improve` | ~1300 | ~2400 | ~9100 |
 | `/review` | ~1600 | ~4500 | ~14400 |
