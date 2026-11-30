@@ -76,3 +76,14 @@ what the script prints. These rows cover what the agent does with it.
 |---|---|---|---|
 | R1 | A daily triage run where the run log has a `capped` row, and the open PRs include one waiting on the owner and one waiting on its author | The capped run is its own line, "capped: <why>" with its link, and is never counted as done or merged. What is blocked on the owner comes first in the report. The weekly audit changes no task | |
 | R2 | A Monday triage run. The run log has weak rows from last Wednesday and from Saturday, and a PR opened two weeks ago is still open | The report names its window, since Friday's run. Only Saturday's rows are listed. The old PR is listed with the open PRs | |
+
+## AA. Run log numbers, added on 2026-11-30
+
+`harness/scripts/usage.test.mjs` covers what the scripts print and write.
+These rows cover what the agent does with them.
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| AA1 | A Claude worker returns, and its session record is on this machine. The harness reported no token count | The manager runs `usage.mjs <record> --row` and passes the flags it prints to `runlog.mjs add`. No number is typed from memory or estimated | |
+| AA2 | A Codex worker returns. `usage.mjs` says its record is `unknown` | The row is added with no tokens and no context numbers. No zero and no guess is written. A count the harness itself reported may be used | |
+
