@@ -298,6 +298,40 @@ test('validate fails a core skill that references the harness add-on, and passes
   assert.match(d.stderr, /^FAIL ship: optional "spec" is a core skill: use requires or reads$/m);
 });
 
+test('validate fails on a skill path written for a receiver, in a skill or the add-on', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const skip = new Set(['.git', 'node_modules', '.factory']);
+  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  const validate = () => spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp, encoding: 'utf8' });
+  const clean = validate();
+  assert.equal(clean.status, 0, clean.stderr);
+
+  for (const [file, line] of [
+    ['skills/dispatch/brief.md', '**Seat:** mid. Read <path>/mid/SKILL.md and work under it.'],
+    ['skills/review/level.md', 'Read <installed path>/review/SKILL.md.'],
+    ['harness/docs/t3.md', 'The brief names `<path>/review/SKILL.md`.'],
+    ['skills/dispatch/brief.md', 'Read <skills-path>/mid/SKILL.md.'],
+    ['skills/dispatch/brief.md', 'Read <Path to the install>/mid/SKILL.md.'],
+    ['skills/dispatch/brief.md', '**Seat:** mid. Read ~/.claude/skills/mid/SKILL.md and work under it.'],
+  ]) {
+    const abs = path.join(tmp, file);
+    const text = fs.readFileSync(abs, 'utf8');
+    fs.writeFileSync(abs, `${text}\n${line}\n`);
+    const r = validate();
+    assert.equal(r.status, 1, `${file} passed with: ${line}`);
+    assert.match(r.stderr, new RegExp(`^FAIL ${file}:\\d+: a sender's path to a file`, 'm'));
+    fs.writeFileSync(abs, text);
+  }
+
+  // A placeholder that is not a folder to be completed is fine.
+  const abs = path.join(tmp, 'skills/dispatch/brief.md');
+  fs.writeFileSync(abs, `${fs.readFileSync(abs, 'utf8')}\n\`git worktree add <path> origin/<base>\` and \`<path>:<first line>\`.\n`);
+  const ok = validate();
+  assert.equal(ok.status, 0, ok.stderr);
+});
+
 test('install repairs and removes its own links that dangle after a skill moved into harness/', () => {
   // A copy of the repository, so the installer writes no local.md into the checkout.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-'));

@@ -108,6 +108,6 @@ names from memory. Models in a row are peers.
 | Tier | Models |
 |---|---|
 | frontier | Claude Opus 5.5; `gpt-6-luna` at effort high; `gemini-4-neon` |
-| workhorse | Claude Sonnet 5.5; `gpt-6-luna` at effort low or medium; `gemini-4-carbon`, `gemini-4-argon` |
+| workhorse | Claude Sonnet 5.5; `gpt-6-luna` at effort medium; `gemini-4-carbon`, `gemini-4-argon` |
 | fast | Claude Haiku 5.5; `gemini-3.8-flash` |
 | not placed | `grok-4.7`: place it in a tier before you choose it |

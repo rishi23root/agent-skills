@@ -66,8 +66,11 @@ Check every command and write first, as skills/principles/command-check.md says.
    top-level lead thread for it, supervised, in its own checkout. One brief,
    one thread, one PR: never give a second brief to a thread already started,
    and never do a brief's work in this session. Its first message has no
-   words from the request, only: run skills/factory/SKILL.md on the brief at
-   the issue's link, and own the PR. Post the thread's link on the issue at
+   words from the request, only: load the factory skill by name and run it on
+   the brief at the issue's link, and own the PR; begin your first reply with
+   the skill you loaded and its folder; if you cannot find that skill in your
+   own install, say so and stop. Give no file path and no typed command.
+   Read that first line when it comes. Post the thread's link on the issue at
    once so no later pass starts it again. This session stays a tracker: it
    edits no file in the repository and opens no PR.
 8. Never merge, deploy or push. Never close an issue. Never reply to a

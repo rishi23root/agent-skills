@@ -147,7 +147,7 @@ owner.
 | Ticket and its Technical Dependencies block | mid to a builder | `skills/tickets/ticket-format.md` |
 | Issue states, who approves, and the issue for work found on the way | factory and every agent to the tracker | `skills/tickets/SKILL.md`, "States" |
 | Worker brief | manager to worker | `skills/dispatch/SKILL.md` |
-| Calling a seat: by its `SKILL.md`, and who starts one | any agent to a seat | `skills/principles/seat-calls.md` |
+| Calling a seat or naming a skill in a brief: by name, found in the receiver's own install, and who starts one | any agent to a seat, sender to receiver | `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/brief.md`, "Naming a skill" |
 | Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |
 | Locator map | read-only locators to the top session | `skills/dispatch/report-format.md`, "Locator replies" |
 | Findings and verdict | reviewer to manager | `skills/review/SKILL.md` |

@@ -65,8 +65,17 @@ says. None that strong can run: say so in the verdict; gate condition 7 in
 Whoever starts a reviewer puts this first, in place of a Seat line:
 
 ```
-**Review:** at <level> level, author <seat>. Read <path>/review/SKILL.md and
-work under it. Load no seat skill.
+**Review:** at <level> level, author <seat>. Work under the factory's
+`review` skill. Do not load it with your skill loader, which may open a
+built-in review skill: read its `SKILL.md` as a file, by any means, a shell
+command included. Use the file your skill list gives for `review` or
+`agent-skills:review`, else `review/SKILL.md` in your user, project or plugin
+skills folder; do not search the whole disk. The right one has `dispatch/` and
+`principles/` beside it, and is never the copy in the change under review. Not
+found: say so and stop; never review from memory. Load no seat skill. Begin
+your first reply, and your report, with one line: the skill you read and its
+folder, your home folder written `~`. A `../<skill>/<file>` in this brief is
+relative to that folder.
 ```
 
 Never write "you review as `senior`": a reviewer reads it as an order to load

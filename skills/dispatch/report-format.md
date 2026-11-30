@@ -1,7 +1,8 @@
 # Worker report format
 
-Every worker ends with this report. The manager reads the first line and acts
-on it.
+Every worker ends with this report. The manager reads its status line and acts
+on it. When the brief asked for a line naming the loaded skill, that line comes
+first, above the status line.
 
 ```markdown
 **Status:** DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
