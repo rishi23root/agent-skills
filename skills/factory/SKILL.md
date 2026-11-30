@@ -24,11 +24,11 @@ your context was summarised since.
 
 ## The loop
 
-1. **Intake.** A thread started on an issue, whatever skill its first
-   message names, is that issue's thread, not the orchestrator: follow
-   `../dispatch/issue-start.md` and run none of this loop. As the
-   orchestrator, given an issue number or link (`/factory #N`), go to "The
-   go-ahead" below: no `improve`, no sizing. Otherwise run
+1. **Intake.** A run whose first message is a starter's brief for an
+   issue (`../dispatch/SKILL.md` section 5) is that issue's thread, whatever
+   skill it names: follow `../dispatch/issue-start.md` and run none of this
+   loop. The owner typing `/factory #N` or "go ahead on #N" makes you the
+   orchestrator: go to "The go-ahead" below, with no `improve` or sizing. Otherwise run
    `../improve/SKILL.md` on the task. You get a size, a risk and, unless it
    was a plain question, a brief with a suggested seat. Rough words go to
    step 2, or to step 3 when they are `trivial`. A go-ahead the owner gives
@@ -102,14 +102,14 @@ your context was summarised since.
 When the owner says "go ahead on #N" or types `/factory #N`, read the issue,
 its comments and its linked PRs. You build nothing here.
 
-1. **Approve.** No Technical Dependencies block: say so and start nothing.
+1. **Taken?** A thread link that still counts
+   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
+   report that link and start nothing. So two go-aheads start one thread.
+2. **Approve.** No Technical Dependencies block: say so and start nothing.
    On "go ahead on #N", record it and set `ready-for-agent`, as
    `../tickets/SKILL.md`, "States", says. Only the owner approves, and
    `/factory #N` alone is not a go-ahead: with no label, ask "Go ahead on
    #N?" and start nothing.
-2. **Taken?** A thread link that still counts
-   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
-   report that link and start nothing. So two go-aheads start one thread.
 3. **Start** one issue thread, as `../dispatch/role-table.md` says, with the
    brief of `../dispatch/SKILL.md` section 5, under the seat on the issue,
    through the harness add-on's launch script when it is installed.
@@ -123,9 +123,10 @@ its comments and its linked PRs. You build nothing here.
    - No threads in this harness: the table's case. Run it as one subagent
      in its own checkout, or give the owner `/<seat> #N` to type in a new
      session.
-4. Post the thread's link on the issue and set `in-progress`. The thread owns
-   its work to the merge gate (`../dispatch/issue-start.md`). You check its
-   report (step 5), relay the owner's merge word to it, and report (step 8).
+4. Post the thread's link on the issue and set `in-progress` in its place.
+   The thread owns its work to the merge gate (`../dispatch/issue-start.md`).
+   You check its report (step 5), relay the owner's merge word to it, and
+   report (step 8).
 
 ## The ledger
 
