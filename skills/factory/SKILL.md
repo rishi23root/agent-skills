@@ -136,4 +136,5 @@ ledger goes in your report to the owner.
   restate it in a brief from memory.
 - **When blocked, stop cleanly.** Leave any PR open, write down where things
   stand, tell the owner. Do not work around a gate.
-- **Say less.** `../principles/terse-output.md`, in chat and PRs.
+- **Say less.** `../principles/terse-output.md`, in chat and PRs. Keep proof,
+  links and safety warnings clear.
