@@ -61,7 +61,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    repository: a stranger's text must not start agents on the owner's machine.
 6. It also waits when starting it would pass a cap that section 2 of
    skills/dispatch/SKILL.md gives for the mode in the repository's profile. A
-   thread you start counts as one builder. At most three starts in a pass.
+   thread you start counts as one issue thread. At most three starts in a pass.
 7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one new
    top-level lead thread for it, supervised, in its own checkout. One brief,
    one thread, one PR: never give a second brief to a thread already started,

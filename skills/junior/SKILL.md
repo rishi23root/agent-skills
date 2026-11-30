@@ -5,7 +5,7 @@ metadata:
   layer: "1"
   role: seat
   requires: "improve build ship handoff"
-  reads: "principles"
+  reads: "principles dispatch"
   escalates: "mid"
 ---
 
@@ -28,9 +28,8 @@ missing: `../build/SKILL.md`.
 
 ## Done means
 
-A PR is open, its checks are green, and its review is started: by you as the
-top session, reported as due as a worker (`../ship/SKILL.md`, "Start the
-review"). Started is not approved. Your report shows the commands you ran,
+A PR is open, its checks are green, and its review is started, as
+`../ship/SKILL.md`, "Start the review", says. Started is not approved. Your report shows the commands you ran,
 with output. You neither approve nor merge the PR.
 
 ## Stop and escalate to `mid` when
@@ -44,10 +43,12 @@ with output. You neither approve nor merge the PR.
 
 ## Limits
 
-- Never start builders, copy yourself, or open extra tickets.
-- You may start one read-only helper to find where a symbol lives and, as the
-  top session, the reviewer `ship` calls for. Nothing else.
-- Never widen the ticket. A problem outside it goes in your report as a note.
+- Start only what your role may start in the table in
+  `../dispatch/roles.md`: as an issue thread, helpers, such as a locator and
+  the reviewer `ship` calls for. Never a builder, a thread or a copy of
+  yourself.
+- Never widen the ticket. A problem outside it: file an issue for it, start
+  nothing for it (`../dispatch/roles.md`), and note it in your report.
 
 ## Procedures
 

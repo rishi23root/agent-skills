@@ -1,14 +1,8 @@
 # Depth
 
-Who may start what. Caps count every run.
+Who may start whom, what each role builds and in which mode is one table:
+`../dispatch/roles.md`. Read it before you start any run. A skill cites that
+table and does not restate it. Roles: orchestrator, issue thread, helper.
 
-- **Worker:** starts nothing but one read-only locator.
-- **Manager** (the owner's session, or a lead thread that runs `factory`):
-  the only one that starts builders.
-- **PR thread** (a thread a manager starts to own one PR): builds that PR,
-  and starts its read-only voices and at most one heavy child.
-- **Heavy child:** builds itself, and starts read-only workers only.
-
-The last three are not workers. Below a manager, nobody starts a builder.
-
-**Applies when:** starting any worker, council voice or seat.
+**Applies when:** starting any run: an issue thread, a helper, a heavy child
+or a seat.
