@@ -29,9 +29,23 @@ ranges it read, or `no relevant locations found`: the locator format in
 folders or subsystems), do not read them yourself. Start one read-only locator
 per area, all at once, within the caps in [SKILL.md](SKILL.md) section 2, on
 the tier [allocation.md](allocation.md) gives for locating code. Read their
-map, not the files. Under three areas, read them yourself: a cold start costs
-more than a few reads. A helper starts nothing, so a locator never fans out
-further.
+map, not the files. Under three areas, read them yourself: a few small reads
+cost less than a cold start. A read that [allocation.md](allocation.md) sends
+out ("When a read goes to a helper") still goes out. A helper starts nothing,
+so a locator never fans out further.
+
+**A read for a conclusion** is a helper brief, so the lines above hold. The
+one thing it must produce is this, and no more:
+
+```markdown
+**Question:** <the one thing you need to know>
+**Paths:** <the files or the folder>. Read nothing else.
+**Send back:** the answer in at most five lines, with `path:line` for each
+claim, and nothing else. Not in these paths: reply `not found`.
+```
+
+Say too when it must read a file whole. A short brief is part of the saving: a
+loose helper costs more than the read it saves.
 
 The role sets the permission mode: the Mode column of [role-table.md](role-table.md).
 Start the run in it ([harness.md](harness.md)): the brief's line only tells
