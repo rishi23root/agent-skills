@@ -163,4 +163,4 @@ Sources:
 | Objective, output format, tools, boundaries | Anthropic | `dispatch`: the worker brief |
 | Scale effort to complexity | Anthropic | `improve/sizing.md` |
 | Hooks for rules that must always hold | Anthropic | `validation.md`, next steps |
-| Evaluation scenarios, tested on weak and strong models | Anthropic | `evals/scenarios.md` |
+| Evaluation scenarios, tested on weak and strong models | Anthropic | `evals/` |
