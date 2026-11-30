@@ -8,9 +8,9 @@
 
 ## Where things are
 
-- **Spec:** `docs/architecture.md` (layers, contracts, Decisions)
+- **Spec:** `docs/architecture.md` (layers, contracts)
 - **Glossary:** none
-- **Decision records:** the Decisions section of `docs/architecture.md`; harness-only ones in `harness/docs/decisions.md`
+- **Decision records:** `docs/decisions/`, one file per decision, named as its `README.md` says; harness-only ones in `harness/docs/decisions/`
 - **Notes outside the repo:** none
 - **Docs paths:** `README.md`, `docs/architecture.md`, `docs/validation.md`, `harness/docs/fleet.md`
 - **Checks folder:** none

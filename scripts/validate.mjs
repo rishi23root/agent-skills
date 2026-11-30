@@ -2,7 +2,8 @@
 // Checks every skill against the repo's rules and (re)generates the file that
 // is derived from skill metadata: docs/skill-graph.md. The core is skills/.
 // The optional harness add-on is harness/skills/: a harness skill may read
-// core skills, and no core skill may reference the harness.
+// core skills, and no core skill may reference the harness. It also checks
+// the decision files and that every decision a Markdown file cites exists.
 //
 //   node scripts/validate.mjs            check only; fails if the generated file is stale
 //   node scripts/validate.mjs --write    regenerate, then check
@@ -171,6 +172,48 @@ if (fs.existsSync(pdir)) {
     if (!text.includes('**Applies when:**')) err('principles', `${f} has no "**Applies when:**" line`);
     if (!index.includes(`(${f})`)) err('principles', `${f} is not listed in the index in SKILL.md`);
     if (!skills.some((s) => s.dir !== 'principles' && s.body?.includes(`../principles/${f}`))) err('principles', `${f} is cited by no skill; cite it or delete it`);
+  }
+}
+
+// ---- decisions: one file each, every cited one exists -----------------------
+// The format is docs/decisions/README.md. Numbers up to LAST_NUMBERED are
+// closed; a new decision is gh-<issue or PR>.md, cited as "decision #<n>".
+// The core and harness folders share one set of names.
+const LAST_NUMBERED = 38;
+const NEVER_USED = [37]; // closed too: it was never used on main
+const DECISION_DIRS = ['docs/decisions', 'harness/docs/decisions'];
+const decisions = new Map();
+for (const dir of DECISION_DIRS) {
+  const abs = path.join(ROOT, dir);
+  if (!fs.existsSync(abs)) continue;
+  for (const f of fs.readdirSync(abs).filter((x) => x !== 'README.md')) {
+    const where = `${dir}/${f}`;
+    const m = f.match(/^(?:([1-9]\d*)|gh-([1-9]\d*))\.md$/);
+    if (!m || !fs.statSync(path.join(abs, f)).isFile()) { errors.push(`${where}: only README.md and decision files, named <number>.md or gh-<issue or PR>.md, belong here`); continue; }
+    if (m[1] && (Number(m[1]) > LAST_NUMBERED || NEVER_USED.includes(Number(m[1])))) errors.push(`${where}: plain numbers are closed; name a new decision gh-<issue or PR>.md`);
+    const did = m[1] || '#' + m[2];
+    if (decisions.has(did)) errors.push(`${where}: decision ${did} is also ${decisions.get(did)}`);
+    else decisions.set(did, where);
+    const text = fs.readFileSync(path.join(abs, f), 'utf8').replace(/\r\n/g, '\n');
+    if (!text.startsWith(`# Decision ${did}\n\n`)) errors.push(`${where}: must start with "# Decision ${did}"`);
+    for (const part of ['**Why:** ', '**What would change it:** ']) if (!text.includes(`\n\n${part}`)) errors.push(`${where}: has no "${part.trim()}" part`);
+  }
+}
+// Every "decision N", "decisions N and M" or "decision #N" in a Markdown file
+// must name a decision that has a file. templates/ is for other projects.
+const mdFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+  if (['.git', 'node_modules', 'templates'].includes(e.name)) return [];
+  const p = path.join(dir, e.name);
+  return e.isDirectory() ? mdFiles(p) : e.name.endsWith('.md') ? [p] : [];
+});
+for (const file of mdFiles(ROOT)) {
+  const text = fs.readFileSync(file, 'utf8');
+  for (const m of text.matchAll(/\bdecisions?\s+(#?\d+(?:(?:,\s*|\s+)(?:and\s+|or\s+)?#?\d+)*)/gi)) {
+    for (const [cited] of m[1].matchAll(/#?\d+/g)) {
+      if (decisions.has(cited)) continue;
+      const line = text.slice(0, m.index).split('\n').length;
+      errors.push(`${rel(file)}:${line} cites decision ${cited}, which has no file in ${DECISION_DIRS.join(' or ')}`);
+    }
   }
 }
 

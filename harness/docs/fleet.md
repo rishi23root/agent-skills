@@ -33,7 +33,7 @@ flowchart TD
 Builder depth is two: only an orchestrator starts a builder. This is
 deliberate: every extra level multiplies cost and hides failures from the one
 session that holds the plan. Who may start what is
-`skills/principles/depth.md`, and decision 34 in `docs/architecture.md`.
+`skills/principles/depth.md`, and decision 34 in `docs/decisions/34.md`.
 
 ## Subagent or own thread
 

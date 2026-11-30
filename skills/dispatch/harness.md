@@ -54,7 +54,7 @@ lookup is not a review role. Every other provider keeps its role's mode from
 [brief.md](brief.md). Mode names: "Permission modes" on the harness add-on's
 T3 page.
 
-Why (evidence in decision 30, `docs/architecture.md`): T3 offers Antigravity
+Why (evidence in decision 30, `docs/decisions/30.md`): T3 offers Antigravity
 only `approval-required`, `auto-accept-edits` and `full-access`, keeps it in
 its own asking mode, and answers each request itself, so every mode below
 full access asks the owner before each shell command. T3 refuses a child
