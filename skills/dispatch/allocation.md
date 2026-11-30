@@ -3,7 +3,7 @@
 ## Tiers
 
 Tiers are classes, not model names, which change every few months. Ask the
-harness what is available today and place each model in a tier.
+harness what runs today and place each model in a tier.
 
 | Tier | What it is for | Cost |
 |---|---|---|
@@ -26,15 +26,15 @@ harness what is available today and place each model in a tier.
 | Review, risk normal | the tier of the seat whose level it reviews at (`review/level.md`), and at least the author's tier | medium |
 | Review, risk high | frontier | high |
 
-Do not run the strongest model at its maximum effort by default: it costs far
+Never run the strongest model at maximum effort by default: it costs far
 more and is reported to do worse.
 
-Which provider reviews is decided by the review procedure, not here. This
-table only sets the tier.
+This table sets only the tier. Which provider reviews is the review
+procedure's.
 
 ## Family hint
 
-A family is one provider's models. They share blind spots, so spread the work
+A family is one provider's models. They share blind spots, so spread work
 when more than one provider can run:
 
 | Work | Family |
@@ -43,63 +43,59 @@ when more than one provider can run:
 | The playtester, who tries to break the change, and the reviewers | another provider than the builders' |
 | The copywriter, who does the docs pass | a third provider, when one is available |
 
-The owner's choice comes first: when the repo profile
-(`docs/agents/factory.md`) has a Families line, use it, and use this table for
-what it leaves out.
+The owner's choice comes first: a Families line in the repo profile
+(`docs/agents/factory.md`) wins; this table fills what it leaves out.
 
-This is a preference under the quota floor below, not a rule above it: it
-never puts a model below the floor into play, and never drops a tier. How
-many voices review, and which must come from another provider, is
-`review/council.md`'s; this hint changes neither.
+A preference under the quota floor, not a rule above it: it never brings a
+model below the floor into play, and never drops a tier. How many voices
+review, and which come from another provider, is `review/council.md`'s; this
+hint changes neither.
 
 ## Before choosing
 
 1. **Ask what can run.** Query the harness for providers that can run a child
-   task right now and have no blocking error. A provider that is logged out or
-   disabled is not a candidate. A provider that asks a person to approve each
-   shell command is skipped only for unattended work that runs commands:
-   building, reviewing, running checks. It stays a full candidate for work
-   that runs none (reading files, locating code, research, docs and copy),
-   and for any work the owner is watching.
-2. **Ask what is left.** Read each candidate model's remaining quota when the
-   harness exposes it. If it does not, say so in your report and go on.
+   task now with no blocking error. Logged out or disabled: not a candidate.
+   A provider that asks a person to approve each shell command is skipped
+   only for unattended work that runs commands: building, reviewing, running
+   checks. It stays a full candidate for work that runs none (reading files,
+   locating code, research, docs and copy), and for work the owner watches.
+2. **Ask what is left.** Read each candidate's remaining quota when the
+   harness exposes it. If not, say so in your report and go on.
 3. **Apply the quota floor: 15 percent.** A model below the floor is skipped.
    - First switch to another provider's model in the same tier.
    - Only then drop one tier, and only if the task tolerates it.
    - Never drop a tier for a high-risk review or a spec. Wait, or ask the owner.
-4. **Choose by fit.** In the tier the work needs, the families left are
-   peers. Pick one as "Fit within a tier" says. For a review, the provider
-   rules (`../principles/independent-review.md`, `review/council.md`)
-   filter the list first.
+4. **Choose by fit.** In the needed tier, the families left are peers. Pick
+   one as "Fit within a tier" says. For a review, the provider rules
+   (`../principles/independent-review.md`, `review/council.md`) filter the
+   list first.
 5. **On a failed start, take the next.** A model that fails to start, or
-   errors before it does any work, is skipped. Start another candidate in
-   the tier at once, without asking the owner: a failed start is not their
-   decision. Name each skipped model and its error in your report. Ask the
-   owner only when no candidate is left in the tier. For a review, an empty
-   list is not yet that point: run the same-provider review `review/SKILL.md`
-   gives under "Who reviews", and the gap reaches the owner at the gate.
-   Step 3 still holds: never drop a tier for a high-risk review or a spec.
-6. **Size the context.** Use a large context window only when the worker truly
-   has to hold a large part of the repository. A focused ticket runs on the
-   default window.
+   errors before any work, is skipped. Start another candidate in the tier at
+   once, without asking the owner: a failed start is not their decision. Name
+   each skipped model and its error in your report. Ask the owner only when
+   the tier has no candidate left. For a review, an empty list is not yet
+   that point: run the same-provider review `review/SKILL.md` gives under
+   "Who reviews"; the gap reaches the owner at the gate. Step 3 still holds.
+6. **Size the context.** A large context window only when the worker must
+   hold a large part of the repository. A focused ticket runs on the default.
 
 ## Fit within a tier
 
-No family is another's fallback. Within a tier the families are peers that
-do well at different work. Choose by these, the first that decides:
+No family is another's fallback: within a tier they are peers, good at
+different work. The first of these that decides:
 
-1. **Measured outcomes**, when a record of runs is kept and holds at least
-   ten for this task type and model. One bad run moves no model down a tier.
-2. **Role and spread.** Give the role to the family the Family hint gives
-   it, so builder, reviewer and copywriter sit on different families.
-3. **Quota.** Of the peers still equal, take the one with more quota left.
+1. **Measured outcomes**, when a run record holds at least ten runs for this
+   task type and model. One bad run moves no model down a tier.
+2. **Role and spread.** The family the Family hint gives the role, so
+   builder, reviewer and copywriter sit on different families.
+3. **Quota.** Of peers still equal, the one with more quota left.
 
 Leaderboards place a new model in a tier. They do not order a tier.
 
 ## Current examples
 
-Hints only, checked 2026-11-28. Ask the harness what runs today. Do not copy
-names from memory. Within a row, the models are peers.
+Hints only, checked 2026-11-28. Ask the harness what runs today; never copy
+names from memory. Models in a row are peers.
 
 | Tier | Models |
 |---|---|

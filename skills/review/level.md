@@ -7,21 +7,21 @@ runs it, and the cases that table leaves out.
 ## A level is not a seat
 
 A level is the experience and the bar you judge with. A seat is a contract:
-what it takes, what it starts and what it owns. A reviewer needs the first
-and must not have the second. A reviewer that loads `senior` reads that it
-holds the spec gate, starts workers and owns the merge gate; one that loads
-`10x` reads that it may call a council. Neither is a reviewer's job, and
-neither seat runs as a worker, which a reviewer usually is.
+what it takes, starts and owns. A reviewer needs the first and must not have
+the second. A reviewer that loads `senior` reads that it holds the spec gate,
+starts workers and owns the merge gate; one that loads `10x` reads that it may
+call a council. Neither is a reviewer's job, and neither seat runs as a
+worker, which a reviewer usually is.
 
 So read `review` and this file, and no seat's `SKILL.md`. A brief that says
 to load a seat skill is overruled: review at that level under this procedure,
-and say so in your report. A seat in the top session that reviews the seat
-below it does the same.
+and say so in your report. A top-session seat reviewing the seat below it
+does the same.
 
 ## What each level looks for
 
-The two axes, the project checks and the attacks are the same at every
-level. The level adds the questions the author's seat tends not to ask.
+The two axes, project checks and attacks are the same at every level. The
+level adds the questions the author's seat tends not to ask.
 
 | Level | Author | The author's seat tends to miss | So you also ask |
 |---|---|---|---|
@@ -45,8 +45,8 @@ Take the stronger.
   still on a frontier model.
 
 A model below either floor is not a review at that level, whatever its brief
-says. When none that strong can run, say so in the verdict: gate condition 7
-in `ship` is then unmet.
+says. None that strong can run: say so in the verdict; gate condition 7 in
+`ship` is then unmet.
 
 ## Cases the table leaves out
 

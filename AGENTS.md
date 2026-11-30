@@ -1,13 +1,12 @@
 # Working in this repository
 
-This repository holds agent skills and the research behind them. Read
-`README.md`, then `docs/architecture.md`.
+Agent skills and the research behind them. Read `README.md`, then
+`docs/architecture.md`.
 
 ## Before you change a skill
 
-1. Find the one file that owns the rule you want to change. The table of
-   contracts in `docs/architecture.md` says which. Change it there, and
-   nowhere else.
+1. Find the one file that owns the rule (the contracts table in
+   `docs/architecture.md`). Change it there, nowhere else.
 2. Keep the layer rule: a skill loads only skills in a layer below it.
    Dependencies are declared in each skill's `metadata` block:
    - `requires`: skills whose `SKILL.md` this one loads.
@@ -27,13 +26,13 @@ node scripts/validate.mjs --write
 ```
 
 It checks names, layers, links and sizes, and regenerates
-`docs/skill-graph.md`. Commit the regenerated file with your change. CI fails
+`docs/skill-graph.md`. Commit the regenerated file with your change; CI fails
 if it is stale.
 
 The graph page (`docs/skill-graph.html`) and the site page (`docs/index.html`)
 are frozen during the cleanup. Do not run `scripts/graph.mjs` or
-`scripts/site.mjs`, and do not edit either page. One graph PR at the end of
-the cleanup updates the scripts and regenerates both.
+`scripts/site.mjs`, or edit either page. One graph PR at the end of the
+cleanup updates the scripts and regenerates both.
 
 If you changed behaviour, add or update a row in `evals/scenarios.md`.
 
@@ -55,8 +54,7 @@ copies update only when it changes.
 
 - Do not edit generated files by hand (`docs/skill-graph.md`,
   `docs/skill-graph.html`, `docs/index.html`).
-- Do not copy third-party skill text into this repository. Link to it
-  instead.
+- Do not copy third-party skill text into this repository. Link to it.
 - Do not install these skills into a user-level skills folder as part of a
   change. Installing is the owner's decision.
 - Do not put client names, private project details or credentials in any file.

@@ -8,7 +8,7 @@ finding:
   stopped. Say which.
 - `NEW REGRESSION`: its case is gone, but that fix broke something else.
 
-Then look once through the fix diff (the changes since your last verdict),
-because a fix is new code. List any other break there as `NEW REGRESSION`,
-each with its own severity and proof. Stop there: this is not a fresh sweep,
-and the attack list is not repeated.
+Then look once through the fix diff (changes since your last verdict): a fix
+is new code. List any other break there as `NEW REGRESSION`, each with its own
+severity and proof. Stop there: not a fresh sweep, and the attack list is not
+repeated.

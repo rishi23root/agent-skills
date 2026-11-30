@@ -14,28 +14,27 @@ metadata:
 
 # runlog
 
-Without a log, every claim about which model or process works better is a
+Without a log, every claim that a model or process works better is a
 feeling. The run log is one line per run. It feeds the model allocation table
-and the record of what improved from one day to the next.
+and the record of what improved day to day.
 
-This skill is part of the optional harness add-on. No core skill requires
-it. `dispatch` (step 6 of "When it returns") and `factory` (the lesson step)
-read it when it is installed next to them, through their `optional`
-metadata.
+Part of the optional harness add-on; no core skill requires it. `dispatch`
+(step 6 of "When it returns") and `factory` (the lesson step) read it when it
+is installed next to them, through their `optional` metadata.
 
 ## When
 
 - One row each time a worker run ends, whatever its status, written when the
   worker returns. A failed start is a `BLOCKED` row.
-- One row for work a seat did in the top session, when it was `small` or
-  larger. The manager writes it at the end.
-- No row for `trivial` work, and none for a run that stopped before anything
-  was built.
+- One row for `small` or larger work a seat did in the top session, written by
+  the manager at the end.
+- No row for `trivial` work, or for a run that stopped before anything was
+  built.
 
 ## Where
 
-A JSON Lines file. The default is `~/agent-logs/task-stats.jsonl`. Set
-`AGENT_RUNLOG` to use another path.
+A JSON Lines file, by default `~/agent-logs/task-stats.jsonl`. Set
+`AGENT_RUNLOG` for another path.
 
 ## How
 
@@ -50,8 +49,8 @@ node <repo>/harness/scripts/runlog.mjs add --type feature --size small --seat ju
   --lesson "ticket lacked the test command"
 ```
 
-The script checks the fields and appends the row. Without the script, append
-one JSON object with the same fields by hand.
+The script checks the fields and appends the row. Without it, append one
+JSON object with the same fields by hand.
 
 ## Fields
 
@@ -73,31 +72,30 @@ one JSON object with the same fields by hand.
 
 ## Outcome is not status
 
-`status` is what the worker said. `outcome` is what happened: did the change
-merge, was it sent back, was it dropped. Set `outcome` from the review and the
-merge, never from the worker's own report. A row starts as `pending`. Close it
-when the PR closes:
+`status` is what the worker said. `outcome` is what happened: merged, sent
+back or dropped. Set `outcome` from the review and the merge, never from the
+worker's report. A row starts `pending`. Close it when the PR closes:
 
 ```
 node <repo>/harness/scripts/runlog.mjs close --ticket <link> --outcome merged --rounds 1
 ```
 
-A merge is not the end of the story. When a merged change is later reverted, or
-a defect is traced to it, close the same ticket again:
+When a merged change is later reverted, or a defect is traced to it, close
+the same ticket again:
 
 ```
 node <repo>/harness/scripts/runlog.mjs close --ticket <link> --outcome reverted
 ```
 
-Use `reverted` when the change was taken out, and `defect-after-merge` when it
-stayed in and a defect in it was found. The script accepts both only on a
-ticket with rows already closed as `merged`, and changes only those rows. It
-takes no `--rounds`, since the review is over.
+`reverted`: the change was taken out. `defect-after-merge`: it stayed in and
+a defect in it was found. The script accepts both only on a ticket with rows
+already closed as `merged`, changes only those rows, and takes no `--rounds`,
+since the review is over.
 
-The log is append-only. `close` adds a closing line. It never rewrites a row,
-so a number that was once logged can always be traced. To correct a row, add a
-new one and say so in its lesson. `capped` is its own outcome on purpose: a
-run that hit the round cap must not look like an ordinary send-back.
+The log is append-only. `close` adds a closing line and never rewrites a row,
+so a logged number can always be traced. To correct a row, add a new one and
+say so in its lesson. `capped` is its own outcome on purpose: a run that hit
+the round cap must not look like an ordinary send-back.
 
 ## Reading it
 
@@ -105,9 +103,9 @@ run that hit the round cap must not look like an ordinary send-back.
 node <repo>/harness/scripts/runlog.mjs summary
 ```
 
-It prints, for each task type and model, the number of runs, the share that
-merged without being sent back, the share of merged PRs that stayed good, and
-the median tokens. Ten rows is the minimum before a number changes a rule.
+Per task type and model: runs, the share merged without a send-back, the
+share of merged PRs that stayed good, and median tokens. Ten rows is the
+minimum before a number changes a rule.
 
 `stayed good` counts each ticket once and shows the counts, as `80% (8/10)`. A
 PR counts as good until a row says otherwise, so the number is only as true as
@@ -117,13 +115,13 @@ the care taken to log reverts and defects.
 node <repo>/harness/scripts/runlog.mjs audit
 ```
 
-It lists rows that cannot be trusted as they stand: no ticket, a `DONE` with
-no tokens or minutes, a row left `pending` for more than 14 days.
+Lists rows that cannot be trusted as they stand: no ticket, a `DONE` with no
+tokens or minutes, a row `pending` for more than 14 days.
 
 ## The lesson field
 
-This is the improvement loop. At the end of each run, ask what made it cost
-more than it should have: a ticket missing a fact, a worker reading too much,
-a review that found what a check could have caught. Write one sentence. When
-the same lesson shows up three times, change the skill that owns the rule,
-following [reflect.md](reflect.md). A skill is never edited from one run.
+The improvement loop. At the end of each run, ask what made it cost more
+than it should: a ticket missing a fact, a worker reading too much, a review
+that found what a check could have caught. Write one sentence. When the same
+lesson shows up three times, change the skill that owns the rule, following
+[reflect.md](reflect.md). Never edit a skill from one run.

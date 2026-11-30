@@ -38,6 +38,5 @@
 | Blocked by | A ticket is built before the thing it needs exists |
 | Base | A stacked ticket is cut from the wrong branch and cannot be merged |
 
-`Touches` makes parallel work safe: the dispatcher compares a new ticket's
-`Touches` with every ticket in flight, and any overlap makes the new ticket
-wait.
+`Touches` makes parallel work safe: any overlap with a ticket in flight
+makes the new ticket wait (the clone gate in `dispatch`).

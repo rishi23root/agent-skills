@@ -1,8 +1,8 @@
 # Fleet and subagents
 
 How one orchestrator session, its workers, separate threads and more than one
-machine work together. The rules themselves live in
-`skills/dispatch/SKILL.md`. This page explains them.
+machine work together. The rules live in `skills/dispatch/SKILL.md`; this
+page explains them.
 
 ## Vocabulary
 
@@ -30,78 +30,57 @@ flowchart TD
   MG --> RV[Reviewer<br/>different agent, clean context]
 ```
 
-Builder depth is two: only an orchestrator starts a builder. A worker never
-starts workers, apart from one read-only helper to find code. This is
-deliberate. Every extra level multiplies cost and hides failures from the one
-session that holds the plan. A thread that owns a PR starts its read-only
-voices and at most one heavy child, which builds itself and starts read-only
-workers only. The rule is `skills/principles/depth.md`, and decision 34 in
-`docs/architecture.md`.
+Builder depth is two: only an orchestrator starts a builder. This is
+deliberate: every extra level multiplies cost and hides failures from the one
+session that holds the plan. Who may start what is
+`skills/principles/depth.md`, and decision 34 in `docs/architecture.md`.
 
 ## Subagent or own thread
 
-The test is where the result lands.
-
-| The result | Placement |
-|---|---|
-| Lands on the branch this session is building | Subagent |
-| Is a finding, not a change (search, review, research) | Subagent |
-| Has to be integrated by the orchestrator before anything is pushed | Subagent |
-| Is its own PR and needs nothing unpublished from this session | Own thread |
-
-Unsure means subagent. An own thread is the more expensive choice: it pays a
-full cold start and it needs its own review slot.
+The test is where the result lands (the table in `skills/dispatch/SKILL.md`,
+section 3). Unsure means subagent: an own thread pays a full cold start and
+needs its own review slot.
 
 ## The clone gate
 
-Before any builder starts, five things must be true: what to build is settled
-for the size of the work, the ticket has no open question, nothing else is
-working on it or in its way, a review slot is free, and the caps are respected.
-
-The third point is the one that makes parallel work safe. Every ready ticket
-names the files it may change in its `Touches` line. Two tickets with
-overlapping `Touches` never run at the same time. A worktree separates files
-and nothing else, so a ticket that starts a server or uses a local database
-also names its port and database in `Runs on`. And a ticket that already has
-a thread or an open PR is never started a second time.
+The five conditions are in `skills/dispatch/SKILL.md`, section 1. The third,
+nothing else working on the ticket or in its way, is what makes parallel work
+safe. A ticket names the files it may change in `Touches`, and two tickets
+that overlap never run at once. A worktree separates files and nothing else,
+so a ticket that starts a server or uses a local database also names its port
+and database in `Runs on`. A ticket that already has a thread or an open PR
+is never started twice.
 
 ## Caps, and why review is the real limit
 
-| Mode | Builders | Reviews | Workers of any kind |
-|---|---|---|---|
-| Pilot | 1 | 1 | 3 |
-| Steady | 4 | 2 | 6 |
-
-A repository is in pilot mode until its profile says otherwise, and only the
-owner changes that.
+The caps and modes are in `skills/dispatch/SKILL.md`, section 2.
 
 Builders are cheap to start. Review is not, and a person is usually the last
-reviewer. If builders finish faster than reviews clear, the result is a queue
-of stale PRs that conflict with each other. So the rule is: when two PRs are
-waiting for review, start no builder.
+reviewer. Builders that finish faster than reviews clear leave a queue of
+stale PRs that conflict with each other. Hence: two PRs waiting for review,
+no new builder.
 
-Adding workers to late work makes it later. Each new worker has to be briefed,
-its output has to be integrated, and its PR has to be reviewed.
+Adding workers to late work makes it later. Each new worker must be briefed,
+its output integrated, and its PR reviewed.
 
 ## What parallel work costs
 
-Each worker starts cold and reads its way in. So four workers on four tickets
-should spend more tokens in total than one session doing the four in a row.
-What they buy is wall-clock time, and a clean context per ticket, which should
-improve accuracy on each one. This is reasoned from how the runs work. It has
-not been measured here yet, and the run log exists to measure it.
+Each worker starts cold and reads its way in, so four workers on four
+tickets should spend more tokens in total than one session doing them in a
+row. They buy wall-clock time and a clean context per ticket, which should
+improve accuracy on each. This is reasoned, not yet measured here; the run log
+exists to measure it.
 
-So: run in parallel when the tickets are independent and time matters. Run in
-sequence, with a handoff between tickets, when they are not or it does not.
+Run in parallel when the tickets are independent and time matters. Otherwise
+run in sequence, with a handoff between tickets.
 
 ## Models
 
 The orchestrator runs on the strongest model, because it holds the plan and
 judges the results. Workers run on the cheapest model that fits their seat and
-risk. Search and reading go to the fastest model. A review goes to a model from
-a different provider than the author's every time, because a model from the
-same family tends to miss what the author missed. With no other provider
-available, only the owner can waive that, PR by PR.
+risk; search and reading on the fastest. Every review includes a model from
+another provider than the author's (`skills/principles/independent-review.md`).
+With no other provider available, only the owner can waive that, PR by PR.
 
 ```mermaid
 flowchart LR
@@ -120,20 +99,19 @@ has at least ten rows for a task type and model.
 
 ## Machines
 
-A second machine helps only if an agent can start work on it. In T3 Code that
-requires the machine to be **linked**, not just paired. Until then the second
-machine is used by hand. A machine with less than 16 GB of memory runs at most
-two active workers.
+A second machine helps only if an agent can start work on it. In T3 Code it
+must be **linked**, not just paired; until then it is used by hand. A machine
+with under 16 GB of memory runs at most two active workers.
 
 ## Operations
 
 Running the fleet day to day.
 
-- Put long runs on the always-on machine, not on a laptop. A laptop is only a
+- Put long runs on the always-on machine, not a laptop. A laptop is only a
   window onto them.
 - Every parallel agent loads its own copy of every MCP server, so keep that
-  list short. Where a command-line tool exists, such as `gh`, prefer it. It
-  costs nothing while it is not running.
+  list short. Prefer a command-line tool, such as `gh`, where one exists: it
+  costs nothing while not running.
 - New T3 Code threads start with full access. Lower that default on day one.
   [dispatch](../../skills/dispatch/SKILL.md) sets the mode each role runs in.
 - In T3 Code, set three things:
@@ -141,25 +119,23 @@ Running the fleet day to day.
   - auto-resume after a usage limit,
   - the cheapest model for text generation.
 - A scheduled run uses the same permission mode as a thread. An approval
-  prompt with nobody there waits and then times out, and the run is lost.
-  Approve its recurring prompts once while you are at the desk. A step you
-  would not approve ahead of time is left out: the run stops at a draft or
-  a PR, and you take the step.
-- A run that repeats is built to stay cheap: a fresh session per run, an
-  event over a poll, a change check before a full pass, and live facts only.
-  The rules and the weekly audit are in
-  [the automation templates](../templates/automation/README.md).
-- Agents on one machine share its files, its logins and its tokens. A
-  sentence in a prompt does not keep one agent out of what another may touch.
-  The boundary is what the agent cannot reach: a credential it was never
-  given, a permission its account lacks, a mode that withholds the step. So
-  give an unattended agent only the logins its job needs.
+  prompt with nobody there waits, times out, and the run is lost. Approve its
+  recurring prompts once while you are at the desk. Leave out a step you would
+  not approve ahead of time: the run stops at a draft or a PR, and you take
+  the step.
+- A run that repeats is built to stay cheap. The rules and the weekly audit
+  are in [the automation templates](../templates/automation/README.md).
+- Agents on one machine share its files, logins and tokens. A sentence in a
+  prompt does not keep one agent out of what another may touch. The boundary
+  is what the agent cannot reach: a credential it was never given, a
+  permission its account lacks, a mode that withholds the step. So give an
+  unattended agent only the logins its job needs.
 
 ## What the orchestrator keeps
 
-The ledger: ticket, seat, worker, state, PR, open findings. It does not keep
-the workers' transcripts, and it does not poll. When asked how a worker is
-doing, it reads that worker, then answers.
+The ledger (`skills/factory/SKILL.md`, "The ledger"). Not the workers'
+transcripts, and it does not poll. Asked how a worker is doing, it reads that
+worker, then answers.
 
 ## Failure modes this design is built against
 

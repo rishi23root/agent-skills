@@ -34,8 +34,9 @@ Skill and script paths below are from the root of the agent-skills repository
    scripts are installed (find them as skills/principles/locations.md says),
    run harness/scripts/gate.mjs <PR> for the gate in section 3 of
    skills/ship/SKILL.md. If it finds no approval for a head your verdict
-   approves, run it once more. Post the last run's output on the PR. A gate that is not met is a normal result. If the
-   scripts are not installed, say so on the PR.
+   approves, run it once more. Post the last run's output on the PR. A gate
+   that is not met is a normal result. If the scripts are not installed, say
+   so on the PR.
 
 Never merge. Never push to the PR's branch or edit it. Never reply, post or
 send anything outside this PR. If a step cannot be done, say which on the PR.
