@@ -33,6 +33,20 @@ On top, in this order:
    they do not fit, join passing checks on one line. A check that failed or
    did not run keeps its own line.
 
+**Closing keywords** (decision #124). GitHub reads `close`, `fix` or
+`resolve`, in any of their forms, before an issue number or link as an order
+to close that issue. It does so mid-sentence and in a collapsed table, and a
+"not" in front does not stop it. So write one only before an issue this PR
+closes. For any other issue, put other words between: "PR #12, still open,
+is for issue #9". Commit messages follow the same rule, because a merged one
+closes issues too.
+
+Check after you open the PR, after each body edit and again just before a
+merge: `gh pr view <PR> --json closingIssuesReferences` lists only the issues
+this PR is meant to close, and none when there is no such issue. An extra
+one: reword the body and read the list again. It may not show what a commit
+message will close, so read those too before a merge.
+
 Then these blocks, collapsed, in this order:
 
 1. **Problem.** Broken or missing behaviour, plus the ticket link.
