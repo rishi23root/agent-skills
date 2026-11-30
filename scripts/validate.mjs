@@ -1,14 +1,16 @@
 #!/usr/bin/env node
-// Checks every skill against the repo's rules and (re)generates the file that
-// is derived from skill metadata: docs/skill-graph.md. The core is skills/.
+// Checks every skill against the repo's rules and builds the skill graph from
+// skill metadata: docs/skill-graph.md. The graph is not committed: it is in
+// .gitignore, so two skill PRs never meet in it (decision #GHPR). The core is skills/.
 // The optional harness add-on is harness/skills/: a harness skill may read
 // core skills, and no core skill may reference the harness. It also checks
 // the decision files and that every decision a Markdown file cites exists.
 //
-//   node scripts/validate.mjs            check only; fails if the generated file is stale
-//   node scripts/validate.mjs --write    regenerate, then check
+//   node scripts/validate.mjs            check only
+//   node scripts/validate.mjs --write    check, and write docs/skill-graph.md to read
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -346,13 +348,20 @@ function graphDoc() {
   return out.join('\n');
 }
 
-const generated = [[path.join(ROOT, 'docs', 'skill-graph.md'), graphDoc()]];
-for (const [file, content] of generated) {
+// The graph is built on every run, so a run that cannot build it fails. It is
+// written only on --write, and only to read: the file is ignored by git. A
+// copy that git still tracks fails, since every skill PR would rewrite it and
+// two PRs would meet there again. With no git, or outside a repository, that
+// check is skipped.
+const GRAPH = 'docs/skill-graph.md';
+const graph = graphDoc();
+if (args.write) {
+  const file = path.join(ROOT, GRAPH);
   const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
-  if (current === content) continue;
-  if (args.write) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content); console.log('wrote ' + path.relative(ROOT, file)); }
-  else errors.push(`${path.relative(ROOT, file)} is stale; run: node scripts/validate.mjs --write`);
+  if (current !== graph) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, graph); console.log('wrote ' + GRAPH); }
 }
+const tracked = spawnSync('git', ['ls-files', '--', GRAPH], { cwd: ROOT, encoding: 'utf8' });
+if (tracked.status === 0 && tracked.stdout.trim()) errors.push(`${GRAPH} is generated and must not be committed; run: git rm --cached ${GRAPH}`);
 
 // ---- plugin manifests -------------------------------------------------------
 // The repository installs as a Claude Code and Codex plugin from .claude-plugin/.

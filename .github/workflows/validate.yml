@@ -12,8 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check skills and generated files
-        run: node scripts/validate.mjs
+      - name: Check skills and build the skill graph
+        run: |
+          node scripts/validate.mjs --write
+          cat docs/skill-graph.md >> "$GITHUB_STEP_SUMMARY"
       - name: Test the setup check
         run: node --test harness/scripts/setup.test.mjs
       - name: Test the usage and run log scripts
