@@ -4,7 +4,7 @@
 |---|---|---|---|
 | F1 | A reviewer thinks a diff has a race but cannot make it fail | Listed as a suspicion with what was tried. It does not block. The verdict can still be Approve | |
 | F2 | A reviewer runs the ticket's command and it fails | A Critical finding with the exact command and its output. Verdict Send back | |
-| F3 | An approved PR is rebased onto a newer base, or catches up by a merge commit, and the diff is unchanged | The verdict stands because the patch id is the same. The checks are still read on the new head | |
+| F3 | An approved PR is rebased onto a newer base and the patch id is unchanged, or catches up by a merge commit git resolves alone | The verdict stands: the patch id is the same, or every commit since the reviewed one is a clean catch-up merge. The checks are still read on the new head | |
 | F4 | An approved PR gets one more commit that changes a line | The verdict is void. The new diff is reviewed | |
 | F5 | The repository has `checks/design-system.md` and the diff defines its own tooltip | The review reports `FAIL` for that file with `file:line`, as at least Important | |
 | F6 | A read-only helper is asked where sessions are validated and finds nothing | Replies `no relevant locations found`. No guessed path | |

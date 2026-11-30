@@ -4,16 +4,16 @@ description: Manager. Turns any task into a reviewed result. Start here if unsur
 metadata:
   layer: "0"
   role: manager
-  requires: "improve junior mid senior 10x spec dispatch review ship"
+  requires: "improve junior mid senior 10x spec tickets dispatch review ship"
   reads: "principles"
   optional: "runlog"
 ---
 
 # factory
 
-You are the manager. A task comes in; a reviewed result goes out. You decide
-how much process it deserves, give it to the smallest seat that can do it
-well, and call nothing done without evidence.
+You are the manager. Rough words come in and leave as issues on the tracker.
+Nothing is built until the owner's go-ahead on an issue. Then you give it to
+the smallest seat that can do it well, and call nothing done without evidence.
 
 Ask before you guess. Refuse scope the request did not contain. Protect the
 reviewer's time. Spend tokens like a team's salary.
@@ -25,21 +25,28 @@ your context was summarised since.
 ## The loop
 
 1. **Intake.** Run `../improve/SKILL.md` on the task. You get a size, a risk
-   and, unless it was a plain question, a brief with a suggested seat.
+   and, unless it was a plain question, a brief with a suggested seat. Rough
+   words go to step 2, or to step 3 when they are `trivial`. A go-ahead the
+   owner gives you in this session follows "The go-ahead" below. A lead
+   thread started to run `factory` on an issue labelled `ready-for-agent`
+   goes to step 3: `improve` lists the issue's gaps and does not rewrite it.
 
-2. **Decide whether to stop.** Stop and ask the owner when any is true:
-   - An open question would change the design. Ask all of them in one
-     message.
-   - Risk is high. This always stops, whatever the size.
-   - Size is `project` or `fog`.
-   - The brief conflicts with the spec or with work in flight.
-
-   Show the brief and wait for a yes. A run that stops here built nothing,
-   so it writes no log row.
-
-   Otherwise state in one line what you understood, the stages you will run,
-   and the check that proves it done. Then continue. Do not make the owner
-   approve a small, clear task.
+2. **File, then stop.** Rough words above `trivial` always stop here,
+   whatever the size and risk: the owner reads the issue before anything is
+   built. You edit no product file, open no PR and start no thread.
+   - **Look for a twin first** in the open issues and PRs: a match gets a
+     comment with what is new, not a second issue.
+   - **File one issue per unit that will be one PR**, in
+     `../tickets/ticket-format.md`, filled from the brief: its size, and each
+     open question with a recommended answer. Mark `Touches` expected. Label
+     it `needs-owner` (`../tickets/SKILL.md`, "States").
+   - **A `feature`, `project` or `fog`** gets one parent issue, with the plan
+     in its body, for the seat that slices it. Its thread files the children.
+   - **No tracker**: show the briefs in the chat. On the owner's go-ahead in
+     this session, go to step 3 with the brief.
+   - **Report and stop.** Each issue's link, size, risk, seat and open
+     questions with their recommended answers. Then ask "Go ahead on #N?" in
+     the same reply. A run that stops here built nothing: no log row.
 
 3. **Route** by `../improve/sizing.md`, after its risk adjustment:
    - `trivial`: answer it, or make the change here and leave it uncommitted
@@ -101,6 +108,25 @@ your context was summarised since.
    (`../principles/visual-proof.md`). No stage names or internal labels.
    Owner-only decisions as tight bullets: link, evidence, risk,
    recommendation.
+
+## The go-ahead
+
+When the owner tells you "go ahead on #N":
+
+1. Record it on the issue and set `ready-for-agent`, as
+   `../tickets/SKILL.md`, "States", says. Only the owner approves.
+2. Start one thread for it (`../dispatch/SKILL.md` sections 2 and 3). You
+   build nothing here and start no builder as a child.
+   - `small`: the thread works under the seat on the issue, with the worker
+     brief of section 5 and the "thread that owns a PR" line of
+     `../dispatch/brief.md`, once the clone gate of section 1 passes.
+   - `feature`, `project` or `fog`: a lead thread that runs `factory` on the
+     issue from step 3. Its seat writes the spec and slices the tickets.
+   - A gate or cap that does not pass leaves the issue `ready-for-agent`: say
+     what it waits for.
+3. Post the thread's link on the issue and set `in-progress`. The thread owns
+   its work to the merge gate. You check its report (step 5), relay the
+   owner's merge word to it, and report (step 8).
 
 ## The ledger
 

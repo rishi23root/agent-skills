@@ -120,8 +120,9 @@ the branch requires at least one check, for administrators too.
 
 ### Tracker labels
 
-A ticket moves through five states, each a label. The profile may rename
-them in its "Used here" column. Fill that in first, so the script checks the
+A ticket moves through seven states, each a label: the table in
+`skills/tickets/SKILL.md`, "States". The profile may rename them in its
+"Used here" column. Fill that in first, so the script checks the
 names this project uses. A cell empty or `not set` means the default name.
 
 - On a yes, run the create commands from the table. They add labels. Never

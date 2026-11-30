@@ -83,9 +83,9 @@ Read your own diff once as a stranger would. Look for: anything outside
 passes for the wrong reason. Then commit with a message that states the
 behaviour that changed and why.
 
-Commit a fix on top; never amend it in. Catch up with the base by a merge,
-or rebase and force-push your own PR branch when that fixes a conflict.
-Such a rewrite never drops a commit you did not make: fetch, and start the
+Commit a fix on top; never amend it in. Catch up with the base by a merge
+commit, by default. Rebase and force-push your own PR branch only where the
+repository requires a rebase. Such a rewrite never drops a commit you did not make: fetch, and start the
 rebase from the fetched head of your branch, so every commit on it is in
 what you push. A lease on that head is a second guard, not the means. It
 never touches a branch another open PR is based on: merge into that one

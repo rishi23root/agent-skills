@@ -28,7 +28,9 @@
 |---|---|
 | `needs-triage` | |
 | `needs-info` | |
+| `needs-owner` | |
 | `ready-for-agent` | |
+| `in-progress` | |
 | `ready-for-human` | |
 | `wontfix` | |
 
