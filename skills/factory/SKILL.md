@@ -24,11 +24,11 @@ your context was summarised since.
 
 ## The loop
 
-1. **Intake.** A run whose first message is a starter's brief for an
-   issue (`../dispatch/SKILL.md` section 5) is that issue's thread, whatever
-   skill it names: follow `../dispatch/issue-start.md` and run none of this
-   loop. The owner typing `/factory #N` or "go ahead on #N" makes you the
-   orchestrator: go to "The go-ahead" below, with no `improve` or sizing. Otherwise run
+1. **Intake.** A run another agent started on an issue is its thread,
+   whatever skill its first message names (`../dispatch/role-table.md`):
+   follow `../dispatch/issue-start.md`, not this loop. The owner typing
+   `/factory #N` or "go ahead on #N" makes you the orchestrator: go to
+   "The go-ahead" below, with no `improve` or sizing. Otherwise run
    `../improve/SKILL.md` on the task. You get a size, a risk and, unless it
    was a plain question, a brief with a suggested seat. Rough words go to
    step 2, or to step 3 when they are `trivial`. A go-ahead the owner gives
