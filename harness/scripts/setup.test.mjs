@@ -765,3 +765,75 @@ test('validate fails when git tracks the generated graph, and when git cannot an
   assert.equal(broken.status, 1, 'a checkout where git fails does not pass silently');
   assert.match(broken.stderr, /^FAIL cannot ask git whether docs\/skill-graph\.md is tracked: /m);
 });
+
+// A made-up name: no test names a real person. Joined here, so this tracked
+// file does not hold it and the check has nothing to find in a copy of it.
+const NAME = ['Qx', 'Throwaway'].join(' ');
+
+test('validate fails on a tracked file that holds the name from local.md or git, without printing it', () => {
+  const tmp = tempDir('validate-test-');
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
+  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin', '.gitignore']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  // Only this copy's own git config counts, not the machine's.
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: path.join(tmp, 'no-config'), GIT_CONFIG_NOSYSTEM: '1' };
+  const git = (...a) => sh('git', a, { cwd: tmp, env });
+  git('init', '-q');
+  const validate = () => node([path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, env });
+  const write = (file, text) => { fs.writeFileSync(path.join(tmp, file), text); git('add', '-A'); };
+
+  write('page.md', `Open for ${NAME}.\n`);
+  const none = validate();
+  assert.equal(none.status, 0, none.stderr);
+  assert.match(none.stdout, /^note: personal-name check skipped: no owner line in a local\.md and no git user\.name$/m);
+
+  const note = path.join(tmp, 'skills', 'ship', 'local.md');
+  fs.writeFileSync(note, `- repo: \`${tmp}\`\n- owner: ${NAME}\n`);
+  const bad = validate();
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /^FAIL page\.md:1: holds the personal name from the owner line in local\.md;/m);
+  assert.ok(!(bad.stdout + bad.stderr).includes(NAME), 'the name is never printed');
+
+  write('page.md', 'Open for the owner.\n');
+  const good = validate();
+  assert.equal(good.status, 0, good.stderr);
+
+  // git's user.name alone is enough.
+  fs.rmSync(note);
+  git('config', 'user.name', NAME);
+  write('page.md', `By ${NAME}\n`);
+  assert.match(validate().stderr, /^FAIL page\.md:1: holds the personal name from git's user\.name;/m);
+
+  // An account name used as an address, or in an exempt file, is no hit.
+  const acct = ['zz', 'acct'].join('');
+  git('config', 'user.name', acct);
+  fs.writeFileSync(path.join(tmp, 'LICENSE'), `Copyright (c) ${acct}\n`);
+  write('page.md', `https://github.com/${acct} ${acct}/repo plugin@${acct} ${acct}.github.io ${acct}23\n`);
+  const addr = validate();
+  assert.equal(addr.status, 0, addr.stderr);
+  write('page.md', `Waiting for ${acct}.\n`);
+  assert.equal(validate().status, 1);
+});
+
+test('install writes the owner line only when asked, and keeps it on a later run', () => {
+  const tmp = tempDir('install-test-');
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
+  for (const e of ['scripts', 'skills', 'harness']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  for (const copy of [[], ['--copy']]) {
+    const target = path.join(tmp, copy.length ? 'copied' : 'linked');
+    const install = (...a) => node([path.join(tmp, 'scripts', 'install.mjs'), '--target', target, ...copy, ...a], { cwd: tmp });
+    const note = () => fs.readFileSync(path.join(target, 'ship', 'local.md'), 'utf8');
+    if (!copy.length) {
+      assert.equal(install().status, 0);
+      assert.doesNotMatch(note(), /owner:/);
+    }
+    assert.equal(install('--owner', NAME).status, 0);
+    assert.match(note(), new RegExp(`^- owner: ${NAME}$`, 'm'));
+    assert.equal(install().status, 0);
+    assert.match(note(), new RegExp(`^- owner: ${NAME}$`, 'm'), 'a run without --owner keeps the line');
+    assert.equal(install('--owner').status, 1, '--owner with no name stops');
+  }
+});

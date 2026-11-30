@@ -81,7 +81,7 @@ read before `gh` is signed in).
 | Machine | Node, git, the git identity | nothing: the owner sets the identity | [machine.md](machine.md) |
 | GitHub | `gh` signed in, its token scopes, write access to the repository | nothing: the owner signs in | [machine.md](machine.md) |
 | Skills | each agent on this machine can load the skills | that agent's plugins, or the project's skills folders | [machine.md](machine.md) |
-| Locations | the scripts are where the skills look for them | `local.md`, through the installer | [machine.md](machine.md) |
+| Locations | the scripts are where the skills look for them; the owner's name for chat | `local.md`, through the installer | [machine.md](machine.md) |
 | Providers | which providers can run, who manages, builds and reviews, and that a second provider can review | the Families line of the profile | [fleet.md](fleet.md) |
 | Harness settings | the settings a run relies on: permission modes, fallback, resume | nothing: the owner sets them | [fleet.md](fleet.md) |
 | Profile | `docs/agents/factory.md` exists and has a mode | that file, in the project | [project.md](project.md) |
@@ -94,7 +94,9 @@ read before `gh` is signed in).
 For each section:
 
 1. Read its lines in the table. Every line `ok`: say so in one line and move
-   on, without reading its detail file.
+   on, without reading its detail file. Locations has one question the script
+   does not ask: with a `local.md` next to this skill and no `owner:` line in
+   it, read [machine.md](machine.md), "The owner's name".
 2. Otherwise read that section's part of the detail file: what to ask, what a
    yes allows, and what must stay the owner's act.
 3. Ask the section's questions in one batch, each with the answer you
