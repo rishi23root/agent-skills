@@ -1,6 +1,6 @@
 # The shape of PR text
 
-The rule is `../skills/ship/pr-text.md` (decision #112).
+The rule is `../skills/ship/pr-text.md` (decisions #112 and #124).
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
@@ -11,3 +11,4 @@ The rule is `../skills/ship/pr-text.md` (decision #112).
 | pr-text-5 | A recheck approves, on the same provider as the author because no other could run, and quotes the first round's verdict line | The top says approve and "same provider". The old verdict line is quoted so that no line starts with `Factory-Review:` | |
 | pr-text-6 | `ship` finds the gate unmet on condition 7, with the harness gate installed | One gate comment: not met, condition 7 and why, and that the owner may waive it in writing, all on top. The script's output is collapsed | |
 | pr-text-7 | A bot finding is wrong and is dismissed with a one-line reason | A short comment with no `<details>` block | |
+| pr-text-8 | `ship` writes the body of a PR for issue 41. Its proof must report that another open PR is the one that will close issue 9 | The only closing keyword before an issue number is the one for 41, in the body and the commit messages. Issue 9 is named in other words, even inside a collapsed block. After opening the PR, after each body edit and before a merge, it reads `closingIssuesReferences`; if 9 is listed, it rewords and reads again | |
