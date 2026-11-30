@@ -1,7 +1,7 @@
 # Catching up a moved base
 
 For `ship`, gate condition 6. The thread that owns the PR catches it up, in
-that thread (`../dispatch/SKILL.md`, section 3).
+that thread, as `dispatch` says for work an open thread owns.
 
 ## When
 
@@ -31,8 +31,9 @@ that cost.
 - **Git resolved the merge alone:** the verdict stands. No review starts.
   The checks run again on the new head; read them before the gate.
 - **You resolved files by hand:** the verdict is void for those files only.
-  Start a recheck of them (`../review/recheck.md`), as "Start the review"
-  says. List the files in your report and on the PR.
+  Start a recheck of them (`../review/recheck.md`) at once, unasked, the way
+  "Start the review" starts a review. List the files in your report and on
+  the PR.
 - **Anything else changed the diff:** a new review of the change is due.
 
 ## Several PRs at the gate
@@ -43,5 +44,5 @@ merge in the order that needs the fewest catch-ups. A PR that shares no file
 with the others can go in any order.
 
 After a merge, tell the thread that owns each open PR sharing a file with
-the merged one to catch up, through `../dispatch/SKILL.md` section 3, so its
-checks run on the new base before the owner merges it.
+the merged one to catch up, through `dispatch`, so its checks run on the new
+base before the owner merges it.

@@ -113,14 +113,86 @@ test('a merge of a branch other than the base voids the verdict', () => {
   r.at('merge', '-q', '--no-edit', 'other');
   const g = local(r);
   assert.equal(g.status, 1, g.out);
-  assert.match(g.out, /brings in a branch other than the base/);
+  assert.match(g.out, /does not have the base as its second parent/);
+});
+
+test('a merge with the base as its first parent fails, and says why', () => {
+  const r = repo();
+  moveBase(r, 12, 'twelve'); // near the change, so the patch id moves
+  const tip = r.at('rev-parse', 'pr');
+  r.at('checkout', '-q', '--detach', 'main');
+  r.at('merge', '-q', '--no-edit', tip); // the branch merged into a copy of main
+  r.at('branch', '-f', 'pr', 'HEAD');
+  r.at('checkout', '-q', 'pr');
+  const g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /does not have the base as its second parent/);
+});
+
+test('a modify/delete conflict resolved by keeping one side counts as by hand', () => {
+  // git's own merge already holds the kept side, so only its conflict list shows it.
+  const r = repo();
+  r.at('checkout', '-q', 'main');
+  r.at('rm', '-q', 'a.txt');
+  r.commit('the base deletes a.txt'); // the PR edited it
+  r.at('checkout', '-q', 'pr');
+  r.at('merge', '-q', '--no-edit', 'main');
+  r.at('add', 'a.txt');
+  r.commit('catch up with main, keep a.txt');
+  const g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /by hand: a\.txt\./);
+  assert.doesNotMatch(g.out, /b\.txt/);
+});
+
+test('a binary conflict resolved by taking one side counts as by hand', () => {
+  const r = repo();
+  const bin = (b) => r.write('img.bin', Buffer.from([0, 1, 2, b, 0, 255]));
+  r.at('checkout', '-q', 'main');
+  bin(3);
+  r.commit('add img.bin');
+  r.at('checkout', '-q', 'pr');
+  r.at('merge', '-q', '--no-edit', 'main');
+  const reviewed = r.at('rev-parse', 'HEAD'); // a verdict after the binary file exists
+  bin(4);
+  r.commit('the PR changes img.bin');
+  const approve = `Factory-Review: APPROVE ${r.at('rev-parse', 'HEAD')}`;
+  r.at('checkout', '-q', 'main');
+  bin(5);
+  r.commit('the base changes img.bin');
+  r.at('checkout', '-q', 'pr');
+  r.at('merge', '-q', '--no-edit', 'main');
+  r.at('checkout', '--ours', 'img.bin');
+  r.commit('catch up with main, keep ours');
+  assert.ok(reviewed);
+  const g = local(r, approve);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /by hand: img\.bin\./);
+});
+
+test('a file name is printed as it is, not quoted', () => {
+  const r = repo();
+  r.write('Piña.txt', 'one\n');
+  const approve = `Factory-Review: APPROVE ${r.commit('add Piña.txt')}`;
+  r.at('checkout', '-q', 'main');
+  r.write('Piña.txt', 'two\n');
+  r.commit('the base adds Piña.txt too');
+  r.at('checkout', '-q', 'pr');
+  r.at('merge', '-q', '--no-edit', 'main');
+  r.write('Piña.txt', 'one and two\n');
+  r.commit('catch up with main');
+  const g = local(r, approve);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /by hand: Piña\.txt\./);
 });
 
 test('a rebase keeps the verdict only when the patch id is unchanged', () => {
   const r = repo();
   moveBase(r, 25, 'twenty-five'); // far from line 10: the patch id stays
   r.at('rebase', '-q', 'main');
-  let g = local(r);
+  let g = gate(r, ['--local', 'main', 'pr', r.approve], { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'color.diff', GIT_CONFIG_VALUE_0: 'always' });
+  assert.equal(g.status, 0, 'a colour setting does not change the patch id: ' + g.out);
+  g = local(r);
   assert.equal(g.status, 0, g.out);
   assert.match(g.out, /the patch id is unchanged/);
   moveBase(r, 12, 'twelve'); // in line 10's context: the patch id moves
@@ -141,10 +213,10 @@ test('a verdict on the head holds; a send-back does not; bad input exits 2', () 
 
 // The PR form reads the same rule through `gh`. The stub answers `pr view`
 // with this repository's commits, no required checks, and the PR's diff.
-function stubGh(r, head) {
+function stubGh(r, head, url = 'https://github.com/octo/demo/pull/7') {
   const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-bin-'));
   const view = {
-    number: 7, url: 'https://github.com/octo/demo/pull/7', isDraft: false, state: 'OPEN',
+    number: 7, url, isDraft: false, state: 'OPEN',
     author: { login: 'octo' }, headRefOid: head, baseRefOid: r.at('rev-parse', 'main'), baseRefName: 'main',
     mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', reviewDecision: '', reviews: [], latestReviews: [],
     statusCheckRollup: [], comments: [{ authorAssociation: 'OWNER', body: `Looks right.\n\n${r.approve}` }],
@@ -176,4 +248,26 @@ test('the PR form passes a clean catch-up and names the files of a hand resoluti
   g = gate(r, ['7'], stubGh(r, r.at('rev-parse', 'pr')));
   assert.equal(g.status, 1, g.out);
   assert.match(g.out, /FAIL {2}3\..*by hand: a\.txt\./);
+});
+
+test('the PR form fetches the commits it lacks, and says so when it cannot', () => {
+  const r = repo();
+  moveBase(r, 12, 'twelve');
+  r.at('merge', '-q', '--no-edit', 'main');
+  const head = r.at('rev-parse', 'pr');
+  // The host: a bare repository with the PR's head under refs/pull, reached
+  // by a file URL, so no network is used. The gate runs in an empty repository.
+  const host = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-host-'));
+  r.at('init', '-q', '--bare', path.join(host, 'demo.git'));
+  r.at('push', '-q', path.join(host, 'demo.git'), 'pr:refs/pull/7/head', 'main:refs/heads/main');
+  const empty = { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'gate-empty-')) };
+  spawnSync('git', ['init', '-q'], { cwd: empty.dir, env: ENV });
+  let g = gate(empty, ['7'], stubGh(r, head, `file://${host}/demo/pull/7`));
+  assert.equal(g.status, 0, g.out);
+  assert.match(g.out, /PASS {2}3\..*catch-up merges git resolved alone/);
+  const other = { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'gate-empty-')) };
+  spawnSync('git', ['init', '-q'], { cwd: other.dir, env: ENV });
+  g = gate(other, ['7'], stubGh(r, head, `file://${host}/missing/pull/7`));
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /FAIL {2}3\..*could not be fetched/);
 });

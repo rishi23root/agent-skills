@@ -21,3 +21,7 @@ those files: read each resolution against both sides, and check that it
 keeps the reviewed change and the base's change. Mark any earlier finding
 still open, as above. The rest of the diff is not reviewed again. Post a new
 verdict line for the new head.
+
+The voices the review's `Voices:` line called for recheck, each on those
+files, at the same level. A reviewer whose session has ended is replaced by
+a fresh one on the same provider and model, given the earlier verdict.

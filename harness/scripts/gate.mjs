@@ -17,9 +17,11 @@
 import { spawnSync } from 'node:child_process';
 
 const BIG = 256 * 1024 * 1024;
-const run = (cmd, a, input) => spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: BIG, input });
+// Git never prompts for a login here: a fetch that needs one fails instead.
+const run = (cmd, a, input) => spawnSync(cmd, a, { encoding: 'utf8', maxBuffer: BIG, input, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
 const git = (...a) => run('git', a);
 const lines = (s) => (s || '').split('\n').filter(Boolean);
+const paths = (s) => (s || '').split('\0').filter(Boolean); // from -z output: names unquoted
 const short = (sha) => (sha || '').slice(0, 10);
 const VERDICT = /^Factory-Review:\s*(APPROVE|SEND-BACK|COMMENT)\s+([0-9a-f]{7,40})(?:\s+patch\s+([0-9a-f]{40,64}))?\s*$/m;
 const patchId = (diff) => (run('git', ['patch-id', '--stable'], diff).stdout || '').split(/\s+/)[0];
@@ -31,8 +33,10 @@ const isAncestor = (a, b) => git('merge-base', '--is-ancestor', a, b).status ===
 // change as it was, even when the patch id moves because the base edited
 // lines next to it. So the verdict stands when every commit since the
 // reviewed one is a merge of the base that git redoes to the same tree. A
-// file that differs from git's own result was resolved (or edited) by hand:
-// the verdict is void for those files only.
+// file git could not merge alone, or that differs from git's own result, was
+// resolved (or edited) by hand: the verdict is void for those files only. A
+// conflicted file counts even when its resolution matches git's tree: in a
+// modify/delete or binary conflict git's tree already holds one side.
 // Anything else (a new commit, a merge of another branch, a rebase) changes
 // the patch, and only an unchanged patch id keeps the verdict then.
 function sinceVerdict(reviewed, head, base) {
@@ -47,21 +51,22 @@ function sinceVerdict(reviewed, head, base) {
   const hand = new Set();
   for (const [sha, ...parents] of lines(r.stdout).map((l) => l.split(' '))) {
     if (parents.length !== 2) return { kind: 'changed', why: `commit ${short(sha)} since the review is not a catch-up merge` };
-    if (!isAncestor(parents[1], base)) return { kind: 'changed', why: `merge ${short(sha)} brings in a branch other than the base` };
-    const redo = git('merge-tree', '--write-tree', '--no-messages', ...parents);
-    const tree = lines(redo.stdout)[0];
+    if (!isAncestor(parents[1], base)) return { kind: 'changed', why: `merge ${short(sha)} does not have the base as its second parent` };
+    const redo = git('merge-tree', '--write-tree', '--no-messages', '--name-only', '-z', ...parents);
+    const [tree, ...conflicted] = paths(redo.stdout);
     if (![0, 1].includes(redo.status) || !tree) return { kind: 'unknown', why: `git could not redo merge ${short(sha)}` };
-    const files = lines(git('diff', '--name-only', tree, `${sha}^{tree}`).stdout);
-    files.forEach((f) => hand.add(f));
+    const differs = paths(git('diff', '--name-only', '-z', '--no-renames', tree, `${sha}^{tree}`).stdout);
+    [...conflicted, ...differs].forEach((f) => hand.add(f));
     merges.push(short(sha));
   }
   if (hand.size) return { kind: 'hand', files: [...hand].sort(), merges };
   return { kind: 'clean', merges };
 }
 
-// Condition 3 for a verdict line. `patchNow` gives the head's patch id;
-// `head` and `base` are commits in this repository, or empty when unknown.
-function judge(last, { head, base, patchNow }) {
+// Condition 3 for a verdict line. `patchNow` gives the head's patch id.
+// `head` is a commit; `getBase` gives { base } once the head and base are in
+// this repository, or { why } when they cannot be.
+function judge(last, { head, getBase, patchNow }) {
   if (!last) return { ok: false, detail: 'no approval for the head commit' };
   const [, kind, reviewed, patch] = last;
   const was = `last verdict is ${kind} for ${short(reviewed)}, head is ${short(head)}`;
@@ -69,7 +74,8 @@ function judge(last, { head, base, patchNow }) {
   if (head.startsWith(reviewed)) return { ok: true, detail: 'verdict comment for this commit' };
   const id = patch ? patchNow() : '';
   if (patch && id === patch) return { ok: true, detail: `verdict was for ${short(reviewed)}; the head moved but the patch id is unchanged` };
-  const s = base ? sinceVerdict(reviewed, head, base) : { kind: 'unknown', why: "the PR's head and base commits could not be read here" };
+  const { base, why } = getBase();
+  const s = base ? sinceVerdict(reviewed, head, base) : { kind: 'unknown', why };
   if (s.kind === 'clean') return { ok: true, detail: `verdict was for ${short(reviewed)}; since then only catch-up merges git resolved alone (${s.merges.join(', ')})` };
   if (s.kind === 'hand') return { ok: false, detail: `verdict was for ${short(reviewed)}; catch-up merge ${s.merges.join(', ')} resolved ${s.files.length} file(s) by hand: ${s.files.join(', ')}. A recheck of those files only is due (skills/review/recheck.md)` };
   const pid = !patch ? 'the verdict has no patch id' : id ? 'the patch id differs' : 'the current patch id could not be computed';
@@ -81,8 +87,8 @@ function local([base, head, line]) {
   if (!b || !h || !line) { console.error("usage: gate.mjs --local <base> <head> '<Factory-Review line>'"); return 2; }
   const last = line.match(VERDICT);
   if (!last) { console.error('not a Factory-Review line: ' + line); return 2; }
-  const patchNow = () => patchId(git('diff', git('merge-base', b, h).stdout.trim(), h).stdout);
-  const r = judge(last, { head: h, base: b, patchNow });
+  const patchNow = () => patchId(git('diff', '--no-color', '--no-ext-diff', git('merge-base', b, h).stdout.trim(), h).stdout);
+  const r = judge(last, { head: h, getBase: () => ({ base: b }), patchNow });
   console.log(`  ${r.ok ? 'PASS' : 'FAIL'}  3. independent approval of this commit: ${r.detail}`);
   return r.ok ? 0 : 1;
 }
@@ -135,13 +141,18 @@ const verdicts = (d.comments || [])
   .map((c) => (c.body || '').match(VERDICT))
   .filter(Boolean);
 const last = verdicts[verdicts.length - 1];
-// The commits must be here to redo the merges. Fetch them by name when not.
-const have = () => commit(head) && commit(d.baseRefOid || '');
-if (!approval && last && !head.startsWith(last[2]) && !have()) {
-  git('fetch', '--quiet', '--no-tags', d.url.replace(/\/pull\/\d+$/, '.git'), `refs/pull/${d.number}/head`, `refs/heads/${d.baseRefName}`);
-}
+// The commits must be here to redo the merges. `judge` asks only when the
+// patch id did not settle it; they are fetched by name when missing.
+const getBase = () => {
+  const have = () => commit(head) && commit(d.baseRefOid || '');
+  if (have()) return { base: d.baseRefOid };
+  if (git('rev-parse', '--git-dir').status !== 0) return { why: 'this folder is not a git repository, so the merges could not be redone' };
+  const f = git('fetch', '--quiet', '--no-tags', d.url.replace(/\/pull\/\d+$/, '.git'), `refs/pull/${d.number}/head`, `refs/heads/${d.baseRefName}`);
+  if (have()) return { base: d.baseRefOid };
+  return { why: `the PR's head and base commits could not be fetched (${lines(f.stderr)[0] || 'not found'})` };
+};
 const patchNow = () => { const r = gh('pr', 'diff', pr); return r.status === 0 ? patchId(r.stdout) : ''; };
-const j = approval ? null : judge(last, { head, base: have() ? d.baseRefOid : '', patchNow });
+const j = approval ? null : judge(last, { head, getBase, patchNow });
 const SAME = 'from an account with write access. GitHub cannot show that the reviewer was a different agent from the author';
 check(3, 'independent approval of this commit', approval ? true : j.ok,
   approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}` : j.detail);

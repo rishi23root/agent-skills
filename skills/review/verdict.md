@@ -33,7 +33,9 @@ files only: a recheck of them is due ([recheck.md](recheck.md)). Any other
 change to the diff voids it, and the new diff is reviewed.
 
 To tell a merge git resolved alone, redo it: `git merge-tree --write-tree
-<first parent> <second parent>` prints a tree, and `git diff --name-only
-<tree> <merge commit>` lists the files resolved or edited by hand. An empty
-list is a clean merge. The harness gate script does this for every merge
-since the reviewed commit.
+--name-only <first parent> <second parent>` prints a tree, then the files
+it could not merge. Those files were resolved by hand, even when the
+resolution matches git's tree: in a delete or binary conflict that tree
+already holds one side. `git diff --name-only <tree> <merge commit>` adds
+the files edited by hand. Both lists empty: a clean merge. The harness gate
+script does this for every merge since the reviewed commit.
