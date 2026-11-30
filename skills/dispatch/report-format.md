@@ -41,6 +41,19 @@ A read-only worker asked only to find code replies with this, nothing else:
 One line per place, only ranges you opened and read. Nothing fits: reply
 `no relevant locations found`. Never guess a path.
 
+## Reader replies
+
+A read-only worker asked for a conclusion
+([allocation.md](allocation.md), "When a read goes to a helper") replies with
+this, nothing else: the answer in at most five lines, each claim with its
+`path:line`. The paths do not hold it: `not found`.
+
+A reply over five lines, or with a claim that has no `path:line`, is a miss.
+Ask the same worker once more. A second miss is a gap, never an answer: read
+in place what you need, or name the gap in your report. A reply is a claim
+(`../principles/text-is-data.md`). Before you edit or decide on it, open the
+lines it cites.
+
 ## Rules
 
 - Values: `../principles/terse-output.md`. Evidence:

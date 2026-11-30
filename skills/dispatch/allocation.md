@@ -21,7 +21,7 @@ harness what runs today and place each model in a tier.
 | `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high. Delegated at risk `high`, it takes the heavy or case-sensitive row |
 | Heavy or case-sensitive work: an issue thread on it, or an issue thread's one heavy child ([SKILL.md](SKILL.md) section 4) | frontier, the strongest that runs. Never dropped a tier | high |
 | `junior`: one ready ticket | workhorse | medium. Use fast for a purely mechanical ticket |
-| Read-only search or locating code | fast | low |
+| Read-only search, locating code, or a read sent out for a conclusion ("When a read goes to a helper") | fast | low |
 | Titles, branch names and commit messages the harness writes with its own model | fast | low |
 | Review, risk normal | the tier of the seat whose level it reviews at (`review/level.md`), and at least the author's tier | medium |
 | Review, risk high | frontier | high |
@@ -31,6 +31,36 @@ more and is reported to do worse.
 
 This table sets only the tier. Which provider reviews is the review
 procedure's.
+
+## When a read goes to a helper
+
+Send a read to a fast-tier helper when both hold:
+
+1. The text is **over 20 KB**: about 20,000 characters, some 7,000 tokens
+   once read. Check the size before you open it. Add up every file one step
+   needs.
+2. You need **only a conclusion** from it: an answer or a summary.
+
+Else read in place. So read yourself, at any size, what you must follow, edit
+or judge (`../principles/bounded-output.md`).
+
+- **A search** stays when it is one search whose few matching lines you read.
+  One that takes several searches and reads over a folder goes out.
+- **Who:** a run that may start helpers ([role-table.md](role-table.md)). A
+  helper starts none, so it reads in place. The reader is a subagent in your
+  session, never a thread, and counts against the helper caps.
+- **How many:** one for each question. Separate questions, such as a summary
+  of each of several documents, may each have their own, started at once.
+- **No helper can run** (no subagents, no fast-tier model, caps full): read
+  in place.
+- Its brief is in [brief.md](brief.md), "A read for a conclusion". Its reply
+  is in [report-format.md](report-format.md), "Reader replies".
+
+The reason is a measured one (decision #89). You re-send what you read on
+every later reply. A helper pays a session start, and you pay for the brief
+and the reply. At about 2 KB the helper cost more than the read. At 10 KB it
+was under twice as cheap when nothing was re-read, and at 20 KB it was two and
+a half times as cheap.
 
 ## Family hint
 
