@@ -1,0 +1,187 @@
+// Tests for review-pack.mjs against a local fixture: a bare "origin" with a PR
+// ref, a clone to build the pack in, and a stub `gh` first on PATH that
+// answers from a table. Nothing here uses the network or a real account.
+//
+//   node --test harness/scripts/review-pack.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { ROOT } from '../../scripts/lib.mjs';
+
+const PACK = path.join(ROOT, 'harness', 'scripts', 'review-pack.mjs');
+const sh = (cmd, args, opts = {}) => {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', ...opts });
+  if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')}: ${r.stderr || r.error?.message}`);
+  return r.stdout.trim();
+};
+const ENV = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull };
+
+// The stub answers "gh <args>" by prefix from the table in STUB_TABLE.
+const STUB = `#!/usr/bin/env node
+const fs = require('fs');
+const table = JSON.parse(fs.readFileSync(process.env.STUB_TABLE, 'utf8'));
+const key = process.argv.slice(2).join(' ');
+const hit = Object.entries(table).find(([k]) => key.startsWith(k));
+if (!hit) { fs.writeSync(2, 'stub gh: no answer for ' + key); process.exit(1); }
+fs.writeSync(1, hit[1]); process.exit(0);
+`;
+
+// One fixture repository:
+//   main:  A (check.js, value.txt = base) -> C (unrelated, after the branch)
+//   PR 7:  A -> B (value.txt = head, new.txt)
+// The pack's base must be A, the merge base, not C, the tip of main.
+function fixture({ cross = false, moved = false, state = 'OPEN' } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'review-pack-test-'));
+  const env = { ...process.env, ...ENV };
+  const g = (cwd, ...a) => sh('git', a, { cwd, env });
+  const origin = path.join(root, 'origin.git');
+  const work = path.join(root, 'work');
+  g(root, 'init', '--quiet', '--bare', '--initial-branch=main', origin);
+  g(root, 'clone', '--quiet', origin, work);
+  fs.writeFileSync(path.join(work, 'check.js'), "const v = require('fs').readFileSync('value.txt', 'utf8').trim(); console.log('value is ' + v); process.exit(v === 'head' ? 0 : 1);\n");
+  fs.writeFileSync(path.join(work, 'value.txt'), 'base\n');
+  g(work, 'add', '.'); g(work, 'commit', '--quiet', '-m', 'A');
+  const a = g(work, 'rev-parse', 'HEAD');
+  g(work, 'checkout', '--quiet', '-b', 'feature');
+  fs.writeFileSync(path.join(work, 'value.txt'), 'head\n');
+  fs.writeFileSync(path.join(work, 'new.txt'), 'new\n');
+  g(work, 'add', '.'); g(work, 'commit', '--quiet', '-m', 'B');
+  const b = g(work, 'rev-parse', 'HEAD');
+  const diff = spawnSync('git', ['diff', a, b], { cwd: work, encoding: 'utf8' }).stdout;
+  g(work, 'checkout', '--quiet', 'main');
+  fs.writeFileSync(path.join(work, 'other.txt'), 'later\n');
+  g(work, 'add', '.'); g(work, 'commit', '--quiet', '-m', 'C');
+  const c = g(work, 'rev-parse', 'HEAD');
+  g(work, 'push', '--quiet', 'origin', 'main', `${b}:refs/pull/7/head`);
+
+  const clone = path.join(root, 'clone');
+  g(root, 'clone', '--quiet', origin, clone);
+
+  const bin = path.join(root, 'bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'gh'), STUB, { mode: 0o755 });
+  const table = path.join(root, 'table.json');
+  fs.writeFileSync(table, JSON.stringify({
+    'pr view 7 ': JSON.stringify({
+      number: 7, url: 'https://example.com/pr/7', state, title: 'Make the value head', body: 'Closes #5. PR-BODY-TEXT',
+      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: [{ number: 5 }],
+    }),
+    'pr diff 7': diff,
+    'issue view 5 ': JSON.stringify({
+      number: 5, url: 'https://example.com/issue/5', title: 'Value should be head', body: 'TICKET-BODY-TEXT',
+      comments: [{ author: { login: 'owner' }, createdAt: '2026-11-30T00:00:00Z', body: 'TICKET-COMMENT-TEXT' }],
+    }),
+  }));
+  const pack = (...args) => spawnSync(process.execPath, [PACK, ...args], {
+    cwd: clone, encoding: 'utf8', env: { ...env, PATH: bin + path.delimiter + process.env.PATH, STUB_TABLE: table, TMPDIR: root },
+  });
+  return { root, clone, a, b, c, diff, pack, g: (...args) => g(clone, ...args) };
+}
+
+const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8');
+const refs = (f) => f.g('for-each-ref', '--format=%(refname) %(objectname)');
+
+test('the pack has all seven parts, and its head and base are the PR head and the merge base', () => {
+  const f = fixture();
+  const r = f.pack('7', '--check', 'node check.js');
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  assert.equal(r.stdout, dir + '\n', 'standard output is the path alone');
+
+  for (const part of ['PACK.md', 'diff.patch', 'patch-id', 'pr.md', 'ticket.md', 'head', 'base']) assert.ok(fs.existsSync(path.join(dir, part)), `missing ${part}`);
+
+  assert.equal(sh('git', ['-C', path.join(dir, 'head'), 'rev-parse', 'HEAD']), f.b);
+  assert.equal(sh('git', ['-C', path.join(dir, 'base'), 'rev-parse', 'HEAD']), f.a, 'base is the merge base, not the tip of main');
+  assert.equal(read(path.join(dir, 'head'), 'value.txt'), 'head\n');
+  assert.equal(read(path.join(dir, 'base'), 'value.txt'), 'base\n');
+  assert.ok(!fs.existsSync(path.join(dir, 'base', 'other.txt')), 'a later commit on main is not in the base');
+
+  assert.equal(read(dir, 'diff.patch'), f.diff);
+  const id = spawnSync('git', ['patch-id', '--stable'], { input: f.diff, encoding: 'utf8' }).stdout.split(/\s+/)[0];
+  assert.equal(read(dir, 'patch-id'), id + '\n');
+  assert.match(read(dir, 'pr.md'), /PR-BODY-TEXT/);
+  assert.match(read(dir, 'ticket.md'), /TICKET-BODY-TEXT[\s\S]*TICKET-COMMENT-TEXT/);
+
+  const index = read(dir, 'PACK.md');
+  assert.match(index, new RegExp(`\`head/\` \\| The PR's head, ${f.b}`));
+  assert.match(index, new RegExp(`\`base/\` \\| The base the diff was cut from, ${f.a}`));
+  assert.match(index, new RegExp(`${id}\\. A local diff of \`base/\` to \`head/\` gives the same patch id`));
+  assert.match(index, /\| 1 \| `node check.js` \| exit 0 \| exit 1 \|/);
+});
+
+test('each check runs in both trees, and its file holds the command, commit, exit code and output', () => {
+  const f = fixture();
+  const dir = f.pack('7', '--check', 'node check.js').stdout.trim();
+  const head = read(dir, 'checks/1-head.txt');
+  const base = read(dir, 'checks/1-base.txt');
+  assert.match(head, new RegExp(`^\\$ node check.js\\n# in head/ at ${f.b}, exit 0, `));
+  assert.match(head, /value is head/);
+  assert.match(base, new RegExp(`^\\$ node check.js\\n# in base/ at ${f.a}, exit 1, `));
+  assert.match(base, /value is base/);
+});
+
+test('--remove leaves nothing behind: no folder, no worktree, no new ref', () => {
+  const f = fixture();
+  const before = refs(f);
+  const worktrees = f.g('worktree', 'list', '--porcelain');
+  const dir = f.pack('7', '--check', 'node check.js').stdout.trim();
+  assert.notEqual(f.g('worktree', 'list', '--porcelain'), worktrees);
+
+  const r = f.pack('--remove', dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(dir));
+  assert.equal(f.g('worktree', 'list', '--porcelain'), worktrees);
+  assert.equal(refs(f).replace(/^refs\/remotes\/origin\/main .*\n?/m, ''), before.replace(/^refs\/remotes\/origin\/main .*\n?/m, ''));
+});
+
+test('--remove refuses a folder it did not write, and leaves it alone', () => {
+  const f = fixture();
+  const other = path.join(f.root, 'not-a-pack');
+  fs.mkdirSync(other);
+  fs.writeFileSync(path.join(other, 'PACK.md'), 'my notes\n');
+  const r = f.pack('--remove', other);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /is not a review pack/);
+  assert.ok(fs.existsSync(path.join(other, 'PACK.md')));
+});
+
+test('a head that moved between the two reads stops the build', () => {
+  const f = fixture({ moved: true });
+  const r = f.pack('7');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /head moved/);
+  assert.equal(f.g('worktree', 'list', '--porcelain').split('\n\n').filter(Boolean).length, 1);
+});
+
+test('a PR from a fork gets no checks run, and the pack says why', () => {
+  const f = fixture({ cross: true });
+  const dir = f.pack('7', '--check', 'node check.js').stdout.trim();
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'checks')), []);
+  assert.match(read(dir, 'PACK.md'), /Not run: the PR comes from a fork/);
+});
+
+test('an existing pack folder is not overwritten', () => {
+  const f = fixture();
+  const dir = f.pack('7').stdout.trim();
+  const r = f.pack('7');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /already exists/);
+  assert.ok(fs.existsSync(path.join(dir, 'head', 'value.txt')));
+});
+
+test('with no checks given, the pack says the reviewer has only what it can run', () => {
+  const f = fixture();
+  const dir = f.pack('7').stdout.trim();
+  assert.match(read(dir, 'PACK.md'), /None given/);
+});
+
+test('a PR that is not open gets no pack', () => {
+  const f = fixture({ state: 'MERGED' });
+  const r = f.pack('7');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /is MERGED; a pack is built for an open PR only/);
+  assert.equal(r.stdout, '');
+});
