@@ -49,9 +49,10 @@ your context was summarised since.
      in its body, for the seat that slices it. Its thread files the children.
    - **No tracker**: show the briefs in the chat. On the owner's go-ahead in
      this session, go to step 3 with the brief.
-   - **Report and stop.** Each issue's link, size, risk, seat and open
-     questions with their recommended answers. Then ask "Go ahead on #N?" in
-     the same reply, or under a grant go to "The go-ahead". No log row.
+   - **Report and stop**, as [owner-reply.md](owner-reply.md) says: each
+     issue's link, size, risk, seat and open questions with recommended
+     answers. Ask "Go ahead on #N?" in the same reply, or under a grant go to
+     "The go-ahead". No log row.
 
 3. **Route** by `../improve/sizing.md`, after its risk adjustment:
    - `trivial`: answer it, or make the change here and leave it uncommitted
@@ -93,12 +94,11 @@ your context was summarised since.
    (`../principles/be-empirical.md`). If `../runlog/SKILL.md` is installed
    next to this skill, read it and check every run it asks for has its row.
 
-8. **Report.** Under `../principles/terse-output.md`, in this order: done,
-   proof, open items (with owner), cost (workers, models, rough tokens or
-   time). A change a user can see shows before and after screenshots inline
-   (`../principles/visual-proof.md`). No stage names or internal labels.
-   Owner-only decisions as tight bullets: link, evidence, risk,
-   recommendation.
+8. **Report.** Every reply to the owner follows
+   [owner-reply.md](owner-reply.md): read it before your first one. The final
+   report holds done, proof, open items (with owner) and cost (workers,
+   models, tokens or time). A change a user can see shows before and after
+   screenshots inline (`../principles/visual-proof.md`). No internal labels.
 
 ## The go-ahead, and `/factory #N`
 
