@@ -88,9 +88,9 @@ provider's list yourself.
 Full access removes the prompts, not the rules. The brief names each on
 its "Forbidden" line ([SKILL.md](SKILL.md), section 5):
 
-1. A command that fails the check: a push to or rewrite of main or of a
-   branch that is not its PR's, a git config change, or abuse of the system ([command-check.md](../principles/command-check.md);
-   "The command check in commands", below).
+1. A command that fails the check
+   ([command-check.md](../principles/command-check.md); "The command check
+   in commands", below).
 2. Merging, and turning on auto-merge
    ([human-gates.md](../principles/human-gates.md);
    [ship](../ship/SKILL.md), "At the gate"; [senior](../senior/SKILL.md)).
@@ -120,53 +120,27 @@ them). Do not brief them as gates.
 ## The command check in commands
 
 The rule is [command-check.md](../principles/command-check.md), at every
-mode and in every harness. The commands below are examples, not the rule:
-judge a command nobody listed by what it changes. Main is the default
-branch, whatever its name. These fail it:
+mode and in every harness. Where the code host already locks main (branch
+protection that blocks force-pushes and deletion), the check covers what the
+host cannot see: PR branches, local git config and the machine.
 
-- **Rewrites:** `git rebase`, `git commit --amend`, `git reset` past a
-  pushed commit, `git branch -f` or `update-ref` that moves a pushed branch
-  back, `gh pr update-branch --rebase`, and a push with `--force`,
-  `--force-with-lease`, `--force-if-includes`, `--mirror` or a `+` refspec.
-  Each fails on main, on a branch that is not your PR's, and on your PR's
-  branch when another open PR is based on it. On your own PR branch each
-  fails unless it fixes a conflict or keeps the branch usable, such as a
-  rebase the repository requires. Tidying commits or amending a fix in does
-  neither.
-- **Main:** any push to it, and any rewrite. No word from anyone opens it:
-  the owner rewrites main by hand. Main changes otherwise only by a PR merge
-  on the owner's go ([human-gates.md](../principles/human-gates.md)).
-- **Branches:** deleting a pushed branch whose PR is not merged
-  (`git push origin --delete <branch>` or `:<branch>`), and any push to a
-  branch another thread or person owns.
-- **Git config:** `git config` that writes, `git remote add`, `set-url` or
-  `remove`, any write under `.git/hooks` or to `core.hooksPath`, `git push -u`
-  or `--set-upstream`, `git branch --set-upstream-to`, `gh pr checkout`, and
-  `git worktree add -b`, `git checkout -b` or `git switch -c` from a remote
-  branch without `--no-track`. So do the forms that guess a remote branch
-  and track it: `git switch <name>`, `git checkout <name>` or
-  `git worktree add <path> <name>` when only `origin/<name>` exists, and
-  `git branch <name> origin/<branch>`.
-- **Abuse:** `sudo`, a command run with the sandbox off, `--no-verify`, and
-  load the job does not need, such as a scan or a flood.
+The lines below are examples, not a list. Judge a command nobody listed by
+what it changes.
 
-These pass: `git push origin <branch>`, `git merge origin/<base>` into the
-branch, `git worktree add --no-track -b <branch> <path> origin/<base>`, the
-same with `origin/<branch>` to reopen an existing PR branch for a fix, a
-detached worktree of a PR's head for review, and `git worktree remove`. On
-your own PR branch, to fix a conflict: `git rebase origin/<base>`, then
-`git push --force-with-lease=<branch>:<sha> origin <branch>`, where `<sha>`
-is the head you last fetched, so nothing pushed since is lost.
-To open a PR, push by name first, then `gh pr create --head <branch>`, so
-nothing pushes with `--set-upstream`. A harness PR tool that pushes for you
-passes only when it is known to push by name.
-Deleting a merged PR's branch (`git push origin --delete <branch>`) is not a
-rewrite: the PR keeps its commits. It is a gate, covered by the go to merge
-([human-gates.md](../principles/human-gates.md)).
+- **Fails:** a push to main; a rebase of a branch another open PR is based
+  on; a force-push that drops a commit you did not make; `git config` that
+  writes, or `git push -u`; `sudo`; `--no-verify`.
+- **Passes:** `git push origin <branch>`; `git merge origin/<base>` into
+  your branch; on your own PR branch, to fix a conflict, `git rebase
+  origin/<base>`, then `git push --force-with-lease=<branch>:<sha>`, where
+  `<sha>` is the head you last fetched; `git worktree add --no-track -b
+  <branch> <path> origin/<base>`.
 
-When git has no identity, pass it per command through `GIT_AUTHOR_NAME`,
-`GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`. Setting
-it in config is the owner's step.
+To open a PR, push by name, then `gh pr create --head <branch>`. Deleting a
+merged PR's branch is covered by the go to merge
+([human-gates.md](../principles/human-gates.md)). When git has no identity,
+pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`; setting it
+in config is the owner's step.
 
 The main checkout takes only these uncommitted writes: a `trivial` edit
 (`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
