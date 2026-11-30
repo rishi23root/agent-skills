@@ -56,6 +56,7 @@ sentences, no hype. A changelog entry is three lines or fewer.
 
 Open a real PR, not a draft, so checks and review bots run. Body and PR
 comments follow `../principles/terse-output.md`, one or two lines per item.
+They, and commits, name people by role (`../principles/roles.md`).
 
 The description, in this order, after a first line
 `Needs second approval: <why>` when `../principles/human-gates.md` asks:

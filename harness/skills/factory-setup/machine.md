@@ -107,3 +107,16 @@ The rule is `../principles/locations.md`. The script follows it.
 
 - A plugin install has no `local.md` and needs none: the scripts are found
   two folders above each skill.
+
+### The owner's name
+
+Everything written names people by role; a chat reply to the owner may use
+their name (`../principles/roles.md`). It is stored only in `local.md`, which
+is not in git.
+
+| When | Ask | On a yes |
+|---|---|---|
+| `local.md` next to this skill has no `owner:` line | "What name may chat use for you? It stays on this machine. Skip it and chat says \"you\"." Never fill in one from git or the account | Show, then run the linker again with the options this install used (`--project` or `--target`, `--copy` if copied) plus `--owner "<name>"`. It writes the line into each skill's `local.md`, and later runs keep it |
+
+Ask once. A line already there is left alone. A plugin install has no
+`local.md`: do not ask, and chat says "you".

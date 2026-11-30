@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs } from './lib.mjs';
+import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
@@ -387,6 +387,47 @@ if (fs.existsSync(path.join(ROOT, '.git'))) {
   const tracked = spawnSync('git', ['ls-files', '--', GRAPH], { cwd: ROOT, encoding: 'utf8' });
   if (tracked.status !== 0) errors.push(`cannot ask git whether ${GRAPH} is tracked: ${(tracked.error?.message || tracked.stderr || '').trim().split('\n')[0]}`);
   else if (tracked.stdout.trim()) errors.push(`${GRAPH} is generated and must not be committed; run: git rm --cached ${GRAPH}`);
+}
+
+// ---- personal names ---------------------------------------------------------
+// People are named by role (skills/principles/roles.md). The names to look for
+// are read at run time, from the `owner:` line of a checkout's local.md and
+// from git's user.name, and are never written here or printed: the output of
+// this run may be pasted on a public PR.
+const git = (...a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+const names = new Map(); // name -> where it was read
+for (const [root, list] of [[SKILLS, skills], [HARNESS_SKILLS, harness]]) {
+  for (const s of list) {
+    const note = path.join(root, s.dir, 'local.md');
+    const name = fs.existsSync(note) && ownerIn(fs.readFileSync(note, 'utf8'));
+    if (name) names.set(name, 'the owner line in local.md');
+  }
+}
+if (fs.existsSync(path.join(ROOT, '.git'))) {
+  const name = (git('config', 'user.name').stdout || '').trim();
+  if (name && !names.has(name)) names.set(name, "git's user.name");
+}
+// The account name is also where the repository lives. A licence needs a
+// holder and the plugin manifests need an author, so those files are exempt,
+// as is a name used as an address: "name/", "/name", "@name", "name.github.io".
+const NAME_EXEMPT = /^(LICENSE$|\.claude-plugin\/)/;
+const nameUse = (name) => new RegExp(`(?<![\\p{L}\\p{N}_/@])${reEscape(name)}(?![\\p{L}\\p{N}_/]|\\.github\\.io)`, 'u');
+if (!names.size) warn.push("personal-name check skipped: no owner line in a local.md and no git user.name");
+else if (!fs.existsSync(path.join(ROOT, '.git'))) warn.push('personal-name check skipped: not a git checkout, so there are no tracked files to read');
+else {
+  const listed = git('ls-files', '-z');
+  if (listed.status !== 0) errors.push('personal-name check: cannot ask git for the tracked files');
+  for (const file of (listed.stdout || '').split('\0').filter((f) => f && !NAME_EXEMPT.test(f))) {
+    const abs = path.join(ROOT, file);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) continue;
+    const text = fs.readFileSync(abs, 'utf8');
+    for (const [name, source] of names) {
+      const use = nameUse(name);
+      text.split('\n').forEach((line, i) => {
+        if (use.test(line)) errors.push(`${file}:${i + 1}: holds the personal name from ${source}; name the role (skills/principles/roles.md)`);
+      });
+    }
+  }
 }
 
 // ---- plugin manifests -------------------------------------------------------
