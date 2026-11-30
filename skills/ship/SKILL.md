@@ -89,8 +89,8 @@ tool when it has one (`../dispatch/harness.md`). Never a sleep loop.
 ## Start the review
 
 When the PR is open, its checks have settled and you have no fix left to
-push, a review is due, unless one is running or a `Factory-Review:` line
-names the PR's head commit or patch id. Start it now, unasked and without
+push, a review is due, unless one is running or a `Factory-Review:` verdict
+still covers the head (`../review/verdict.md`). Start it now, unasked and without
 asking the owner: nobody else knows the PR is waiting, and gate condition 3
 needs it. A docs pass that is due runs first.
 
@@ -116,15 +116,15 @@ earlier commit does not count. The one exception is in condition 3.
 
 1. The proof covers the whole diff, and it is on the PR.
 2. Required checks are green.
-3. An independent review approved this commit, or an earlier commit with the
-   same patch id. The reviewer is not the author.
+3. An independent review approved this commit, or an earlier one whose
+   verdict still covers it (`../review/verdict.md`). The reviewer is not
+   the author.
 4. No Critical or Important finding is open. Every bot finding is fixed or
    dismissed with a reason.
 5. No person has requested changes.
 6. The branch has no conflicts with its base, and is up to date wherever the
-   repository requires that. It catches up by a merge, or by a rebase of
-   its own branch that drops no commit its author did not make, and only
-   when no other open PR is based on it (`../principles/command-check.md`).
+   repository requires that. It catches up as [catch-up.md](catch-up.md)
+   says: by a merge commit, by default.
 7. A model from a different provider than the author's reviewed, and so did
    every voice the review's `Voices:` line called for, at the level and on a
    model `review` gives under "Who reviews". If no other provider could run,
@@ -141,14 +141,16 @@ gate. Say so in the report.
 ## 4. At the gate
 
 - **Gate met, no word to merge:** stop. Report the PR ready, with its link.
-  The normal ending.
+  The normal ending. With several ready, list which share files
+  ([catch-up.md](catch-up.md)).
 - **Gate met, and the owner said to merge this change:** merge with the
   repository's normal method, never by auto-merge
   (`../principles/human-gates.md`). Then read the PR back
   (`gh pr view <PR> --json state,mergedAt`). A PR queued, or set to merge
   automatically, is not merged yet. Report "merged" only when the state says
   so. Then close the ticket, delete the branch and the worktree, and report
-  which tickets are now unblocked.
+  which tickets are now unblocked. Tell the threads of open PRs that share a
+  file with it to catch up ([catch-up.md](catch-up.md)).
 - **Gate not met:** the PR stays open. Say which condition failed.
 - **You are a worker:** never merge, whatever was said. Report the PR ready.
 
