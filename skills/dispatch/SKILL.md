@@ -88,8 +88,6 @@ update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs
 it leads. One context, one owner. Start a new session only when no open
 session owns that PR or group.
 
-Tool names per harness: [harness.md](harness.md).
-
 ## 4. Model and effort
 
 Choose provider, model and effort in one pass with
@@ -144,8 +142,10 @@ naming a skill, and what a brief may carry.
 
 ## 6. While it runs
 
-Do not poll: the harness says when a worker finishes. Do work that does not
-depend on it, or end the turn. Stop a worker you no longer need.
+Do not poll. If you owe the owner a result from a thread you started or
+messaged, or from any run, wait on it before your turn ends, as your tool
+names say ([harness.md](harness.md)): no wake may come. If you cannot, say
+that nothing will wake you, not that you will check. Stop unneeded runs.
 
 ## 7. When it returns
 
