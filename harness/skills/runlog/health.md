@@ -1,6 +1,7 @@
 # Provider health
 
-Whether a provider and model can run on this machine, derived from the log.
+Whether a provider and model can run on this machine, derived from the log
+(decision #97).
 Read it before you choose what to start:
 
 ```
