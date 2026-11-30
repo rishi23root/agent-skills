@@ -32,8 +32,8 @@ One ticket, one branch, one small change, proven.
    - If you are a worker and they are missing, stop with `NEEDS_CONTEXT`.
 3. Work in a worktree cut from the ticket's `Base`, or from the default
    branch when there is no ticket. Never build on the default branch itself.
-   Check every command and write first (`../principles/command-check.md`),
-   and bound what it prints (`../principles/bounded-output.md`).
+   Check every command and write first (`../principles/command-check.md`).
+   Bound output; read in full what you judge (`../principles/bounded-output.md`).
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
