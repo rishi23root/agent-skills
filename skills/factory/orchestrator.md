@@ -24,10 +24,11 @@ file owns is cited here, not repeated: read that file when the step comes.
   account-wide setting or change the merge rule. Ask for those each time.
 - **A new standing instruction** from the owner (how to report, what never
   to do, which models) is saved at once where the next session reads it at
-  its start: your harness's memory or project instructions. When it
-  contradicts a saved one, replace the old one: the newest wins. Model,
-  provider and speed choices belong to the machine, never to the
-  repository. Apply the saved choices to every start.
+  its start: your harness's memory, outside the repository. You edit no
+  product file for it, and the project's instructions file is one. No such
+  memory: tell the owner it was not saved. When it contradicts a saved one,
+  replace the old one: the newest wins. Apply the saved choices to every
+  start.
 
 ## 2. Starting and ordering
 

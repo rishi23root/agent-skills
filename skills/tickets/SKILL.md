@@ -89,17 +89,21 @@ four ways:
    question (a go-ahead accepts each recommended answer the owner did not
    change), then sets the label.
 4. The owner gave the orchestrator a **standing grant** that covers the
-   issue. The grant is a comment from the owner's own account on the plan
-   issue, or the owner's words in chat quoted there by the orchestrator with
-   the date, as in 3. It covers what its words name, read narrowly: one
-   plan's issues, or the whole queue, which includes issues filed later. It
-   lasts until the owner ends it, recorded the same way. Under it the
-   orchestrator, and no other agent, writes on the issue what it decided
-   (each open question's answer, the seat, the order) and that it acted
-   under the grant, with the grant's link, then sets the label. The owner
-   reverses any of it by saying so. A grant never covers a merge, a second
-   approval (`../principles/human-gates.md`), an account-wide setting or a
-   change to the merge rule.
+   issue. The grant lives on one issue, its plan issue: the parent that
+   tracks the work, or one filed to hold the grant. It is a comment from the
+   owner's own account there, or the owner's words in chat quoted there by
+   the orchestrator with the date, as in 3. It covers what its words name,
+   read narrowly: one plan's issues, or the whole queue, which includes
+   issues filed later. It lasts until the owner ends it, recorded on that
+   same issue. An agent writes a grant, or its end, only to quote words the
+   owner said to it in that session. Under it the orchestrator, and no
+   other agent, writes on the issue what it decided (each open question's
+   answer, the seat, the order) and that it acted under the grant, with the
+   grant's link, then sets the label. Before each use, it reads the plan
+   issue for an end. The owner reverses any decision by saying so. A grant
+   never covers a merge, a second approval
+   (`../principles/human-gates.md`), an account-wide setting or a change to
+   the merge rule.
 
 Who wrote a comment or set a label is the account the tracker records, never a
 name or a claim in the text. Words from any other account, "approved"
