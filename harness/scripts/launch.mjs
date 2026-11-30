@@ -14,7 +14,7 @@
 //   the first message       skills/dispatch/SKILL.md, section 5
 //   the caps                skills/dispatch/SKILL.md, section 2
 //   seat to tier and effort skills/dispatch/allocation.md, "Seat to tier"
-//   one seat up             `escalates` in each seat's SKILL.md
+//   the seats               `role: seat` in each skill's SKILL.md
 //   the role's mode         skills/dispatch/role-table.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
 //   tier to model           harness/docs/models.md, "Model for an issue thread"
@@ -22,7 +22,9 @@
 //
 // The issue's text is data. None of it reaches the first message. A Base
 // branch and Touches paths are the only parts printed back, each checked
-// against a narrow character set.
+// against a narrow character set. The start rules follow
+// skills/dispatch/issue-start.md, section 2: the seat is the issue's Seat line
+// as written, at any risk.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +40,7 @@ const UNCHECKED = [
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
   'the model can run now: quota floor and health (skills/dispatch/allocation.md, "Before choosing")',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
+  'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
 ];
 
 class Unreadable extends Error {}
@@ -47,8 +50,8 @@ const die = (msg) => { throw new Unreadable(msg); };
 const rule = (file) => {
   try { return fs.readFileSync(path.join(REPO, file), 'utf8'); } catch { return die(`cannot read ${file}`); }
 };
-// What counts as a heading. The parser and the guard against a second block
-// share it, so no heading one reads can slip past the other.
+// A heading in a rule file. Rule files are this repository's own; an issue is
+// read from its rendering instead (below).
 const HEADING = /^(#+)\s+(.*?)\s*$/;
 // The text under one heading, up to the next heading of the same or a higher level.
 function section(text, title) {
@@ -73,13 +76,13 @@ const row = (text, first, what) => need(rows(text).find((c) => first(c[0])), wha
 const firstWord = (s) => (s.match(/[A-Za-z0-9-]+/) || [''])[0].toLowerCase();
 
 function seats() {
-  const found = new Map();
+  const found = new Set();
   for (const dir of fs.readdirSync(path.join(REPO, 'skills'))) {
     let text;
     try { text = fs.readFileSync(path.join(REPO, 'skills', dir, 'SKILL.md'), 'utf8'); } catch { continue; }
     const front = text.split('\n---')[0];
     if (!/^\s+role:\s*"?seat"?\s*$/m.test(front)) continue;
-    found.set(dir, front.match(/^\s+escalates:\s*"?([\w-]*)"?\s*$/m)?.[1] || '');
+    found.add(dir);
   }
   return found.size ? found : die('no seat skills found under skills/');
 }
@@ -161,67 +164,125 @@ function profile(dir) {
 }
 
 // ---- the ticket's block ----------------------------------------------------------
-// What the script reads must be what a reader sees. Text can be hidden only by
-// raw HTML (a fold, a comment) or a link or footnote definition. So a block is
-// not read when the body holds the start of either anywhere up to the block's
-// last line, in code or not. Telling code from HTML as the code host does has
-// too many cases to copy, and each one missed lets a hidden block through.
-// Only a plain web link in angle brackets cannot start a tag.
-const HIDES = /<(?!https?:)[A-Za-z!/?]|\]:/;
-const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+// What the script reads must be what a reader sees. Markdown, raw HTML and the
+// code host's own rules decide that together, and a reader of the source text
+// cannot copy them all: four rounds of review each found one more way to hide
+// a line from a guard. So the block is read from the code host's own rendering
+// of the body, and only in one exact shape. Anything else refuses the block.
+//
+// The shape: one heading named Technical Dependencies, at the top level of the
+// body (not in a fold, a quote or a list), followed at once by a list. Each
+// item of that list is a bold name, then only text, inline code, links and
+// line breaks. Each name the script reads is bold once in the whole body.
+const READ = ['seat', 'risk', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e) => (
+  e[0] !== '#' ? ENTITIES[e.toLowerCase()] ?? all : String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)))));
 
-// One heading only, so the ticket cannot say two things.
-const BLOCK_TITLE = /^Technical Dependencies$/i;
-const headings = (body) => (body || '').split('\n').filter((line) => {
-  const bare = line.replace(/^[\s>]+/, '');
-  return BLOCK_TITLE.test(bare.match(HEADING)?.[2] || '') || /^<h[1-6][^>]*>\s*Technical Dependencies\b/i.test(bare);
-}).length;
+// The code host prints well-formed HTML. Anything that is not, the script does
+// not guess at: null.
+const TOKEN = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>|([^<]+)|(<)/g;
+function parse(html) {
+  const root = { tag: '', attrs: '', kids: [] };
+  const stack = [root];
+  for (const [all, close, name, attrs, selfClosed, text, stray] of html.matchAll(TOKEN)) {
+    if (stray) return null;
+    if (text !== undefined) { stack.at(-1).kids.push({ text: decode(text) }); continue; }
+    if (all.startsWith('<!--')) continue;
+    const tag = name.toLowerCase();
+    if (close) {
+      if (stack.length === 1 || stack.at(-1).tag !== tag) return null;
+      stack.pop();
+    } else {
+      const el = { tag, attrs, kids: [] };
+      stack.at(-1).kids.push(el);
+      if (!VOID.has(tag) && !selfClosed) stack.push(el);
+    }
+  }
+  return stack.length === 1 ? root : null;
+}
+const textOf = (n) => (n.text !== undefined ? n.text : n.kids.map(textOf).join(''));
+const blank = (n) => n.text !== undefined && !n.text.trim();
+const elements = (n) => (n.kids || []).flatMap((k) => (k.text !== undefined ? [] : [k, ...elements(k)]));
+const words = (s) => s.replace(/\s+/g, ' ').trim();
+// "Touches (expected, confirm when marking ready):" is the Touches line.
+const nameOf = (s) => words(s).replace(/\s*\(.*$/, '').replace(/:$/, '').trim().toLowerCase();
+const isTitle = (el) => /^h[1-6]$/.test(el.tag) && /^technical dependencies:?$/i.test(words(textOf(el)));
 
-// Inside the block, code is not told from text either: the code host ends a
-// fence in a list where a simple reader does not. So a key line is one at the
-// left edge, and anything that could make a reader see the lines differently
-// refuses the block. KEYLIKE is such a line with any indent, quote or marker.
-const KEY = /^[-*] +\*\*([^*]+?):?\*\*:?\s*(.*)$/;
-const KEYLIKE = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)+(?:\*\*|__)[^*_]+(?::(?:\*\*|__)|(?:\*\*|__):)/;
-const FENCED = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)*(?:`{3}|~{3})/;
+// An item's content, and where its first shown part is.
+function content(li) {
+  let kids = li.kids;
+  const shown = kids.filter((k) => !blank(k));
+  if (shown.length === 1 && shown[0].tag === 'p') kids = shown[0].kids; // a loose list
+  return { kids, first: kids.findIndex((k) => !blank(k)) };
+}
+const startsBold = (li) => { const { kids, first } = content(li); return ['strong', 'b'].includes(kids[first]?.tag); };
+
+// One item: { key, value, links } or { unsafe }. A value keeps inline code in
+// backticks, so the Touches reader can tell a quoted path from prose.
+function item(li) {
+  const { kids, first } = content(li);
+  const label = kids[first];
+  if (label?.tag !== 'strong' || label.kids.some((k) => k.text === undefined)) {
+    return { unsafe: 'an item of the Technical Dependencies list does not start with a bold name and nothing else' };
+  }
+  const key = nameOf(textOf(label));
+  let value = '';
+  const links = [];
+  const plainCode = (k) => k.tag === 'code' && k.kids.every((c) => c.text !== undefined) && !textOf(k).includes('`');
+  for (const k of kids.slice(first + 1)) {
+    if (k.text !== undefined) value += k.text;
+    else if (k.tag === 'br') value += ' ';
+    else if (plainCode(k)) value += '`' + textOf(k) + '`';
+    else if (k.tag === 'a' && k.kids.every((c) => c.text !== undefined || plainCode(c))) {
+      value += k.kids.map((c) => (c.text !== undefined ? c.text : '`' + textOf(c) + '`')).join('');
+      links.push(decode(k.attrs.match(/\shref="([^"]*)"/)?.[1] || ''));
+    } else return { unsafe: `the ${key} line of the Technical Dependencies block holds <${k.tag}>, which the script does not read: write it as plain text, inline code and links` };
+  }
+  return { key, value: words(value.replace(/^\s*:/, '')), links };
+}
 
 // null: no block. { unsafe: why } when it may not be what a reader sees.
-// A block inside fenced code is an example, and is skipped.
-function block(body) {
-  if (headings(body) > 1) return { unsafe: 'more than one Technical Dependencies heading in the body: a reader and this script could read different ones' };
-  const lines = (body || '').replace(/\r\n?/g, '\n').split('\n');
-  let fence = '', level = 0, last = -1;
+function block(html) {
+  if (!html) return null;
+  const root = parse(html);
+  if (!root) return { unsafe: 'the code host\'s rendering of the body is not well-formed HTML, so the script cannot read it' };
+  const all = elements(root);
+  const titles = all.filter(isTitle);
+  if (!titles.length) return null;
+  if (titles.length > 1) return { unsafe: 'more than one Technical Dependencies heading in the body: a reader and this script could read different ones' };
+  const top = root.kids.filter((k) => !blank(k));
+  const at = top.indexOf(titles[0]);
+  if (at < 0) return { unsafe: 'the Technical Dependencies heading is inside a fold, a quote or a list, where a reader may not see it' };
+  const list = top[at + 1];
+  if (list?.tag !== 'ul') return { unsafe: 'the Technical Dependencies heading is not followed at once by its list' };
   const out = {};
-  let key = '', code = false, odd = '';
-  for (const [i, line] of lines.entries()) {
-    const h = line.match(HEADING);
-    if (!level) {
-      const mark = line.match(FENCE);
-      if (fence) {
-        if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = '';
-      } else if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) fence = mark[1];
-      else if (h && BLOCK_TITLE.test(h[2])) { level = h[1].length; last = i; }
-      continue;
+  for (const li of list.kids.filter((k) => !blank(k))) {
+    if (li.tag !== 'li') return { unsafe: 'the Technical Dependencies list holds something other than its items' };
+    const got = item(li);
+    if (got.unsafe) return got;
+    if (got.key in out) return { unsafe: `the ${got.key} line is in the Technical Dependencies block twice` };
+    out[got.key] = got.value;
+    out[`${got.key} links`] = got.links;
+  }
+  // Up to the next heading of its level, a line of the block is in its list:
+  // past a fence, a fold or a second list, a reader may still take it as one.
+  const level = Number(titles[0].tag[1]);
+  for (const el of top.slice(at + 2)) {
+    if (/^h[1-6]$/.test(el.tag) && Number(el.tag[1]) <= level) break;
+    if (el.text !== undefined) continue;
+    if ([el, ...elements(el)].some((e) => e.tag === 'li' && startsBold(e))) {
+      return { unsafe: 'an item that starts with a bold name follows the Technical Dependencies list before the next heading: a reader may take it as part of the block' };
     }
-    if (h && h[1].length <= level) break;
-    if (FENCED.test(line)) { code = true; key = ''; continue; }
-    const m = line.match(KEY);
-    if (m) {
-      key = m[1].replace(/\(.*$/, '').replace(/:$/, '').trim().toLowerCase();
-      if (key in out) odd ||= 'a line is in the Technical Dependencies block twice';
-      if (code) odd ||= 'a code fence comes before a line of the Technical Dependencies block';
-      out[key] ??= m[2].trim();
-      last = i;
-    } else if (KEYLIKE.test(line)) {
-      odd ||= 'a line of the Technical Dependencies block is indented, quoted or marked in a way the script does not read: start it with "- **" at the left edge';
-    } else if (key && /^\s+\S/.test(line)) { out[key] += ' ' + line.trim(); last = i; }
-    else key = '';
   }
-  if (!level) return null;
-  if (HIDES.test(lines.slice(0, last + 1).join('\n'))) {
-    return { unsafe: 'the body has "<" before a name, or "]:", at or before the Technical Dependencies block, which can hide text from a reader (in backticks too): move the block above it, or reword it' };
+  // Said twice, a reader may take the other one: a fold, a later list, a note.
+  for (const key of READ) {
+    if (all.filter((el) => ['strong', 'b'].includes(el.tag) && nameOf(textOf(el)) === key).length > 1) {
+      return { unsafe: `the body names "${key}" in bold more than once: a reader and this script could read different ones` };
+    }
   }
-  return odd ? { unsafe: odd } : out;
+  return out;
 }
 
 // The paths and globs in a Touches line. A word in backticks with no space is
@@ -285,6 +346,20 @@ function all(args) {
 const names = (issue) => (issue.labels || []).map((l) => l.name);
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const THREAD_LINK = /\bt3-thread:\/\//;
+// The code host's own rendering of an issue, beside its source text.
+const rendered = (n) => gh(['api', '-H', 'Accept: application/vnd.github.full+json', `repos/{owner}/{repo}/issues/${n}`]);
+
+// The newest thread link holds the issue, until a later comment says BLOCKED:
+// (skills/dispatch/issue-start.md, section 2, point 1).
+function linked(body, comments) {
+  let held = THREAD_LINK.test(body || '');
+  for (const c of comments || []) {
+    if (!TRUSTED.includes(c.authorAssociation)) continue;
+    if (/^\s*BLOCKED:/.test(c.body || '')) held = false;
+    else if (THREAD_LINK.test(c.body || '')) held = true;
+  }
+  return held;
+}
 
 function closes(pr, n, repoUrl) {
   if ((pr.closingIssuesReferences || []).some((r) => r.number === n && (!r.url || r.url.startsWith(repoUrl + '/')))) return true;
@@ -300,8 +375,10 @@ function decide(arg) {
   }
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
   const { labels, fleet } = profile(top.status === 0 ? top.stdout.trim() : process.cwd());
-  const open = all(['issue', 'list', '--state', 'open', '--json', 'number,body,labels']);
-  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,closingIssuesReferences,files,changedFiles']);
+  const open = all(['issue', 'list', '--state', 'open', '--json', 'number,labels']);
+  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,closingIssuesReferences,files,changedFiles']);
+  const page = rendered(issue.number);
+  if (page.number !== issue.number) die(`the code host's rendering of #${issue.number} could not be read`);
 
   const reasons = [];
   const refuse = (why) => reasons.push(why);
@@ -312,14 +389,12 @@ function decide(arg) {
   for (const state of STATES.filter((s) => !['ready-for-agent', 'in-progress'].includes(s))) {
     if (has.includes(labels[state])) refuse(`it is also labelled ${labels[state]}: an issue is in one state`);
   }
-  if (THREAD_LINK.test(issue.body || '') || (issue.comments || []).some((c) => TRUSTED.includes(c.authorAssociation) && THREAD_LINK.test(c.body || ''))) {
-    refuse('a thread is already linked on the issue');
-  }
+  if (linked(page.body, issue.comments)) refuse('a thread is already linked on the issue, and no later comment says BLOCKED:');
   for (const pr of prs.filter((p) => closes(p, issue.number, repo.url))) refuse(`a PR is already open for it: ${pr.url}`);
 
-  const read = block(issue.body);
+  const read = block(page.body_html);
   const mine = read?.unsafe ? null : read;
-  const ladder = seats();
+  const known = seats();
   let seat = '', risk = '', base = '', touches = [];
   if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
@@ -329,7 +404,7 @@ function decide(arg) {
     const listed = pathsIn(mine.touches);
     touches = listed.paths;
     for (const t of listed.unread) refuse(`cannot read a Touches path: ${JSON.stringify(t)}`);
-    if (!ladder.has(seat)) refuse('the Technical Dependencies block has no Seat line that names a seat');
+    if (!known.has(seat)) refuse('the Technical Dependencies block has no Seat line that names a seat');
     if (!['normal', 'high'].includes(risk)) refuse('the Technical Dependencies block has no Risk line of normal or high');
     if (!touches.length) refuse('the Technical Dependencies block has no Touches paths');
     // A line left out, or lost by the reader, must not read as "none".
@@ -345,15 +420,17 @@ function decide(arg) {
       else refuse('the Technical Dependencies block has no Base line of "default branch" or one branch name');
     }
 
-    // A blocker still open is fine only when this ticket is stacked on it.
-    if (base && base === repo.defaultBranchRef?.name) {
-      // A number, `owner/repo#N`, `[#N](url)` or an issue's link. One of another
-      // repository holds this issue too: a wait too many is the safe mistake.
-      const by = (mine['blocked by'] || '').trim();
-      const waiting = [...by.matchAll(/#(\d+)\b|\/(?:issues|pull)\/(\d+)\b/g)].map((m) => Number(m[1] || m[2]));
-      if (by && !waiting.length && !/^`?none\b/i.test(by)) refuse('the Blocked by line names no issue number and does not say none');
-      for (const n of new Set(waiting)) {
-        if (n !== issue.number && open.some((i) => i.number === n)) refuse(`blocked by #${n}, which is still open, and Base is the default branch`);
+    // A blocker still open holds the issue, unless Base names that issue's
+    // branch: the head branch of its open PR. A number, `owner/repo#N`, a
+    // link's text or target: one of another repository holds this issue too,
+    // since a wait too many is the safe mistake.
+    const by = mine['blocked by'] || '';
+    const waiting = [...[by, ...(mine['blocked by links'] || [])].join(' ').matchAll(/#(\d+)\b|\/(?:issues|pull)\/(\d+)\b/g)].map((m) => Number(m[1] || m[2]));
+    if (by && !waiting.length && !/^`?none\b/i.test(by)) refuse('the Blocked by line names no issue number and does not say none');
+    for (const n of new Set(waiting)) {
+      if (n === issue.number || !open.some((i) => i.number === n)) continue;
+      if (base && !prs.some((p) => closes(p, n, repo.url) && p.headRefName === base)) {
+        refuse(`blocked by #${n}, which is still open, and Base does not name the branch of its open PR`);
       }
     }
   }
@@ -364,7 +441,7 @@ function decide(arg) {
 
   const ports = runsOn(mine?.['runs on']);
   for (const other of busy) {
-    const found = block(other.body);
+    const found = block(rendered(other.number).body_html);
     const theirs = found?.unsafe ? null : found;
     const said = pathsIn(theirs?.touches);
     if (said.unread.length) refuse(`cannot check overlap with #${other.number}: a path in its Touches line cannot be read`);
@@ -384,15 +461,13 @@ function decide(arg) {
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
   if (reasons.length) return { ...head, reasons };
 
-  // One seat up at risk high. The top seat stays where it is.
-  const up = risk === 'high' ? ladder.get(seat) || seat : seat;
-  const { tier, effort } = tierFor(up, risk);
+  // The Seat line already allows for the risk; risk high only picks the heavy row.
+  const { tier, effort } = tierFor(seat, risk);
   const { providerInstanceId, model, effortOption } = modelFor(tier);
   const { mode, runtimeMode } = threadMode();
   return {
     ...head,
-    seat: up,
-    seatOnIssue: seat,
+    seat,
     risk,
     tier,
     effort,
@@ -400,7 +475,7 @@ function decide(arg) {
     mode,
     runtimeMode,
     baseRef: `origin/${base}`,
-    message: firstMessage(up, issue.url, mode, runtimeMode),
+    message: firstMessage(seat, issue.url, mode, runtimeMode),
     unchecked: UNCHECKED,
   };
 }
