@@ -298,7 +298,7 @@ test('validate fails a core skill that references the harness add-on, and passes
   assert.match(d.stderr, /^FAIL ship: optional "spec" is a core skill: use requires or reads$/m);
 });
 
-test('validate fails on a path the sender is left to fill in, in a skill or the add-on', () => {
+test('validate fails on a skill path written for a receiver, in a skill or the add-on', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
   const skip = new Set(['.git', 'node_modules', '.factory']);
   for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
@@ -312,13 +312,16 @@ test('validate fails on a path the sender is left to fill in, in a skill or the 
     ['skills/dispatch/brief.md', '**Seat:** mid. Read <path>/mid/SKILL.md and work under it.'],
     ['skills/review/level.md', 'Read <installed path>/review/SKILL.md.'],
     ['harness/docs/t3.md', 'The brief names `<path>/review/SKILL.md`.'],
+    ['skills/dispatch/brief.md', 'Read <skills-path>/mid/SKILL.md.'],
+    ['skills/dispatch/brief.md', 'Read <Path to the install>/mid/SKILL.md.'],
+    ['skills/dispatch/brief.md', '**Seat:** mid. Read ~/.claude/skills/mid/SKILL.md and work under it.'],
   ]) {
     const abs = path.join(tmp, file);
     const text = fs.readFileSync(abs, 'utf8');
     fs.writeFileSync(abs, `${text}\n${line}\n`);
     const r = validate();
     assert.equal(r.status, 1, `${file} passed with: ${line}`);
-    assert.match(r.stderr, new RegExp(`^FAIL ${file}:\\d+: a path for the sender to fill in`, 'm'));
+    assert.match(r.stderr, new RegExp(`^FAIL ${file}:\\d+: a sender's path to a file`, 'm'));
     fs.writeFileSync(abs, text);
   }
 

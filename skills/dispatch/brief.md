@@ -7,7 +7,8 @@ mode, and what a brief may carry.
 For a read-only worker (search, review, research, a council voice), replace
 the Seat line with the one thing it must produce, and Boundaries with "Read
 only. Change nothing." Keep the Forbidden line: every brief carries it, at
-every mode. A reviewer is the exception: it changes nothing on the branch,
+every mode. With no Seat line, add the sentence under "Naming a skill" that
+says where its `../` file is. A reviewer is the exception: it changes nothing on the branch,
 but may run checks in its own worktree of the PR's head. A reviewer that
 may run in a sandbox gets a review pack instead: its brief names the pack's
 folder where it would name the PR, and says to return the findings and
@@ -86,9 +87,11 @@ and no typed command: in a delegated message it arrives as plain text.
   receiver loaded. A brief that loads no skill replaces the Seat line, so it
   says: "`../<skill>/<file>` is `<skill>/<file>` in a skills folder your
   harness reads. Not found: say so and stop."
-- **Check that line**, atop the first reply or the report. It names the skill the brief named and its
-  folder. Another skill, no line, or a folder that is no install, such as a
-  repository's own source: stop that worker; its work does not count.
+- **Check that line**, where the brief asked for one, atop the first reply or
+  the report. It names the skill the brief named and its folder. Another
+  skill, no line, or the skill source in the checkout being worked on: stop
+  that worker; its work does not count. An install that links to a
+  repository elsewhere is still an install.
 - **Not found** is a good answer: the receiver did not improvise. Do not
   send it a path of yours. Give the role to a provider or session that has
   the skills, or tell the owner which one lacks them.

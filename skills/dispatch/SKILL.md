@@ -117,7 +117,7 @@ A worker starts with nothing but what you send. Send this, and only this:
 **Seat:** <junior | mid>. Load the <seat> skill and work under it: use your
 skill loader, or read the file your skill list gives for it, by any means, a
 shell command included. Neither: find `<seat>/SKILL.md` in a skills folder
-your harness reads, not in a repository's source. A prefix such as
+your harness reads, not in your checkout's source. A prefix such as
 `agent-skills:` may come before the name. Not found: say so and stop; never
 work from memory. Begin your first reply, and your report, with one line: the
 skill you loaded and its folder, your home folder written `~`. A

@@ -181,8 +181,9 @@ if (fs.existsSync(pdir)) {
 
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
-// "<path>/" for it to fill in (skills/dispatch/brief.md, "Naming a skill").
-const SENDER_PATH = /<(?:[a-z]+ )*path>\//;
+// "<path>/" for it to fill in, or writes where a skill sits under a home folder
+// (skills/dispatch/brief.md, "Naming a skill").
+const SENDER_PATH = /<[^<>]*path[^<>]*>\/|~\/\S*skills\/[a-z0-9-]+\/SKILL\.md/i;
 const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
   const p = path.join(dir, e.name);
   if (e.isDirectory()) return e.name === 'node_modules' ? [] : markdownUnder(p);
@@ -190,7 +191,7 @@ const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withF
 });
 for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) {
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-    if (SENDER_PATH.test(line)) errors.push(`${path.relative(ROOT, file).split(path.sep).join('/')}:${i + 1}: a path for the sender to fill in; name the skill, and write other files as ../<skill>/<file>`);
+    if (SENDER_PATH.test(line)) errors.push(`${path.relative(ROOT, file).split(path.sep).join('/')}:${i + 1}: a sender's path to a file; name the skill, and write other files as ../<skill>/<file>`);
   });
 }
 
