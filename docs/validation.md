@@ -88,7 +88,7 @@ which is which.
 | A revert or a later defect gets logged | Instruction in `runlog` | **Prose only** |
 | A run that hit the round cap is counted as such | Outcome `capped`, shown by `runlog.mjs summary` | **Mechanism**, once it is logged that way |
 | A shared rule exists once, is short, and is cited | `validate.mjs` checks every file in `skills/principles/` | **Mechanism** |
-| An approval survives a rebase or a catch-up merge only if the change is identical | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id in the verdict with the PR's current diff | **Mechanism** when the add-on is installed and called. By hand otherwise |
+| An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
 | A review is at the level one seat above the author, and the reviewer loads no seat skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |

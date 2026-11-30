@@ -18,3 +18,5 @@ jobs:
         run: node --test harness/scripts/setup.test.mjs
       - name: Test the usage and run log scripts
         run: node --test harness/scripts/usage.test.mjs
+      - name: Test the merge gate's approval check
+        run: node --test harness/scripts/gate.test.mjs

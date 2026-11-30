@@ -13,8 +13,27 @@ Factory-Review: APPROVE <head commit> patch <patch id>
 
 The patch id is the first field of `gh pr diff <PR> | git patch-id --stable`.
 `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
-this line. A verdict covers a patch, not a commit: a rebase or a catch-up
-merge that leaves the diff unchanged keeps the patch id, and the verdict
-stands. Any change to the diff voids it, and the new diff is
-reviewed. When the reviewer's GitHub account differs from the author's, also
+this line. When the reviewer's GitHub account differs from the author's, also
 submit a normal GitHub review.
+
+## What a verdict covers
+
+A verdict covers the PR's own change, not a commit. It stands when the head
+moves only in these ways:
+
+- **Catch-up merges git resolves alone.** Every commit since the reviewed
+  one is a merge of the base that git redoes to the same result. The patch
+  id may move, because the base edited lines next to the change; the change
+  is the same. The checks still run on the new head, and catch what the two
+  changes break only together.
+- **A rebase that keeps the patch id.**
+
+A catch-up merge with files resolved by hand voids the verdict for those
+files only: a recheck of them is due ([recheck.md](recheck.md)). Any other
+change to the diff voids it, and the new diff is reviewed.
+
+To tell a merge git resolved alone, redo it: `git merge-tree --write-tree
+<first parent> <second parent>` prints a tree, and `git diff --name-only
+<tree> <merge commit>` lists the files resolved or edited by hand. An empty
+list is a clean merge. The harness gate script does this for every merge
+since the reviewed commit.

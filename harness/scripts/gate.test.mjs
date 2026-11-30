@@ -1,0 +1,179 @@
+// Tests for harness/scripts/gate.mjs, condition 3: does a verdict still cover
+// a PR's head after its base moved? Each test builds a throwaway repository
+// with a base branch and a PR branch, then runs the script on it.
+//
+//   node --test harness/scripts/gate.test.mjs
+//
+// Git reads no user or system config here, and the PR form runs against a stub
+// `gh`, so nothing touches the real machine, account or network.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { ROOT } from '../../scripts/lib.mjs';
+
+const GATE = path.join(ROOT, 'harness', 'scripts', 'gate.mjs');
+const ENV = {
+  ...process.env,
+  GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@example.com',
+  GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@example.com',
+};
+const NUMBERS = Array.from({ length: 30 }, (_, i) => `${i + 1}`).join('\n') + '\n';
+
+// A repository with `main` and a PR branch `pr` that changes line 10 of a.txt
+// and adds b.txt. `at` runs git there; `edit` rewrites one line of a file.
+function repo() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-test-'));
+  const at = (...a) => {
+    const r = spawnSync('git', a, { cwd: dir, env: ENV, encoding: 'utf8' });
+    if (r.status !== 0 && !(a[0] === 'merge' && r.status === 1)) throw new Error(`git ${a.join(' ')}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const write = (f, s) => fs.writeFileSync(path.join(dir, f), s);
+  const edit = (f, n, s) => {
+    const l = fs.readFileSync(path.join(dir, f), 'utf8').split('\n');
+    l[n - 1] = s;
+    write(f, l.join('\n'));
+  };
+  const commit = (msg) => { at('add', '-A'); at('commit', '-q', '-m', msg); return at('rev-parse', 'HEAD'); };
+  at('init', '-q', '-b', 'main');
+  write('a.txt', NUMBERS);
+  commit('base');
+  at('checkout', '-q', '-b', 'pr');
+  edit('a.txt', 10, 'ten');
+  write('b.txt', 'new file\n');
+  const reviewed = commit('the PR');
+  const patch = (base) => spawnSync('git', ['patch-id', '--stable'], {
+    input: at('diff', at('merge-base', base, 'pr'), 'pr') + '\n', encoding: 'utf8',
+  }).stdout.split(' ')[0];
+  return { dir, at, write, edit, commit, reviewed, patch, approve: `Factory-Review: APPROVE ${reviewed} patch ${patch('main')}` };
+}
+// The base moves: a commit on main that edits line n of a.txt.
+const moveBase = (r, n, s) => { r.at('checkout', '-q', 'main'); r.edit('a.txt', n, s); r.commit('base moved'); r.at('checkout', '-q', 'pr'); };
+const gate = (r, a, env = {}) => {
+  const p = spawnSync(process.execPath, [GATE, ...a], { cwd: r.dir, env: { ...ENV, ...env }, encoding: 'utf8' });
+  return { status: p.status, out: p.stdout + p.stderr };
+};
+const local = (r, line = r.approve) => gate(r, ['--local', 'main', 'pr', line]);
+
+test('a clean merge-in keeps the verdict, even when the patch id moves', () => {
+  const r = repo();
+  const before = r.patch('main');
+  moveBase(r, 12, 'twelve'); // two lines from the PR's change: inside the diff's context
+  r.at('merge', '-q', '--no-edit', 'main');
+  assert.notEqual(r.patch('main'), before, 'the patch id alone would void this verdict');
+  const g = local(r);
+  assert.equal(g.status, 0, g.out);
+  assert.match(g.out, /PASS {2}3\..*catch-up merges git resolved alone/);
+});
+
+test('a conflict resolved by hand voids the verdict for those files only', () => {
+  const r = repo();
+  moveBase(r, 10, 'TEN');
+  r.at('merge', '-q', '--no-edit', 'main'); // conflicts on line 10 of a.txt
+  r.write('a.txt', NUMBERS.replace('\n10\n', '\nten and TEN\n'));
+  r.commit('catch up with main');
+  const g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /FAIL {2}3\..*resolved 1 file\(s\) by hand: a\.txt\. A recheck of those files only is due/);
+  assert.doesNotMatch(g.out, /b\.txt/);
+});
+
+test('a clean merge that also edits a file counts that file as by hand', () => {
+  const r = repo();
+  moveBase(r, 20, 'twenty');
+  r.at('merge', '-q', '--no-commit', 'main');
+  r.write('b.txt', 'changed inside the merge\n');
+  r.commit('catch up with main');
+  const g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /by hand: b\.txt\./);
+});
+
+test('a changed patch voids the verdict', () => {
+  const r = repo();
+  moveBase(r, 20, 'twenty');
+  r.at('merge', '-q', '--no-edit', 'main');
+  r.write('b.txt', 'a fix after the review\n');
+  r.commit('a fix');
+  const g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /not a catch-up merge, and the patch id differs/);
+});
+
+test('a merge of a branch other than the base voids the verdict', () => {
+  const r = repo();
+  r.at('checkout', '-q', '-b', 'other', 'main');
+  r.write('c.txt', 'other work\n');
+  r.commit('other');
+  r.at('checkout', '-q', 'pr');
+  r.at('merge', '-q', '--no-edit', 'other');
+  const g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /brings in a branch other than the base/);
+});
+
+test('a rebase keeps the verdict only when the patch id is unchanged', () => {
+  const r = repo();
+  moveBase(r, 25, 'twenty-five'); // far from line 10: the patch id stays
+  r.at('rebase', '-q', 'main');
+  let g = local(r);
+  assert.equal(g.status, 0, g.out);
+  assert.match(g.out, /the patch id is unchanged/);
+  moveBase(r, 12, 'twelve'); // in line 10's context: the patch id moves
+  r.at('rebase', '-q', 'main');
+  g = local(r);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /no longer on the branch \(rebased\), and the patch id differs/);
+});
+
+test('a verdict on the head holds; a send-back does not; bad input exits 2', () => {
+  const r = repo();
+  assert.equal(local(r).status, 0);
+  const g = local(r, `Factory-Review: SEND-BACK ${r.reviewed}`);
+  assert.equal(g.status, 1, g.out);
+  assert.equal(local(r, 'looks fine to me').status, 2);
+  assert.equal(gate(r, ['--local', 'main']).status, 2);
+});
+
+// The PR form reads the same rule through `gh`. The stub answers `pr view`
+// with this repository's commits, no required checks, and the PR's diff.
+function stubGh(r, head) {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-bin-'));
+  const view = {
+    number: 7, url: 'https://github.com/octo/demo/pull/7', isDraft: false, state: 'OPEN',
+    author: { login: 'octo' }, headRefOid: head, baseRefOid: r.at('rev-parse', 'main'), baseRefName: 'main',
+    mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', reviewDecision: '', reviews: [], latestReviews: [],
+    statusCheckRollup: [], comments: [{ authorAssociation: 'OWNER', body: `Looks right.\n\n${r.approve}` }],
+  };
+  fs.writeFileSync(path.join(bin, 'view.json'), JSON.stringify(view));
+  fs.writeFileSync(path.join(bin, 'diff'), r.at('diff', r.at('merge-base', 'main', 'pr'), 'pr') + '\n');
+  fs.writeFileSync(path.join(bin, 'gh'), `#!/usr/bin/env node
+const fs = require('fs'), path = require('path');
+const [, , a, b] = process.argv, dir = __dirname;
+if (a === 'pr' && b === 'view') fs.writeSync(1, fs.readFileSync(path.join(dir, 'view.json')));
+else if (a === 'pr' && b === 'checks') fs.writeSync(1, '[]');
+else if (a === 'pr' && b === 'diff') fs.writeSync(1, fs.readFileSync(path.join(dir, 'diff')));
+else process.exit(1);
+`, { mode: 0o755 });
+  return { PATH: `${bin}${path.delimiter}${process.env.PATH}` };
+}
+
+test('the PR form passes a clean catch-up and names the files of a hand resolution', () => {
+  const r = repo();
+  moveBase(r, 12, 'twelve');
+  r.at('merge', '-q', '--no-edit', 'main');
+  let g = gate(r, ['7'], stubGh(r, r.at('rev-parse', 'pr')));
+  assert.equal(g.status, 0, g.out);
+  assert.match(g.out, /PASS {2}3\..*catch-up merges git resolved alone.*write access/);
+  moveBase(r, 10, 'TEN');
+  r.at('merge', '-q', '--no-edit', 'main');
+  r.write('a.txt', NUMBERS.replace('\n10\n', '\nTEN\n').replace('\n12\n', '\ntwelve\n'));
+  r.commit('catch up with main');
+  g = gate(r, ['7'], stubGh(r, r.at('rev-parse', 'pr')));
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /FAIL {2}3\..*by hand: a\.txt\./);
+});
