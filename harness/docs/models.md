@@ -1,17 +1,17 @@
 # Models on this machine
 
-Part of the optional harness add-on. The tiers, the quota floor and the
-current example models are in `skills/dispatch/allocation.md`, the only core
-file that names models. This page holds what one machine has shown, the model
-this machine uses for heavy or case-sensitive delegation, and how the run log
-ranks models once it has enough rows. `harness/docs/t3.md` names it too, in
-the fields a start takes.
+Part of the optional harness add-on. The tiers, the quota floor and current
+example models are in `skills/dispatch/allocation.md`, the only core file that
+names models. This page holds what one machine has shown, the model it uses
+for heavy or case-sensitive delegation (`harness/docs/t3.md` names it too, in
+the fields a start takes), and how the run log ranks models once it has
+enough rows.
 
 ## What this machine has shown
 
-Checked 2026-11-28. **Run** means a run on this machine confirmed the model.
-**Offered** means the harness listed it, but no run has confirmed it yet. Mark
-a model run only after a run here has confirmed it.
+Checked 2026-11-28. **Run**: a run on this machine confirmed the model.
+**Offered**: the harness listed it, but no run has confirmed it yet. Mark a
+model run only after a run here confirms it.
 
 | Tier | Provider | Via | Status |
 |---|---|---|---|
@@ -25,18 +25,13 @@ a model run only after a run here has confirmed it.
 | fast | Google | Antigravity, Cursor | offered, 2026-11-28 |
 | not placed | xAI | Cursor | offered, 2026-11-27 |
 
-Antigravity asks before each shell command below full access. Only the
-owner starts it at full access, by hand, as `skills/dispatch/harness.md`
-says. Without such a thread, step 1 of "Before choosing" in `allocation.md`
-skips it for unattended command work. Cursor
-failed to start twice on 2026-11-27. The native Grok provider is disabled on
-this machine.
+Antigravity: "Antigravity at full access" in `skills/dispatch/harness.md`.
+Cursor failed to start twice on 2026-11-27. The native Grok provider is
+disabled on this machine.
 
 ## Heavy or case-sensitive delegation
 
-The rule is in `skills/dispatch/SKILL.md` section 4: the strongest model that
-can run, at effort high, under the owner's `10x` skill. It holds for a child
-started from a PR thread and from a manager thread. On this machine:
+The rule is `skills/dispatch/SKILL.md` section 4. On this machine:
 
 | What | Value |
 |---|---|
@@ -51,17 +46,17 @@ from the frontier row of `allocation.md` at effort high. Never a lower tier.
 
 Where the harness exposes a model's remaining quota, read it before each
 start. In T3 Code, `orchestrator_capabilities` shows which providers can run a
-child task now. When the harness shows no quota, say so in the run row.
+child task now. No quota shown: say so in the run row.
 
 ## Ranking by the run log
 
 The run log (`harness/skills/runlog/SKILL.md`) records task type, model,
-effort and outcome. It is the "measured outcomes" that "Fit within a tier" in
-`allocation.md` puts first:
+effort and outcome: the "measured outcomes" that "Fit within a tier" in
+`allocation.md` puts first.
 
-- When one task type has at least ten rows for a model, its success rate
-  decides for that task type, and adjusts the allocation table. Fewer rows
-  than that is an anecdote.
+- When a task type has at least ten rows for a model, its success rate
+  decides for that task type and adjusts the allocation table. Fewer rows is
+  an anecdote.
 - Leave out the `BLOCKED` rows of failed starts: they measure the route, not
   the model. Log a failed start as a `BLOCKED` run all the same.
 - A run on this machine shows that a model can run. It does not rank it.

@@ -1,7 +1,7 @@
 # Brief format
 
-One artifact, two readers. The first section is for the person who asked. The
-rest is for the agent who builds.
+One artifact, two readers: the first section is for the person who asked, the
+rest for the agent who builds.
 
 ```markdown
 ## What I understood
@@ -21,7 +21,7 @@ rest is for the agent who builds.
 **Desired behaviour:** what is true when this is done, including the edge they named
 
 **Pointers:** where to start reading (files, issue, spec section, commands).
-These are places to look. They are not instructions to edit those files.
+Places to look, not files to edit.
 
 **Constraints:** conventions to follow, things that must not change
 
@@ -48,14 +48,14 @@ Seat and stage this should go to, from the sizing table.
 
 ## Rules
 
-- Write under `../principles/terse-output.md`: short fragments and bullets, no
-  filler. Keep acceptance checks and open questions unambiguous.
-- Behaviour, not procedure. Say what must be true, not which lines to change.
-  File ownership (`Touches`) is set later by someone who has read the code: on
-  the ticket for `feature` size and above, or as scope lines added to this
-  brief for `small`. Pointers are not `Touches`.
-- Anything you cannot make checkable without a missing fact is an open
-  question, not an acceptance check.
+- Write under `../principles/terse-output.md`. Acceptance checks and open
+  questions stay unambiguous.
+- Behaviour, not procedure: what must be true, not which lines to change.
+- Pointers are not `Touches`. Someone who read the code sets `Touches` later:
+  on the ticket for `feature` and above, or as scope lines added to this
+  brief for `small`.
+- Anything that needs a missing fact to be checkable is an open question,
+  not an acceptance check.
 - A recommended answer is not an assumption. Nothing is built on it until the
   owner says yes.
-- A builder receives this brief. It never receives the raw transcript.
+- A builder gets this brief, never the raw transcript.

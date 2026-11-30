@@ -1,11 +1,11 @@
 # Attacks
 
-The fixed list for `review`'s "break it" mode. Run each one against the
-running product, at the PR's head commit. Aim it at what the diff changed.
+The fixed list for `review`'s "break it" mode. Run each against the running
+product at the PR's head commit, aimed at what the diff changed.
 
 Use a local or test instance with test data. Never aim an attack at
-production, at real user data or at someone else's service. Keep a huge input
-only as large as it takes to pass the limit the product should hold.
+production, real user data or someone else's service. A huge input is only as
+large as it takes to pass the limit the product should hold.
 
 | Attack | Try | It breaks when |
 |---|---|---|
@@ -29,5 +29,5 @@ One line for each attack, all seven, after the findings:
 - `does not apply`: short reason (for example, no login).
 - `not run`: short reason. Not a pass (`../principles/evidence.md`).
 
-An attack that breaks something is a finding like any other. Severity and
-proof by run in [SKILL.md](SKILL.md) decide whether it blocks.
+An attack that breaks something is a finding like any other: severity and
+proof by run in [SKILL.md](SKILL.md) decide if it blocks.

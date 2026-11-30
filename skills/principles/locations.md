@@ -1,12 +1,13 @@
 # Locations
 
-One folder, found in this order. The first that exists wins.
+The repository is the folder that holds `scripts/`. Take the first that
+exists:
 
-- **Repository**, which holds `scripts/`: the `repo` line in `local.md` next
-  to the skill; else two folders above the skill's own folder, when
-  `scripts/lib.mjs` is there (a plugin install).
+1. The `repo` line in `local.md` next to the skill.
+2. Two folders above the skill's own folder, when `scripts/lib.mjs` is there
+   (a plugin install).
 
-Not found means not installed: carry on without it and say so in your
-report.
+Neither exists: the scripts are not installed. Carry on without them and say
+so in your report.
 
 **Applies when:** a step runs a factory script.

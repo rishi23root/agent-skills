@@ -1,28 +1,26 @@
 # Providers, harness settings, automation, run log and test run
 
 Detail for five sections of [SKILL.md](SKILL.md). A script cannot see most
-of this: the harness knows it, or only the owner does. The names of the
-harness's tools are in `../dispatch/harness.md`. Its settings are in
-`<repo>/harness/docs/t3.md`, under "Settings the factory relies on". Use the
-column for the harness you run in.
+of this: the harness knows it, or only the owner does. Tool names are in
+`../dispatch/harness.md`; settings in `<repo>/harness/docs/t3.md`, under
+"Settings the factory relies on". Use your harness's column.
 
 ## Providers
 
 The merge gate needs a reviewer from another provider than the builder's. A
-machine with one provider stops every PR at the gate until the owner waives
-that in writing, PR by PR. So this section comes before anything is built.
+one-provider machine stops every PR at the gate until the owner waives that in
+writing, PR by PR. So this section comes before anything is built.
 
-1. **Ask the harness what can run a worker now.** A provider that is signed
-   out, disabled or reporting an error is not a candidate. The script's
-   "signed in" line is a hint. It is not the answer.
+1. **Ask the harness what can run a worker now.** Signed out, disabled or
+   reporting an error: not a candidate. The script's "signed in" line is a
+   hint, not the answer.
 2. **Show the candidates as providers**, each with the tiers it can fill.
-   Two accounts or two setups of one provider are one provider.
-   Tiers and model names are placed by `../dispatch/allocation.md`. Do not
-   write a model name anywhere else.
+   Two accounts or setups of one provider are one provider. Tiers and model
+   names are placed by `../dispatch/allocation.md`; write a model name
+   nowhere else.
 3. **Ask one batch:** which provider manages, which builds, which reviews?
-   Recommend what the family hint in `allocation.md` gives: builders on one
-   provider, reviewers on another. The manager is the session the owner
-   types in.
+   Recommend the family hint in `allocation.md`: builders on one provider,
+   reviewers on another. The manager is the session the owner types in.
 4. **Warn plainly when no provider other than the builder's can review.**
    Say: every PR will stop at the merge gate, because its condition 7 needs
    a reviewer from another provider, and you would have to waive it in
@@ -31,14 +29,13 @@ that in writing, PR by PR. So this section comes before anything is built.
    provider as its own reviewer.
 5. **Offer to prove it.** A provider whose sandbox cannot start a shell, or
    whose worker never starts, can prove nothing by a run. Offer the smoke
-   test in `../principles/smoke-test.md` for the builders' and the
-   reviewers' providers, the reviewer's first, each in the mode its role
-   gets. The manager's needs none: it is this session. Say first that each
-   costs one cold start. If a model fails, try the next model on that
-   provider, then the next provider, and report each failure with its error.
-   A provider that stops to ask before each command can review only while
-   the owner is at the desk: say so. The line is `ok` only after a run
-   you saw.
+   test in `../principles/smoke-test.md` for the builders' and reviewers'
+   providers, the reviewer's first, each in its role's mode. The manager's
+   needs none: it is this session. Say first that each costs one cold start.
+   A model fails: try the next on that provider, then the next provider, and
+   report each failure with its error. A provider that asks before each
+   command can review only while the owner is at the desk: say so. The line
+   is `ok` only after a run you saw.
    One cause has a known fix. On Linux the script tests Codex's sandbox. When
    that line is `missing`, the system refuses the sandbox a user namespace,
    and every Codex worker fails before its first command. The fix is one
@@ -76,26 +73,25 @@ that in writing, PR by PR. So this section comes before anything is built.
 Read "Settings the factory relies on" in `<repo>/harness/docs/t3.md`. For each
 row that applies to this harness:
 
-- **The harness can report it:** read it. It is `ok` when it has the value
-  the row asks for. Otherwise show the step.
-- **It is "by hand":** no tool shows it. Give the owner the exact step from
-  the row, in one batch with the others, and ask which are done. A setting
-  they confirm is `ok`, with "confirmed by the owner". One they skip stays
-  `unknown`, with its step.
+- **The harness can report it:** read it. `ok` when it has the row's value;
+  else show the step.
+- **It is "by hand":** no tool shows it. Give the owner the row's exact step,
+  in one batch with the others, and ask which are done. Confirmed: `ok`, with
+  "confirmed by the owner". Skipped: `unknown`, with its step.
 - **Never change a harness setting yourself**, even when a tool could. The
   default permission mode and the fallback model decide what runs unattended
   and on whose subscription. Those are the owner's.
-- A setting for a second machine is asked only when the profile names a
-  second machine, or the owner says they have one.
+- Ask a second machine's settings only when the profile names one, or the
+  owner says they have one.
 
 In the final table, replace the script's one Harness line with one line per
 setting.
 
 ### An outside agent
 
-Asked only when the owner says an agent outside the harness should drive it,
-such as an always-on dispatcher. The steps are in `<repo>/harness/docs/t3.md`,
-under "Connect an outside agent". All of them are the owner's.
+Only when the owner says an agent outside the harness should drive it, such
+as an always-on dispatcher. The steps, all the owner's, are in
+`<repo>/harness/docs/t3.md`, under "Connect an outside agent".
 
 - **Approve it as supervised, or read-only when it only has to look. Never
   full access.** It reads text that strangers write, and the level approved
@@ -111,13 +107,13 @@ under "Connect an outside agent". All of them are the owner's.
 ## Automation
 
 Two templates are offered, from the repository's `harness/templates/automation/`
-folder. Each needs its own yes. A third, the dispatcher, is not offered here:
+folder, each with its own yes. A third, the dispatcher, is not offered here:
 it starts agents from other people's text, and has blanks only the owner can
 fill.
 
 First read the harness's list of scheduled and webhook tasks for this
 project. A task whose prompt is a template's block exists: do not create a
-second one. The daily triage is then wired: say so. The PR review webhook is
+second. The daily triage is then wired: say so. The PR review webhook is
 wired only when the script's webhook line also counts one. A task with no
 webhook is half wired: the owner adds the webhook from the harness's
 settings, where its address is shown, so the address stays out of the
@@ -169,8 +165,8 @@ owns that webhook. Do not add a second.
 
 ## Run log
 
-The script's line names the file a run row goes to, and says whether one
-could be written there. It writes none. With the line `ok`, ask nothing.
+The script's line names the file a run row goes to and whether one could be
+written there. It writes none. Line `ok`: ask nothing.
 
 - **`missing`:** show the fix. Making a folder writable is the owner's act.
 - **The owner wants another file:** the factory reads the path from the
@@ -182,21 +178,20 @@ could be written there. It writes none. With the line `ok`, ask nothing.
 
 ## Test run
 
-One tiny task, taken the whole way to a PR at the merge gate, and not merged.
-It is the only check that every part works together.
+One tiny task, taken the whole way to a PR at the merge gate, and not merged:
+the only check that every part works together.
 
-- Offer it only when no required line is `missing`. Otherwise it would fail
-  on that line and teach nothing.
+- Offer it only when no required line is `missing`; else it fails on that
+  line and teaches nothing.
 - Ask: "Start one test run now? It opens one tiny PR, has it reviewed by
   another provider and stops at the merge gate. It costs one build and one
   review."
 - **On a yes,** start it as a session of its own, with its own checkout,
   where the harness can. Its first message is the command in the script's
   Test run line, word for word. Put the session's link under the table.
-- **Otherwise,** print that command for the owner to type in a fresh
-  session.
-- Setup never runs the factory inside its own session. The layer rule
-  forbids a procedure loading the manager, and a run that shares setup's
-  context would not test a cold start.
-- The line turns `ok` when that run has logged its row. Until then it keeps
+- **Otherwise,** print that command for the owner to type in a fresh session.
+- Setup never runs the factory in its own session: the layer rule forbids a
+  procedure loading the manager, and a run sharing setup's context would not
+  test a cold start.
+- The line turns `ok` when that run has logged its row; until then it keeps
   the script's state. The PR is a test: the owner closes it without merging.

@@ -1,8 +1,8 @@
 # Factory profile
 
 > Copy this file into a project as `docs/agents/factory.md` and fill it in.
-> The factory skills read it first. It holds the facts about this repository
-> that would otherwise be guessed or rediscovered on every run. Keep it short.
+> The factory skills read it first: it holds the facts about this repository
+> that would otherwise be guessed again on every run. Keep it short.
 
 ## Project
 

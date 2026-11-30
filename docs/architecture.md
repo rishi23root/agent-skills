@@ -3,10 +3,9 @@
 ## What this is for
 
 One person runs several coding agents across more than one provider and
-machine. The goal is to hand over a task in ordinary words and get back a
-change that has been built, checked by someone other than its author, and left
-ready to merge, without paying for more process or more tokens than the task
-deserves.
+machine. The goal: hand over a task in ordinary words and get back a change
+that is built, checked by someone other than its author, and ready to merge,
+without paying for more process or tokens than the task deserves.
 
 ## Three layers
 
@@ -46,18 +45,18 @@ flowchart TD
 `improve` is the front door: the procedure that answers "what is actually
 being asked, in this project, today?". `factory` and every seat load it when a
 task arrives as rough words. `review`, `spec`, `ship` and `handoff` can be
-typed too, for one step on work that has no ticket. Each says what it does in
-that case under "Typed by the owner, with no ticket".
+typed too, for one step on work with no ticket. Each says what it does then
+under "Typed by the owner, with no ticket".
 
 **The layer rule.** A skill may load only skills in a layer below it.
-Procedures may also use each other. Nothing points up. This is what makes the
-set a tree rather than a web, and `scripts/validate.mjs` fails the build if an
-edge breaks it.
+Procedures may also use each other. Nothing points up. That makes the set a
+tree, not a web, and `scripts/validate.mjs` fails the build if an edge breaks
+it.
 
 ## The tree and its subtrees
 
-`factory` is the root. Each seat is a subtree: the seat's contract at the top,
-and under it only the procedures that seat is allowed to run.
+`factory` is the root. Each seat is a subtree: the seat's contract on top,
+and under it only the procedures that seat may run.
 
 ```mermaid
 flowchart TD
@@ -72,13 +71,12 @@ flowchart TD
 Three things follow from this shape.
 
 1. **You can enter at any node.** `/factory` walks the whole tree. `/mid`
-   starts at one subtree. `/improve` is a single leaf. Each still works alone.
+   starts at one subtree. `/improve` is a single leaf. Each works alone.
 2. **A subtree shows what a seat is for.** `junior` lists no `dispatch` and
-   no `review`, so starting builders and approving are simply not among its
-   steps. The one worker a typed `junior` starts is the reviewer that `ship`
-   calls for. This is guidance by structure, not a lock: nothing prevents an
-   agent from reading another file. `validation.md` says which rules are
-   enforced.
+   no `review`, so starting builders and approving are not among its steps.
+   The one worker a typed `junior` starts is the reviewer `ship` calls for.
+   This is guidance by structure, not a lock: nothing stops an agent reading
+   another file. `validation.md` says which rules are enforced.
 3. **Loading is lazy.** A seat reads a procedure when its step starts, never
    up front. A `junior` run on a small ticket loads three procedures.
 
@@ -90,20 +88,16 @@ extra loaded in 194 runs.
 
 The core is `skills/` and the scripts beside it. It installs into any project
 and runs with no harness of its own. The optional add-on in `harness/` holds
-what one owner's machine and harness use: the first-run setup and the run log
-(`harness/skills/`), the gate, run log and setup scripts
-(`harness/scripts/`), the automation prompts (`harness/templates/`), the fleet
-notes, the T3 Code settings, the per-machine model state and the harness
-decisions (`harness/docs/`), and their eval rows (`harness/evals/`).
+what one owner's machine and harness use; the README's "Harness add-on" table
+lists its parts.
 
-The rule is one way. A harness skill may read core skills, because it is
+The rule is one way. A harness skill may read core skills, since it is
 installed next to them. No core skill references `harness/` or requires a
-harness skill. Where the core has a step the add-on extends, it names the
-sibling in its `optional` metadata and reads it only if it is installed:
-`dispatch` and `factory` read `../runlog/SKILL.md` that way, so run rows are
-written when the add-on is installed and skipped when it is not.
-`scripts/validate.mjs` enforces the rule: an `optional` skill must be a
-harness skill.
+harness skill. Where the add-on extends a core step, the core skill names the
+sibling in its `optional` metadata and reads it only if installed: `dispatch`
+and `factory` read `../runlog/SKILL.md` that way, so run rows are written
+with the add-on and skipped without it. `scripts/validate.mjs` enforces the
+rule: an `optional` skill must be a harness skill.
 
 | Artifact | From, to | Owned by |
 |---|---|---|
@@ -141,7 +135,7 @@ sequenceDiagram
 
 ## The contracts between stages
 
-Each stage hands the next one a fixed artifact. The format has exactly one
+Each stage hands the next a fixed artifact. Each format has exactly one
 owner.
 
 | Artifact | From, to | Owned by |
@@ -169,19 +163,19 @@ owner.
 1. **Scale the process to the task.** The sizing table is the first decision.
    A trivial task runs no seat at all.
 2. **Everything is called by name.** No skill is triggered by a guess from
-   its description. Ten skills, the manager, the seats and the typed
-   procedures, are listed to the model so that an agent can call one by
-   name (decision 35). That listing costs about 285 tokens a session. The
-   rest are read by path only and cost nothing until read. The first rule
-   came from a measured audit, in `research/findings.md`.
+   its description. Ten skills (the manager, the seats and the typed
+   procedures) are listed to the model so an agent can call one by name
+   (decision 35), at about 285 tokens a session. The rest are read by path
+   only and cost nothing until read. The first rule came from a measured
+   audit, in `research/findings.md`.
 3. **Few doors.** Ten typed skills: the manager, four seats and five
    procedures that make sense as a single step. The other four are reached
    through them.
-4. **One copy of each rule.** A format or a number lives in one file. Other
-   files link to it. A rule that two or more skills rely on is a file in
-   `skills/principles/`, and the validator fails on one that nothing cites.
+4. **One copy of each rule.** A format or a number lives in one file; others
+   link to it. A rule two or more skills rely on is a file in
+   `skills/principles/`, and the validator fails on one nothing cites.
 5. **Prose is not a mechanism.** A rule that must hold every time gets a
-   script or a checkable condition. `validation.md` lists which rule has which.
+   script or a checkable condition. `validation.md` lists which has which.
 6. **Ask before guessing.** A missing fact that changes the design stops the
    work. A flagged guess that is acted on is still a guess.
 7. **Pass pointers, not content.** Workers get links and paths.
@@ -234,15 +228,15 @@ owner.
 
 - Does the sizing table route correctly on real tasks? Only the pilot can say.
 - Is three review rounds the right cap? It is borrowed, not measured here.
-- Every review needs another provider. On a machine with only one provider,
-  the owner must waive that on every PR. Is that too strict?
+- Every review needs another provider. On a one-provider machine the owner
+  must waive that on every PR. Too strict?
 - Does proof-by-run let real defects through as suspicions? A reviewer that
   cannot run the product can prove little. Watch the suspicion counts.
 - Project checks cost reviewer tokens on every PR. How many files before the
   cost outweighs the catch?
-- A solo owner has one GitHub account, so the review verdict is a comment and
-  not a GitHub approval. A second reviewer identity would close that gap.
-- Should the run log be filled by a hook instead of by the manager? A hook
-  would be a mechanism. Today it is an instruction backed by a script.
-- Can a worker on the second machine be started by an agent? Not until that
-  machine is linked in the harness.
+- A solo owner has one GitHub account, so the review verdict is a comment, not
+  a GitHub approval. A second reviewer identity would close that gap.
+- Should a hook fill the run log instead of the manager? A hook would be a
+  mechanism. Today it is an instruction backed by a script.
+- Can an agent start a worker on the second machine? Not until that machine
+  is linked in the harness.

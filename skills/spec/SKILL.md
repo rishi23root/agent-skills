@@ -10,17 +10,16 @@ metadata:
 
 # spec
 
-The spec is the contract between the person who asked and everyone who builds.
-The spec gate is the rule that no build starts until that contract is Accepted.
-The gate exists because a builder who meets a hole in the spec fills it with a
-guess, and guesses compound.
+The spec is the contract between the person who asked and everyone who
+builds. The spec gate: no build starts until it is Accepted, because a
+builder who meets a hole fills it with a guess, and guesses compound.
 
 ## Typed by the owner, with no ticket
 
 A spec starts from a brief. With no accepted brief, read
 `../improve/SKILL.md`, write the brief and show it. Go on only when the owner
-accepts it and the table below says this size needs a spec. For `trivial` or
-`small`, say that the brief is the spec and stop.
+accepts it and the table below says this size needs a spec. `trivial` or
+`small`: say the brief is the spec, and stop.
 
 ## When a full spec is needed
 
@@ -32,8 +31,8 @@ accepts it and the table below says this size needs a spec. For `trivial` or
 
 ## Where it lives
 
-On the tracker when one is configured, as the parent issue. Otherwise in
-`docs/specs/<short-name>.md`. One spec, one place. Notes elsewhere link to it.
+On the tracker, when configured, as the parent issue; else in
+`docs/specs/<short-name>.md`. One spec, one place; notes elsewhere link to it.
 
 ## Contents
 
@@ -79,9 +78,9 @@ gets an ADR.
 The gate holds at `feature` and `project` size. The seat that owns the work
 (`mid` for a `feature`, `senior` for a `project`) writes the spec, shows it to
 the owner and builds nothing until it is Accepted. A feature spans several
-tickets, so a wrong contract costs several builds, not one.
+tickets, so a wrong contract costs several builds.
 
-**Exempt**, whatever the size, because nothing in them is built against a
+**Exempt**, whatever the size, since nothing in them is built against a
 contract:
 
 - A Dependabot bump.
@@ -89,7 +88,7 @@ contract:
 - A docs-only change: no code, no config, and no skill or agent-instruction
   file (a `SKILL.md`, its reference files, `AGENTS.md`, `CLAUDE.md`).
 
-The brief is enough, and the run goes on without stopping. Write
+The brief is enough; the run goes on without stopping. Write
 `Spec gate: exempt (<Dependabot | typo | docs-only>)` on the parent ticket,
 or on the PR when there is no ticket. That line is the record, as a waiver is.
 
@@ -111,17 +110,16 @@ the ticket. The waiver is the record. Use it rarely.
 ## Getting to Accepted
 
 - **Use a council for a choice that is expensive to reverse.** When the
-  options differ in kind, or you want to see how models from several
-  providers would trade them off, pick the row in `../review/council.md`. It
-  says who starts the voices, through `dispatch`, and where the scores go.
-- Ask the owner about open questions in one batch, each with the options and
-  what each option costs. Questions the code can answer, you answer from the
-  code. When they spread wide, follow "Locator fan-out" in
-  `../dispatch/brief.md`.
-- Challenge fuzzy terms. If two words are used for one thing, pick one and fix
-  the glossary.
-- If the same question survives two rounds, the gate is stuck. Escalate to
+  options differ in kind, or you want to see how several providers' models
+  trade them off, pick the row in `../review/council.md`. It says who starts
+  the voices, through `dispatch`, and where the scores go.
+- Ask the owner open questions in one batch, each with its options and what
+  each costs. Answer from the code what the code can answer; when that spreads
+  wide, follow "Locator fan-out" in `../dispatch/brief.md`.
+- Challenge fuzzy terms. Two words for one thing: pick one and fix the
+  glossary.
+- The same question survives two rounds: the gate is stuck. Escalate to
   `10x`.
 
 Once Accepted, the spec changes only by a recorded decision. A builder who
-finds it wrong stops and reports. They do not quietly build something else.
+finds it wrong stops and reports, never quietly builds something else.

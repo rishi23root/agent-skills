@@ -1,8 +1,8 @@
 # Reflect: turning lessons into changes
 
-Run this when a lesson has shown up three times in the log, when the owner has
-corrected the same mistake twice, or when the owner asks for a retro. It
-proposes changes. It makes none until the owner agrees.
+Run when a lesson has shown up three times in the log, the owner has
+corrected the same mistake twice, or the owner asks for a retro. It proposes
+changes and makes none until the owner agrees.
 
 ## 1. Collect
 
@@ -14,7 +14,7 @@ for the run that went wrong, and only the part around the mistake.
 
 Keep a finding only when all three are true:
 
-1. It will still be true in six months. It is not about one ticket.
+1. It will still be true in six months, not about one ticket.
 2. It would change what a future agent does.
 3. It points at a skill, script or check that the runs actually used.
 
@@ -26,10 +26,10 @@ Fix a class of mistake at the highest rung that can hold it:
    a type. Nothing has to remember it.
 2. A **project check**: one file in the project's checks folder that the
    reviewer applies to every diff.
-3. A **principle or skill line**: prose. Use it only when 1 and 2 cannot
-   express the rule, and write it once.
+3. A **principle or skill line**: prose. Only when 1 and 2 cannot express the
+   rule, and written once.
 
-Anything a linter or a test could enforce does not become prose.
+What a linter or a test could enforce never becomes prose.
 
 ## 4. Propose
 
@@ -42,7 +42,7 @@ Give the owner three lists and wait:
 
 ## 5. Test the change
 
-A skill change is tested blind before it is merged: the scenarios and method
-are in `evals/scenarios.md`, section F, in the factory repository (its path
-is found as `../principles/locations.md` says). Record the result there. If the change
-did not move a result, remove it.
+A skill change is tested blind before it merges: scenarios and method are in
+`evals/scenarios.md`, section F, in the factory repository (found as
+`../principles/locations.md` says). Record the result there. A change that
+did not move a result is removed.
