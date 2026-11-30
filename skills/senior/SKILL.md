@@ -59,6 +59,8 @@ you.
 
 ## Limits
 
+- Check every command and write first, at every mode
+  (`../principles/command-check.md`).
 - You are never started as a worker, because you start workers. Any agent
   may still work under this seat in its own session
   (`../principles/seat-calls.md`), and then keeps its own limits.

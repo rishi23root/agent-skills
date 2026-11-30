@@ -65,7 +65,9 @@ carries a summary, not the old model's reasoning, so the note must stand alone.
 - Record decisions with their reasons. A decision without a reason gets made
   again, differently.
 - Commit or stash work in flight and name the commit. Uncommitted changes in a
-  worktree are the most common thing a handoff loses.
+  worktree are the most common thing a handoff loses. Check every command
+  and write first (`../principles/command-check.md`): commit only in a
+  worktree, never in the main checkout.
 - Fast facts are pointers, never values. Status, head SHA, assignee, price
   and merge state change between sessions: name where to fetch each (the
   command, the PR or the page), because a value carried forward is stale by

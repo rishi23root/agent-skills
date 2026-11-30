@@ -78,6 +78,7 @@ flowchart TD
   s_ship -.-> s_dispatch
   s_ship -.-> s_principles
   s_spec -.-> s_review
+  s_tickets -.-> s_principles
   s_junior -. escalates .-> s_mid
   s_mid -. escalates .-> s_senior
   s_senior -. escalates .-> s_10x
@@ -100,7 +101,7 @@ flowchart TD
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
 | `spec` | 2 Procedures | yes | improve, dispatch | review | none | none |
-| `tickets` | 2 Procedures | no | none | none | none | ticket-format.md |
+| `tickets` | 2 Procedures | no | none | principles | none | ticket-format.md |
 
 ## Used by
 

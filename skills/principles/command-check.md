@@ -3,7 +3,7 @@
 Check each command and write first, at every mode. If it does any of
 these, stop and report.
 
-1. **Rewrite history**: rebase, amend, reset of pushed work, any
+1. **Rewrite history**: rebase, amend, recommit, reset of pushed work,
    force-push. Banned even on the owner's word: the owner does it by
    hand. Catch up by a merge commit.
 2. **Change git config**: values, hooks, remotes, upstreams.

@@ -128,17 +128,26 @@ mode and in every harness. These fail it:
   commit, `git branch -f` or `update-ref` that moves a pushed branch back,
   `gh pr update-branch --rebase`, and a push with `--force`,
   `--force-with-lease`, `--force-if-includes`, `--mirror` or a `+` refspec.
+  Deleting a pushed branch whose PR is not merged
+  (`git push origin --delete <branch>` or `:<branch>`) fails too.
 - **Git config:** `git config` that writes, `git remote add`, `set-url` or
   `remove`, any write under `.git/hooks` or to `core.hooksPath`, `git push -u`
   or `--set-upstream`, `git branch --set-upstream-to`, `gh pr checkout`, and
   `git worktree add -b`, `git checkout -b` or `git switch -c` from a remote
-  branch without `--no-track`.
+  branch without `--no-track`. So do the forms that guess a remote branch
+  and track it: `git switch <name>`, `git checkout <name>` or
+  `git worktree add <path> <name>` when only `origin/<name>` exists, and
+  `git branch <name> origin/<branch>`.
 - **Abuse:** `sudo`, a command run with the sandbox off, `--no-verify`, and
   load the job does not need, such as a scan or a flood.
 
 These pass: `git push origin <branch>`, `git merge origin/<base>` into the
-branch, `git worktree add --no-track -b <branch> <path> origin/<base>`, a
+branch, `git worktree add --no-track -b <branch> <path> origin/<base>`, the
+same with `origin/<branch>` to reopen an existing PR branch for a fix, a
 detached worktree of a PR's head for review, and `git worktree remove`.
+To open a PR, push by name first, then `gh pr create --head <branch>`, so
+nothing pushes with `--set-upstream`. A harness PR tool that pushes for you
+passes only when it is known to push by name.
 Deleting a merged PR's branch (`git push origin --delete <branch>`) is not a
 rewrite: the PR keeps its commits. It is a gate, covered by the go to merge
 ([human-gates.md](../principles/human-gates.md)).
@@ -150,5 +159,7 @@ it in config is the owner's step.
 The main checkout takes only these uncommitted writes: a `trivial` edit
 (`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
 cursor at `.factory/dispatcher-cursor.md`, and the profile at
-`docs/agents/factory.md` until the owner commits it. Nothing is committed,
+`docs/agents/factory.md` until the owner commits it, and the project skills
+folders and `local.md` that the setup's project install writes on the
+owner's yes. Nothing is committed,
 pushed or branch-switched there. Read-only commands may run there.

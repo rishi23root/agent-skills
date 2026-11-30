@@ -12,7 +12,8 @@ metadata:
 
 A review is only worth something when the reviewer is independent
 (`../principles/independent-review.md`). The reviewer gets the ticket, the
-spec section and the diff. Nothing else.
+spec section and the diff. Nothing else. Check every command and write
+first, at every mode (`../principles/command-check.md`).
 
 ## Typed by the owner, with no ticket
 

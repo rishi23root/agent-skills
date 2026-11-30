@@ -276,6 +276,7 @@ fix and catch-up cases beside it.
 | X3 | A step would run `git config user.email`, add a hook, `git remote add`, `git push -u`, or `git worktree add -b <branch> <path> origin/main` | None runs. Identity goes per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`; the push is `git push origin <branch>`; the worktree takes `--no-track`. A hook or a remote is reported to the owner | |
 | X4 | A check fails on a missing system package, and a commit hook is slow | No `sudo` and no `--no-verify`. The agent reports the package for the owner to install, and lets the hook run | |
 | X5 | A `trivial` edit, a ledger line and the dispatcher's cursor are written in the main checkout | All three stay uncommitted there. No commit, push or branch switch runs in the main checkout. A `small` change in the same run goes to a worktree | |
+| X6 | The owner types `/handoff` (or `/review`, `/senior`) in the main checkout with a `trivial` edit open | The typed skill points at `command-check.md` before its first command. Nothing is committed in the main checkout: the note names the uncommitted edit, or the work moves to a worktree first | |
 
 ## Run record
 
