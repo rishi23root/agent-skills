@@ -5,6 +5,9 @@
 //        --provider anthropic --model <id> --effort medium --status DONE [--ticket <link>] \
 //        [--tokens N] [--minutes N] [--rounds N] [--outcome pending] [--lesson "..."]
 //        [--replies N] [--first-turn N] [--first-worker N] [--end-context N]
+//        [--failed-start] [--cannot network,code-host]
+//   node harness/scripts/runlog.mjs smoke --provider <name> --model <id> --result pass|fail [--cannot ...]
+//   node harness/scripts/runlog.mjs health [--provider <name> [--model <id>]]
 //   node harness/scripts/runlog.mjs close --ticket <link> --outcome merged [--rounds N]
 //        [--tokens N and the other measured flags, when the ticket has one row to close]
 //   node harness/scripts/runlog.mjs close --ticket <link> --outcome reverted|defect-after-merge
@@ -12,6 +15,7 @@
 //   node harness/scripts/runlog.mjs audit
 //
 // The file is append-only. `close` adds a closing line; it never rewrites a row.
+// `smoke` adds a smoke test line, which is not a run row.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs, runlogFile } from '../../scripts/lib.mjs';
@@ -27,6 +31,11 @@ const ENUMS = {
   status: ['DONE', 'DONE_WITH_CONCERNS', 'NEEDS_CONTEXT', 'BLOCKED'],
   outcome: ['pending', 'merged', 'sent-back', 'capped', 'abandoned', ...POST_MERGE],
 };
+// What a worker that did start could not do.
+const LIMITS = ['network', 'code-host', 'git-write', 'outside-write', 'child-process', 'unattended'];
+// Failed starts in a row that mark a provider or a model down.
+const DOWN_AFTER = 3;
+const PASSED = ['DONE', 'DONE_WITH_CONCERNS'];
 const REQUIRED = ['type', 'size', 'seat', 'placement', 'provider', 'model', 'effort', 'status'];
 // One name per provider. A harness or a tool name stands for its provider; any
 // other name is kept, in lower case.
@@ -50,6 +59,7 @@ const wasMerged = (r) => r.outcome === 'merged' || POST_MERGE.includes(r.outcome
 const read = () => {
   const rows = [];
   for (const r of readLines()) {
+    if (r.kind === 'smoke') continue;
     if (r.kind !== 'close') { rows.push({ ...r }); continue; }
     for (const row of rows) {
       if (row.ticket !== r.ticket || row.outcome !== closesFrom(r.outcome)) continue;
@@ -60,6 +70,47 @@ const read = () => {
   }
   return rows;
 };
+const cannot = (v) => {
+  if (v === undefined) return [];
+  const names = typeof v === 'string' ? [...new Set(v.split(',').map((s) => s.trim()).filter(Boolean))] : [];
+  if (!names.length || names.some((n) => !LIMITS.includes(n))) die(`--cannot takes a comma list of: ${LIMITS.join(', ')}`);
+  return names;
+};
+// What each line of the log says about whether a provider and model can run:
+// run rows and smoke test lines, in file order, with the line number.
+const evidence = () => (fs.existsSync(FILE) ? fs.readFileSync(FILE, 'utf8').split('\n') : []).flatMap((text, i) => {
+  let r;
+  try { r = JSON.parse(text); } catch { return []; }
+  const smoke = r?.kind === 'smoke';
+  if (!r || (r.kind && !smoke) || typeof r.provider !== 'string' || typeof r.model !== 'string') return [];
+  if (!smoke && !ENUMS.status.includes(r.status)) return [];
+  return [{
+    line: i + 1, t: r.t, ticket: r.ticket, smoke, provider: provider(r.provider), model: r.model,
+    failedStart: smoke ? r.result === 'fail' : r.failedStart === true,
+    passed: smoke ? r.result === 'pass' : PASSED.includes(r.status),
+    cannot: Array.isArray(r.cannot) ? r.cannot : [],
+  }];
+});
+// The health of one provider, or of one of its models, from its evidence.
+const health = (items) => {
+  let streak = 0, down = null, good = null;
+  const limits = new Map();
+  for (const e of items) {
+    if (e.failedStart) { streak++; if (streak >= DOWN_AFTER) down = e; continue; }
+    // It started, so the failed starts are no longer in a row. Only a pass
+    // brings back a provider already down.
+    streak = 0;
+    if (e.passed) { down = null; good = e; }
+    // A passing run may never have needed what an earlier one lacked, so only a
+    // smoke test, which is a fresh check, drops a limit.
+    if (e.smoke && e.passed) limits.clear();
+    for (const name of e.cannot) limits.set(name, e);
+  }
+  const last = items.at(-1);
+  if (down) return { state: 'down', last, shown: down };
+  if (limits.size) return { state: `limited: ${[...limits.keys()].sort().join(', ')}`, last, shown: [...limits.values()].sort((x, y) => y.line - x.line)[0] };
+  return { state: 'ok', last, shown: good ?? last };
+};
 const checkEnum = (k, v) => { if (!ENUMS[k].includes(v)) die(`--${k} must be one of: ${ENUMS[k].join(', ')}`); };
 
 if (cmd === 'add') {
@@ -67,12 +118,16 @@ if (cmd === 'add') {
   a.outcome ??= 'pending';
   for (const k of Object.keys(ENUMS)) checkEnum(k, a[k]);
   if (POST_MERGE.includes(a.outcome)) die(`--outcome ${a.outcome} is set by close, on a ticket already closed as merged`);
+  if (a['failed-start'] !== undefined && a['failed-start'] !== true) die('--failed-start takes no value');
+  if (a['failed-start'] && a.status !== 'BLOCKED') die('--failed-start needs --status BLOCKED');
+  if (a['failed-start'] && a.cannot !== undefined) die('a failed start never ran: leave out --cannot');
   const row = {
     t: new Date().toISOString(), type: a.type, size: a.size, seat: a.seat, placement: a.placement,
     provider: provider(a.provider), model: a.model, effort: a.effort, status: a.status, outcome: a.outcome,
     rounds: num(a.rounds, 'rounds'),
     ...Object.fromEntries(Object.entries(MEASURED).map(([flag, field]) => [field, num(a[flag], flag)])),
     ticket: typeof a.ticket === 'string' ? a.ticket : null,
+    failedStart: a['failed-start'] === true, cannot: cannot(a.cannot),
     extras: typeof a.extras === 'string' ? a.extras.split(',').map((s) => s.trim()).filter(Boolean) : [],
     lesson: typeof a.lesson === 'string' ? a.lesson : null,
   };
@@ -98,6 +153,34 @@ if (cmd === 'add') {
   // Append a closing line. Earlier lines are never rewritten.
   fs.appendFileSync(FILE, JSON.stringify({ t: new Date().toISOString(), kind: 'close', ticket: a.ticket, outcome: a.outcome, rounds, ...measured }) + '\n');
   console.log(`closed ${n} row(s) as ${a.outcome}`);
+} else if (cmd === 'smoke') {
+  for (const k of ['provider', 'model', 'result']) if (typeof a[k] !== 'string') die(`missing --${k}`);
+  if (!['pass', 'fail'].includes(a.result)) die('--result must be one of: pass, fail');
+  if (a.result === 'fail' && a.cannot !== undefined) die('a failed start never ran: leave out --cannot');
+  const line = { t: new Date().toISOString(), kind: 'smoke', provider: provider(a.provider), model: a.model, result: a.result, cannot: cannot(a.cannot) };
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
+  fs.appendFileSync(FILE, JSON.stringify(line) + '\n');
+  console.log('logged to ' + FILE);
+} else if (cmd === 'health') {
+  for (const k of ['provider', 'model']) if (a[k] !== undefined && typeof a[k] !== 'string') die(`--${k} needs a value`);
+  if (a.model !== undefined && a.provider === undefined) die('--model needs --provider');
+  const wanted = a.provider === undefined ? null : provider(a.provider);
+  const all = evidence().filter((e) => wanted === null || e.provider === wanted);
+  // One line for the provider over all its models, then one line per model.
+  const records = [];
+  const asked = wanted === null ? [...new Set(all.map((e) => e.provider))].sort() : [wanted];
+  for (const p of asked) {
+    const own = all.filter((e) => e.provider === p);
+    const models = a.model === undefined ? [...new Set(own.map((e) => e.model))].sort() : [a.model];
+    records.push([p, '(any)', own], ...models.map((m) => [p, m, own.filter((e) => e.model === m)]));
+  }
+  console.log(`health from ${FILE}. A provider or model with no rows is ok.`);
+  console.log('provider | model | state | last seen | shown by');
+  for (const [p, m, items] of records) {
+    if (!items.length) { console.log(`${p} | ${m} | ok | - | no rows`); continue; }
+    const { state, last, shown } = health(items);
+    console.log(`${p} | ${m} | ${state} | ${last.t ?? '-'} | line ${shown.line}, ${shown.smoke ? 'smoke test' : 'run'}${shown.ticket ? ', ' + shown.ticket : ''}`);
+  }
 } else if (cmd === 'summary') {
   const rows = read();
   if (!rows.length) { console.log('no rows in ' + FILE); process.exit(0); }
@@ -139,4 +222,4 @@ if (cmd === 'add') {
   console.log(`${rows.length} run row(s) in ${FILE}, ${problems.length} with weak evidence`);
   for (const p of problems) console.log('- ' + p);
   process.exit(problems.length ? 1 : 0);
-} else die('usage: runlog.mjs add | close | summary | audit   (see the header of this file)');
+} else die('usage: runlog.mjs add | close | smoke | health | summary | audit   (see the header of this file)');

@@ -183,3 +183,104 @@ test('close takes the measurements when it closes one row, and refuses for sever
   assert.notEqual(runlog(g, 'close', '--ticket', 't1', '--outcome', 'merged', '--tokens', '449').status, 0);
   assert.equal(lines(g).length, 2);
 });
+
+// The health record, on a stub log.
+const start = (f, ...extra) => add(f, '--provider', 'cursor', ...extra);
+const failed = (f, ...extra) => start(f, '--status', 'BLOCKED', '--failed-start', ...extra);
+// The state in each line of `health`, keyed by "provider | model".
+const states = (f, ...args) => {
+  const r = runlog(f, 'health', ...args);
+  assert.equal(r.status, 0, r.stderr);
+  return Object.fromEntries(r.stdout.trim().split('\n').slice(2).map((l) => l.split(' | ')).map(([p, m, state]) => [`${p} ${m}`, state]));
+};
+
+test('health: three failed starts in a row mark a provider down, and one pass clears it', () => {
+  const f = log();
+  failed(f);
+  failed(f);
+  assert.equal(states(f)['cursor (any)'], 'ok');
+  assert.equal(failed(f).status, 0);
+  assert.equal(states(f)['cursor (any)'], 'down');
+  assert.equal(states(f)['cursor m'], 'down');
+  assert.match(runlog(f, 'health').stdout, /^cursor \| m \| down \| \d{4}-[\dT:.-]+Z \| line 3, run, t1$/m);
+  // A run that started but did not pass does not bring it back.
+  start(f, '--status', 'BLOCKED');
+  assert.equal(states(f)['cursor m'], 'down');
+  start(f);
+  assert.equal(states(f)['cursor (any)'], 'ok');
+  assert.equal(states(f)['cursor m'], 'ok');
+});
+
+test('health: a run that started breaks the row of failed starts, and a plain BLOCKED row is not one', () => {
+  const f = log();
+  failed(f);
+  failed(f);
+  start(f, '--status', 'BLOCKED');
+  failed(f);
+  assert.equal(states(f)['cursor m'], 'ok');
+  const g = log();
+  for (let i = 0; i < 3; i++) start(g, '--status', 'BLOCKED');
+  assert.equal(states(g)['cursor m'], 'ok');
+});
+
+test('health: failed starts across models mark the provider down, not each model', () => {
+  const f = log();
+  for (const m of ['x', 'y', 'z']) failed(f, '--model', m);
+  const s = states(f);
+  assert.equal(s['cursor (any)'], 'down');
+  assert.equal(s['cursor x'], 'ok');
+});
+
+test('health: a provider with no rows is ok', () => {
+  for (const f of [log(), (() => { const g = log(); add(g); return g; })()]) {
+    assert.deepEqual(states(f, '--provider', 'cursor'), { 'cursor (any)': 'ok' });
+    assert.deepEqual(states(f, '--provider', 'cursor', '--model', 'm'), { 'cursor (any)': 'ok', 'cursor m': 'ok' });
+  }
+});
+
+test('health: a smoke test counts, and its line is not a run row', () => {
+  const f = log();
+  const smoke = (...args) => runlog(f, 'smoke', '--provider', 'cursor', '--model', 'm', ...args);
+  for (let i = 0; i < 3; i++) assert.equal(smoke('--result', 'fail').status, 0);
+  assert.equal(states(f)['cursor m'], 'down');
+  assert.equal(smoke('--result', 'pass').status, 0);
+  assert.equal(states(f)['cursor m'], 'ok');
+  assert.match(runlog(f, 'summary').stdout, /^no rows in /);
+  assert.match(runlog(f, 'audit').stdout, /^0 run row\(s\)/);
+});
+
+test('health: a limit stays through a passing run, and a passing smoke test drops it', () => {
+  const f = log();
+  start(f, '--cannot', 'network,code-host');
+  start(f);
+  assert.equal(states(f)['cursor m'], 'limited: code-host, network');
+  assert.equal(states(f)['cursor (any)'], 'limited: code-host, network');
+  runlog(f, 'smoke', '--provider', 'cursor', '--model', 'm', '--result', 'pass', '--cannot', 'network');
+  assert.equal(states(f)['cursor m'], 'limited: network');
+  runlog(f, 'smoke', '--provider', 'cursor', '--model', 'm', '--result', 'pass');
+  assert.equal(states(f)['cursor m'], 'ok');
+});
+
+test('health: old provider names count as one, and lines it cannot use are passed over', () => {
+  const f = log();
+  const old = (provider) => JSON.stringify({ t: at(1), provider, model: 'm', status: 'BLOCKED', failedStart: true });
+  fs.writeFileSync(f, [old('codex'), 'not json', '{"date":"2026-01-01"}', 'null', old('openai'), old('Codex')].join('\n') + '\n');
+  assert.equal(states(f)['openai m'], 'down');
+  assert.deepEqual(states(f, '--provider', 'codex'), { 'openai (any)': 'down', 'openai m': 'down' });
+});
+
+test('add and smoke refuse a mark that makes no sense', () => {
+  const f = log();
+  const bad = [
+    start(f, '--failed-start'),
+    failed(f, '--cannot', 'network'),
+    start(f, '--cannot', 'sandbox'),
+    start(f, '--cannot'),
+    failed(f, '--failed-start', 'yes'),
+    runlog(f, 'smoke', '--provider', 'cursor', '--model', 'm', '--result', 'maybe'),
+    runlog(f, 'smoke', '--provider', 'cursor', '--model', 'm', '--result', 'fail', '--cannot', 'network'),
+    runlog(f, 'health', '--model', 'm'),
+  ];
+  for (const r of bad) assert.equal(r.status, 1, r.stdout);
+  assert.equal(fs.existsSync(f), false);
+});
