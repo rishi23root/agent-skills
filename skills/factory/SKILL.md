@@ -91,7 +91,8 @@ your context was summarised since.
    Gate not met: the PR stays open and you say why.
 
 7. **Lesson.** Add one sentence to your report on what would make the next
-   run of this kind cheaper or safer. If `../runlog/SKILL.md` is installed
+   run of this kind cheaper or safer, from what this run measured or saw
+   (`../principles/be-empirical.md`). If `../runlog/SKILL.md` is installed
    next to this skill, read it and check every run it asks for has its row.
 
 8. **Report.** Under `../principles/terse-output.md`, in this order: done,
@@ -138,4 +139,5 @@ ledger goes in your report to the owner.
   restate it in a brief from memory.
 - **When blocked, stop cleanly.** Leave any PR open, write down where things
   stand, tell the owner. Do not work around a gate.
-- **Say less.** `../principles/terse-output.md`, in chat and PRs.
+- **Say less.** `../principles/terse-output.md`, in chat and PRs. Keep proof,
+  links and safety warnings clear.

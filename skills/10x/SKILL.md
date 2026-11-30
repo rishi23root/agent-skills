@@ -35,7 +35,8 @@ Exactly one of these, written where the team will find it:
 - A **map**: the decisions to make, in order, each as a ticket of kind
   research, prototype, question or task. What is not yet known is listed as
   such, not guessed.
-- A **decision**: the options, the evidence for each, the choice, and what
+- A **decision**: the options, the evidence for each (a run where a cheap one
+  settles it, `../principles/be-empirical.md`), the choice, and what
   would make you change it.
 - A **spec** ready for the gate, through `../spec/SKILL.md`.
 - A **reproduction**: the smallest case that shows the bug, and the cause.

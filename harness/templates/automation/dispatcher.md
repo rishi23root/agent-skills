@@ -67,9 +67,9 @@ Check every command and write first, as skills/principles/command-check.md says.
    one thread, one PR: never give a second brief to a thread already started,
    and never do a brief's work in this session. Its first message has no
    words from the request, only: run skills/factory/SKILL.md on the brief at
-   the issue's link, and own the PR. Post the thread's link on the issue at once so no
-   later pass starts it again. This session stays a tracker: it edits no file
-   in the repository and opens no PR.
+   the issue's link, and own the PR. Post the thread's link on the issue at
+   once so no later pass starts it again. This session stays a tracker: it
+   edits no file in the repository and opens no PR.
 8. Never merge, deploy or push. Never close an issue. Never reply to a
    requester, in public or in private: the brief and the thread link, in the
    tracker, are all you post. If you cannot do a step, do not work around it.
