@@ -68,14 +68,24 @@ Offer a PR for merge only when all of these hold now:
 
 For each PR, give:
 
-- its number with a short phrase on what it does;
+- its number with a short phrase on what it does, and its issue's number;
 - its risk, its proof (each check, with its result), and its review voices
   and level;
 - the gaps left open, or "none";
 - whether it needs the second approval, and why.
 
-Then the order to merge in, and the exact reply that approves, naming each
-PR and its head commit: `merge #12 (CSV export) at 3f2a9c1`.
+Then the order to merge in, and last the exact reply that approves. Make it
+short, with PR numbers only: `merge 12`, or `merge 12, 14`. Link every PR
+and issue number in the ask. Leave commit hashes out unless the owner needs
+one to decide, such as to show that a head moved since your last ask.
+
+The owner types no hash, so you pin the head. Before you send the ask, write
+down the full head commit you checked for each PR in it. A reply approves
+that head only. Relay it as the approved head (section 5), and say that the
+merge must use `--match-head-commit <that commit>`. A merge you run yourself
+uses it too. If the head has moved, or you no longer know which one the ask
+covered, never pin the current one in its place: relay nothing, check the PR
+again as above, and ask again.
 
 ## 5. Relaying the merge word
 
