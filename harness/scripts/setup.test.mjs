@@ -452,6 +452,26 @@ test('the profile line: missing, present with a mode, present with the mode left
   assert.equal(open.state, 'missing');
 });
 
+test('Antigravity\'s own global folder is reported when the skills are missing there, though the project holds them', () => {
+  const linked = { '.agents/skills/factory/SKILL.md': 'x', '.agents/scripts/lib.mjs': 'x' };
+  const w = world({ files: linked });
+  const before = find(w.rows().rows, 'Reachable in Antigravity');
+  assert.deepEqual([before.state, before.need], ['missing', 'optional']);
+  assert.match(before.fix, /your decision.*scripts\/install\.mjs --target ~\/\.gemini\/config\/skills/);
+  for (const file of ['.gemini/config/skills/factory/SKILL.md', '.gemini/config/scripts/lib.mjs']) {
+    fs.mkdirSync(path.dirname(path.join(w.home, file)), { recursive: true });
+    fs.writeFileSync(path.join(w.home, file), 'x');
+  }
+  assert.equal(find(w.rows().rows, 'Reachable in Antigravity').state, 'ok');
+});
+
+test('the shared user-level agents folder does not count as Antigravity\'s global folder', () => {
+  const w = world();
+  fs.mkdirSync(path.join(w.home, '.agents', 'skills', 'factory'), { recursive: true });
+  fs.writeFileSync(path.join(w.home, '.agents', 'skills', 'factory', 'SKILL.md'), 'x');
+  assert.equal(find(w.rows().rows, 'Reachable in Antigravity').found, 'no skills folder');
+});
+
 test('skills are reachable through the plugin, or a skills folder that leads to the scripts', () => {
   const none = { 'claude plugin list --json': say([{ id: 'other@x', enabled: true }]) };
   const bare = world({ answers: none }).rows();
