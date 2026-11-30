@@ -261,7 +261,7 @@ for (const dir of EVAL_DIRS) {
         else errors.push(`${where}:${i + 1}: a table in a section file must have the header "| # | Input | Must produce | Result |"`);
         return;
       }
-      if (/^\|\s*-/.test(line)) return;
+      if (/^\|\s*:?-/.test(line)) return;
       const [, idCell, input] = line.split('|').map((c) => c.trim());
       // A row that says where its rows went defines nothing; its ids are
       // citations, checked below with the rest of the text.
@@ -281,8 +281,9 @@ for (const dir of EVAL_DIRS) {
   }
 }
 const stemIds = [...evalStems.keys()].sort((a, b) => b.length - a.length).map(reEscape).join('|');
-// An id, in backticks or not: X1, or <file name>-<n> for a file that exists.
-const EVAL_ID = `\`?(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${stemIds})-\\d+[a-z]?` : ''})\\b\`?`;
+// An id, in backticks or not: X1, or <file name>-<n>. A file name starts with
+// a letter, so "scenario 2-3" is prose, and a cited file that is gone still fails.
+const EVAL_ID = '`?(?:[A-Z]{1,2}\\d+[a-z]?|[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\\d+[a-z]?)\\b`?';
 const missingSeen = new Set();
 const missingRow = (where, line, id) => {
   const key = `${where}:${line} ${id}`;
