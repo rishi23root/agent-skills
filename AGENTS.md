@@ -31,7 +31,7 @@ node scripts/validate.mjs --write
 It checks names, layers, links and sizes, and fails on a broken graph. It
 also writes `docs/skill-graph.md` for you to read. That file is not in git:
 do not commit it. CI builds it on every push and shows it in the run's
-summary.
+summary (decision #101).
 
 The graph page (`docs/skill-graph.html`) and the site page (`docs/index.html`)
 are frozen during the cleanup. Do not run `scripts/graph.mjs` or

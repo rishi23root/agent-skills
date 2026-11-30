@@ -3,5 +3,5 @@ harness/skills/*/local.md
 .factory/
 node_modules/
 *.stackdump
-# Built by node scripts/validate.mjs --write; not committed (decision #GHPR)
+# Built by node scripts/validate.mjs --write; not committed (decision #101)
 docs/skill-graph.md

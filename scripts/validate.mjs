@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Checks every skill against the repo's rules and builds the skill graph from
 // skill metadata: docs/skill-graph.md. The graph is not committed: it is in
-// .gitignore, so two skill PRs never meet in it (decision #GHPR). The core is skills/.
+// .gitignore, so two skill PRs never meet in it (decision #101). The core is
+// skills/.
 // The optional harness add-on is harness/skills/: a harness skill may read
 // core skills, and no core skill may reference the harness. It also checks
 // the decision files and that every decision a Markdown file cites exists.
