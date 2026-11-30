@@ -136,32 +136,10 @@ sequenceDiagram
 ## The contracts between stages
 
 Each stage hands the next a fixed artifact. Each format has exactly one
-owner.
-
-| Artifact | From, to | Owned by |
-|---|---|---|
-| Agent brief | improve to factory, a seat or spec | `skills/improve/brief-format.md` |
-| Size and risk | improve to factory | `skills/improve/sizing.md` |
-| Spec | senior to tickets | `skills/spec/SKILL.md` |
-| Review voices: how many, from which providers, how a council runs as subagents in the PR's thread and how its synthesis is posted | review, spec and 10x to the top session | `skills/review/council.md` |
-| Reviewer's level: one seat above the author, and the line its brief carries | manager to reviewer | `skills/review/SKILL.md`, "Who reviews", and `skills/review/level.md` |
-| Ticket and its Technical Dependencies block | mid to a builder | `skills/tickets/ticket-format.md` |
-| Issue states, who approves, and the issue for work found on the way | factory and every agent to the tracker | `skills/tickets/SKILL.md`, "States" |
-| Roles: who may start whom, what each builds, and in which mode | orchestrator, issue thread and helper, at every start | `skills/dispatch/role-table.md` |
-| Worker brief | orchestrator to issue thread, any run to a helper | `skills/dispatch/SKILL.md` |
-| Calling a seat or naming a skill in a brief: by name, found in the receiver's own install, and who starts one | any agent to a seat, sender to receiver | `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/brief.md`, "Naming a skill" |
-| Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |
-| Locator map | read-only locators to the top session | `skills/dispatch/report-format.md`, "Locator replies" |
-| Findings and verdict | reviewer to manager | `skills/review/SKILL.md` |
-| Review pack: what a reviewer in a sandbox gets, and who posts its verdict | PR thread to reviewer, and back | `skills/review/SKILL.md`, "Reviewing from a pack" and "Recording the verdict" |
-| When a review starts, and who starts it | an open PR to the top session | `skills/ship/SKILL.md`, "Start the review" |
-| Merge gate | ship to owner | `skills/ship/SKILL.md` |
-| Handoff note | one session to the next | `skills/handoff/SKILL.md` |
-| A rule shared by several skills | any skill to its reader | one file in `skills/principles/` |
-| Project check | a project to every reviewer | the project's `checks/` folder, from `templates/checks` |
-| Repo profile | a project to every skill | `templates/factory.md` |
-| Decision record: its name, its three parts, and how a rule cites it | a change to a rule, to every later session | `docs/decisions/README.md` |
-| Eval scenario: its file, its row id, and how a row is cited | a behaviour change, to every later run | `evals/README.md` |
+owner. The contracts are in [contracts/](contracts/README.md), one file each:
+the artifact, who hands it to whom, and the file that owns it. List the folder
+or search it to find an owner. One file each, so two open PRs that add or
+change different contracts never meet.
 
 ## Design rules
 
