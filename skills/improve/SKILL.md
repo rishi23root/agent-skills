@@ -27,8 +27,9 @@ and stops.
    - **A plain question**, no change requested. Say so, call it `trivial`,
      write no brief. The caller answers it.
    - **Something already written for a builder**: a filled brief, or a ticket
-     marked ready. Do not rewrite it. State its size and risk, list any gaps,
-     and stop.
+     marked ready. Do not rewrite it, and read nothing more for it: skip
+     step 3. From its own text, state its size and risk with
+     [sizing.md](sizing.md), list any gaps, and stop.
    - **Rough input**: client words, dictation, or the owner's own task. Go on
      to step 2.
 
@@ -37,7 +38,8 @@ and stops.
 
 3. **Read the context, with a budget.** At most ten reads; a search or a
    locator reply counts as one. This skill's reference files do not count.
-   You learn the ground; you do not design. Grounding spread wide: follow
+   You learn the ground; you do not design. Bound each command's output
+   (`../principles/bounded-output.md`). Grounding spread wide: follow
    "Locator fan-out" in `../dispatch/brief.md`.
    - `docs/agents/factory.md` if it exists. It is the per-repo profile:
      tracker, labels, test and run commands, where the spec and glossary live,

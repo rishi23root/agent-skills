@@ -33,6 +33,7 @@ One ticket, one branch, one small change, proven.
 3. Work in a worktree cut from the ticket's `Base`, or from the default
    branch when there is no ticket. Never build on the default branch itself.
    Check every command and write first (`../principles/command-check.md`).
+   Bound output; read in full what you judge (`../principles/bounded-output.md`).
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
@@ -47,19 +48,11 @@ One ticket, one branch, one small change, proven.
 3. **Refactor** only what you touched, and only while the checks stay green.
 4. Repeat for the next acceptance check.
 
+A bug whose cause you do not know: read [bugs.md](bugs.md) before your first
+fix.
+
 While you work, run the type check and the one test file often. Run the full
 suite once, at the end.
-
-## Bugs with an unknown cause
-
-Do not patch a symptom. Reproduce it, make the reproduction as small as you
-can, list the possible causes in order of likelihood, and test the cheapest one
-to rule out first. Fix it in the layer that owns the cause. Leave the
-reproduction behind as a regression test.
-
-Prove the fix on the same surface where the bug was reproduced. A bug seen in
-the running app is not proven fixed by a unit test alone. Paste the failing
-output and then the passing output. A run that was inconclusive is not a pass.
 
 ## Prove it
 

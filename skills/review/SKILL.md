@@ -54,7 +54,8 @@ verdict says "same provider". Gate condition 7, in `ship`, says what follows.
 
 ## Two axes
 
-Review both. Report them separately, never blended into one score.
+Review both. Report them separately, never blended into one score. Read the
+diff in full; bound other output (`../principles/bounded-output.md`).
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when
@@ -127,13 +128,12 @@ Exactly one:
 
 ## Recording the verdict
 
-A reviewer started by another session returns its findings and verdict as
-text and posts nothing, so one with no code host still gets its verdict on
-the PR. The PR's own thread posts that report as it came back; for a
-council, the synthesizer posts one comment for all the voices
-([council.md](council.md)). Whoever posts reads [verdict.md](verdict.md)
-first and posts as it says: the exact final line the merge gate reads, and
-when a verdict stands or is void.
+A reviewer started by another session returns its findings and verdict as text
+and posts nothing, so one with no code host still gets its verdict on the PR.
+The PR's own thread posts that report as it came back; for a council, the
+synthesizer posts one comment for all the voices ([council.md](council.md)).
+Whoever posts reads [verdict.md](verdict.md) first and posts as it says: the
+exact final line the merge gate reads, and when a verdict stands or is void.
 
 ## The fix loop
 

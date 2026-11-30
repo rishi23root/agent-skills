@@ -20,13 +20,13 @@ for it. Two runs edit without being an issue thread, and only these two:
   that thread's own PR, in its own worktree, under `10x`
   ([SKILL.md](SKILL.md) section 4). It starts helpers only, and never a
   second one. It opens no PR of its own.
-- **A harness with no threads**, where the "Own thread" row of
-  [harness.md](harness.md) says not available. The issue runs as one
+- **A harness with no threads**, where the "Own thread" row of your
+  harness's file ([harness.md](harness.md)) says not available. The issue runs as one
   subagent of the orchestrator, in its own checkout. This is the one case
   where a builder is a child. In all else it is the issue thread, but where
   its harness lets a subagent start nothing, it reports its review as due
-  and the orchestrator starts the review. With no subagents either (the last
-  column of [harness.md](harness.md)), the orchestrator asks the owner to
+  and the orchestrator starts the review. With no subagents either
+  ([harness-none.md](harness-none.md)), the orchestrator asks the owner to
   open a session for the issue, and builds nothing itself.
 
 ## Who is which
