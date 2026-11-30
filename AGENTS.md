@@ -5,8 +5,9 @@ docs only when a step below sends you to them.
 
 ## Before you change a skill
 
-1. Find the one file that owns the rule: the contracts table, "The contracts
-   between stages" in `docs/architecture.md`. Change it there, nowhere else.
+1. Find the one file that owns the rule: the contracts, one file each in
+   `docs/contracts/`. Change it there, nowhere else. A new contract is a new
+   file there, as `docs/contracts/README.md` says.
 2. Read a decision only when you change the rule it records: the ones the
    owner file cites, in `docs/decisions/`. A change that makes a new decision
    adds one file there, named as `docs/decisions/README.md` says.
