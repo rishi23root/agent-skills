@@ -178,7 +178,7 @@ test('a second block, however it is hidden, is refused', () => {
     `<details>\n\n${fake.replace('## ', '####### ')}\n</details>\n`,
     `<details>\n\n${fake.replace('Technical', '<!-- -->Technical')}\n</details>\n`,
     `<details>\n\n${fake.replace('Dependencies', 'Dependencies\u00a0')}\n</details>\n`]) {
-    refused({ issues: [ready(before + body())] }, /more than one Technical Dependencies heading|raw HTML or a link definition/);
+    refused({ issues: [ready(before + body())] }, /more than one Technical Dependencies heading|can hide text/);
   }
 });
 
@@ -187,8 +187,8 @@ const FAKE = '## Technical Dependencies\n- **Seat:** 10x\n- **Risk:** normal\n- 
 test('a hidden block is not read, however the shown one is written', () => {
   const real = (title) => body().replace('\n## Technical Dependencies\n\n- **Seat', `\n${title}\n\n- **Seat`);
   for (const title of ['Technical Dependencies\n---', '## Technical Dependencies:', '<h2><b>Technical Dependencies</b></h2>', '**Technical Dependencies**']) {
-    refused({ issues: [ready(`<details>\n\n${FAKE}\n</details>\n\n${real(title)}`)] }, /raw HTML|more than one/);
-    refused({ issues: [ready(`${real(title)}\n<details>\n\n${FAKE}\n</details>\n`)] }, /raw HTML|more than one/);
+    refused({ issues: [ready(`<details>\n\n${FAKE}\n</details>\n\n${real(title)}`)] }, /can hide text|more than one/);
+    refused({ issues: [ready(`${real(title)}\n<details>\n\n${FAKE}\n</details>\n`)] }, /can hide text|more than one/);
   }
 });
 
@@ -197,12 +197,22 @@ test('anything that can hide text, before or inside the block, refuses it', () =
     `<!-- x -->\n${FAKE}`, `<div hidden>\n\n${FAKE}`, `text <span>\n${FAKE}`, `[x]: /u "\n${FAKE}"\n`,
     `a \`\n\`<details>\`\n\n${FAKE}`, `\\\`<details>\\\`\n\n${FAKE}`,
     FAKE.replace('- **Seat', '<details>\n\n- **Seat'), FAKE.replace('- **Base', '<!--\n- **Base'),
-  ]) refused({ issues: [ready(text)] }, /raw HTML or a link definition/);
+  ]) refused({ issues: [ready(text)] }, /can hide text/);
 });
 
-test('HTML in code, a plain link, and a fold after the block leave it readable', () => {
-  const before = 'Read `<seat>/SKILL.md`, ``<a ` b>``, <https://example.test> and a < b.\n\n```\n<details>\n```\n\n';
-  allowed({ issues: [ready(`${before}${body()}\n<details>\n<summary>more</summary>\n\ntext\n\n</details>\n`)] });
+test('no code or escape makes HTML before the block readable', () => {
+  const real = body().replace('\n## Technical Dependencies\n\n- **Seat', '\nTechnical Dependencies\n---\n\n- **Seat');
+  for (const text of [
+    `Intro.\n\n    \`\`\`\n\n<details>\n\n    \`\`\`\n${FAKE}\n</details>\n\n${real}`,
+    `\`a\\\` <details> \`\n\n${FAKE}\n</details>\n\n${real}`,
+    `<https://a.test/\`> <details> \`\n\n${FAKE}\n</details>\n\n${real}`,
+    `Read \`<seat>/SKILL.md\`.\n\n${FAKE}`, `\`\`\`\n<details>\n\`\`\`\n\n${FAKE}`, `> [x\n> y]: /u\n\n${FAKE}`,
+  ]) refused({ issues: [ready(text)] }, /can hide text|more than one/);
+});
+
+test('a plain web link, a lone <, and HTML after the block leave it readable', () => {
+  const before = 'See <https://example.test> and [docs](https://example.test), a < b, `x <= y`.\n\n```\nan example\n```\n\n';
+  allowed({ issues: [ready(`${before}${body()}\n<details>\n<summary>\`<seat>\` [x]: y</summary>\n\ntext\n\n</details>\n`)] });
 });
 
 test('an in-progress block that may not be what a reader sees is not trusted', () => {

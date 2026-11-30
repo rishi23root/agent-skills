@@ -161,34 +161,14 @@ function profile(dir) {
 }
 
 // ---- the ticket's block ----------------------------------------------------------
-// What the script reads must be what a reader sees. Markdown has too many ways
-// to write a heading to spot every second block, so the rule is about hiding:
-// text can be hidden only by raw HTML (a fold, a comment) or a link definition.
-// A block is not read when either comes at or before one of its lines.
-const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
-const HIDES = /<(?!https?:)[A-Za-z!/?]|^ {0,3}\[[^\]]+\]:/;
-// The lines outside fenced code, each with whether something before it, or on
-// it, could hide it. Inline code is text. After a backtick left open, a later
-// pair may not be code, so nothing more in that paragraph is taken as code.
-function shown(body) {
-  const out = [];
-  let fence = '', hidden = false, open = false;
-  for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
-    const mark = line.match(FENCE);
-    if (fence) {
-      if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = '';
-      continue;
-    }
-    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; open = false; continue; }
-    if (!line.trim()) open = false;
-    const text = line.replace(/\\[\\`<\[]/g, '');
-    const bare = open ? text : text.replace(/(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, '');
-    if (HIDES.test(open ? line : bare)) hidden = true;
-    if (bare.includes('`')) open = true;
-    out.push({ line, hidden });
-  }
-  return out;
-}
+// What the script reads must be what a reader sees. Text can be hidden only by
+// raw HTML (a fold, a comment) or a link or footnote definition. So a block is
+// not read when the body holds the start of either anywhere up to the block's
+// last line, in code or not. Telling code from HTML as the code host does has
+// too many cases to copy, and each one missed lets a hidden block through.
+// Only a plain web link in angle brackets cannot start a tag.
+const HIDES = /<(?!https?:)[A-Za-z!/?]|\]:/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
 // One heading only, so the ticket cannot say two things.
 const BLOCK_TITLE = /^Technical Dependencies$/i;
@@ -198,28 +178,38 @@ const headings = (body) => (body || '').split('\n').filter((line) => {
 }).length;
 
 // null: no block. { unsafe: why } when it may not be what a reader sees.
+// A block inside fenced code is an example, and is skipped.
 function block(body) {
   if (headings(body) > 1) return { unsafe: 'more than one Technical Dependencies heading in the body: a reader and this script could read different ones' };
-  const lines = shown(body || '');
-  let level = 0;
+  const lines = (body || '').replace(/\r\n?/g, '\n').split('\n');
+  let fence = '', level = 0, last = -1;
   const out = {};
   let key = '';
-  for (const { line, hidden } of lines) {
+  for (const [i, line] of lines.entries()) {
+    const mark = line.match(FENCE);
+    if (fence) {
+      if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = '';
+      continue;
+    }
+    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; key = ''; continue; }
     const h = line.match(HEADING);
     if (!level) {
-      if (!h || !BLOCK_TITLE.test(h[2])) continue;
-      level = h[1].length;
-    } else if (h && h[1].length <= level) break;
+      if (h && BLOCK_TITLE.test(h[2])) { level = h[1].length; last = i; }
+      continue;
+    }
+    if (h && h[1].length <= level) break;
     const m = line.match(/^\s*[-*]\s+\*\*([^*]+?):?\*\*:?\s*(.*)$/);
-    const more = !m && key && /^\s+\S/.test(line);
-    if (hidden && (h || m || more)) return { unsafe: 'raw HTML or a link definition comes before or inside the Technical Dependencies block, so a reader may see another one: move it below the block, or put it in backticks' };
     if (m) {
       key = m[1].replace(/\(.*$/, '').replace(/:$/, '').trim().toLowerCase();
-      if (key in out) key = ''; else out[key] = m[2].trim();
-    } else if (more) out[key] += ' ' + line.trim();
+      if (key in out) key = ''; else { out[key] = m[2].trim(); last = i; }
+    } else if (key && /^\s+\S/.test(line)) { out[key] += ' ' + line.trim(); last = i; }
     else key = '';
   }
-  return level ? out : null;
+  if (!level) return null;
+  if (HIDES.test(lines.slice(0, last + 1).join('\n'))) {
+    return { unsafe: 'the body has "<" before a name, or "]:", at or before the Technical Dependencies block, which can hide text from a reader (in backticks too): move the block above it, or reword it' };
+  }
+  return out;
 }
 
 // The paths and globs in a Touches line. A word in backticks with no space is
