@@ -185,3 +185,33 @@ test('a PR that is not open gets no pack', () => {
   assert.match(r.stderr, /is MERGED; a pack is built for an open PR only/);
   assert.equal(r.stdout, '');
 });
+
+test('a check that writes in a tree is named in the index, with what it changed', () => {
+  const f = fixture();
+  const dir = f.pack('7', '--check', 'node -e "require(\'fs\').writeFileSync(\'made.txt\', \'x\')"').stdout.trim();
+  const index = read(dir, 'PACK.md');
+  assert.match(index, /`head\/` after the checks differs from its commit:\n\n```\n\?\? made.txt\n```/);
+  assert.match(index, /`base\/` after the checks differs from its commit/);
+  const clean = fixture();
+  assert.match(read(clean.pack('7', '--check', 'node check.js').stdout.trim(), 'PACK.md'), /`head\/` after the checks matches its commit/);
+});
+
+test('an empty --check is refused before anything is built', () => {
+  const f = fixture();
+  const worktrees = f.g('worktree', 'list', '--porcelain');
+  const r = f.pack('7', '--check', '  ');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--check needs a command/);
+  assert.equal(f.g('worktree', 'list', '--porcelain'), worktrees);
+});
+
+test('--remove still prunes the worktrees when their folders are already gone', () => {
+  const f = fixture();
+  const worktrees = f.g('worktree', 'list', '--porcelain');
+  const dir = f.pack('7').stdout.trim();
+  fs.rmSync(path.join(dir, 'head'), { recursive: true });
+  fs.rmSync(path.join(dir, 'base'), { recursive: true });
+  const r = f.pack('--remove', dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(f.g('worktree', 'list', '--porcelain'), worktrees);
+});

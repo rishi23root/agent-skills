@@ -155,14 +155,15 @@ and the verdict, in the format above and in [verdict.md](verdict.md).
 A reviewer in a sandbox may have no network, no code host and no way to
 start a process. Before starting one there, the PR's thread builds a review
 pack outside the sandbox and names its folder in the brief: with the harness
-review pack when installed (`../principles/locations.md`), passing the
-profile's check commands, else by hand. A pack holds the diff, the PR body,
-the ticket with its comments, the patch id the verdict names, a worktree of
-the head and one of the base the diff was cut from, each check's output on
-both, and an index saying which is which. The thread removes it after.
+review pack when installed (`../principles/locations.md`) and the profile's
+check commands, else by hand. It holds the diff, the PR body, the ticket and
+its comments, the patch id, worktrees of the head and of the base the diff
+was cut from, each check's output on both, and an index naming which is
+which. The thread removes it after.
 
-From a pack, review the head worktree. Run each check there yourself when
-you can. When you cannot, its output in the pack stands in for your run: a
-script ran it on this head, outside the sandbox. Write one line per check:
-`ran` or `read from the pack`. A check that fails on the head and passes on
-the base fails because of this change; one that fails on both is in the base.
+From a pack, first check that its head and patch id are the ones your
+brief names: a verdict on any other is void. Run each check in the head
+worktree yourself when you can. When you cannot, its output in the pack
+stands in for your run: a script ran it on this head, outside the sandbox.
+Write one line per check: `ran` or `read from the pack`. A failure on the
+head but not on the base is this change's; on both, it is the base's.

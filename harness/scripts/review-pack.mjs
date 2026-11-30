@@ -40,7 +40,7 @@ const opt = { checks: [], remote: 'origin' };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const value = () => (i + 1 < argv.length ? argv[++i] : fail(`${a} needs a value`));
-  if (a === '--check') opt.checks.push(value());
+  if (a === '--check') opt.checks.push(value().trim() || fail('--check needs a command, not an empty one'));
   else if (a === '--out') opt.out = path.resolve(value());
   else if (a === '--remote') opt.remote = value();
   else if (a === '--remove') opt.remove = path.resolve(value());
@@ -58,13 +58,11 @@ if (!opt.pr) fail("usage: review-pack.mjs <PR> [--check '<command>']... [--out <
 function remove(dir) {
   const index = path.join(dir, INDEX);
   if (!fs.existsSync(index) || !fs.readFileSync(index, 'utf8').startsWith(MARK)) fail(`${dir} is not a review pack; nothing removed`);
-  const repos = new Set();
-  for (const tree of ['head', 'base']) {
-    const r = run('git', ['-C', path.join(dir, tree), 'rev-parse', '--path-format=absolute', '--git-common-dir']);
-    if (r.status === 0) repos.add(r.stdout.trim());
-  }
+  // The repository is written on the index's second line, so it is found
+  // even when the worktrees are already gone.
+  const common = (fs.readFileSync(index, 'utf8').split('\n')[1] || '').match(/^<!-- repo: (.+) -->$/)?.[1];
   fs.rmSync(dir, { recursive: true, force: true });
-  for (const common of repos) must('git', ['--git-dir', common, 'worktree', 'prune']);
+  if (common && fs.existsSync(common)) must('git', ['--git-dir', common, 'worktree', 'prune']);
   console.log(dir);
 }
 
@@ -80,13 +78,16 @@ if (fs.existsSync(dir)) fail(`${dir} already exists. Remove it first: review-pac
 
 // Fetch the head by the code host's own ref, so a fork's PR works too, and
 // check it is the commit the code host reports. A push between the two reads
-// would otherwise give the reviewer a head nobody named.
-must('git', ['fetch', '--quiet', '--no-tags', opt.remote, `refs/pull/${pr.number}/head`]);
-const head = git('rev-parse', 'FETCH_HEAD^{commit}');
+// would otherwise give the reviewer a head nobody named. The ids are read
+// from the fetch's own output, not FETCH_HEAD, which another fetch in the same
+// checkout may rewrite meanwhile.
+const fetched = must('git', ['fetch', '--porcelain', '--no-tags', opt.remote, `refs/pull/${pr.number}/head`, `refs/heads/${pr.baseRefName}`])
+  .split('\n').map((l) => l.split(' ')[2]).filter(Boolean);
+if (fetched.length !== 2) fail(`could not read the fetched head and base: ${fetched.join(', ') || 'nothing fetched'}`);
+const [head, baseTip] = fetched;
 if (head !== pr.headRefOid) fail(`the PR's head moved while the pack was built: the code host says ${pr.headRefOid}, the fetch gave ${head}. Run it again.`);
-must('git', ['fetch', '--quiet', '--no-tags', opt.remote, `refs/heads/${pr.baseRefName}`]);
-const baseTip = git('rev-parse', 'FETCH_HEAD^{commit}');
 const base = git('merge-base', head, baseTip);
+const common = git('rev-parse', '--path-format=absolute', '--git-common-dir');
 
 // The diff as the code host shows it: the merge gate reads the same one.
 const diff = must('gh', ['pr', 'diff', String(pr.number)]);
@@ -100,7 +101,8 @@ fs.mkdirSync(path.join(dir, 'checks'), { recursive: true });
 const failHere = (msg) => fail(`${msg}\nThe partial pack is at ${dir}. Remove it: review-pack.mjs --remove ${dir}`);
 const put = (name, text) => fs.writeFileSync(path.join(dir, name), text);
 // The index goes first, so --remove recognises even a partial pack.
-put(INDEX, `${MARK}\n# Review pack for PR #${pr.number} (building)\n`);
+const top = `${MARK}\n<!-- repo: ${common} -->\n`;
+put(INDEX, `${top}# Review pack for PR #${pr.number} (building)\n`);
 for (const [tree, sha] of [['head', head], ['base', base]]) {
   const r = run('git', ['worktree', 'add', '--quiet', '--detach', path.join(dir, tree), sha]);
   if (r.status !== 0) failHere(`could not add the ${tree} worktree: ${r.stderr.trim()}`);
@@ -129,7 +131,9 @@ if (!skipChecks) {
     for (const [tree, sha] of [['head', head], ['base', base]]) {
       const started = Date.now();
       const r = spawnSync(cmd, { shell: true, cwd: path.join(dir, tree), encoding: 'utf8', maxBuffer: BIG, timeout: CHECK_MINUTES * 60_000 });
-      const exit = r.error?.code === 'ETIMEDOUT' ? `timed out after ${CHECK_MINUTES} minutes` : r.status === null ? `killed by ${r.signal}` : `exit ${r.status}`;
+      const exit = r.error?.code === 'ETIMEDOUT' ? `timed out after ${CHECK_MINUTES} minutes`
+        : r.error?.code === 'ENOBUFS' ? 'stopped: output over 256 MB'
+          : r.status === null ? `killed by ${r.signal}` : `exit ${r.status}`;
       const seconds = Math.round((Date.now() - started) / 1000);
       put(path.join('checks', `${i + 1}-${tree}.txt`),
         `$ ${cmd}\n# in ${tree}/ at ${sha}, ${exit}, ${seconds} s\n\n--- stdout ---\n${r.stdout || ''}\n--- stderr ---\n${r.stderr || ''}`);
@@ -138,6 +142,12 @@ if (!skipChecks) {
     rows.push(row);
   });
 }
+// A check may write in the tree it ran in, and the reviewer reads that tree.
+// Say what the checks left changed, so nobody takes it for the PR's code.
+const changed = rows.length ? ['head', 'base'].map((tree) => {
+  const st = must('git', ['-C', path.join(dir, tree), 'status', '--porcelain', '--untracked-files=all']).trimEnd();
+  return st ? `\`${tree}/\` after the checks differs from its commit:\n\n\`\`\`\n${st}\n\`\`\`\n` : `\`${tree}/\` after the checks matches its commit.\n`;
+}).join('\n') : '';
 
 const checkText = skipChecks
   ? 'Not run: the PR comes from a fork, and its code does not run outside a sandbox. A reviewer that can run commands runs them in `head/`.\n'
@@ -146,8 +156,7 @@ const checkText = skipChecks
       + rows.map((r, i) => `| ${i + 1} | \`${r.cmd.replaceAll('|', '\\|')}\` | ${r.head} | ${r.base} |`).join('\n') + '\n'
     : 'None given. The reviewer has only what it can run itself.\n';
 
-put(INDEX, `${MARK}
-# Review pack for PR #${pr.number}
+put(INDEX, `${top}# Review pack for PR #${pr.number}
 
 ${pr.url}
 
@@ -165,6 +174,6 @@ ${pr.url}
 
 ## Checks
 
-${checkText}`);
+${checkText}${changed ? '\n' + changed : ''}`);
 
 console.log(dir);
