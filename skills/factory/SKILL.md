@@ -24,11 +24,11 @@ your context was summarised since.
 
 ## The loop
 
-1. **Intake.** Given an issue number or link (`/factory #N`), go to "The
-   go-ahead" below: no `improve`, no sizing. A thread started on an issue,
-   whatever skill its first message names, is that issue's thread, not the
-   orchestrator (`../dispatch/role-table.md`): it follows
-   `../dispatch/issue-start.md` and runs none of this loop. Otherwise run
+1. **Intake.** A thread started on an issue, whatever skill its first
+   message names, is that issue's thread, not the orchestrator: follow
+   `../dispatch/issue-start.md` and run none of this loop. As the
+   orchestrator, given an issue number or link (`/factory #N`), go to "The
+   go-ahead" below: no `improve`, no sizing. Otherwise run
    `../improve/SKILL.md` on the task. You get a size, a risk and, unless it
    was a plain question, a brief with a suggested seat. Rough words go to
    step 2, or to step 3 when they are `trivial`. A go-ahead the owner gives

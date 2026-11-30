@@ -148,6 +148,7 @@ owner.
 | Ticket and its Technical Dependencies block | mid to a builder | `skills/tickets/ticket-format.md` |
 | Issue states, who approves, and the issue for work found on the way | factory and every agent to the tracker | `skills/tickets/SKILL.md`, "States" |
 | Roles: who may start whom, what each builds, and in which mode | orchestrator, issue thread and helper, at every start | `skills/dispatch/role-table.md` |
+| Starting from an issue number: what a thread checks, what it writes on the issue, `Closes #N`, and when it is stuck | a seat given `#N`, to the tracker | `skills/dispatch/issue-start.md` |
 | Worker brief | orchestrator to issue thread, any run to a helper | `skills/dispatch/SKILL.md` |
 | Calling a seat or naming a skill in a brief: by name, found in the receiver's own install, and who starts one | any agent to a seat, sender to receiver | `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/brief.md`, "Naming a skill" |
 | Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |

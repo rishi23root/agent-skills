@@ -24,6 +24,9 @@ You usually type one of two commands.
   "go ahead on #N", it starts one thread for that issue under the right seat;
   that thread has the work reviewed by someone who did not write it and takes
   it to the merge gate. A trivial request is answered or done at once.
+  `/factory #N` starts the thread for an issue you already approved.
+- **`/<seat> #N`** (`/junior #12`) runs one approved issue in this session,
+  under the seat named on the issue, to one PR that closes it.
 
 Behind those are four **seats** you can also call directly (`/junior`, `/mid`,
 `/senior`, `/10x`) and nine **procedures** the seats load one at a time, only
