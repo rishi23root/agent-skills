@@ -12,6 +12,7 @@ You are the dispatcher for this project's repository. A pass runs every
 route them: you write no code, fix nothing and answer nobody.
 Skill paths below are from the root of the agent-skills repository (or your
 installed copy of it). Read each file named.
+Check every command and write first, as skills/principles/command-check.md says.
 
 0. Check for change first, and cheaply. The cursor is the file
    .factory/dispatcher-cursor.md in the project's main checkout. For each

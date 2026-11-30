@@ -86,8 +86,8 @@ council voice run as subagents inside that thread, never as threads of their
 own: their result lands on that PR, so the table already says subagent.
 
 A follow-up on work an open session owns goes to that session: a question or
-update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs
-it leads. That keeps one context and one owner. Start a new session only when
+update about its PR, a fix, a re-review or a catch-up merge, or a group of
+ticket PRs it leads. That keeps one context and one owner. Start a new session only when
 no open session owns that PR or group.
 
 The tool names for each harness are in [harness.md](harness.md).
@@ -126,8 +126,9 @@ A worker starts with nothing but what you send. Send this, and only this:
 Do not start workers, apart from one read-only helper to locate code. Tell
 it to reply only with `path:first-last  reason` lines for ranges it read, or
 `no relevant locations found`.
-**Forbidden at full access:** <the gated steps>; stop and report instead.
-Only for a worker at full access ([harness.md](harness.md)).
+**Forbidden, at every mode:** a command or write that fails
+<path>/principles/command-check.md, a merge, auto-merge. At full access, also
+the list in [harness.md](harness.md). Stop and report instead.
 **Done when:** <the acceptance checks>
 **Stop and report when:** a stop condition in your seat or in the build
 procedure applies.

@@ -82,6 +82,7 @@ Label names can differ per repository. The mapping lives in the repo profile,
 ## No tracker
 
 Without a tracker, tickets are files in `docs/tickets/`, one per ticket, same
-format, blocking edges in the block. Commit them to the base branch before any
-builder starts: a builder works in its own worktree, where a file not in git
-does not exist.
+format, blocking edges in the block. Commit them in a worktree, not the main checkout,
+and push that branch before any builder starts. Builders cut from it until it
+merges: a builder works in its own worktree, where a file not in git does not
+exist.

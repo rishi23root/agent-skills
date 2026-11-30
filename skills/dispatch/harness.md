@@ -13,7 +13,7 @@ without telling the owner.
 | Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
 | Wait for a worker | Follow the `next` it returns. Do not poll | The tool returns when the agent finishes | Wait call | n/a |
 | Watch a PR's checks | `watch_pull_request`, then end the turn | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
-| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
+| Follow-up, fix, re-review or catch-up merge on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
 | A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
 | Stop a worker | `task_cancel` | Stop the agent | Cancel | n/a |
@@ -87,21 +87,20 @@ Pick from the provider's list yourself.
   `Factory-Review:` line above all, it stops and reports to the owner. This
   sees the code host only, not writes on this machine.
 
-Full access removes the prompts, not the gates. These still stop for the
-owner. The brief names each on its "Forbidden at full access" line
-([SKILL.md](SKILL.md), section 5):
+Full access removes the prompts, not the rules. The brief names each on
+its "Forbidden" line ([SKILL.md](SKILL.md), section 5):
 
-1. Rewriting git history: rebase, reset, force-push, amending a pushed
-   commit, deleting a branch ([human-gates.md](../principles/human-gates.md);
-   [build](../build/SKILL.md), "Self-check, then commit").
+1. A command that fails the check: a history rewrite, a git config change,
+   or abuse of the system ([command-check.md](../principles/command-check.md);
+   "The command check in commands", below).
 2. Merging, and turning on auto-merge
    ([human-gates.md](../principles/human-gates.md);
    [ship](../ship/SKILL.md), "At the gate"; [senior](../senior/SKILL.md)).
 3. A PR that changes the dispatcher or access control needs the owner's
    approval beyond review ([human-gates.md](../principles/human-gates.md);
    [ship](../ship/SKILL.md), the description).
-4. Never: an admin override, skipped hooks, a force-push over someone
-   else's commits ([ship](../ship/SKILL.md), "At the gate").
+4. Never: an admin override, or a way round a failed gate
+   ([ship](../ship/SKILL.md), "At the gate").
 5. No secret in a file, issue, PR, shown command or report. A value only
    the owner has goes through the private prompt
    (the table above; the harness add-on's setup skill).
@@ -112,11 +111,44 @@ owner. The brief names each on its "Forbidden at full access" line
    ([brief.md](brief.md), "No limits at all"), is waived for this worker: its
    worktree is not a sandbox. Nothing else gets that waiver.
 
-[human-gates.md](../principles/human-gates.md) stops items 1 and 2 at a
-supervised prompt. Item 3 is a line atop the PR body and the owner's
-approval. Items 4 to 7 are plain rules. At full access T3 approves every
-Antigravity request itself, so even items 1 and 2 get no prompt: for this
-worker all seven hold only by its brief, which says to stop and report
+Item 2 waits for the owner's go, and item 3 is a line atop the PR body and
+the owner's approval. The others are plain rules. All seven hold at every
+mode. At full access T3 approves every Antigravity request itself, so for
+this worker they hold only by its brief, which says to stop and report
 instead of taking any of them. Sending or posting outside, spending and
 deploying are not gates in these skills (the owner dropped deploy config from
 them). Do not brief them as if they were.
+
+## The command check in commands
+
+The rule is [command-check.md](../principles/command-check.md), at every
+mode and in every harness. These fail it:
+
+- **History:** `git rebase`, `git commit --amend`, `git reset` past a pushed
+  commit, `git branch -f` or `update-ref` that moves a pushed branch back,
+  `gh pr update-branch --rebase`, and a push with `--force`,
+  `--force-with-lease`, `--force-if-includes`, `--mirror` or a `+` refspec.
+- **Git config:** `git config` that writes, `git remote add`, `set-url` or
+  `remove`, any write under `.git/hooks` or to `core.hooksPath`, `git push -u`
+  or `--set-upstream`, `git branch --set-upstream-to`, `gh pr checkout`, and
+  `git worktree add -b`, `git checkout -b` or `git switch -c` from a remote
+  branch without `--no-track`.
+- **Abuse:** `sudo`, a command run with the sandbox off, `--no-verify`, and
+  load the job does not need, such as a scan or a flood.
+
+These pass: `git push origin <branch>`, `git merge origin/<base>` into the
+branch, `git worktree add --no-track -b <branch> <path> origin/<base>`, a
+detached worktree of a PR's head for review, and `git worktree remove`.
+Deleting a merged PR's branch (`git push origin --delete <branch>`) is not a
+rewrite: the PR keeps its commits. It is a gate, covered by the go to merge
+([human-gates.md](../principles/human-gates.md)).
+
+When git has no identity, pass it per command through `GIT_AUTHOR_NAME`,
+`GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL`. Setting
+it in config is the owner's step.
+
+The main checkout takes only these uncommitted writes: a `trivial` edit
+(`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
+cursor at `.factory/dispatcher-cursor.md`, and the profile at
+`docs/agents/factory.md` until the owner commits it. Nothing is committed,
+pushed or branch-switched there. Read-only commands may run there.

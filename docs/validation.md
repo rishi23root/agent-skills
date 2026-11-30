@@ -63,7 +63,7 @@ provider, so that one model's blind spot is not shared by its reviewer. Higher
 risk adds more voices (`skills/review/council.md`). The reviewer and every
 voice run as subagents in the thread that owns the PR, each from a clean
 brief. A synthesizer there judges the voices and posts one comment on the PR.
-Fixes, rechecks and rebases go back to that same thread.
+Fixes, rechecks and catch-up merges go back to that same thread.
 
 ## Mechanism or prose
 
@@ -88,7 +88,7 @@ which is which.
 | A revert or a later defect gets logged | Instruction in `runlog` | **Prose only** |
 | A run that hit the round cap is counted as such | Outcome `capped`, shown by `runlog.mjs summary` | **Mechanism**, once it is logged that way |
 | A shared rule exists once, is short, and is cited | `validate.mjs` checks every file in `skills/principles/` | **Mechanism** |
-| An approval survives a rebase only if the change is identical | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id in the verdict with the PR's current diff | **Mechanism** when the add-on is installed and called. By hand otherwise |
+| An approval survives a catch-up merge or the owner's rebase only if the change is identical | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id in the verdict with the PR's current diff | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
 | A review is at the level one seat above the author, and the reviewer loads no seat skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
@@ -104,7 +104,8 @@ which is which.
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
-| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's "Forbidden at full access" line, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no supervised prompt appears. Partly checked: the manager records the PR's remote head, state, reviews and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
+| No agent rewrites history, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
+| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's Forbidden line with the full-access list, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no prompt appears. Partly checked: the manager records the PR's remote head, state, reviews and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
 
 ## Turning the prose-only rows into mechanisms
 

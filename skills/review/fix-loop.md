@@ -1,8 +1,8 @@
 # The fix loop
 
 The steps after a send-back, for `review`'s section of that name. Every step
-runs in the thread that owns the PR: the fix, the recheck and any rebase go
-back there, never to a new thread.
+runs in the thread that owns the PR: the fix, the recheck and any catch-up
+merge go back there, never to a new thread.
 
 1. The original author fixes what was sent back, with a clean context: the
    ticket, the PR and the findings.

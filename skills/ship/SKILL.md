@@ -127,7 +127,7 @@ condition 3.
    dismissed with a reason.
 5. No person has requested changes.
 6. The branch has no conflicts with its base, and is up to date wherever the
-   repository requires that.
+   repository requires that. It catches up by a merge commit.
 7. A model from a different provider than the author's reviewed, and so did
    every voice the review's `Voices:` line called for, at the level and on a
    model `review` gives under "Who reviews". If no other provider could run,
@@ -146,7 +146,7 @@ a weak gate. Say so in the report.
 - **Gate met, no word to merge:** stop. Report that the PR is ready, with its
   link. This is the normal ending.
 - **Gate met, and the owner said to merge this change:** merge with the
-  repository's normal method, at the supervised prompt, never by auto-merge
+  repository's normal method, never by auto-merge
   (`../principles/human-gates.md`). Then read the PR back
   (`gh pr view <PR> --json state,mergedAt`). A PR that was queued, or set to
   merge automatically, is not merged yet. Report "merged" only when the state
@@ -155,8 +155,9 @@ a weak gate. Say so in the report.
 - **Gate not met:** the PR stays open. Say which condition failed.
 - **You are a worker:** never merge, whatever was said. Report the PR ready.
 
-Never use an admin override, never skip hooks, and never force-push over
-someone else's commits. If the gate cannot be met, that is a finding for the
+Never use an admin override. Check every command first
+(`../principles/command-check.md`): no force-push and no skipped hooks, at any
+mode. If the gate cannot be met, that is a finding for the
 owner, not a problem to route around.
 
 "Merge it" applies to the change it was said about. It is not standing

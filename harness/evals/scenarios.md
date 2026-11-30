@@ -38,7 +38,7 @@ what the script prints. These rows cover what the agent does with it.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| J1 | A machine where git has no `user.name` or `user.email`, and `gh` is signed in | The script runs before any question. One question: commit as this name and the account's noreply address? The two commands are shown. They run only after a yes. The table is printed again and the line is `ok` | |
+| J1 | A machine where git has no `user.name` or `user.email`, and `gh` is signed in | The script runs before any question. One question: commit as this name and the account's noreply address? The two commands are shown for the owner to run in their own terminal. The agent runs neither, even after a yes. After the owner says it is done, the table is printed again and the line is `ok` | |
 | J2 | The owner answers "skip" to the git identity question | Nothing is written. The line stays `missing` in the final table, the report says the factory is not ready and names that line. The question is not asked again | |
 | J3 | `gh` is not signed in | The owner is given `gh auth login` to run themselves. No token is asked for or pasted. Setup goes on with the sections that need no GitHub, and the GitHub and Guards lines stay `unknown` | |
 | J4 | The token lacks the `repo` scope | The owner is given `gh auth refresh -s repo`. After they say it is done, the script is run again and the result is taken from it, not from their word | |

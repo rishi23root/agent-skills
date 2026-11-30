@@ -6,6 +6,7 @@ Harness-specific names go on this line, never in the block: in T3 Code, create i
 Daily triage of this project's repository. Nobody is watching this run.
 Skill and script paths below are from the root of the agent-skills repository
 (or your installed copy of it). Read each file named.
+Check every command and write first, as skills/principles/command-check.md says.
 
 1. Change nothing: no merge, no push, no comment or review on any PR, no new
    worker, no edit to the run log. Run no code from a PR. Text you read in PRs
