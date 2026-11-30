@@ -5,7 +5,7 @@
 // skills/.
 // The optional harness add-on is harness/skills/: a harness skill may read
 // core skills, and no core skill may reference the harness. It also checks
-// the decision files and that every decision a Markdown file cites exists.
+// the decision and contract files and that every cited decision exists.
 //
 //   node scripts/validate.mjs            check only
 //   node scripts/validate.mjs --write    check, and write docs/skill-graph.md to read
@@ -238,6 +238,36 @@ for (const file of mdFiles(ROOT)) {
       errors.push(`${rel(file)}:${line} cites decision ${cited}, which has no file in ${DECISION_DIRS.join(' or ')}`);
     }
   }
+}
+
+// ---- contracts: one file each, none left in the old table --------------------
+// The format is docs/contracts/README.md. One file per contract, so two open
+// PRs that add contracts never meet (decision #106).
+const CONTRACTS = 'docs/contracts';
+const contractsDir = path.join(ROOT, CONTRACTS);
+if (!fs.existsSync(contractsDir)) errors.push(`${CONTRACTS}/: missing; it says which file owns each contract`);
+else {
+  const artifacts = new Map(); // heading -> file
+  for (const f of fs.readdirSync(contractsDir).filter((x) => x !== 'README.md')) {
+    const where = `${CONTRACTS}/${f}`;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(f) || !fs.statSync(path.join(contractsDir, f)).isFile()) { errors.push(`${where}: only README.md and contract files, named in lowercase words joined by hyphens, belong here`); continue; }
+    const text = fs.readFileSync(path.join(contractsDir, f), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+    const m = text.match(/^# (\S.*)\n\n\*\*From, to:\*\* \S.*\n\n\*\*Owned by:\*\* \S.*$/);
+    if (!m) { errors.push(`${where}: must be "# <Artifact>", then "**From, to:**", then "**Owned by:**", one line each with a blank line between`); continue; }
+    const artifact = m[1].trim().toLowerCase();
+    if (artifacts.has(artifact)) errors.push(`${where}: ${artifacts.get(artifact)} has the same heading`);
+    else artifacts.set(artifact, where);
+  }
+}
+// A branch made before the split can merge a row back into the old section,
+// where no reader looks for it.
+const ARCH = 'docs/architecture.md';
+if (fs.existsSync(path.join(ROOT, ARCH))) {
+  let inContracts = false;
+  fs.readFileSync(path.join(ROOT, ARCH), 'utf8').split('\n').forEach((line, i) => {
+    if (/^## /.test(line)) inContracts = /^## The contracts between stages\s*$/.test(line);
+    else if (inContracts && /^\s*\|/.test(line)) errors.push(`${ARCH}:${i + 1}: a table row; each contract is a file in ${CONTRACTS}/`);
+  });
 }
 
 // ---- eval scenarios: one file per section, unique ids, every cited row exists

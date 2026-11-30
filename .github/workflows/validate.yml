@@ -16,7 +16,7 @@ jobs:
         run: |
           node scripts/validate.mjs --write
           cat docs/skill-graph.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Test the validator's citation checks
+      - name: Test the validator
         run: node --test scripts/validate.test.mjs
       - name: Test the setup check
         run: node --test harness/scripts/setup.test.mjs
