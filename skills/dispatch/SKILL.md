@@ -115,13 +115,13 @@ A worker starts with nothing but what you send. Send this, and only this:
 
 ```markdown
 **Seat:** <junior | mid>. Load the <seat> skill and work under it: use your
-skill loader, or open the file your skill list gives for it. Neither: find
-`<seat>/SKILL.md` in a skills folder your harness reads, not in a
-repository's source. A plugin prefix such as `agent-skills:` may come before
-the name. Not found: say so and stop; never work from memory. Begin your
-first reply with one line: the skill you loaded and the folder it came from,
-your home folder written `~`. A `../<skill>/<file>` below is relative to that
-folder.
+skill loader, or read the file your skill list gives for it, by any means, a
+shell command included. Neither: find `<seat>/SKILL.md` in a skills folder
+your harness reads, not in a repository's source. A prefix such as
+`agent-skills:` may come before the name. Not found: say so and stop; never
+work from memory. Begin your first reply, and your report, with one line: the
+skill you loaded and its folder, your home folder written `~`. A
+`../<skill>/<file>` below is relative to that folder.
 **Ticket:** <link or path>   **Spec:** <link to the section>
 **Objective:** <one sentence, the outcome>
 **Mode:** <the permission mode for this worker's role, from [brief.md](brief.md)>

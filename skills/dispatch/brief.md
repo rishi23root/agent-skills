@@ -86,7 +86,7 @@ and no typed command: in a delegated message it arrives as plain text.
   receiver loaded. A brief that loads no skill replaces the Seat line, so it
   says: "`../<skill>/<file>` is `<skill>/<file>` in a skills folder your
   harness reads. Not found: say so and stop."
-- **Check the first reply.** It names the skill the brief named and its
+- **Check that line**, atop the first reply or the report. It names the skill the brief named and its
   folder. Another skill, no line, or a folder that is no install, such as a
   repository's own source: stop that worker; its work does not count.
 - **Not found** is a good answer: the receiver did not improvise. Do not

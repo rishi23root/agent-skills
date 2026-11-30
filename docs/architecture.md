@@ -148,7 +148,7 @@ owner.
 | Reviewer's level: one seat above the author, and the line its brief carries | manager to reviewer | `skills/review/SKILL.md`, "Who reviews", and `skills/review/level.md` |
 | Ticket and its Technical Dependencies block | mid to a builder | `skills/tickets/ticket-format.md` |
 | Worker brief | manager to worker | `skills/dispatch/SKILL.md` |
-| Calling a seat: by its `SKILL.md`, and who starts one | any agent to a seat | `skills/principles/seat-calls.md` |
+| Calling a seat or naming a skill in a brief: by name, found in the receiver's own install, and who starts one | any agent to a seat, sender to receiver | `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/brief.md`, "Naming a skill" |
 | Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |
 | Locator map | read-only locators to the top session | `skills/dispatch/report-format.md`, "Locator replies" |
 | Findings and verdict | reviewer to manager | `skills/review/SKILL.md` |

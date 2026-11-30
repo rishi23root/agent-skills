@@ -2,7 +2,7 @@
 
 Every worker ends with this report. The manager reads its status line and acts
 on it. When the brief asked for a line naming the loaded skill, that line comes
-before the report in the first reply.
+first, above the status line.
 
 ```markdown
 **Status:** DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
