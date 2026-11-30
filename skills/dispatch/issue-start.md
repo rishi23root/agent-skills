@@ -3,8 +3,7 @@
 What an issue thread does when a seat is given an issue number or link:
 `/<seat> #N`, or a brief whose Ticket line is an issue. The issue is the
 brief (decision #83). Who may start whom is [role-table.md](role-table.md):
-read it when you first start a helper, not before. How the orchestrator
-takes `/factory #N` is in `factory`, "The go-ahead".
+read it when you first start a helper, not before.
 
 ## 1. Read it
 
