@@ -34,7 +34,8 @@ One ticket, one branch, one small change, proven.
    default branch when there is no ticket. Never build on the default branch
    itself.
 4. Run the existing checks once, before changing anything, so you know what
-   was already failing.
+   was already failing. A change that claims a gain measures it now
+   (`../principles/be-empirical.md`).
 
 ## The loop
 
@@ -68,7 +69,8 @@ change touches shared code. Use the commands in the repo profile
 (`docs/agents/factory.md`) when it exists.
 
 You must have seen the output. Report each check as passed, failed or not
-run, as `../principles/evidence.md` defines them.
+run, as `../principles/evidence.md` defines them. A claimed gain reports its
+number before and after.
 
 For a change a user can see, run the product and look at it. A passing unit
 test with everything mocked is not proof that the feature works. Take the
