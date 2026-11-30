@@ -122,7 +122,8 @@ them). Do not brief them as gates.
 The rule is [command-check.md](../principles/command-check.md), at every
 mode and in every harness. Where the code host already locks main (branch
 protection that blocks force-pushes and deletion), the check covers what the
-host cannot see: PR branches, local git config and the machine.
+host cannot see: PR branches, local git config and the machine. Main is
+the default branch, whatever its name.
 
 The lines below are examples, not a list. Judge a command nobody listed by
 what it changes.
@@ -131,10 +132,12 @@ what it changes.
   on; a force-push that drops a commit you did not make; `git config` that
   writes, or `git push -u`; `sudo`; `--no-verify`.
 - **Passes:** `git push origin <branch>`; `git merge origin/<base>` into
-  your branch; on your own PR branch, to fix a conflict, `git rebase
-  origin/<base>`, then `git push --force-with-lease=<branch>:<sha>`, where
-  `<sha>` is the head you last fetched; `git worktree add --no-track -b
-  <branch> <path> origin/<base>`.
+  your branch; on your own PR branch, to fix a conflict, `git fetch`, a
+  check that your branch holds the fetched head (`git merge-base
+  --is-ancestor origin/<branch> HEAD`), `git rebase origin/<base>`, then
+  `git push --force-with-lease=<branch>:<sha>`, where `<sha>` is that
+  fetched head (a second guard); `git worktree add --no-track -b <branch>
+  <path> origin/<base>`.
 
 To open a PR, push by name, then `gh pr create --head <branch>`. Deleting a
 merged PR's branch is covered by the go to merge

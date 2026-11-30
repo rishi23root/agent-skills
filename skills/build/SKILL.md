@@ -85,9 +85,11 @@ behaviour that changed and why.
 
 Commit a fix on top; never amend it in. Catch up with the base by a merge,
 or rebase and force-push your own PR branch when that fixes a conflict.
-Such a rewrite never drops a commit you did not make: fetch first, and push
-with a lease on the head you fetched. It never touches a branch another open
-PR is based on: merge into that one instead. Never push to or rewrite main
+Such a rewrite never drops a commit you did not make: fetch, and start the
+rebase from the fetched head of your branch, so every commit on it is in
+what you push. A lease on that head is a second guard, not the means. It
+never touches a branch another open PR is based on: merge into that one
+instead. Never push to or rewrite main
 (`../principles/command-check.md`).
 
 A self-check is not a review. The review comes from someone else.
