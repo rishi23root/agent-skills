@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from '../../scripts/lib.mjs';
+import { tempDir } from './test-tmp.mjs';
 
 const GATE = path.join(ROOT, 'harness', 'scripts', 'gate.mjs');
 const ENV = {
@@ -26,7 +27,7 @@ const NUMBERS = Array.from({ length: 30 }, (_, i) => `${i + 1}`).join('\n') + '\
 // A repository with `main` and a PR branch `pr` that changes line 10 of a.txt
 // and adds b.txt. `at` runs git there; `edit` rewrites one line of a file.
 function repo() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-test-'));
+  const dir = tempDir('gate-test-');
   const at = (...a) => {
     const r = spawnSync('git', a, { cwd: dir, env: ENV, encoding: 'utf8' });
     if (r.status !== 0 && !(a[0] === 'merge' && r.status === 1)) throw new Error(`git ${a.join(' ')}: ${r.stderr}`);
@@ -214,7 +215,7 @@ test('a verdict on the head holds; a send-back does not; bad input exits 2', () 
 // The PR form reads the same rule through `gh`. The stub answers `pr view`
 // with this repository's commits, no required checks, and the PR's diff.
 function stubGh(r, head, url = 'https://github.com/octo/demo/pull/7') {
-  const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-bin-'));
+  const bin = tempDir('gate-bin-');
   const view = {
     number: 7, url, isDraft: false, state: 'OPEN',
     author: { login: 'octo' }, headRefOid: head, baseRefOid: r.at('rev-parse', 'main'), baseRefName: 'main',
@@ -257,15 +258,15 @@ test('the PR form fetches the commits it lacks, and says so when it cannot', () 
   const head = r.at('rev-parse', 'pr');
   // The host: a bare repository with the PR's head under refs/pull, reached
   // by a file URL, so no network is used. The gate runs in an empty repository.
-  const host = fs.mkdtempSync(path.join(os.tmpdir(), 'gate-host-'));
+  const host = tempDir('gate-host-');
   r.at('init', '-q', '--bare', path.join(host, 'demo.git'));
   r.at('push', '-q', path.join(host, 'demo.git'), 'pr:refs/pull/7/head', 'main:refs/heads/main');
-  const empty = { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'gate-empty-')) };
+  const empty = { dir: tempDir('gate-empty-') };
   spawnSync('git', ['init', '-q'], { cwd: empty.dir, env: ENV });
   let g = gate(empty, ['7'], stubGh(r, head, `file://${host}/demo/pull/7`));
   assert.equal(g.status, 0, g.out);
   assert.match(g.out, /PASS {2}3\..*catch-up merges git resolved alone/);
-  const other = { dir: fs.mkdtempSync(path.join(os.tmpdir(), 'gate-empty-')) };
+  const other = { dir: tempDir('gate-empty-') };
   spawnSync('git', ['init', '-q'], { cwd: other.dir, env: ENV });
   g = gate(other, ['7'], stubGh(r, head, `file://${host}/missing/pull/7`));
   assert.equal(g.status, 1, g.out);
