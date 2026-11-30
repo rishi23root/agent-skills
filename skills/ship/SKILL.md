@@ -54,21 +54,10 @@ sentences, no hype. A changelog entry is three lines or fewer.
 
 ## 1. Open the PR
 
-Open a real PR, not a draft, so checks and review bots run. Body and PR
-comments follow `../principles/terse-output.md`, one or two lines per item.
-They, and commits, name people by role (`../principles/roles.md`).
-
-The description, in this order, after a first line
-`Needs second approval: <why>` when `../principles/human-gates.md` asks:
-
-1. **Problem.** Broken or missing behaviour, plus the ticket link.
-2. **Change.** Behaviour diff as tight bullets. Note whether a docs pass ran.
-3. **Proof.** Commands and quoted output (fail then pass for bugs). For UI,
-   a note that screenshots were shown in chat (`../principles/visual-proof.md`).
-4. **Merge danger.** Breakage risk and rollback ("None" only after checking).
-5. **Try before merging.** Manual checks for the owner. After a send-back,
-   add what changed since the last round and what is risky in that change.
-6. **Not included.** Expected items left out (omit when none).
+Open a real PR, not a draft, so checks and review bots run. Write the body
+and every PR comment in the shape [pr-text.md](pr-text.md) gives: the result
+on top, the evidence collapsed. Read it before you write. They, and commits,
+name people by role (`../principles/roles.md`).
 
 One ticket, one PR. Aim for 100 to 200 changed lines. A larger PR needs a
 reason in the description.
@@ -133,8 +122,8 @@ earlier commit does not count. The one exception is in condition 3.
    unmet. Tell the owner, who may waive it in writing on the PR.
 
 Check each condition by hand with `gh pr view` and `gh pr checks`. If the
-harness gate is installed (`../principles/locations.md`), run it and paste
-its output on the PR.
+harness gate is installed (`../principles/locations.md`), run it and put
+its output in your gate comment ([pr-text.md](pr-text.md)).
 
 A repository with no required checks passes condition 2 with a note: a weak
 gate. Say so in the report.
