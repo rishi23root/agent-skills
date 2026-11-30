@@ -1,5 +1,5 @@
-// The citation and file name checks of validate.mjs, each run on a throwaway
-// copy of the repository with one file added.
+// The citation, file name and contract checks of validate.mjs, each run on a
+// throwaway copy of the repository with one file added or changed.
 //   node --test scripts/validate.test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -58,4 +58,44 @@ test('a row cited as "scenario:" must exist', () => {
 test('an eval file name must start with a letter, so its cited rows are checked', () => {
   fails('# Two factors\n\n| # | Input | Must produce | Result |\n|---|---|---|---|\n| 2fa-1 | a | b | |',
     'evals/2fa.md: name must be lowercase words joined by hyphens, starting with a letter', 'evals/2fa.md');
+});
+
+const contract = (name) => `# ${name}\n\n**From, to:** a to b\n\n**Owned by:** \`README.md\`\n`;
+const badContract = (file, text, expected) => {
+  const r = validateWith(file, text);
+  assert.equal(r.status, 1, `passed: ${file}\n${r.stdout}`);
+  assert.ok(r.stderr.includes(expected), r.stderr);
+};
+
+test('a well formed contract file passes, with CRLF too', () => {
+  for (const text of [contract('Probe'), contract('Probe').replace(/\n/g, '\r\n')]) {
+    const r = validateWith('docs/contracts/probe.md', text);
+    assert.equal(r.status, 0, r.stderr);
+  }
+});
+
+test('a contract file has its three parts and nothing else', () => {
+  const shape = 'docs/contracts/probe.md: must be "# <Artifact>"';
+  badContract('docs/contracts/probe.md', '# Probe\n\n**From, to:** a to b\n', shape);
+  badContract('docs/contracts/probe.md', '# Probe\n\n**From, to:** \n\n**Owned by:** x\n', shape);
+  badContract('docs/contracts/probe.md', contract('Probe') + '\nMore.\n', shape);
+});
+
+test('a contract file is named in hyphenated lowercase words', () => {
+  badContract('docs/contracts/Probe_1.md', contract('Probe'), 'docs/contracts/Probe_1.md: only README.md and contract files');
+});
+
+test('two contracts may not share a heading', () => {
+  badContract('docs/contracts/probe.md', contract('merge GATE'), 'has the same heading');
+});
+
+test('a table row back in the contracts section fails', () => {
+  const p = path.join(tmp, 'docs', 'architecture.md');
+  const text = fs.readFileSync(p, 'utf8');
+  try {
+    fs.writeFileSync(p, text.replace('## Design rules', '| Probe | a to b | `README.md` |\n\n## Design rules'));
+    const r = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /docs\/architecture\.md:\d+: a table row/);
+  } finally { fs.writeFileSync(p, text); }
 });

@@ -15,8 +15,8 @@ purpose. One informal run was done while writing v0.1. It is recorded in
 [run-record.md](run-record.md).
 
 This layout is decision #98. To find the file that owns another format, use
-the contracts table in
-[../docs/architecture.md](../docs/architecture.md#the-contracts-between-stages).
+the contracts in
+[../docs/contracts/](../docs/contracts/README.md).
 
 ## One file per section
 
