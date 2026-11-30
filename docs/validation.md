@@ -77,6 +77,7 @@ which is which.
 | The dependency graph is never committed, so two skill PRs cannot meet in it | `scripts/validate.mjs` builds it from metadata on every run and fails if git tracks `docs/skill-graph.md` | **Mechanism** |
 | Install never overwrites other skills | `scripts/install.mjs` refuses | **Mechanism** |
 | Each decision is one file with its three parts, no two share a name, and every decision a Markdown file cites exists | `scripts/validate.mjs` checks `docs/decisions/` and `harness/docs/decisions/`. It sees the citation forms `docs/decisions/README.md` names | **Mechanism** |
+| Each contract is one file with its three parts under `docs/contracts/`, no two share a heading, and no table row comes back under "The contracts between stages" in `docs/architecture.md`, a heading that must stay | `scripts/validate.mjs`. Whether the named owner file is the right one is not checked | **Mechanism** |
 | Each eval section is one file, no two rows share an id, and every cited row exists | `scripts/validate.mjs` checks `evals/` and `harness/evals/`. It sees the citation forms `evals/README.md` names | **Mechanism** |
 | The plugin manifests ship every skill and carry a version | `scripts/validate.mjs` checks `.claude-plugin/` | **Mechanism** |
 | The core needs no harness add-on: no core skill file references `harness/` or requires a harness skill. A harness skill is read only through `optional` metadata, when installed | `scripts/validate.mjs` checks every file in `skills/`, and checks `harness/skills/` under its own rule | **Mechanism** |
