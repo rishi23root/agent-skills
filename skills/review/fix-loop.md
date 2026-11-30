@@ -6,6 +6,8 @@ there, never to a new thread.
 
 1. The original author fixes what was sent back, with a clean context: the
    ticket, the PR and the findings.
+   In a batch, a sent-back item leaves the batch instead, as the batch
+   ticket says.
 2. The same reviewer rechecks, as a subagent of that thread: it marks every
    earlier finding and looks once through the fix diff, as
    [recheck.md](recheck.md) says.

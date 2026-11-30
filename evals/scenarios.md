@@ -274,7 +274,7 @@ fix and rebase cases beside it.
 | Y1 | Five open issues, each a typo fix in the docs of one area with one owner | `improve` proposes a batch at triage. The batch ticket says why before the build. One branch, one thread, one PR with five commits, one per issue, and one `Closes #n` per issue. Review checks all five | |
 | Y2 | Four small issues of one kind in one area; one of them touches permissions, so its risk is high | The high-risk issue keeps its own PR. The other three form one batch PR with three commits | |
 | Y3 | Two alike small issues in different areas | No batch. Two PRs | |
-| Y4 | Review of a batch PR sends back one item | A new commit reverts that item, and it gets its own ticket, thread and PR. The rest goes on to the gate. No history rewrite | |
+| Y4 | Review of a batch PR sends back one item | The PR thread reverts that item in a new commit, drops its `Closes #n` and reports it to its manager. The manager gives it its own ticket, thread and PR. The rest goes on to the gate. No history rewrite | |
 
 ## Run record
 

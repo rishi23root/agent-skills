@@ -76,15 +76,21 @@ hold:
   none may stall.
 - About 300 changed lines or fewer in all.
 
-An issue that breaks a condition keeps its own PR; the rest may still batch if two
-or more are left.
+An issue that breaks a condition keeps its own PR; the rest may still batch
+if two or more are left.
+
 `improve` proposes the batch at triage. One batch ticket lists each issue with
-its acceptance check and asks for one commit per issue, so each reverts alone,
-and one `Closes #n` per issue in the PR body. One branch, one PR, one thread.
-Review checks every item. An item that review sends back leaves the batch: a
-new commit reverts it, and it gets its own ticket, thread and PR, so the rest
-is not held. Every merge is still the owner's call. Write on the batch ticket
-that you chose a batch, and why, before the build starts.
+its acceptance check and carries these lines, so the builder reads them:
+
+- One branch, one PR, one thread. One commit per issue, so each reverts
+  alone, and one `Closes #n` per issue in the PR body.
+- Review checks every item.
+- An item that review sends back leaves the batch. The PR thread reverts it
+  in a new commit, drops its `Closes #n` and reports it to its manager, who
+  gives it its own ticket, thread and PR. The rest is not held.
+
+Every merge is still the owner's call. Write on the batch ticket that you
+chose a batch, and why, before the build starts.
 
 ## Triage of an issue that already exists
 
