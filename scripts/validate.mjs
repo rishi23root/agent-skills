@@ -180,16 +180,17 @@ if (fs.existsSync(pdir)) {
 // closed; a new decision is gh-<issue or PR>.md, cited as "decision #<n>".
 // The core and harness folders share one set of names.
 const LAST_NUMBERED = 38;
+const NEVER_USED = [37]; // closed too: it was never used on main
 const DECISION_DIRS = ['docs/decisions', 'harness/docs/decisions'];
 const decisions = new Map();
 for (const dir of DECISION_DIRS) {
   const abs = path.join(ROOT, dir);
   if (!fs.existsSync(abs)) continue;
-  for (const f of fs.readdirSync(abs).filter((x) => x.endsWith('.md') && x !== 'README.md')) {
+  for (const f of fs.readdirSync(abs).filter((x) => x !== 'README.md')) {
     const where = `${dir}/${f}`;
     const m = f.match(/^(?:([1-9]\d*)|gh-([1-9]\d*))\.md$/);
-    if (!m) { errors.push(`${where}: name must be <number>.md or gh-<issue or PR>.md`); continue; }
-    if (m[1] && Number(m[1]) > LAST_NUMBERED) errors.push(`${where}: numbers above ${LAST_NUMBERED} are closed; name a new decision gh-<issue or PR>.md`);
+    if (!m || !fs.statSync(path.join(abs, f)).isFile()) { errors.push(`${where}: only README.md and decision files, named <number>.md or gh-<issue or PR>.md, belong here`); continue; }
+    if (m[1] && (Number(m[1]) > LAST_NUMBERED || NEVER_USED.includes(Number(m[1])))) errors.push(`${where}: plain numbers are closed; name a new decision gh-<issue or PR>.md`);
     const did = m[1] || '#' + m[2];
     if (decisions.has(did)) errors.push(`${where}: decision ${did} is also ${decisions.get(did)}`);
     else decisions.set(did, where);

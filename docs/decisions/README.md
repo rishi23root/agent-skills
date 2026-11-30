@@ -18,9 +18,10 @@ folders.
   Number 37 was never used on `main`.
 - **A new decision** is named by the issue or PR that made it:
   `gh-<number>.md`, cited as "decision #<number>". Issues and PRs share one
-  sequence of numbers on GitHub, so two open PRs never pick the same name and
-  never meet in one file. Use the issue's number. If that issue already has a
-  decision, use the PR's.
+  sequence of numbers on GitHub, so names taken from them never repeat. Use
+  the issue's number when the issue has one PR. When it has, or may have,
+  more than one, use the PR's number: two open PRs for one issue would
+  otherwise both take its number and meet in one file.
 
 ## A decision file
 
@@ -42,7 +43,7 @@ A decision that changes an earlier one names it in its own text, as decision
 `node scripts/validate.mjs` fails when:
 
 - two files in the two folders have the same name,
-- a file's name is not `<number>.md` or `gh-<number>.md`, or a new file takes
-  a closed number,
+- a file in either folder other than `README.md` is not named `<number>.md` or
+  `gh-<number>.md`, or a new file takes a closed number (37 included),
 - a file's heading does not match its name, or it lacks one of its three parts,
 - a Markdown file in the repository cites a decision that has no file.
