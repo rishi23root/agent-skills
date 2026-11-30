@@ -26,8 +26,10 @@ model run only after a run here confirms it.
 | not placed | xAI | Cursor | offered, 2026-11-27 |
 
 Antigravity: "Antigravity at full access" in `skills/dispatch/harness.md`.
-Cursor failed to start twice on 2026-11-27. The native Grok provider is
-disabled on this machine.
+What is down or limited now is not written here: `node
+<repo>/harness/scripts/runlog.mjs health` prints it from the run log
+(`harness/skills/runlog/health.md`). The native Grok provider is disabled on
+this machine.
 
 ## Heavy or case-sensitive delegation
 
@@ -58,6 +60,8 @@ effort and outcome: the "measured outcomes" that "Fit within a tier" in
   decides for that task type and adjusts the allocation table. Fewer rows is
   an anecdote.
 - Leave out the `BLOCKED` rows of failed starts: they measure the route, not
-  the model. Log a failed start as a `BLOCKED` run all the same.
+  the model. Log a failed start as a `BLOCKED` run with `--failed-start` all
+  the same: the health record is made from that mark. `summary` still counts
+  those rows.
 - A run on this machine shows that a model can run. It does not rank it.
 - `node <repo>/harness/scripts/runlog.mjs summary` prints the rates.
