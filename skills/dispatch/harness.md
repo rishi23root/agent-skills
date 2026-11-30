@@ -7,7 +7,7 @@ provider or tool family without telling the owner.
 | Need | T3 Code | Claude Code | Codex | No orchestration tools |
 |---|---|---|---|---|
 | What can run, and options | `orchestrator_capabilities`, once per thread | The Agent tool's listed agent types and models | `spawn_agent` options | Nothing to query |
-| Subagent in this session | `delegate_task` for another provider or a separate checkout. The native subagent tool for the same provider | Agent tool | `spawn_agent`, then wait | Do read-only work in this session. A build: ask the owner to open a session ([roles.md](roles.md)) |
+| Subagent in this session | `delegate_task` for another provider or a separate checkout. The native subagent tool for the same provider | Agent tool | `spawn_agent`, then wait | Do read-only work in this session. A build: ask the owner to open a session ([role-table.md](role-table.md)) |
 | Separate checkout for a builder | `isolation: "worktree"` on `delegate_task` | `isolation: "worktree"` on the Agent tool | A git worktree | A git worktree you create |
 | Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
 | Wait for a worker | Follow the `next` it returns. Do not poll | The tool returns when the agent finishes | Wait call | n/a |
@@ -22,7 +22,7 @@ provider or tool family without telling the owner.
 
 A missing mode falls back to the next stricter one, never a looser one. If
 that mode stops to ask and nobody can answer, report the stall. No run
-starts above its parent's mode ([roles.md](roles.md)). A thread the owner
+starts above its parent's mode ([role-table.md](role-table.md)). A thread the owner
 starts by hand at full access, such as Antigravity in T3, follows the harness
 add-on's T3 page, "Antigravity at full access".
 
@@ -33,7 +33,7 @@ add-on's T3 page, "Antigravity at full access".
 - **Helpers** (search, review, research) at or below their parent's mode
   need no worktree.
 - **New top-level threads** only for an approved issue, started by the
-  orchestrator ([roles.md](roles.md)), or when the owner asks for one.
+  orchestrator ([role-table.md](role-table.md)), or when the owner asks for one.
   "Parallel" and "delegate" alone do not mean a new thread. A review,
   recheck or council voice never does: it runs as a subagent in the PR's own
   thread, through the "Subagent in this session" row.

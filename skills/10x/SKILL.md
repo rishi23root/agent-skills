@@ -65,7 +65,7 @@ built change included, and build it yourself.
 - Check every command and write first, at every mode
   (`../principles/command-check.md`).
 - Start only what your role may start in the table in
-  `../dispatch/roles.md`: helpers (scouts, council members, design drafts)
+  `../dispatch/role-table.md`: helpers (scouts, council members, design drafts)
   through `../dispatch/SKILL.md`, inside its caps. Never a builder. Any agent
   may work under this seat in its own session
   (`../principles/seat-calls.md`), keeping its own limits.

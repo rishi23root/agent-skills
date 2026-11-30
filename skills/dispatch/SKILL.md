@@ -17,7 +17,7 @@ metadata:
 
 Whether a run may start now, where it runs, which model, what it is told,
 and what it sends back. Who may start whom, and in which mode, is the role
-table in [roles.md](roles.md) (`../principles/depth.md`). Any agent may still
+table in [role-table.md](role-table.md) (`../principles/depth.md`). Any agent may still
 use a seat (`../principles/seat-calls.md`).
 
 ## 1. The clone gate
@@ -71,7 +71,7 @@ queue. Two PRs waiting for review: start no issue thread.
 | You must integrate the output before anything is pushed | It should keep running while this session does other work |
 
 Unsure: subagent. Cheaper and easier to observe. Only a heavy child, or the
-no-threads case, edits as a subagent ([roles.md](roles.md)).
+no-threads case, edits as a subagent ([role-table.md](role-table.md)).
 
 A thread that owns a ticket owns its PR. It works in a worktree cut from the
 ticket's `Base`, pushes its own branch, opens the PR, watches the checks, and
@@ -102,7 +102,7 @@ another skill reads. It goes to the strongest model that can run, at effort
 high (not maximum). As an issue thread, it keeps the seat on its issue; as
 an issue thread's one heavy child, it works under the owner's `10x` skill.
 Never drop a tier for it: wait, or ask the owner. What it may start:
-[roles.md](roles.md). The heavy child's Seat line: [brief.md](brief.md).
+[role-table.md](role-table.md). The heavy child's Seat line: [brief.md](brief.md).
 
 A model no run on this machine has confirmed, a failed start aside, gets the
 smoke test in `../principles/smoke-test.md` before its first ticket. On a
@@ -123,11 +123,11 @@ skill you loaded and its folder, your home folder written `~`. A
 `../<skill>/<file>` below is relative to that folder.
 **Ticket:** <link or path>   **Spec:** <link to the section>
 **Objective:** <one sentence, the outcome>
-**Mode:** <the Mode column of [roles.md](roles.md) for this role>
+**Mode:** <the Mode column of [role-table.md](role-table.md) for this role>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.
 You are this issue's thread and own its PR. Start helpers (its review,
 council voices, locators) as subagents here, and at most one heavy child, as
-`../dispatch/roles.md` says. Start no builder and no thread. Work that needs
+`../dispatch/role-table.md` says. Start no builder and no thread. Work that needs
 another PR: file an issue for it and start nothing.
 **Forbidden, at every mode:** a command or write that fails
 `../principles/command-check.md`, a merge, auto-merge. Stop and report

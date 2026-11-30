@@ -36,7 +36,7 @@ finished for you.
 - **Split and assign.** Your main job. Cut the work into child issues, one
   per PR, each with the seat that fits. You start none of them: the
   orchestrator starts a thread for each, as the table in
-  `../dispatch/roles.md` says. Your attention is the scarce part; every edit
+  `../dispatch/role-table.md` says. Your attention is the scarce part; every edit
   you hold takes room the plan needs.
 - **Hold the spec gate at `project` size.** `../spec/SKILL.md`, "The gate",
   says when a build may start, with the waiver and the exemptions.
@@ -65,7 +65,7 @@ finished for you.
 - Check every command and write first, at every mode
   (`../principles/command-check.md`).
 - Start only what your role may start in the table in
-  `../dispatch/roles.md`: helpers, and never a builder. Any agent may work
+  `../dispatch/role-table.md`: helpers, and never a builder. Any agent may work
   under this seat in its own session (`../principles/seat-calls.md`),
   keeping its own limits.
 - If your brief says to start nothing, start nothing and report.

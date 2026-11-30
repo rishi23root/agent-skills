@@ -29,7 +29,7 @@ your context was summarised since.
    words go to step 2, or to step 3 when they are `trivial`. A go-ahead the
    owner gives you in this session follows "The go-ahead" below. A thread
    started on an issue labelled `ready-for-agent` is that issue's thread, not
-   the orchestrator (`../dispatch/roles.md`). It goes to step 3, and works
+   the orchestrator (`../dispatch/role-table.md`). It goes to step 3, and works
    under the seat step 3 names: `improve` lists the issue's gaps and does not
    rewrite it.
 
@@ -61,7 +61,7 @@ your context was summarised since.
    - `fog`: `10x` frames it and hands back. Then size it again.
 
 4. **Run the seat.** Who builds and who starts what is the role table in
-   `../dispatch/roles.md`. Read it now.
+   `../dispatch/role-table.md`. Read it now.
    - **As the orchestrator** you build nothing above `trivial`. Each
      approved issue gets its own thread: "The go-ahead", below. With no
      tracker, so does the brief the owner approved here. You keep the
@@ -109,7 +109,7 @@ When the owner tells you "go ahead on #N":
 
 1. Record it on the issue and set `ready-for-agent`, as
    `../tickets/SKILL.md`, "States", says. Only the owner approves.
-2. Start one issue thread for it, as `../dispatch/roles.md` says, with the
+2. Start one issue thread for it, as `../dispatch/role-table.md` says, with the
    brief of `../dispatch/SKILL.md` section 5, under the seat on the issue.
    You build nothing here.
    - `small`: once the clone gate of section 1 passes. The thread builds the

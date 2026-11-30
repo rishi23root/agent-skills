@@ -2,7 +2,7 @@
 
 Section 5 of `dispatch` gives the brief of an issue thread. This file holds
 the rest: briefs for a helper and a heavy child, and what a brief may carry.
-Who may start each, and in which mode, is [roles.md](roles.md).
+Who may start each, and in which mode, is [role-table.md](role-table.md).
 
 For a helper (search, review, research, a council voice), replace the Seat
 line with the one thing it must produce, and Boundaries with "Read only.
@@ -33,18 +33,18 @@ map, not the files. Under three areas, read them yourself: a cold start costs
 more than a few reads. A helper starts nothing, so a locator never fans out
 further.
 
-The role sets the permission mode: the Mode column of [roles.md](roles.md).
+The role sets the permission mode: the Mode column of [role-table.md](role-table.md).
 Start the run in it ([harness.md](harness.md)): the brief's line only tells
 the run; the harness holds it. A mode that runs checks alone may allow
 edits, so a verdict for another head and patch than you sent is void. Later,
 the gate voids it on any push that changes the patch.
 
 **A heavy child** ([SKILL.md](SKILL.md) section 4) works under `10x` on a part
-of its parent's PR. What it may start: [roles.md](roles.md). Its Seat line
+of its parent's PR. What it may start: [role-table.md](role-table.md). Its Seat line
 names the `10x` skill. In its brief, replace the Boundaries line on starting
 runs with: "You are the heavy child of this issue's thread. Build your part
 yourself in your own worktree, for that thread's PR. Start helpers only, as
-`../dispatch/roles.md` says. Start no builder and no thread." Keep the rest.
+`../dispatch/role-table.md` says. Start no builder and no thread." Keep the rest.
 A reviewer or council voice is not such a child: it loads no seat skill, as
 `review` says, and takes the model `review` gives it.
 
