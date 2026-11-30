@@ -9,7 +9,7 @@ and what stays the owner's act.
 | Line | Ask | On a yes |
 |---|---|---|
 | Node, git | Nothing. Give the fix from the table | Nothing. Installing a runtime is the owner's act |
-| git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Run them. They set git's global config, so every repository on the machine gets the identity |
+| git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Nothing. The owner runs them in their own terminal: they write git config, which no agent changes (`../principles/command-check.md`). Then run the script again and take the line from it |
 
 - The address the table offers is the GitHub account's noreply address: it
   keeps the owner's real address out of public history, and GitHub still
@@ -19,6 +19,9 @@ and what stays the owner's act.
   do the GitHub section first and run the script again.
 - An identity set only inside this project counts as `ok`: commits here
   work. Say that other repositories on the machine still have none.
+- Until the owner sets it, an agent that must commit passes the identity per
+  command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables,
+  as `../dispatch/harness.md` says.
 
 ## GitHub
 

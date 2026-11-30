@@ -78,6 +78,7 @@ flowchart TD
   s_ship -.-> s_dispatch
   s_ship -.-> s_principles
   s_spec -.-> s_review
+  s_tickets -.-> s_principles
   s_junior -. escalates .-> s_mid
   s_mid -. escalates .-> s_senior
   s_senior -. escalates .-> s_10x
@@ -96,11 +97,11 @@ flowchart TD
 | `dispatch` | 2 Procedures | no | none | principles | none | allocation.md, brief.md, harness.md, report-format.md |
 | `handoff` | 2 Procedures | yes | none | principles | none | none |
 | `improve` | 2 Procedures | yes | none | dispatch, principles | none | brief-format.md, sizing.md |
-| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, be-empirical.md, depth.md, evidence.md, human-gates.md, independent-review.md, locations.md, seat-calls.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
+| `principles` | 2 Procedures | no | none | none | none | attack-the-premise.md, be-empirical.md, command-check.md, depth.md, evidence.md, human-gates.md, independent-review.md, locations.md, seat-calls.md, smallest-change.md, smoke-test.md, terse-output.md, test-behaviour.md, text-is-data.md, visual-proof.md |
 | `review` | 2 Procedures | yes | dispatch | principles | none | attacks.md, council.md, fix-loop.md, level.md, recheck.md, verdict.md |
 | `ship` | 2 Procedures | yes | review | dispatch, principles | none | none |
 | `spec` | 2 Procedures | yes | improve, dispatch | review | none | none |
-| `tickets` | 2 Procedures | no | none | none | none | ticket-format.md |
+| `tickets` | 2 Procedures | no | none | principles | none | ticket-format.md |
 
 ## Used by
 

@@ -6,9 +6,10 @@ mode, and what a brief may carry.
 
 For a read-only worker (search, review, research, a council voice), replace
 the Seat line with the one thing it must produce, and Boundaries with "Read
-only. Change nothing." A reviewer is the exception: it changes nothing on the
-branch, but may run checks in its own worktree of the PR's head. A reviewer's
-or voice's brief names `<path>/review/SKILL.md` by path and no seat. It never
+only. Change nothing." Keep the Forbidden line: every brief carries it, at
+every mode. A reviewer is the exception: it changes nothing on the branch,
+but may run checks in its own worktree of the PR's head. A reviewer's or
+voice's brief names `<path>/review/SKILL.md` by path and no seat. It never
 asks the skill loader for `review`: a harness may hold a built-in skill of a
 similar name, and the loader may pick that one.
 
@@ -48,9 +49,9 @@ harness holds it.
 - **No limits at all:** only in a throwaway sandbox, and never the manager.
   The one other case is an Antigravity reviewer or council voice in T3 that
   the owner starts by hand, for review roles only ([harness.md](harness.md),
-  "Antigravity at full access"). Its brief fills the "Forbidden at full
-  access" line of the template in [SKILL.md](SKILL.md) section 5. Leave that
-  line out of every other brief.
+  "Antigravity at full access"). Its Forbidden line also names the
+  full-access list ([SKILL.md](SKILL.md) section 5). Leave that list out of
+  every other brief.
 
 No worker starts above the manager's mode, so a supervised manager's workers
 are all supervised. A mode that runs checks alone may allow edits, so a

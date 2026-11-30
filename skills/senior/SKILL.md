@@ -58,6 +58,8 @@ Merging is the owner's call, so "at the gate" is finished for you.
 
 ## Limits
 
+- Check every command and write first, at every mode
+  (`../principles/command-check.md`).
 - Never started as a worker: you start workers. Any agent may still work
   under this seat in its own session (`../principles/seat-calls.md`), keeping
   its own limits.

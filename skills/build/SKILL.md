@@ -30,9 +30,9 @@ One ticket, one branch, one small change, proven.
    - If you are the top session and nobody has written them, read the code
      the change needs and write them into the brief before your first edit.
    - If you are a worker and they are missing, stop with `NEEDS_CONTEXT`.
-3. Work in a branch or worktree cut from the ticket's `Base`, or from the
-   default branch when there is no ticket. Never build on the default branch
-   itself.
+3. Work in a worktree cut from the ticket's `Base`, or from the default
+   branch when there is no ticket. Never build on the default branch itself.
+   Check every command and write first (`../principles/command-check.md`).
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
@@ -83,8 +83,14 @@ Read your own diff once as a stranger would. Look for: anything outside
 passes for the wrong reason. Then commit with a message that states the
 behaviour that changed and why.
 
-Rewriting history waits for the owner (`../principles/human-gates.md`).
-Commit a fix on top instead of amending or force-pushing.
+Commit a fix on top; never amend it in. Catch up with the base by a merge,
+or rebase and force-push your own PR branch when that fixes a conflict.
+Such a rewrite never drops a commit you did not make: fetch, and start the
+rebase from the fetched head of your branch, so every commit on it is in
+what you push. A lease on that head is a second guard, not the means. It
+never touches a branch another open PR is based on: merge into that one
+instead. Never push to or rewrite main
+(`../principles/command-check.md`).
 
 A self-check is not a review. The review comes from someone else.
 

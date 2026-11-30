@@ -9,6 +9,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: ""
+  reads: "principles"
 ---
 
 # tickets
@@ -82,5 +83,8 @@ Label names can differ per repository; the mapping is in the repo profile,
 ## No tracker
 
 Tickets are files in `docs/tickets/`, one per ticket, same format, blocking
-edges in the block. Commit them to the base branch before any builder starts:
-a builder works in its own worktree, where a file not in git does not exist.
+edges in the block. Before any builder starts, commit them in a worktree,
+never the main checkout (`../principles/command-check.md`), push that branch
+by name and open its PR. Until it merges, each ticket's `Base` names that
+branch: a builder works in its own worktree, where a file not in git does not
+exist.

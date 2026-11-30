@@ -122,6 +122,8 @@ ledger goes in your report to the owner.
 
 ## Rules that do not bend
 
+- **Check every command first**, at every mode:
+  `../principles/command-check.md`.
 - **Scale the process to the task.** A stage run on a trivial task is waste.
   A stage skipped on a risky one is a debt.
 - **Fan-out is not free.** Each worker pays a cold start. So a trivial edit

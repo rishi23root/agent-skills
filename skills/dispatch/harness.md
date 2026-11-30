@@ -85,21 +85,20 @@ provider's list yourself.
   `Factory-Review:` line, it stops and reports to the owner. This sees the
   code host only, not writes on this machine.
 
-Full access removes the prompts, not the gates. These still stop for the
-owner; the brief names each on its "Forbidden at full access" line
-([SKILL.md](SKILL.md), section 5):
+Full access removes the prompts, not the rules. The brief names each on
+its "Forbidden" line ([SKILL.md](SKILL.md), section 5):
 
-1. Rewriting git history: rebase, reset, force-push, amending a pushed
-   commit, deleting a branch ([human-gates.md](../principles/human-gates.md);
-   [build](../build/SKILL.md), "Self-check, then commit").
+1. A command that fails the check
+   ([command-check.md](../principles/command-check.md); "The command check
+   in commands", below).
 2. Merging, and turning on auto-merge
    ([human-gates.md](../principles/human-gates.md);
    [ship](../ship/SKILL.md), "At the gate"; [senior](../senior/SKILL.md)).
 3. A PR that changes the dispatcher or access control needs the owner's
    approval beyond review ([human-gates.md](../principles/human-gates.md);
    [ship](../ship/SKILL.md), the description).
-4. Never: an admin override, skipped hooks, a force-push over someone
-   else's commits ([ship](../ship/SKILL.md), "At the gate").
+4. Never: an admin override, or a way round a failed gate
+   ([ship](../ship/SKILL.md), "At the gate").
 5. No secret in a file, issue, PR, shown command or report. A value only
    the owner has goes through the private prompt
    (the table above; the harness add-on's setup skill).
@@ -110,10 +109,46 @@ owner; the brief names each on its "Forbidden at full access" line
    ([brief.md](brief.md), "No limits at all"), is waived for this worker: its
    worktree is not a sandbox. Nothing else gets that waiver.
 
-Normally items 1 and 2 stop at a supervised prompt, item 3 is a line atop
-the PR body plus the owner's approval, and items 4 to 7 are plain rules. At
-full access T3 approves every Antigravity request itself, so items 1 and 2
-get no prompt either: for this worker all seven hold only by its brief, which
-says to stop and report instead of taking any. Sending or posting outside,
-spending and deploying are not gates in these skills (the owner dropped
-deploy config from them). Do not brief them as gates.
+Item 2 waits for the owner's go, and item 3 is a line atop the PR body and
+the owner's approval. The others are plain rules. All seven hold at every
+mode. At full access T3 approves every Antigravity request itself, so for
+this worker they hold only by its brief, which says to stop and report
+instead of taking any of them. Sending or posting outside, spending and
+deploying are not gates in these skills (the owner dropped deploy config from
+them). Do not brief them as gates.
+
+## The command check in commands
+
+The rule is [command-check.md](../principles/command-check.md), at every
+mode and in every harness. Where the code host already locks main (branch
+protection that blocks force-pushes and deletion), the check covers what the
+host cannot see: PR branches, local git config and the machine. Main is
+the default branch, whatever its name.
+
+The lines below are examples, not a list. Judge a command nobody listed by
+what it changes.
+
+- **Fails:** a push to main; a rebase of a branch another open PR is based
+  on; a force-push that drops a commit you did not make; `git config` that
+  writes, or `git push -u`; `sudo`; `--no-verify`.
+- **Passes:** `git push origin <branch>`; `git merge origin/<base>` into
+  your branch; on your own PR branch, to fix a conflict, `git fetch`, a
+  check that your branch holds the fetched head (`git merge-base
+  --is-ancestor origin/<branch> HEAD`), `git rebase origin/<base>`, then
+  `git push --force-with-lease=<branch>:<sha>`, where `<sha>` is that
+  fetched head (a second guard); `git worktree add --no-track -b <branch>
+  <path> origin/<base>`.
+
+To open a PR, push by name, then `gh pr create --head <branch>`. Deleting a
+merged PR's branch is covered by the go to merge
+([human-gates.md](../principles/human-gates.md)). When git has no identity,
+pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`; setting it
+in config is the owner's step.
+
+The main checkout takes only these uncommitted writes: a `trivial` edit
+(`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
+cursor at `.factory/dispatcher-cursor.md`, and the profile at
+`docs/agents/factory.md` until the owner commits it, and the project skills
+folders and `local.md` that the setup's project install writes on the
+owner's yes. Nothing is committed, pushed or branch-switched there.
+Read-only commands may run there.

@@ -1,12 +1,15 @@
 # Human gates
 
-Two things wait for the owner, in any thread mode.
+Two things wait for the owner, at every permission mode.
 
-1. **History and merges.** Rewriting git history (rebase, reset,
-   force-push, amending a pushed commit, deleting a branch), merging, and
-   turning on auto-merge stop at a supervised prompt for the owner's word.
-   All else runs in the thread's mode.
+1. **Merges.** Merging and turning on auto-merge wait for the owner's go
+   for this change. That go covers deleting the PR's branch once it reads
+   merged.
 2. **Second approval.** A PR that changes the dispatcher or access control
    says so atop its body and needs the owner's approval beyond review.
 
-**Applies when:** a git command, a merge, or a PR.
+History rewrites are not a gate: [command-check.md](command-check.md) bans
+them on main and limits them elsewhere. All else runs in the thread's
+mode.
+
+**Applies when:** a merge, a branch deletion, or a PR.

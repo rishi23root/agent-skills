@@ -62,6 +62,8 @@ built change included, and build it yourself.
 
 ## Limits
 
+- Check every command and write first, at every mode
+  (`../principles/command-check.md`).
 - Never started as a worker: you start workers. A delegated child under
   section 4 of `../dispatch/SKILL.md` is the top session of its own context.
   Any agent may still work under this seat in its own session
