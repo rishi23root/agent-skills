@@ -90,6 +90,14 @@ skills, or `/factory` cannot be typed anywhere.
 - The script asks an agent for its plugin list only when that agent has run
   on this machine before: asking one that never ran would make it create its
   own settings folder.
+- **Antigravity** reads `~/.gemini/config/skills` for every project, and a
+  project's `.agents/skills` inside that project. Its line is about the first,
+  so it can read `missing` while the project's folder holds the skills. Its
+  own documents name the folder, and T3 Code's Antigravity profile links to
+  it. No run has yet shown it loading a skill from there, or following a
+  linked skill folder: say so before you ask for a yes, and again after an
+  install. Its fix writes into the owner's home folder, outside the project,
+  and the line alone does not satisfy "Reachable in at least one agent".
 - A harness that drives other agents shows a thread the skills its
   provider's agent can load, so those agents' lines are the ones that count
   there.

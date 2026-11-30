@@ -17,7 +17,8 @@ model run only after a run here confirms it.
 |---|---|---|---|
 | frontier | Anthropic | Claude Code | run (manager, builds, reviews), 2026-11-27 |
 | frontier | OpenAI | Codex | run (reviews, unattended), 2026-11-27 |
-| frontier | Google | Antigravity, Cursor | offered, 2026-11-28 |
+| frontier | Google | Antigravity | run (a review voice that ran nothing), 2026-11-30 |
+| frontier | Google | Cursor | offered, 2026-11-28 |
 | workhorse | Anthropic | Claude Code | run |
 | workhorse | OpenAI | Codex | run at medium effort (a recheck), 2026-11-28 |
 | workhorse | Google | Antigravity, Cursor | offered, 2026-11-28 |
@@ -25,7 +26,8 @@ model run only after a run here confirms it.
 | fast | Google | Antigravity, Cursor | offered, 2026-11-28 |
 | not placed | xAI | Cursor | offered, 2026-11-27 |
 
-Antigravity: "Antigravity at full access" in `harness/docs/t3.md`.
+Antigravity: "Antigravity voices that run nothing" and "Antigravity at full
+access" in `harness/docs/t3.md`.
 What is down or limited now is not written here: `node
 <repo>/harness/scripts/runlog.mjs health` prints it from the run log
 (`harness/skills/runlog/health.md`). The native Grok provider is disabled on
