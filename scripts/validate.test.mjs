@@ -89,13 +89,42 @@ test('two contracts may not share a heading', () => {
   badContract('docs/contracts/probe.md', contract('merge GATE'), 'has the same heading');
 });
 
-test('a table row back in the contracts section fails', () => {
+// Runs the validator with docs/architecture.md changed (null removes it), and
+// puts the file back.
+const validateArch = (change) => {
   const p = path.join(tmp, 'docs', 'architecture.md');
   const text = fs.readFileSync(p, 'utf8');
   try {
-    fs.writeFileSync(p, text.replace('## Design rules', '| Probe | a to b | `README.md` |\n\n## Design rules'));
-    const r = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
-    assert.equal(r.status, 1, r.stdout);
-    assert.match(r.stderr, /docs\/architecture\.md:\d+: a table row/);
+    const next = change(text);
+    assert.notEqual(next, text, 'the change did not change the file');
+    if (next === null) fs.rmSync(p);
+    else fs.writeFileSync(p, next);
+    return spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
   } finally { fs.writeFileSync(p, text); }
+};
+const HEADING = '## The contracts between stages';
+const withRow = (text) => text.replace('## Design rules', '| Probe | a to b | `README.md` |\n\n## Design rules');
+
+test('a table row back in the contracts section fails', () => {
+  const r = validateArch(withRow);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /docs\/architecture\.md:\d+: a table row/);
+});
+
+for (const [how, change] of [
+  ['renamed, with a table row under it', (t) => withRow(t).replace(HEADING, '## Contracts between the stages')],
+  ['renamed', (t) => t.replace(HEADING, '## Contracts between the stages')],
+  ['moved down a level', (t) => t.replace(HEADING, '#' + HEADING)],
+  ['gone with its file', () => null],
+]) {
+  test(`the contracts section ${how} fails`, () => {
+    const r = validateArch(change);
+    assert.equal(r.status, 1, r.stdout);
+    assert.ok(r.stderr.includes(`docs/architecture.md: has no "${HEADING}" heading`), r.stderr);
+  });
+}
+
+test('the contracts heading passes with CRLF', () => {
+  const r = validateArch((t) => t.replace(/\r?\n/g, '\r\n'));
+  assert.equal(r.status, 0, r.stderr);
 });

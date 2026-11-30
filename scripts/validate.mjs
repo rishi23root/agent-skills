@@ -260,15 +260,20 @@ else {
   }
 }
 // A branch made before the split can merge a row back into the old section,
-// where no reader looks for it.
+// where no reader looks for it. The section is found by its heading, so a
+// missing heading fails: the row check would otherwise stop without a word.
 const ARCH = 'docs/architecture.md';
-if (fs.existsSync(path.join(ROOT, ARCH))) {
-  let inContracts = false;
-  fs.readFileSync(path.join(ROOT, ARCH), 'utf8').split('\n').forEach((line, i) => {
-    if (/^## /.test(line)) inContracts = /^## The contracts between stages\s*$/.test(line);
-    else if (inContracts && /^\s*\|/.test(line)) errors.push(`${ARCH}:${i + 1}: a table row; each contract is a file in ${CONTRACTS}/`);
-  });
-}
+const CONTRACTS_HEADING = '## The contracts between stages';
+const arch = fs.existsSync(path.join(ROOT, ARCH)) ? fs.readFileSync(path.join(ROOT, ARCH), 'utf8') : '';
+let inContracts = false;
+let hasContracts = false;
+arch.split('\n').forEach((line, i) => {
+  if (/^## /.test(line)) {
+    inContracts = line.trimEnd() === CONTRACTS_HEADING;
+    hasContracts ||= inContracts;
+  } else if (inContracts && /^\s*\|/.test(line)) errors.push(`${ARCH}:${i + 1}: a table row; each contract is a file in ${CONTRACTS}/`);
+});
+if (!hasContracts) errors.push(`${ARCH}: has no "${CONTRACTS_HEADING}" heading; it points to ${CONTRACTS}/, and no table row may come back under it`);
 
 // ---- eval scenarios: one file per section, unique ids, every cited row exists
 // The format is evals/README.md. Section letters are closed; a new section's

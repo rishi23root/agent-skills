@@ -37,6 +37,7 @@ Each of the three parts is one line. A new contract is a new file here.
   as above,
 - a contract file is not exactly the three parts above, in that order,
 - two files have the same heading,
-- the section "The contracts between stages" in `docs/architecture.md` holds a
-  table row. A branch made before this layout can bring one back, and a row
-  there is not one of the contracts.
+- `docs/architecture.md` has no heading `## The contracts between stages`, so
+  the next check cannot be turned off by a rename,
+- the section under that heading holds a table row. A branch made before this
+  layout can bring one back, and a row there is not one of the contracts.
