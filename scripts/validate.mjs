@@ -203,15 +203,18 @@ for (const dir of DECISION_DIRS) {
   }
 }
 // Every "decision N", "decisions N and M" or "decision #N" in a Markdown file
-// must name a decision that has a file. templates/ is for other projects.
+// must name a decision that has a file. templates/ is for other projects. The
+// forms it reads are in docs/decisions/README.md. A date is not a number.
+const CITED = '(?!\\d{4}-\\d\\d-\\d\\d)#?\\d+';
+const citedDecisions = new RegExp(`\\bdecisions?(?:\\s+|(?=#))(${CITED}(?:(?:,\\s*|[–/]|\\s+)(?:and\\s+|or\\s+|to\\s+)?${CITED})*)`, 'gi');
 const mdFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   if (['.git', 'node_modules', 'templates'].includes(e.name)) return [];
   const p = path.join(dir, e.name);
   return e.isDirectory() ? mdFiles(p) : e.name.endsWith('.md') ? [p] : [];
 });
 for (const file of mdFiles(ROOT)) {
-  const text = fs.readFileSync(file, 'utf8');
-  for (const m of text.matchAll(/\bdecisions?\s+(#?\d+(?:(?:,\s*|\s+)(?:and\s+|or\s+)?#?\d+)*)/gi)) {
+  const text = fs.readFileSync(file, 'utf8').replace(/`/g, ''); // "decision `35`" cites too
+  for (const m of text.matchAll(citedDecisions)) {
     for (const [cited] of m[1].matchAll(/#?\d+/g)) {
       if (decisions.has(cited)) continue;
       const line = text.slice(0, m.index).split('\n').length;
@@ -242,7 +245,8 @@ for (const dir of EVAL_DIRS) {
     const where = `${dir}/${f}`;
     const stem = f.slice(0, -3);
     if (f !== 'README.md') {
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(stem)) errors.push(`${where}: name must be lowercase words joined by hyphens`);
+      // A letter first, as EVAL_ID reads it: a row of "2fa-1" would never be checked.
+      if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(stem)) errors.push(`${where}: name must be lowercase words joined by hyphens, starting with a letter`);
       if (evalStems.has(stem)) errors.push(`${where}: ${evalStems.get(stem)} has the same name; names are unique across ${EVAL_DIRS.join(' and ')}`);
       else evalStems.set(stem, where);
     }
@@ -300,9 +304,9 @@ const bare = new RegExp(`(?<![\\w\`-])(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${
 for (const [where, lines] of evalTexts) {
   lines.forEach((line, i) => { for (const [id] of line.matchAll(bare)) if (!NOT_ROW_IDS.includes(id)) missingRow(where, i + 1, id); });
 }
-// In every Markdown file, eval files included: "scenario X1", "scenarios F1
-// to F14", "scenarios S1, S2 and S4".
-const cued = new RegExp(`\\b[Ss]cenarios?\\s+((?:${EVAL_ID})(?:(?:,\\s*|\\s+)(?:and\\s+|or\\s+|to\\s+)?(?:${EVAL_ID}))*)`, 'g');
+// In every Markdown file, eval files included: "scenario X1", "scenario: X1",
+// "scenarios F1 to F14", "scenarios S1, S2 and S4".
+const cued = new RegExp(`\\b[Ss]cenarios?(?::\\s*|\\s+)((?:${EVAL_ID})(?:(?:,\\s*|\\s+)(?:and\\s+|or\\s+|to\\s+)?(?:${EVAL_ID}))*)`, 'g');
 for (const file of mdFiles(ROOT)) {
   const text = fs.readFileSync(file, 'utf8');
   for (const m of text.matchAll(cued)) {
