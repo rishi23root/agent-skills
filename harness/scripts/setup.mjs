@@ -116,6 +116,27 @@ else {
       + (account ? '' : ' (sign in to gh first and run this again to be offered your GitHub noreply address)'));
 }
 
+// Claude Code sends every tool's schema at the start of every session, and no
+// skill here uses these. A settings file that denies one leaves it out. Claude
+// Code adds the deny lists of its settings files together, so the project's
+// file and the user's count as one. Both are only read: the user-level file is
+// the owner's, and the script prints nothing from either but these names. The
+// numbers are in "Settings the factory relies on" in harness/docs/t3.md.
+const UNUSED_TOOLS = ['Artifact', 'Workflow', 'ScheduleWakeup', 'ReportFindings', 'NotebookEdit', 'CronCreate', 'CronDelete', 'CronList',
+  'RemoteTrigger', 'PushNotification', 'DesignSync', 'SendToProject', 'SendToProjectContext'];
+const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
+const userSettingsFile = path.join(claudeHome, 'settings.json');
+const settingsFiles = [['the project file', path.join(project, '.claude', 'settings.json')], ['the user-level file', userSettingsFile]].map(([name, file]) => {
+  const data = readJson(file);
+  const deny = data?.permissions?.deny;
+  return { name, deny: Array.isArray(deny) ? deny : [], broken: data === null && fs.existsSync(file) && readText(file)?.trim() !== 'null' };
+});
+const kept = UNUSED_TOOLS.filter((t) => !settingsFiles.some((f) => f.deny.includes(t)));
+add('Machine', `Unused Claude Code tools denied (${UNUSED_TOOLS.length})`, 'optional', kept.length ? 'missing' : 'ok',
+  [kept.length ? `${kept.length} of ${UNUSED_TOOLS.length} not denied: ${kept.join(', ')}` : `all ${UNUSED_TOOLS.length} denied`,
+    ...settingsFiles.filter((f) => f.broken).map((f) => `${f.name} cannot be read as JSON`)].join('; '),
+  kept.length ? `Only if you use Claude Code: the factory-setup skill shows the list and the measured numbers. To deny them in every project, add the names above to "permissions.deny" in ${shown(userSettingsFile, 'your user-level Claude Code settings.json')} yourself: an agent never writes that file` : '');
+
 // ---- 2. GitHub --------------------------------------------------------------
 add('GitHub', 'GitHub CLI (`gh`)', 'required', hasGh ? 'ok' : 'missing',
   hasGh ? (ghV.out.match(/gh version (\S+)/) || [])[1] || 'found' : 'not found', hasGh ? '' : 'Install it from https://cli.github.com');
@@ -224,7 +245,6 @@ function agent(name, cmd, cliHome, dirs, installFix, offFix = installFix) {
   reach.push(state);
 }
 const at = (...p) => path.join(...p, 'skills');
-const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
 const codexHome = process.env.CODEX_HOME || path.join(HOME, '.codex');
 agent('Claude Code', 'claude', claudeHome, [at(project, '.claude'), at(HOME, '.claude')],
   `claude plugin install ${plugin.name} --marketplace ${marketRepo}`, `claude plugin enable ${pluginId}`);

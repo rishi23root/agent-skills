@@ -23,6 +23,36 @@ and what stays the owner's act.
   command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables,
   as `../dispatch/harness.md` says.
 
+### Unused tools
+
+The line `Unused Claude Code tools denied` is for Claude Code only. Owner
+does not use it: skip the line. The script reads the project's
+`.claude/settings.json` and the user-level `settings.json` (in
+`CLAUDE_CONFIG_DIR` when set, else `~/.claude`). It writes neither.
+
+| Line | Ask | On a yes |
+|---|---|---|
+| Unused tools | Show the list, the numbers and the cost below. Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Show the block and the file's path from the table. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
+
+```json
+{ "permissions": { "deny": ["Artifact", "Workflow", "ScheduleWakeup",
+  "ReportFindings", "NotebookEdit", "CronCreate", "CronDelete", "CronList",
+  "RemoteTrigger", "PushNotification", "DesignSync", "SendToProject",
+  "SendToProjectContext"] } }
+```
+
+- **Numbers,** measured on 30 Nov 2026 on the smallest model with a one-line
+  prompt. A T3 thread's first turn fell from 43,848 to 26,066 tokens with the
+  list in project-level files. Claude Code 2.1.332 alone, in an empty folder,
+  fell from 38,907 to 19,163. The user-level file is not tested in T3.
+- **Cost:** a denied tool is gone from every session that reads the file, the
+  owner's own chats too, and `Artifact` is the page publisher. An owner who
+  uses one of these in chats can put the list in the user-level file of a
+  second Claude instance that runs only factory threads
+  (`<repo>/harness/docs/t3.md`, "T3 Code for the owner").
+- **Never write the user-level file,** on a yes either: it is an
+  account-wide setting, so it is the owner's.
+
 ## GitHub
 
 Nothing is written here. The owner signs in, in their own terminal, because
