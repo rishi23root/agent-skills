@@ -24,5 +24,7 @@ jobs:
         run: node --test harness/scripts/usage.test.mjs
       - name: Test the review pack
         run: node --test harness/scripts/review-pack.test.mjs
+      - name: Test the launch script
+        run: node --test harness/scripts/launch.test.mjs
       - name: Test the merge gate's approval check
         run: node --test harness/scripts/gate.test.mjs
