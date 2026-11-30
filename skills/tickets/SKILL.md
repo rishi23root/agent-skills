@@ -83,7 +83,7 @@ if two or more are left.
 its acceptance check and carries these lines, so the builder reads them:
 
 - One branch, one PR, one thread. One commit per issue, so each reverts
-  alone, and one `Closes #n` per issue in the PR body.
+  alone. The PR body gives the batch's reason and one `Closes #n` per issue.
 - Review checks every item.
 - An item that review sends back leaves the batch. The PR thread reverts it
   in a new commit, drops its `Closes #n` and reports it to its manager, who
