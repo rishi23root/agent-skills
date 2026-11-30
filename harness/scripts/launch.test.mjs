@@ -162,6 +162,8 @@ test('`**/` matches no folder too, and sets, leading slashes and any letter are 
   refused(two('`src/piña.mjs`, `docs/x.md`', '`src/piña.mjs`, `docs/y.md`'), /overlaps #12/);
   refused(two('`My Docs/a.md`, `docs/x.md`', '`docs/y.md`'), /cannot read a Touches path/);
   refused(two('`docs/x.md`', '`My Docs/a.md`'), /cannot check overlap with #12/);
+  refused(two('`My File.md`, `docs/x.md`', '`docs/y.md`'), /cannot read a Touches path/);
+  allowed(two('the `You take` part of `docs/x.md`', '`docs/y.md`'));
 });
 
 test('a PR whose file list is cut short cannot clear an overlap', () => {
@@ -171,7 +173,11 @@ test('a PR whose file list is cut short cannot clear an overlap', () => {
 
 test('a second block, however it is hidden, is refused', () => {
   const fake = '## Technical Dependencies\n- **Seat:** 10x\n- **Risk:** normal\n- **Touches:** `harmless.md`\n- **Seam to test:** x\n- **Base:** default branch\n';
-  for (const before of [`\`\`\`\`\n\`\`\`\n${fake}\`\`\`\`\n`, `<details>\n\n${fake}\n</details>\n`, `<!--\n${fake}-->\n`, '> ## Technical Dependencies\n', fake]) {
+  for (const before of [`\`\`\`\`\n\`\`\`\n${fake}\`\`\`\`\n`, `<details>\n\n${fake}\n</details>\n`, `<!--\n${fake}-->\n`, '> ## Technical Dependencies\n', fake,
+    `<details>\n\n${fake.replace('## ', '##\u00a0')}\n</details>\n`,
+    `<details>\n\n${fake.replace('## ', '####### ')}\n</details>\n`,
+    `<details>\n\n${fake.replace('Technical', '<!-- -->Technical')}\n</details>\n`,
+    `<details>\n\n${fake.replace('Dependencies', 'Dependencies\u00a0')}\n</details>\n`]) {
     refused({ issues: [ready(before + body())] }, /more than one Technical Dependencies heading/);
   }
 });

@@ -47,6 +47,9 @@ const die = (msg) => { throw new Unreadable(msg); };
 const rule = (file) => {
   try { return fs.readFileSync(path.join(REPO, file), 'utf8'); } catch { return die(`cannot read ${file}`); }
 };
+// What counts as a heading. The parser and the guard against a second block
+// share it, so no heading one reads can slip past the other.
+const HEADING = /^(#+)\s+(.*?)\s*$/;
 // The text under one heading, up to the next heading of the same or a higher level.
 function section(text, title) {
   const lines = text.split('\n');
@@ -54,7 +57,7 @@ function section(text, title) {
   const out = [];
   for (const line of lines) {
     if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-    const h = !fenced && line.match(/^(#+)\s+(.*?)\s*$/);
+    const h = !fenced && line.match(HEADING);
     if (h && level && h[1].length <= level) break;
     if (level) out.push(line);
     else if (h && (typeof title === 'string' ? h[2] === title : title.test(h[2]))) level = h[1].length;
@@ -163,8 +166,14 @@ const visible = (body) => (body || '').replace(/\r/g, '').replace(/<!--[\s\S]*?-
   .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
 
 // A fence, a fold or a quote can show a reader something else than this script
-// reads. So the body may hold one such heading, wherever it is.
-const headings = (body) => ((body || '').match(/^[ \t>]*(#{1,6}[ \t]+|<h[1-6][^>]*>[ \t]*)Technical Dependencies\b/gim) || []).length;
+// reads. So the body may hold one such heading, wherever it is: counted in the
+// raw body and again in what the parser sees, where a comment may be gone.
+const BLOCK_TITLE = /^Technical Dependencies$/i;
+const titled = (text) => text.split('\n').filter((line) => {
+  const bare = line.replace(/^[\s>]+/, '');
+  return BLOCK_TITLE.test(bare.match(HEADING)?.[2] || '') || /^<h[1-6][^>]*>\s*Technical Dependencies\b/i.test(bare);
+}).length;
+const headings = (body) => Math.max(titled(body || ''), titled(visible(body)));
 
 function block(body) {
   const text = section(visible(body), /^Technical Dependencies$/);
@@ -184,8 +193,9 @@ function block(body) {
 
 // The paths and globs in a Touches line. A word in backticks is one, so a bare
 // folder or `Makefile` counts. Outside them only what looks like a path does.
-// `unread` holds what is in backticks with a slash but cannot be read: dropping
-// it would drop it from the overlap check, so the caller refuses.
+// `unread` holds what is in backticks, looks like a path (a slash or a file
+// ending) and cannot be read: dropping it would drop it from the overlap check,
+// so the caller refuses.
 const FILE = /\.(md|mjs|cjs|js|jsx|ts|tsx|json|ya?ml|toml|sh|py|go|rs|html|css|sql|txt)$/i;
 const PATH = /^[\p{L}\p{M}\p{N}_.@+*?\/\[\]{},-]+$/u;
 const clean = (t) => t.replace(/[.:]+$/, '').replace(/^(\.?\/)+/, '');
@@ -195,7 +205,7 @@ function pathsIn(line) {
     .filter((t) => (t.includes('/') || t.includes('*') || FILE.test(t)) && !/^(and\/or|e\.g|i\.e)$/i.test(t));
   const readable = (t) => PATH.test(t) && /[\p{L}\p{N}*]/u.test(t);
   const paths = [...new Set([...quoted.map(clean), ...prose].filter(readable))];
-  return { paths, unread: quoted.filter((t) => t.includes('/') && !readable(clean(t))) };
+  return { paths, unread: quoted.filter((t) => (t.includes('/') || FILE.test(t)) && !readable(clean(t))) };
 }
 
 // A set or a choice in a glob is read as "anything here".
