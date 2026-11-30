@@ -32,7 +32,7 @@ does not use it: skip the line. The script reads the project's
 
 | Line | Ask | On a yes |
 |---|---|---|
-| Unused tools | Show the list, the numbers and the cost below. Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Show the block and the file's path from the table. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
+| Unused tools | Show the list, the numbers and the cost below. Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Only after that yes, show the block and the user-level file's path. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
 
 ```json
 { "permissions": { "deny": ["Artifact", "Workflow", "ScheduleWakeup",

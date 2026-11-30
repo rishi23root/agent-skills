@@ -638,9 +638,9 @@ test('unused tools: with no settings file the line is missing, names all 13, and
   const r = denyLine(world());
   assert.deepEqual([r.section, r.need, r.state, r.code], ['Machine', 'optional', 'missing', 0]);
   for (const name of UNUSED) assert.match(r.found, new RegExp(`\\b${name}\\b`));
-  assert.match(r.fix, /permissions\.deny/);
-  assert.match(r.fix, /\.claude\/settings\.json/, 'the fix names the user-level file');
-  assert.match(r.fix, /an agent never writes/);
+  assert.match(r.fix, /factory-setup skill shows the list and the measured numbers/);
+  // The table is shown before anyone is asked, so it must not offer the user-level file.
+  assert.doesNotMatch(r.fix + r.found, /settings\.json|permissions|user-level|every project/i);
 });
 
 test('unused tools: the project file, the user-level file, or both together make the line ok', () => {
