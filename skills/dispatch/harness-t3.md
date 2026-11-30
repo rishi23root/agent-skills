@@ -8,7 +8,7 @@ The rules for these rows are in [harness.md](harness.md).
 | Subagent in this session | `delegate_task` for another provider or a separate checkout. The native subagent tool for the same provider |
 | Separate checkout for a builder | `isolation: "worktree"` on `delegate_task` |
 | Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` |
-| Wait for a worker | Follow the `next` it returns. Do not poll |
+| Wait for a worker | A delegate, or a send that returns a `taskId`: follow the `next` it returns. Any other thread you launched or messaged may give no wake: before your turn ends, call `t3_thread_wait` with `untilDelegatedWorkSettled: true`. It returns when the run finishes or its time limit passes. Timed out: with a `next`, do as it says; without one, call it again until the run finishes. Repeating this wait is not polling; do not loop on status reads |
 | Watch a PR's checks | `watch_pull_request`, then end the turn |
 | Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it |
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note |
