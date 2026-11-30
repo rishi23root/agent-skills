@@ -26,26 +26,24 @@ your context was summarised since.
 
 1. **Intake.** Run `../improve/SKILL.md` on the task. You get a size, a risk
    and, unless it was a plain question, a brief with a suggested seat. Rough
-   words go to step 2, or to step 3 when they are `trivial`. An issue
-   labelled `ready-for-agent` is already written for a builder: a session
-   started to run `factory` on it goes to step 3. A go-ahead the owner gives
-   you in this session follows "The go-ahead" below.
+   words go to step 2, or to step 3 when they are `trivial`. A go-ahead the
+   owner gives you in this session follows "The go-ahead" below. A lead
+   thread started to run `factory` on an issue labelled `ready-for-agent`
+   goes to step 3: `improve` lists the issue's gaps and does not rewrite it.
 
 2. **File, then stop.** Rough words above `trivial` always stop here,
    whatever the size and risk: the owner reads the issue before anything is
    built. You edit no product file, open no PR and start no thread.
-   - **Look for a twin first** in the open issues and PRs, by the request's
-     keywords and the files it names. A match gets a comment with what is
-     new, not a second issue. Work in flight that conflicts: say so on both.
+   - **Look for a twin first** in the open issues and PRs: a match gets a
+     comment with what is new, not a second issue.
    - **File one issue per unit that will be one PR**, in
-     `../tickets/ticket-format.md`, filled from the brief, with its size and
-     each open question with its recommended answer. Write `Touches` as
-     expected; the builder confirms it against the code first. Label it
-     `needs-owner` (`../tickets/SKILL.md`, "States").
+     `../tickets/ticket-format.md`, filled from the brief: its size, and each
+     open question with a recommended answer. Mark `Touches` expected. Label
+     it `needs-owner` (`../tickets/SKILL.md`, "States").
    - **A `feature`, `project` or `fog`** gets one parent issue, with the plan
      in its body, for the seat that slices it. Its thread files the children.
-   - **No tracker** in the profile: show the briefs in the chat. The owner's
-     go-ahead in this session is the approval.
+   - **No tracker**: show the briefs in the chat. On the owner's go-ahead in
+     this session, go to step 3 with the brief.
    - **Report and stop.** Each issue's link, size, risk, seat and open
      questions with their recommended answers. Then ask "Go ahead on #N?" in
      the same reply. A run that stops here built nothing: no log row.
@@ -117,16 +115,18 @@ When the owner tells you "go ahead on #N":
 
 1. Record it on the issue and set `ready-for-agent`, as
    `../tickets/SKILL.md`, "States", says. Only the owner approves.
-2. Start one thread for it, as `../dispatch/SKILL.md` section 3 says for a
-   ticket that will produce its own PR, past the clone gate and caps of
-   sections 1 and 2. It works under the seat on the issue, with the worker
-   brief of section 5 and the "thread that owns a PR" line of
-   `../dispatch/brief.md`. You build nothing here and start no builder as a
-   child. A gate or cap that fails leaves the issue `ready-for-agent`: say
-   what it waits for.
-3. Post the thread's link on the issue and set `in-progress`. The thread
-   owns the PR up to the merge gate. You check its report (step 5), take the
-   owner's merge word to that thread, and report (step 8).
+2. Start one thread for it (`../dispatch/SKILL.md` sections 2 and 3). You
+   build nothing here and start no builder as a child.
+   - `small`: the thread works under the seat on the issue, with the worker
+     brief of section 5 and the "thread that owns a PR" line of
+     `../dispatch/brief.md`, once the clone gate of section 1 passes.
+   - `feature`, `project` or `fog`: a lead thread that runs `factory` on the
+     issue from step 3. Its seat writes the spec and slices the tickets.
+   - A gate or cap that does not pass leaves the issue `ready-for-agent`: say
+     what it waits for.
+3. Post the thread's link on the issue and set `in-progress`. The thread owns
+   its work to the merge gate. You check its report (step 5), relay the
+   owner's merge word to it, and report (step 8).
 
 ## The ledger
 
