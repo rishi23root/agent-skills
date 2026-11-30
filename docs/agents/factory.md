@@ -40,7 +40,7 @@
 | Full suite | `node scripts/validate.mjs && node --test harness/scripts/setup.test.mjs` |
 | Run the app | none: open `docs/index.html` or `docs/skill-graph.html` in a browser |
 | Run the app on another port | none |
-| Build | `node scripts/validate.mjs --write` (regenerates `docs/skill-graph.md`) |
+| Build | `node scripts/validate.mjs --write` (writes `docs/skill-graph.md` to read; it is ignored by git, never commit it) |
 
 The commands come from `AGENTS.md` and `.github/workflows/validate.yml`.
 Do not run `scripts/graph.mjs` or `scripts/site.mjs`: the graph and site pages
@@ -48,7 +48,7 @@ are frozen until the graph PR at the end of the cleanup.
 
 ## Rules for this repository
 
-- **Never touch:** the generated files by hand (`docs/skill-graph.md`, `docs/skill-graph.html`, `docs/index.html`); `skills/*/local.md` and `harness/skills/*/local.md`, which are not in git; any user-level skills folder
+- **Never touch:** the generated files by hand (`docs/skill-graph.html`, `docs/index.html`); `skills/*/local.md`, `harness/skills/*/local.md` and `docs/skill-graph.md`, which are not in git; any user-level skills folder
 - **High risk here:** `skills/review/`, `skills/ship/` and `harness/scripts/gate.mjs` (the merge gate); `scripts/validate.mjs`; `.github/workflows/`; `.claude-plugin/plugin.json`
 - **Merge method:** merge
 - **Release note:** raise `version` in `.claude-plugin/plugin.json`; installed plugin copies update only when it changes. A merge to `main` also republishes the site from `docs/`

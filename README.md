@@ -83,10 +83,12 @@ Code session (2026-11-29). `claude plugin details` reports an always-on cost
 for all the skills, but it counts every description and ignores
 `disable-model-invocation`. Run `/context` in a session for the real cost.
 
-The full dependency graph, generated from the skills, is in
-[docs/skill-graph.md](docs/skill-graph.md). An interactive version is
+The full dependency graph is
 [online](https://rishi23root.github.io/agent-skills/skill-graph.html), built
-from `docs/skill-graph.html` on `main`.
+from `docs/skill-graph.html` on `main`. A table of which skill loads which is
+built from the skills by `node scripts/validate.mjs --write`, into
+`docs/skill-graph.md`. That file is not committed; CI builds it on every push
+and shows it in the run's summary.
 
 ## Read next
 
@@ -94,7 +96,7 @@ from `docs/skill-graph.html` on `main`.
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and which file owns each contract |
 | [docs/decisions/](docs/decisions/README.md) | Why each rule is the way it is: one file per decision |
-| [docs/skill-graph.md](docs/skill-graph.md) | Which skill loads which |
+| [Skill graph](https://rishi23root.github.io/agent-skills/skill-graph.html) | Which skill loads which. The table form is `docs/skill-graph.md`, built by `node scripts/validate.mjs --write` and not committed |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
 | [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
 | [docs/research/findings.md](docs/research/findings.md) | What was tried and measured here, and the rule each finding produced |
@@ -171,7 +173,7 @@ Your own rules for a reviewer to apply to every diff go in the project's
 
 | Script | What it does |
 |---|---|
-| `scripts/validate.mjs` | Checks every skill against the rules. Regenerates the graph with `--write`. Runs in CI |
+| `scripts/validate.mjs` | Checks every skill against the rules and fails on a broken graph. With `--write`, also writes `docs/skill-graph.md` to read; it is not committed. Runs in CI |
 | `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main`. Frozen during the cleanup: do not run it |
 | `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
