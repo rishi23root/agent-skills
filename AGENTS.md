@@ -28,9 +28,10 @@ docs only when a step below sends you to them.
 node scripts/validate.mjs --write
 ```
 
-It checks names, layers, links and sizes, and regenerates
-`docs/skill-graph.md`. Commit the regenerated file with your change; CI fails
-if it is stale.
+It checks names, layers, links and sizes, and fails on a broken graph. It
+also writes `docs/skill-graph.md` for you to read. That file is not in git:
+do not commit it. CI builds it on every push and shows it in the run's
+summary (decision #101).
 
 The graph page (`docs/skill-graph.html`) and the site page (`docs/index.html`)
 are frozen during the cleanup. Do not run `scripts/graph.mjs` or
@@ -56,8 +57,8 @@ copies update only when it changes.
 
 ## Do not
 
-- Do not edit generated files by hand (`docs/skill-graph.md`,
-  `docs/skill-graph.html`, `docs/index.html`).
+- Do not edit generated files by hand (`docs/skill-graph.html`,
+  `docs/index.html`), and do not commit `docs/skill-graph.md`.
 - Do not copy third-party skill text into this repository. Link to it.
 - Do not install these skills into a user-level skills folder as part of a
   change. Installing is the owner's decision.

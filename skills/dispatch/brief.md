@@ -8,7 +8,10 @@ For a read-only worker (search, review, research, a council voice), replace
 the Seat line with the one thing it must produce, and Boundaries with "Read
 only. Change nothing." Keep the Forbidden line: every brief carries it, at
 every mode. A reviewer is the exception: it changes nothing on the branch,
-but may run checks in its own worktree of the PR's head. A reviewer's or
+but may run checks in its own worktree of the PR's head. A reviewer that
+may run in a sandbox gets a review pack instead: its brief names the pack's
+folder where it would name the PR, and says to return the findings and
+verdict as text (`review`, "Reviewing from a pack"). A reviewer's or
 voice's brief names `<path>/review/SKILL.md` by path and no seat. It never
 asks the skill loader for `review`: a harness may hold a built-in skill of a
 similar name, and the loader may pick that one.

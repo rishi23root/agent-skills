@@ -254,7 +254,7 @@ test('validate skips a skills folder that holds only an ignored local.md, and fa
   for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
-  // --write regenerates the copy's own files, so a stale file in the checkout does not decide the test.
+  // --write builds the copy's own graph, so a file left in the checkout does not decide the test.
   const validate = () => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp });
   const left = path.join(tmp, 'skills', 'setup');
   fs.mkdirSync(left);
@@ -704,4 +704,31 @@ test('running it twice changes nothing in the home folder or the project', () =>
   for (const a of [[], [], ['--json'], ['--draft-profile']]) w.setup(...a);
   assert.deepEqual([snapshot(w.home), snapshot(w.proj)], before);
   assert.equal(w.setup().out, w.setup().out, 'and it prints the same table');
+});
+
+test('validate fails when git tracks the generated graph, and when git cannot answer in a checkout', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const skip = new Set(['.git', 'node_modules', '.factory']);
+  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin', '.gitignore']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  // No GIT_* variable from the caller reaches git here: run from a git hook,
+  // GIT_DIR or GIT_INDEX_FILE would point these commands at the caller's repository.
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  const env = { ...clean, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(tmp, '.gitconfig') };
+  const validate = (extra) => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp, env: { ...env, ...extra } });
+  const git = (...a) => sh('git', a, { cwd: tmp, env });
+  git('init', '-q');
+  git('add', '-A');
+  const ignored = validate();
+  assert.equal(ignored.status, 0, 'the written graph is ignored, so adding everything leaves it out: ' + ignored.stderr);
+  assert.equal(git('ls-files', '--', 'docs/skill-graph.md'), '', 'no tracked copy');
+  git('add', '-f', 'docs/skill-graph.md');
+  const kept = validate();
+  assert.equal(kept.status, 1);
+  assert.match(kept.stderr, /^FAIL docs\/skill-graph\.md is generated and must not be committed; run: git rm --cached docs\/skill-graph\.md$/m);
+  git('rm', '-q', '--cached', 'docs/skill-graph.md');
+  const broken = validate({ GIT_DIR: path.join(tmp, 'no-such-git-dir') });
+  assert.equal(broken.status, 1, 'a checkout where git fails does not pass silently');
+  assert.match(broken.stderr, /^FAIL cannot ask git whether docs\/skill-graph\.md is tracked: /m);
 });
