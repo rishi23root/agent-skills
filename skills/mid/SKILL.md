@@ -61,6 +61,7 @@ You build none of them: the orchestrator starts a thread for each.
 
 | Step | Read |
 |---|---|
+| You are given an issue number or link | `../dispatch/issue-start.md` |
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
 | Write the Interfaces and Seams on the parent ticket and take them through the spec gate, or record that the work is exempt | `../spec/SKILL.md` |
 | Slice the brief into tickets and mark them ready | `../tickets/SKILL.md` |
