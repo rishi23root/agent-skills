@@ -9,6 +9,10 @@
 // --harness also installs the optional harness add-on (harness/skills/). The
 // core runs without it. --remove takes out both.
 //
+// --owner "<name>" records the name chat may use for the owner, as the
+// `owner:` line of local.md (skills/principles/roles.md). A later run without
+// it keeps the line.
+//
 // --project covers every agent in one project: it installs into
 // <project>/.claude/skills (the only folder Claude Code reads) and
 // <project>/.agents/skills (read by Codex, Cursor, Antigravity, Gemini CLI,
@@ -18,13 +22,17 @@
 // ~/.claude/skills, ~/.agents/skills, ~/.cursor/skills.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs, posix } from './lib.mjs';
+import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs, posix } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const named = (v) => typeof v === 'string';
 if (named(args.project) === named(args.target)) {
   console.error('Give one of: --project <project dir> (all agents in that project) or --target <skills dir>');
   console.error('Try it in one project first: node scripts/install.mjs --project <project> --dry-run');
+  process.exit(1);
+}
+if ('owner' in args && !(named(args.owner) && /^[^\r\n]*\S[^\r\n]*$/.test(args.owner))) {
+  console.error('--owner needs a name on one line: --owner "<name>"');
   process.exit(1);
 }
 const targets = named(args.project)
@@ -69,12 +77,18 @@ if (clashes.length) {
   process.exit(1);
 }
 
+// Read before any copy is replaced. Every note gets the same line, so a skill
+// added later has it too.
+const owner = args.owner?.trim() || targets.flatMap((target) => skills.map((s) => path.join(target, s.dir, 'local.md')))
+  .filter((f) => fs.existsSync(f)).map((f) => ownerIn(fs.readFileSync(f, 'utf8'))).find(Boolean);
+
 const localNote = [
   '# Local paths',
   '',
   '> Written by `scripts/install.mjs`. Machine-specific, not in git.',
   '',
   `- repo: \`${posix(ROOT)}\``,
+  ...(owner ? [`- owner: ${owner}`] : []),
   '',
 ].join('\n');
 

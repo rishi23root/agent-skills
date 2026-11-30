@@ -42,8 +42,7 @@ each level's bar and the cases the table leaves out. Write
 
 The reviewer's model is at least as strong as the author's, and on at least
 the tier `../dispatch/allocation.md` gives the level. That comes first: an
-other-provider model on a weaker tier does not count as the other-provider
-review.
+other-provider model on a weaker tier does not count as the other-provider review.
 
 **Another provider, every time** (`../principles/independent-review.md`).
 Before you review, pick the row of [council.md](council.md) that fits and
@@ -84,9 +83,9 @@ rule. Report one line per file: `PASS`, or `FAIL` with `file:line` for each
 place it fails. A `FAIL` is at least an Important finding.
 
 Skip style: a formatter owns it. A reviewer asked to find something always
-finds something, so report only what you would stop a merge for or want fixed
-soon. Block only for a problem this change causes, or a bug a user would hit.
-A problem already in the base gets one line and does not block.
+finds something: report only what you would stop a merge for or want fixed
+soon. Block only for a problem this change causes, or a bug a user would hit;
+one already in the base gets one line and does not block.
 
 ## Break it
 
@@ -96,7 +95,8 @@ attack in [attacks.md](attacks.md), reporting each as it says.
 
 ## Findings
 
-Findings and PR comments follow `../principles/terse-output.md`:
+Findings, verdicts and PR comments follow `../principles/terse-output.md`
+and name people by role (`../principles/roles.md`):
 `[Severity] file:line - problem; case (input, state or sequence)`.
 
 | Severity | Meaning | Effect |

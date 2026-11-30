@@ -9,6 +9,9 @@ export const SKILLS = path.join(ROOT, 'skills');
 // The optional harness add-on. No core skill loads it.
 export const HARNESS_SKILLS = path.join(ROOT, 'harness', 'skills');
 export const posix = (p) => p.split(path.sep).join('/');
+// The owner's name in a local.md, or null. scripts/install.mjs writes the line
+// and scripts/validate.mjs reads it.
+export const ownerIn = (note) => note.match(/^- owner:[ \t]*(\S.*?)[ \t\r]*$/m)?.[1] || null;
 // Where the harness run log is written. harness/scripts/runlog.mjs writes there
 // and harness/scripts/setup.mjs checks it, so the path has one owner.
 export const runlogFile = () => process.env.AGENT_RUNLOG || path.join(os.homedir(), 'agent-logs', 'task-stats.jsonl');

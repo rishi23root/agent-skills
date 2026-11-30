@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, parseArgs } from './lib.mjs';
+import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs } from './lib.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
@@ -220,15 +220,18 @@ for (const dir of DECISION_DIRS) {
   }
 }
 // Every "decision N", "decisions N and M" or "decision #N" in a Markdown file
-// must name a decision that has a file. templates/ is for other projects.
+// must name a decision that has a file. templates/ is for other projects. The
+// forms it reads are in docs/decisions/README.md. A date is not a number.
+const CITED = '(?!\\d{4}-\\d\\d-\\d\\d)#?\\d+';
+const citedDecisions = new RegExp(`\\bdecisions?(?:\\s+|(?=#))(${CITED}(?:(?:,\\s*|[–/]|\\s+)(?:and\\s+|or\\s+|to\\s+)?${CITED})*)`, 'gi');
 const mdFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   if (['.git', 'node_modules', 'templates'].includes(e.name)) return [];
   const p = path.join(dir, e.name);
   return e.isDirectory() ? mdFiles(p) : e.name.endsWith('.md') ? [p] : [];
 });
 for (const file of mdFiles(ROOT)) {
-  const text = fs.readFileSync(file, 'utf8');
-  for (const m of text.matchAll(/\bdecisions?\s+(#?\d+(?:(?:,\s*|\s+)(?:and\s+|or\s+)?#?\d+)*)/gi)) {
+  const text = fs.readFileSync(file, 'utf8').replace(/`/g, ''); // "decision `35`" cites too
+  for (const m of text.matchAll(citedDecisions)) {
     for (const [cited] of m[1].matchAll(/#?\d+/g)) {
       if (decisions.has(cited)) continue;
       const line = text.slice(0, m.index).split('\n').length;
@@ -259,7 +262,8 @@ for (const dir of EVAL_DIRS) {
     const where = `${dir}/${f}`;
     const stem = f.slice(0, -3);
     if (f !== 'README.md') {
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(stem)) errors.push(`${where}: name must be lowercase words joined by hyphens`);
+      // A letter first, as EVAL_ID reads it: a row of "2fa-1" would never be checked.
+      if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(stem)) errors.push(`${where}: name must be lowercase words joined by hyphens, starting with a letter`);
       if (evalStems.has(stem)) errors.push(`${where}: ${evalStems.get(stem)} has the same name; names are unique across ${EVAL_DIRS.join(' and ')}`);
       else evalStems.set(stem, where);
     }
@@ -317,9 +321,9 @@ const bare = new RegExp(`(?<![\\w\`-])(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${
 for (const [where, lines] of evalTexts) {
   lines.forEach((line, i) => { for (const [id] of line.matchAll(bare)) if (!NOT_ROW_IDS.includes(id)) missingRow(where, i + 1, id); });
 }
-// In every Markdown file, eval files included: "scenario X1", "scenarios F1
-// to F14", "scenarios S1, S2 and S4".
-const cued = new RegExp(`\\b[Ss]cenarios?\\s+((?:${EVAL_ID})(?:(?:,\\s*|\\s+)(?:and\\s+|or\\s+|to\\s+)?(?:${EVAL_ID}))*)`, 'g');
+// In every Markdown file, eval files included: "scenario X1", "scenario: X1",
+// "scenarios F1 to F14", "scenarios S1, S2 and S4".
+const cued = new RegExp(`\\b[Ss]cenarios?(?::\\s*|\\s+)((?:${EVAL_ID})(?:(?:,\\s*|\\s+)(?:and\\s+|or\\s+|to\\s+)?(?:${EVAL_ID}))*)`, 'g');
 for (const file of mdFiles(ROOT)) {
   const text = fs.readFileSync(file, 'utf8');
   for (const m of text.matchAll(cued)) {
@@ -383,6 +387,47 @@ if (fs.existsSync(path.join(ROOT, '.git'))) {
   const tracked = spawnSync('git', ['ls-files', '--', GRAPH], { cwd: ROOT, encoding: 'utf8' });
   if (tracked.status !== 0) errors.push(`cannot ask git whether ${GRAPH} is tracked: ${(tracked.error?.message || tracked.stderr || '').trim().split('\n')[0]}`);
   else if (tracked.stdout.trim()) errors.push(`${GRAPH} is generated and must not be committed; run: git rm --cached ${GRAPH}`);
+}
+
+// ---- personal names ---------------------------------------------------------
+// People are named by role (skills/principles/roles.md). The names to look for
+// are read at run time, from the `owner:` line of a checkout's local.md and
+// from git's user.name, and are never written here or printed: the output of
+// this run may be pasted on a public PR.
+const git = (...a) => spawnSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+const names = new Map(); // name -> where it was read
+for (const [root, list] of [[SKILLS, skills], [HARNESS_SKILLS, harness]]) {
+  for (const s of list) {
+    const note = path.join(root, s.dir, 'local.md');
+    const name = fs.existsSync(note) && ownerIn(fs.readFileSync(note, 'utf8'));
+    if (name) names.set(name, 'the owner line in local.md');
+  }
+}
+if (fs.existsSync(path.join(ROOT, '.git'))) {
+  const name = (git('config', 'user.name').stdout || '').trim();
+  if (name && !names.has(name)) names.set(name, "git's user.name");
+}
+// The account name is also where the repository lives. A licence needs a
+// holder and the plugin manifests need an author, so those files are exempt,
+// as is a name used as an address: "name/", "/name", "@name", "name.github.io".
+const NAME_EXEMPT = /^(LICENSE$|\.claude-plugin\/)/;
+const nameUse = (name) => new RegExp(`(?<![\\p{L}\\p{N}_/@])${reEscape(name)}(?![\\p{L}\\p{N}_/]|\\.github\\.io)`, 'u');
+if (!names.size) warn.push("personal-name check skipped: no owner line in a local.md and no git user.name");
+else if (!fs.existsSync(path.join(ROOT, '.git'))) warn.push('personal-name check skipped: not a git checkout, so there are no tracked files to read');
+else {
+  const listed = git('ls-files', '-z');
+  if (listed.status !== 0) errors.push('personal-name check: cannot ask git for the tracked files');
+  for (const file of (listed.stdout || '').split('\0').filter((f) => f && !NAME_EXEMPT.test(f))) {
+    const abs = path.join(ROOT, file);
+    if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) continue;
+    const text = fs.readFileSync(abs, 'utf8');
+    for (const [name, source] of names) {
+      const use = nameUse(name);
+      text.split('\n').forEach((line, i) => {
+        if (use.test(line)) errors.push(`${file}:${i + 1}: holds the personal name from ${source}; name the role (skills/principles/roles.md)`);
+      });
+    }
+  }
 }
 
 // ---- plugin manifests -------------------------------------------------------

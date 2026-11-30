@@ -21,9 +21,9 @@ the contracts table in
 ## One file per section
 
 Each file in this folder other than this one and `run-record.md` is one
-section, named by its topic: lowercase words joined by hyphens, such as
-`command-check.md`. The file starts with the section's heading and holds one
-table:
+section, named by its topic: lowercase words joined by hyphens, starting
+with a letter, such as `command-check.md`. The file starts with the
+section's heading and holds one table:
 
 ```markdown
 | # | Input | Must produce | Result |
@@ -42,8 +42,9 @@ name a file.
 
 - **Lettered sections.** Sections A to Z, AA and AB keep the letter ids they
   had in the old single files: X1, B14a. Those letters are closed. A new row in a
-  lettered file takes the next number of its letter. Only a heading that
-  already has a letter keeps it; a new heading takes none.
+  lettered file takes the next number of its letter. B, D and E have a file
+  in each folder: the next number is the next one unused in both. Only a
+  heading that already has a letter keeps it; a new heading takes none.
 - **A new section** takes no letter. Its rows are `<file name>-<number>`,
   counted from 1 in that file: the rows of `merge-conflicts.md` would be
   `merge-conflicts-1`, `merge-conflicts-2`. Ids follow the file name, so a
@@ -54,8 +55,10 @@ name a file.
 
 Cite a row by its id. Outside these two folders, write "scenario" or
 "scenarios" before it ("scenarios F1 to F14"), so the validator can find it.
-Write a range with "to", not a hyphen. Inside the eval files the validator
-reads any capital letter or two followed by digits as a row id, so write a
+Only a space or a colon may come between that word and the first id: do not
+put a bracket, a dash, bold marks or another word there. Write a range with
+"to", not a hyphen or a dash. The validator checks the two ends of a range,
+not the ids between them. Inside the eval files the validator reads any capital letter or two followed by digits as a row id, so write a
 token like P0 or ES2022 in backticks. A bare T3 is read as the T3 Code
 harness, so cite that row as "scenario T3".
 
@@ -84,16 +87,27 @@ harness, so cite that row as "scenario T3".
 | X | [command-check.md](command-check.md) |
 | Z | [be-empirical.md](be-empirical.md) |
 
-J (setup), Q, R, AA and AB are harness sections, in `harness/evals/`. B, D
-and E have rows there too. Y was never used. AB is the last letter: PR #95
-took it before this rule.
+The harness letters are in `harness/evals/`:
+
+| Letter | File |
+|---|---|
+| B | [asking-instead-of-guessing-harness.md](../harness/evals/asking-instead-of-guessing-harness.md) |
+| D | [fleet-discipline-harness.md](../harness/evals/fleet-discipline-harness.md) |
+| E | [shipping-harness.md](../harness/evals/shipping-harness.md) |
+| J | [setup.md](../harness/evals/setup.md) |
+| Q | [fresh-thread-per-brief.md](../harness/evals/fresh-thread-per-brief.md) |
+| R | [automation-triage.md](../harness/evals/automation-triage.md) |
+| AA | [run-log-numbers.md](../harness/evals/run-log-numbers.md) |
+| AB | [unused-tools.md](../harness/evals/unused-tools.md) |
+
+Y was never used. AB is the last letter: PR #95 took it before this rule.
 
 ## What the validator checks
 
 `node scripts/validate.mjs` fails when:
 
-- a file name in either folder is not lowercase words joined by hyphens, or
-  is in both folders,
+- a file name in either folder is not lowercase words joined by hyphens that
+  start with a letter, or is in both folders,
 - a row id is not `<file name>-<number>`, and is not a closed letter under a
   heading that starts with that letter ("# X. The command check"),
 - two rows in the two folders have the same id,
