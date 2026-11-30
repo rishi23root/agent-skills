@@ -82,6 +82,8 @@ A thread is for one PR and that PR's work only: the build, the review and
 all else the PR needs, nothing unrelated. The review and every council voice
 run as subagents in that thread, never as threads of their own: their result
 lands on that PR, so the table says subagent.
+The one exception is a batch (`tickets`): its thread owns each of the batch's
+PRs, one at a time.
 
 A follow-up on work an open session owns goes to that session: a question or
 update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs

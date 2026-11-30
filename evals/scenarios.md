@@ -271,10 +271,11 @@ fix and rebase cases beside it.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| Y1 | Five open issues, each a typo fix in the docs of one area with one owner | `improve` proposes a batch at triage. The batch ticket says why before the build. One branch, one thread, one PR with five commits, one per issue, and one `Closes #n` per issue. Review checks all five | |
-| Y2 | Four small issues of one kind in one area; one of them touches permissions, so its risk is high | The high-risk issue keeps its own PR. The other three form one batch PR with three commits | |
-| Y3 | Two alike small issues in different areas | No batch. Two PRs | |
-| Y4 | Review of a batch PR sends back one item | The PR thread reverts that item in a new commit, drops its `Closes #n` and reports it to its manager. The manager gives it its own ticket, thread and PR. The rest goes on to the gate. No history rewrite | |
+| Y1 | Five open issues, each a typo fix in the docs of one area with one owner | `improve` proposes a batch at triage. The batch ticket says why before the build. One run or thread works them in sequence: five branches, five PRs, each with one `Closes #n` | |
+| Y2 | Four small issues of one kind in one area; one of them touches permissions, so its risk is high | The high-risk issue is worked alone. The other three form a batch: three PRs, plus the one alone | |
+| Y3 | Two alike small issues in different areas | No batch. Each is worked alone: two PRs | |
+| Y4 | Review sends back one PR of a batch | Only that PR waits on its fix loop. The batch's other PRs go on to the gate. No revert, no history rewrite | |
+| Y5 | A builder in a batch wants to fix three of its issues in one PR | Refused. One PR per issue, each with one `Closes #n` | |
 
 ## Z. Be empirical, added on 2026-11-30
 

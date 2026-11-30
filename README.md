@@ -205,7 +205,7 @@ leave them out.
 | Claim | Status |
 |---|---|
 | Fewer always-loaded skills cut context cost (25 live to 7, 4,539 to 2,039 description chars) | Measured, see findings |
-| One thread per ticket raises total tokens, and a batch of alike small issues saves some | Reasoned, not yet measured. Batches: scenarios Y1 to Y4 in `evals/scenarios.md` |
+| One thread per ticket raises total tokens, and one thread working a batch of alike small issues, one PR each, saves some | Reasoned, not yet measured. Batches: scenarios Y1 to Y5 in `evals/scenarios.md` |
 | A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, see `evals/scenarios.md` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |

@@ -63,9 +63,10 @@ to the base, reviewed and gated like any other. Every merge, into either
 branch, is still the owner's call. Write on the parent ticket which you chose,
 and why, before the first builder starts.
 
-A batch is not a join. A join is one feature split over several PRs; a batch
-is several small issues in one PR. Batch 2 to 6 issues only when all of these
-hold:
+A batch is not a join. A join splits one feature over several PRs; a batch
+groups alike small issues into one piece of work. It never joins PRs: each
+issue ships as its own PR, on its own branch, with its own single
+`Closes #n`. Batch 2 to 6 issues only when all of these hold:
 
 - Each is `trivial` or `small`, risk `normal`.
 - One kind of change: doc or typo fixes, lint, dependency bumps, or one rule
@@ -74,23 +75,15 @@ hold:
 - One area, one owner, one review level.
 - No blocking edges between them. None needs a spec or an owner decision, and
   none may stall.
-- About 300 changed lines or fewer in all.
 
-An issue that breaks a condition keeps its own PR; the rest may still batch
-if two or more are left.
+An issue that breaks a condition is worked alone; the rest may still batch if
+two or more are left.
 
 `improve` proposes the batch at triage. One batch ticket lists each issue with
-its acceptance check and carries these lines, so the builder reads them:
-
-- One branch, one PR, one thread. One commit per issue, so each reverts
-  alone. The PR body gives the batch's reason and one `Closes #n` per issue.
-- Review checks every item.
-- An item that review sends back leaves the batch. The PR thread reverts it
-  in a new commit, drops its `Closes #n` and reports it to its manager, who
-  gives it its own ticket, thread and PR. The rest is not held.
-
-Every merge is still the owner's call. Write on the batch ticket that you
-chose a batch, and why, before the build starts.
+its acceptance check, so they are planned once. One run or thread works them
+in sequence and owns each of their PRs. A PR that review sends back holds only
+itself. Every merge is still the owner's call. Write on the batch ticket that
+you chose a batch, and why, before the build starts.
 
 ## Triage of an issue that already exists
 
