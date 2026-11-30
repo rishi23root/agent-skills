@@ -22,6 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from '../../scripts/lib.mjs';
+import { tempDir } from './test-tmp.mjs';
 
 const SETUP = path.join(ROOT, 'harness', 'scripts', 'setup.mjs');
 const TOKEN = 'gho_NEVERPRINTTHISTOKEN';
@@ -39,13 +40,12 @@ const sh = (cmd, a, opts = {}) => {
 // Runs a Node script and returns its output. The output goes through files:
 // inside Codex's sandbox, what a Node child writes to a pipe is lost.
 const node = (a, opts = {}) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-out-'));
+  const dir = tempDir('setup-out-');
   const files = ['out', 'err'].map((n) => path.join(dir, n));
   const fds = files.map((f) => fs.openSync(f, 'w'));
   const r = spawnSync(process.execPath, a, { ...opts, stdio: ['ignore', ...fds] });
   fds.forEach((fd) => fs.closeSync(fd));
   const [stdout, stderr] = files.map((f) => fs.readFileSync(f, 'utf8'));
-  fs.rmSync(dir, { recursive: true });
   return { status: r.status, stdout, stderr };
 };
 const whereIs = (cmd) => path.dirname(sh(process.platform === 'win32' ? 'where' : 'which', [cmd]).split('\n')[0].trim());
@@ -68,7 +68,7 @@ const repoView = (over = {}) => say({ nameWithOwner: 'octo/demo', defaultBranchR
 // A machine and a project with everything in place. `answers` replaces stub
 // answers; a null answer makes that command fail.
 function world({ answers = {}, identity = true, files = {}, fresh = false, env: extra = {} } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-test-'));
+  const tmp = tempDir('setup-test-');
   const [home, proj, bin] = ['home', 'proj', 'bin'].map((d) => path.join(tmp, d));
   for (const d of [home, proj, bin]) fs.mkdirSync(d);
   // Both agents have run on this machine before, unless a test says otherwise.
@@ -249,7 +249,7 @@ test('a job named like a Markdown link is shown as text, not as a link', () => {
 });
 
 test('validate skips a skills folder that holds only an ignored local.md, and fails on any other folder with no SKILL.md', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
   for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
@@ -270,7 +270,7 @@ test('validate skips a skills folder that holds only an ignored local.md, and fa
 });
 
 test('validate fails a core skill that references the harness add-on, and passes the add-on reading the core', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
   for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
@@ -334,7 +334,7 @@ test('validate fails on a skill path written for a receiver, in a skill or the a
 
 test('install repairs and removes its own links that dangle after a skill moved into harness/', () => {
   // A copy of the repository, so the installer writes no local.md into the checkout.
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-'));
+  const tmp = tempDir('install-test-');
   const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
   for (const e of ['scripts', 'skills', 'harness']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
@@ -689,11 +689,10 @@ test('unused tools: the project file, the user-level file, or both together make
   userSettings(split, denying(UNUSED.slice(6)));
   assert.equal(denyLine(split).state, 'ok');
 
-  const moved = path.join(os.tmpdir(), `setup-config-${crypto.randomUUID()}`);
+  const moved = tempDir('setup-config-');
   const other = world({ env: { CLAUDE_CONFIG_DIR: moved } });
   userSettings(other, denying(UNUSED), moved);
   assert.equal(denyLine(other).state, 'ok', 'CLAUDE_CONFIG_DIR is where the user-level file lives');
-  fs.rmSync(moved, { recursive: true });
 });
 
 test('unused tools: a part of the list is missing, and only the absent names are named', () => {
@@ -741,7 +740,7 @@ test('running it twice changes nothing in the home folder or the project', () =>
 });
 
 test('validate fails when git tracks the generated graph, and when git cannot answer in a checkout', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
   for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin', '.gitignore']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
