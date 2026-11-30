@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from '../../scripts/lib.mjs';
+import { tempDir } from './test-tmp.mjs';
 
 const PACK = path.join(ROOT, 'harness', 'scripts', 'review-pack.mjs');
 const sh = (cmd, args, opts = {}) => {
@@ -34,7 +35,7 @@ fs.writeSync(1, hit[1]); process.exit(0);
 //   PR 7:  A -> B (value.txt = head, new.txt)
 // The pack's base must be A, the merge base, not C, the tip of main.
 function fixture({ cross = false, moved = false, state = 'OPEN' } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'review-pack-test-'));
+  const root = tempDir('review-pack-test-');
   const env = { ...process.env, ...ENV };
   const g = (cwd, ...a) => sh('git', a, { cwd, env });
   const origin = path.join(root, 'origin.git');
