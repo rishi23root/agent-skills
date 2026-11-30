@@ -38,6 +38,18 @@ folders.
 A decision that changes an earlier one names it in its own text, as decision
 36 names decision 27.
 
+## How to cite one
+
+Write "decision" or "decisions", then each number in digits: "decision 35",
+"decisions 35 and 36", "decision #98". The validator checks every number in a
+list joined by commas, spaces, "and", "or", "to", a slash or an en dash with
+no spaces around it. Of a range it checks the two ends, not the numbers
+between. A date right after the word is read as a date.
+
+It cannot see these, so do not write them: a number in words, a range with a
+hyphen or with a spaced dash, and a bracket, bold marks or another word
+between "decision" and its number.
+
 ## What the validator checks
 
 `node scripts/validate.mjs` fails when:
@@ -46,4 +58,5 @@ A decision that changes an earlier one names it in its own text, as decision
 - a file in either folder other than `README.md` is not named `<number>.md` or
   `gh-<number>.md`, or a new file takes a closed number (37 included),
 - a file's heading does not match its name, or it lacks one of its three parts,
-- a Markdown file in the repository cites a decision that has no file.
+- a Markdown file in the repository cites, in a form above, a decision that
+  has no file.

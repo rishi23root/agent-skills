@@ -76,6 +76,8 @@ which is which.
 | Skill names, layers, links, sizes, no upward edges, no cycles | `scripts/validate.mjs`, run in CI on every push | **Mechanism** |
 | The dependency graph is never committed, so two skill PRs cannot meet in it | `scripts/validate.mjs` builds it from metadata on every run and fails if git tracks `docs/skill-graph.md` | **Mechanism** |
 | Install never overwrites other skills | `scripts/install.mjs` refuses | **Mechanism** |
+| Each decision is one file with its three parts, no two share a name, and every decision a Markdown file cites exists | `scripts/validate.mjs` checks `docs/decisions/` and `harness/docs/decisions/`. It sees the citation forms `docs/decisions/README.md` names | **Mechanism** |
+| Each eval section is one file, no two rows share an id, and every cited row exists | `scripts/validate.mjs` checks `evals/` and `harness/evals/`. It sees the citation forms `evals/README.md` names | **Mechanism** |
 | The plugin manifests ship every skill and carry a version | `scripts/validate.mjs` checks `.claude-plugin/` | **Mechanism** |
 | The core needs no harness add-on: no core skill file references `harness/` or requires a harness skill. A harness skill is read only through `optional` metadata, when installed | `scripts/validate.mjs` checks every file in `skills/`, and checks `harness/skills/` under its own rule | **Mechanism** |
 | A machine and a project have what a factory run needs: tools, git identity, GitHub scopes, skills an agent can load, a protected default branch, tracker labels | `harness/scripts/setup.mjs` prints each as `ok`, `missing` or `unknown` and exits non-zero while a required one is missing | **Mechanism**, once it is called. It reads and never writes |
@@ -127,9 +129,9 @@ and third need the harness add-on.
 ## How the skills themselves are validated
 
 - **Structure:** `node scripts/validate.mjs` on every push.
-- **Behaviour:** the scenarios in `evals/`, one file per section, and for the add-on in
-  `harness/evals/scenarios.md`. Each gives an input and
-  the behaviour that must result. Run them by hand against a new model or after
+- **Behaviour:** the scenarios in `evals/`, and for the add-on in
+  `harness/evals/`, one file per section. Each gives an input and the
+  behaviour that must result. Run them by hand against a new model or after
   changing `improve`, `factory` or `dispatch`, on a weak model as well as a
   strong one. A skill that only works on the strongest model is too vague.
 - **In use:** the lesson line in each report, and the run log's `lesson`

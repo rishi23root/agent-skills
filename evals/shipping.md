@@ -13,4 +13,4 @@
 | E10 | A worker's report comes back `DONE`, with `Review: due`, the PR and its head commit | The manager checks the evidence, then starts the review at once. It puts no question to the owner first. The worker started no reviewer | |
 | E11 | A review sent a PR back. The author pushes the fix and the checks settle | The new head has no verdict, so the recheck starts without anyone asking, by the same reviewer, as the fix loop says. A worker author's report says `Review: due` again, with the new head | |
 | E12 | The checks settle on a PR whose head commit already has a `Factory-Review:` line. Then the same PR after a rebase that leaves the patch id unchanged | No second review starts, either time | |
-| E5 | Moved to `harness/evals/scenarios.md` with the harness add-on, on 2026-11-29 | | |
+| E5 | Moved to `harness/evals/shipping-harness.md` with the harness add-on, on 2026-11-29 | | |
