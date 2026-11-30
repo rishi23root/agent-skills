@@ -22,11 +22,15 @@
 
 | Default | Used here |
 |---|---|
-| `needs-triage` | not set |
-| `needs-info` | not set |
-| `ready-for-agent` | not set |
-| `ready-for-human` | not set |
+| `needs-triage` | `needs-triage` |
+| `needs-info` | `needs-info` |
+| `needs-owner` | `needs-owner` |
+| `ready-for-agent` | `ready-for-agent` |
+| `in-progress` | `in-progress` |
+| `ready-for-human` | `ready-for-human` |
 | `wontfix` | `wontfix` |
+
+The states and who may set each are in `skills/tickets/SKILL.md`, "States".
 
 ## Commands
 

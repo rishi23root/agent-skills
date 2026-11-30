@@ -18,10 +18,12 @@ You usually type one of two commands.
 - **`/improve <task>`** is only the front door. It works out what you are
   asking, checks it against the project as it is today, writes a clear brief
   for the next agent, and stops.
-- **`/factory <task>`** manages everything. It runs `improve`, decides how much
-  process the task deserves, gives the work to the right seat, has it reviewed
-  by someone who did not write it, takes it to the merge gate and reports
-  back.
+- **`/factory <task>`** manages everything. It runs `improve`, files the work
+  as issues on the tracker, each with its size, risk, seat and open questions,
+  and stops to ask for your go-ahead. Nothing is built before it. When you say
+  "go ahead on #N", it starts one thread for that issue under the right seat;
+  that thread has the work reviewed by someone who did not write it and takes
+  it to the merge gate. A trivial request is answered or done at once.
 
 Behind those are four **seats** you can also call directly (`/junior`, `/mid`,
 `/senior`, `/10x`) and nine **procedures** the seats load one at a time, only
@@ -34,10 +36,11 @@ flowchart LR
   T[Task, any wording] --> I[improve<br/>understand, ground, brief]
   I --> S{size and risk}
   S -- trivial --> H[done in the session]
-  S -- small --> J[junior]
-  S -- feature --> M[mid]
-  S -- project --> SE[senior]
-  S -- fog --> X[10x] --> SE
+  S -- larger --> F[issues filed<br/>wait for your go-ahead]
+  F -- small --> J[junior]
+  F -- feature --> M[mid]
+  F -- project --> SE[senior]
+  F -- fog --> X[10x] --> SE
   M -. leaf tickets .-> J
   SE -. dispatches .-> M
   J & M & SE --> R[review<br/>not the author]

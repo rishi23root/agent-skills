@@ -116,10 +116,8 @@ sequenceDiagram
   participant R as Reviewer (not the author)
   O->>F: task, any wording
   F->>F: improve: brief, size, risk
-  alt open question, high risk, or project size
-    F->>O: brief and questions
-    O->>F: answers, go
-  end
+  F->>O: issues filed, open questions, "go ahead?"
+  O->>F: go ahead on #N
   F->>W: worker brief (pointers, boundaries, done-when)
   W->>F: report: status code and evidence
   F->>R: ticket, spec section, diff
@@ -146,6 +144,7 @@ owner.
 | Review voices: how many, from which providers, how a council runs as subagents in the PR's thread and how its synthesis is posted | review, spec and 10x to the top session | `skills/review/council.md` |
 | Reviewer's level: one seat above the author, and the line its brief carries | manager to reviewer | `skills/review/SKILL.md`, "Who reviews", and `skills/review/level.md` |
 | Ticket and its Technical Dependencies block | mid to a builder | `skills/tickets/ticket-format.md` |
+| Issue states, who approves, and the issue for work found on the way | factory and every agent to the tracker | `skills/tickets/SKILL.md`, "States" |
 | Worker brief | manager to worker | `skills/dispatch/SKILL.md` |
 | Calling a seat: by its `SKILL.md`, and who starts one | any agent to a seat | `skills/principles/seat-calls.md` |
 | Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |

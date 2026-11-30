@@ -32,6 +32,7 @@ flowchart TD
   s_factory --> s_senior
   s_factory --> s_10x
   s_factory --> s_spec
+  s_factory --> s_tickets
   s_factory --> s_dispatch
   s_factory --> s_review
   s_factory --> s_ship
@@ -88,7 +89,7 @@ flowchart TD
 
 | Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |
 |---|---|---|---|---|---|---|
-| `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, dispatch, review, ship | principles | none | none |
+| `factory` | 0 Manager | yes | improve, junior, mid, senior, 10x, spec, tickets, dispatch, review, ship | principles | none | none |
 | `10x` | 1 Seats | yes | improve, spec, dispatch, review, handoff | principles | none | none |
 | `junior` | 1 Seats | yes | improve, build, ship, handoff | principles | mid | none |
 | `mid` | 1 Seats | yes | improve, spec, tickets, build, review, ship, dispatch, handoff | principles | senior | none |
@@ -120,7 +121,7 @@ flowchart TD
 | `review` | factory, 10x, mid, senior, ship |
 | `ship` | factory, junior, mid, senior |
 | `spec` | factory, 10x, mid, senior |
-| `tickets` | mid, senior |
+| `tickets` | factory, mid, senior |
 
 ## Harness add-on (optional)
 
