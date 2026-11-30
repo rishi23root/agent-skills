@@ -95,7 +95,9 @@ skills, or `/factory` cannot be typed anywhere.
   so it can read `missing` while the project's folder holds the skills. Its
   own documents name the folder, and T3 Code's Antigravity profile links to
   it. No run has yet shown it loading a skill from there, or following a
-  linked skill folder: after an install, say so.
+  linked skill folder: say so before you ask for a yes, and again after an
+  install. Its fix writes into the owner's home folder, outside the project,
+  and the line alone does not satisfy "Reachable in at least one agent".
 - A harness that drives other agents shows a thread the skills its
   provider's agent can load, so those agents' lines are the ones that count
   there.

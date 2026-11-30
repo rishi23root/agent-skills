@@ -252,8 +252,12 @@ agent('Codex', 'codex', codexHome, [at(project, '.agents'), at(HOME, '.agents'),
 agent('agents that read `.agents/skills`', null, null, [at(project, '.agents'), at(HOME, '.agents')], linkCmd);
 // Antigravity's own global folder. Its documents name no other one, so a skills
 // folder elsewhere in the home folder does not count. It has no command to ask.
-agent('Antigravity, from every project', null, null, [at(HOME, '.gemini', 'config')],
-  `Only if you use Antigravity. Installing into its global folder is your decision: node ${repoPath}/scripts/install.mjs --target ~/.gemini/config/skills`);
+// No run has shown it loading from there, so it stays out of `reach`: it cannot
+// satisfy the required line below by itself.
+const gem = folder(at(HOME, '.gemini', 'config'));
+add('Skills', 'Reachable in Antigravity, from every project', 'optional', gem?.leads ? 'ok' : 'missing',
+  gem?.leads ? `skills folder ${gem.dir}` : gem ? `${gem.dir} holds the skills, but its \`local.md\` does not lead to the scripts` : 'no skills folder',
+  gem?.leads ? '' : `Only if you use Antigravity. Installing into its global folder is your decision: node ${repoPath}/scripts/install.mjs --target ~/.gemini/config/skills`);
 const anyReach = reach.includes('ok');
 add('Skills', 'Reachable in at least one agent', 'required', anyReach ? 'ok' : reach.includes('unknown') ? 'unknown' : 'missing',
   anyReach ? 'yes' : 'no agent on this machine can be shown to load the skills',

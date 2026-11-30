@@ -34,8 +34,10 @@ writing, PR by PR. So this section comes before anything is built.
    needs none: it is this session. Say first that each costs one cold start.
    A model fails: try the next on that provider, then the next provider, and
    report each failure with its error. A provider that asks before each
-   command can review only while the owner is at the desk: say so. The line
-   is `ok` only after a run you saw.
+   command can run checks only while the owner is at the desk: say so.
+   Unattended, it can only be a voice that runs nothing
+   (`../dispatch/allocation.md`), which is no second provider for review. The
+   line is `ok` only after a run you saw.
    One cause has a known fix. On Linux the script tests Codex's sandbox. When
    that line is `missing`, the system refuses the sandbox a user namespace,
    and every Codex worker fails before its first command. The fix is one

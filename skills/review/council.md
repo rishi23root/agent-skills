@@ -10,7 +10,10 @@ another is not a second opinion. `review`, `spec` and `10x` use it.
 Every review, and every spec the table below covers, writes one line in its
 report: `Voices: <number>, <reason>`. Read the table from the top and take
 the first row that fits. Each voice is from a different provider, and at
-least one is not the author's. Three or more voices is a council.
+least one is not the author's. Three or more voices is a council. A voice
+that runs nothing (`../dispatch/allocation.md`) is never the only one from a
+provider other than the author's, and never the synthesizer: it proves
+nothing by a run.
 
 | The work | Voices |
 |---|---|
