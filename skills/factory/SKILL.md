@@ -102,9 +102,8 @@ your context was summarised since.
 
 ## The go-ahead, and `/factory #N`
 
-When the owner says "go ahead on #N" or types `/factory #N`, or a standing
-grant covers #N, read the issue, its comments and its linked PRs. You build
-nothing here.
+On "go ahead on #N", `/factory #N` or a standing grant that covers #N, read
+the issue, its comments and its linked PRs. You build nothing here.
 
 1. **Taken?** A thread link that still counts
    (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
@@ -143,8 +142,9 @@ it). One line per ticket:
 ```
 
 States: `ready`, `building`, `in-review`, `sent-back (n)`, `at-gate`, `merged`,
-`blocked: <why>`. Update it on each change. Read it after a long gap. Below
-`feature`, what another skill says to write in it goes in your report.
+`blocked: <why>`. Update it on each state change. Read it before deciding
+anything after a long gap. Below `feature` there is no ledger: what another
+skill says to write in it goes in your report.
 
 ## Rules that do not bend
 
