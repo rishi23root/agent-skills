@@ -43,8 +43,8 @@ your context was summarised since.
 
 3. **Route** by `../improve/sizing.md`, after its risk adjustment:
    - `trivial`: answer it, or make the change here and leave it uncommitted
-     with the check you ran. Do not commit to the default branch or push.
-     Go to step 8. No seat, no review thread, no log row.
+     with the check you ran. Do not commit to the default branch, and do not
+     push. Go to step 8. No seat, no review thread, no log row.
    - `small`: one seat (`junior` or `mid`).
    - `feature`: `mid` owns it, starting with the spec gate
      (`../spec/SKILL.md`, "The gate", which lists the exemptions).

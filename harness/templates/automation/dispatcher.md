@@ -64,9 +64,9 @@ installed copy of it). Read each file named.
 7. Otherwise, as section 3 of skills/dispatch/SKILL.md says, start one new
    top-level lead thread for it, supervised, in its own checkout. One brief,
    one thread, one PR: never give a second brief to a thread already started,
-   and never do a brief's work in this session. Its first message has no words from the
-   request, only: run skills/factory/SKILL.md on the brief at the issue's
-   link, and own the PR. Post the thread's link on the issue at once so no
+   and never do a brief's work in this session. Its first message has no
+   words from the request, only: run skills/factory/SKILL.md on the brief at
+   the issue's link, and own the PR. Post the thread's link on the issue at once so no
    later pass starts it again. This session stays a tracker: it edits no file
    in the repository and opens no PR.
 8. Never merge, deploy or push. Never close an issue. Never reply to a

@@ -75,7 +75,8 @@ hint changes neither.
    each skipped model and its error in your report. Ask the owner only when
    the tier has no candidate left. For a review, an empty list is not yet
    that point: run the same-provider review `review/SKILL.md` gives under
-   "Who reviews"; the gap reaches the owner at the gate. Step 3 still holds.
+   "Who reviews"; the gap reaches the owner at the gate. Step 3 still holds:
+   never drop a tier for a high-risk review or a spec.
 6. **Size the context.** A large context window only when the worker must
    hold a large part of the repository. A focused ticket runs on the default.
 

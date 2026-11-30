@@ -86,7 +86,7 @@ and stops.
    A missing fact that would not change the design goes under Assumptions
    with the choice you made.
 
-   Open questions leave the goal itself unknown: say so, mark the size
+   When open questions leave the goal itself unknown: say so, mark the size
    provisional, leave the acceptance checks empty, and do not pad the brief
    with guesses.
 
