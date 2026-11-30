@@ -4,7 +4,9 @@
 //   node harness/scripts/runlog.mjs add --type feature --size small --seat junior --placement subagent \
 //        --provider anthropic --model <id> --effort medium --status DONE [--ticket <link>] \
 //        [--tokens N] [--minutes N] [--rounds N] [--outcome pending] [--lesson "..."]
+//        [--replies N] [--first-turn N] [--first-worker N] [--end-context N]
 //   node harness/scripts/runlog.mjs close --ticket <link> --outcome merged [--rounds N]
+//        [--tokens N and the other measured flags, when the ticket has one row to close]
 //   node harness/scripts/runlog.mjs close --ticket <link> --outcome reverted|defect-after-merge
 //   node harness/scripts/runlog.mjs summary
 //   node harness/scripts/runlog.mjs audit
@@ -26,6 +28,12 @@ const ENUMS = {
   outcome: ['pending', 'merged', 'sent-back', 'capped', 'abandoned', ...POST_MERGE],
 };
 const REQUIRED = ['type', 'size', 'seat', 'placement', 'provider', 'model', 'effort', 'status'];
+// One name per provider. A harness or a tool name stands for its provider; any
+// other name is kept, in lower case.
+const PROVIDERS = { claude: 'anthropic', claudeagent: 'anthropic', codex: 'openai', antigravity: 'google' };
+const provider = (v) => PROVIDERS[v.toLowerCase()] ?? v.toLowerCase();
+// The numbers usage.mjs --row prints: the flag and the row's field.
+const MEASURED = { tokens: 'tokens', minutes: 'minutes', replies: 'replies', 'first-turn': 'firstTurn', 'first-worker': 'firstWorker', 'end-context': 'endContext' };
 const [cmd, ...rest] = process.argv.slice(2);
 const a = parseArgs(rest);
 const die = (m) => { console.error(m); process.exit(1); };
@@ -47,6 +55,7 @@ const read = () => {
       if (row.ticket !== r.ticket || row.outcome !== closesFrom(r.outcome)) continue;
       row.outcome = r.outcome; row.closed = r.t;
       if (r.rounds != null) row.rounds = r.rounds;
+      for (const field of Object.values(MEASURED)) if (r[field] != null) row[field] = r[field];
     }
   }
   return rows;
@@ -60,8 +69,9 @@ if (cmd === 'add') {
   if (POST_MERGE.includes(a.outcome)) die(`--outcome ${a.outcome} is set by close, on a ticket already closed as merged`);
   const row = {
     t: new Date().toISOString(), type: a.type, size: a.size, seat: a.seat, placement: a.placement,
-    provider: a.provider, model: a.model, effort: a.effort, status: a.status, outcome: a.outcome,
-    rounds: num(a.rounds, 'rounds'), tokens: num(a.tokens, 'tokens'), minutes: num(a.minutes, 'minutes'),
+    provider: provider(a.provider), model: a.model, effort: a.effort, status: a.status, outcome: a.outcome,
+    rounds: num(a.rounds, 'rounds'),
+    ...Object.fromEntries(Object.entries(MEASURED).map(([flag, field]) => [field, num(a[flag], flag)])),
     ticket: typeof a.ticket === 'string' ? a.ticket : null,
     extras: typeof a.extras === 'string' ? a.extras.split(',').map((s) => s.trim()).filter(Boolean) : [],
     lesson: typeof a.lesson === 'string' ? a.lesson : null,
@@ -80,8 +90,13 @@ if (cmd === 'add') {
   if (from === 'merged' && rounds != null) die(`--rounds cannot be set with --outcome ${a.outcome}`);
   const n = read().filter((r) => r.ticket === a.ticket && r.outcome === from).length;
   if (!n) die(`no ${from} row for that ticket`);
+  const measured = Object.fromEntries(Object.entries(MEASURED).filter(([flag]) => a[flag] !== undefined).map(([flag, field]) => [field, num(a[flag], flag)]));
+  if (from === 'merged' && Object.keys(measured).length) die(`measured numbers cannot be set with --outcome ${a.outcome}`);
+  // One record measures one run. Copied onto several rows it would count twice.
+  // --provider and --model, which usage.mjs --row also prints, stay as added.
+  if (Object.keys(measured).length && n > 1) die(`${n} rows would close; measured numbers belong to one run. Pass them to add`);
   // Append a closing line. Earlier lines are never rewritten.
-  fs.appendFileSync(FILE, JSON.stringify({ t: new Date().toISOString(), kind: 'close', ticket: a.ticket, outcome: a.outcome, rounds }) + '\n');
+  fs.appendFileSync(FILE, JSON.stringify({ t: new Date().toISOString(), kind: 'close', ticket: a.ticket, outcome: a.outcome, rounds, ...measured }) + '\n');
   console.log(`closed ${n} row(s) as ${a.outcome}`);
 } else if (cmd === 'summary') {
   const rows = read();
@@ -89,7 +104,8 @@ if (cmd === 'add') {
   const groups = new Map();
   for (const r of rows) { const k = `${r.type} | ${r.model}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
   const median = (xs) => { if (!xs.length) return '-'; const s = [...xs].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
-  console.log('type | model | runs | finished | merged first time | stayed good | median tokens | note');
+  const middle = (g, field) => median(g.map((r) => r[field]).filter((x) => x != null));
+  console.log('type | model | runs | finished | merged first time | stayed good | median tokens | median first turn | median at first worker | median end | median replies | note');
   for (const [k, g] of [...groups].sort()) {
     const done = g.filter((r) => r.outcome !== 'pending');
     // A merged row with no rounds recorded is not counted as a first-time merge.
@@ -104,7 +120,7 @@ if (cmd === 'add') {
     const stayed = prs.size ? `${pct(good, prs.size)} (${good}/${prs.size})` : '-';
     const capped = g.filter((r) => r.outcome === 'capped').length;
     const note = [capped ? `${capped} hit the round cap` : '', done.length < 10 ? 'too few to act on' : ''].filter(Boolean).join('; ');
-    console.log(`${k} | ${g.length} | ${done.length} | ${share} | ${stayed} | ${median(g.map((r) => r.tokens).filter((x) => x != null))} | ${note}`);
+    console.log(`${k} | ${g.length} | ${done.length} | ${share} | ${stayed} | ${['tokens', 'firstTurn', 'firstWorker', 'endContext', 'replies'].map((f) => middle(g, f)).join(' | ')} | ${note}`);
   }
   const lessons = rows.filter((r) => r.lesson).slice(-10);
   if (lessons.length) { console.log('\nLast lessons:'); for (const r of lessons) console.log(`- ${r.t.slice(0, 10)} ${r.type}/${r.seat}: ${r.lesson}`); }
