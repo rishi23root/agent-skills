@@ -127,7 +127,7 @@ and third need the harness add-on.
 ## How the skills themselves are validated
 
 - **Structure:** `node scripts/validate.mjs` on every push.
-- **Behaviour:** the scenarios in `evals/scenarios.md`, and for the add-on in
+- **Behaviour:** the scenarios in `evals/`, one file per section, and for the add-on in
   `harness/evals/scenarios.md`. Each gives an input and
   the behaviour that must result. Run them by hand against a new model or after
   changing `improve`, `factory` or `dispatch`, on a weak model as well as a

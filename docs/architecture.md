@@ -158,6 +158,7 @@ owner.
 | Project check | a project to every reviewer | the project's `checks/` folder, from `templates/checks` |
 | Repo profile | a project to every skill | `templates/factory.md` |
 | Decision record: its name, its three parts, and how a rule cites it | a change to a rule, to every later session | `docs/decisions/README.md` |
+| Eval scenario: its file, its row id, and how a row is cited | a behaviour change, to every later run | `evals/README.md` |
 
 ## Design rules
 

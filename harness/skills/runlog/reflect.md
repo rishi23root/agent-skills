@@ -42,7 +42,7 @@ Give the owner three lists and wait:
 
 ## 5. Test the change
 
-A skill change is tested blind before it merges: scenarios and method are in
-`evals/scenarios.md`, section F, in the factory repository (found as
+A skill change is tested blind before it merges: scenarios are in `evals/`
+and the method in `evals/README.md`, in the factory repository (found as
 `../principles/locations.md` says). Record the result there. A change that
 did not move a result is removed.

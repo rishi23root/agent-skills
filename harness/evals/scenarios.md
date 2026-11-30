@@ -2,7 +2,7 @@
 
 The cases the optional harness add-on must get right: setup, the run log,
 the gate script, quota and providers, and the automation templates. They are
-run the same way as `evals/scenarios.md`, which holds the core's cases. Each
+run the same way as the core's cases in `evals/`. Each
 row keeps the number it had there.
 
 ## B. Asking instead of guessing

@@ -217,6 +217,97 @@ for (const file of mdFiles(ROOT)) {
   }
 }
 
+// ---- eval scenarios: one file per section, unique ids, every cited row exists
+// The format is evals/README.md. Section letters are closed; a new section's
+// rows are <file name>-<n>. Both folders share one set of file names and ids.
+const EVAL_DIRS = ['evals', 'harness/evals'];
+// AB is PR #95's harness section, opened before this rule: the last letter.
+const EVAL_LETTERS = 'A B C D E F G H I J K L M N O P Q R S T U V W X Z AA AB'.split(' ');
+const EVAL_NOT_SECTIONS = ['README.md', 'run-record.md'];
+const LETTER_ID = /^([A-Z]{1,2})\d+[a-z]?$/;
+// A bare token that names something else, not a row: the T3 Code harness.
+// Its row is cited with the cue, as "scenario T3".
+const NOT_ROW_IDS = ['T3'];
+const evalRows = new Map(); // id -> file:line
+const evalStems = new Map(); // file name without .md -> folder/file
+const evalTexts = []; // [file, lines with each defining id cell blanked]
+const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+for (const dir of EVAL_DIRS) {
+  const abs = path.join(ROOT, dir);
+  if (!fs.existsSync(abs)) continue;
+  for (const f of fs.readdirSync(abs).filter((x) => x.endsWith('.md'))) {
+    const where = `${dir}/${f}`;
+    const stem = f.slice(0, -3);
+    if (f !== 'README.md') {
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(stem)) errors.push(`${where}: name must be lowercase words joined by hyphens`);
+      if (evalStems.has(stem)) errors.push(`${where}: ${evalStems.get(stem)} has the same name; names are unique across ${EVAL_DIRS.join(' and ')}`);
+      else evalStems.set(stem, where);
+    }
+    const lines = fs.readFileSync(path.join(abs, f), 'utf8').replace(/\r\n/g, '\n').split('\n');
+    // A section file starts with its heading, and every table in it is an
+    // eval table, so no row can hide from the checks under another header.
+    const isSection = !EVAL_NOT_SECTIONS.includes(f);
+    if (isSection && !/^# \S/.test(lines[0])) errors.push(`${where}: must start with the section's "# " heading`);
+    let inTable = false;
+    let tables = 0;
+    let section = ''; // the letter of the nearest heading, as "X" in "# X. The command check"
+    lines.forEach((line, i) => {
+      if (/^#+ /.test(line)) section = (line.match(/^#+ ([A-Z]{1,2})\. /) || [])[1] || '';
+      if (!line.startsWith('|')) { inTable = false; return; }
+      if (!inTable && !isSection) return;
+      if (!inTable) {
+        inTable = true;
+        if (/^\|\s*#\s*\|/.test(line)) tables++;
+        else errors.push(`${where}:${i + 1}: a table in a section file must have the header "| # | Input | Must produce | Result |"`);
+        return;
+      }
+      if (/^\|\s*:?-/.test(line)) return;
+      const [, idCell, input] = line.split('|').map((c) => c.trim());
+      // A row that says where its rows went defines nothing; its ids are
+      // citations, checked below with the rest of the text.
+      if (/^Moved to\b/.test(input)) return;
+      const letter = idCell.match(LETTER_ID);
+      // A lettered row continues a section that had its letter before the
+      // split. A new section has no letter heading, so it cannot take one.
+      if (letter ? !EVAL_LETTERS.includes(letter[1]) || letter[1] !== section : !new RegExp(`^${reEscape(stem)}-[1-9]\\d*[a-z]?$`).test(idCell)) {
+        errors.push(`${where}:${i + 1}: row id "${idCell}" must be ${stem}-<number>; section letters are closed, and a lettered row sits under its letter's heading (evals/README.md)`);
+      }
+      if (evalRows.has(idCell)) errors.push(`${where}:${i + 1}: row ${idCell} is also ${evalRows.get(idCell)}`);
+      else evalRows.set(idCell, `${where}:${i + 1}`);
+      lines[i] = line.replace(idCell, '');
+    });
+    if (isSection && !tables) errors.push(`${where}: has no "| # |" table of rows`);
+    if (f !== 'README.md') evalTexts.push([where, lines]);
+  }
+}
+const stemIds = [...evalStems.keys()].sort((a, b) => b.length - a.length).map(reEscape).join('|');
+// An id, in backticks or not: X1, or <file name>-<n>. A file name starts with
+// a letter, so "scenario 2-3" is prose, and a cited file that is gone still fails.
+const EVAL_ID = '`?(?:[A-Z]{1,2}\\d+[a-z]?|[a-z][a-z0-9]*(?:-[a-z0-9]+)*-\\d+[a-z]?)\\b`?';
+const missingSeen = new Set();
+const missingRow = (where, line, id) => {
+  const key = `${where}:${line} ${id}`;
+  if (evalRows.has(id) || missingSeen.has(key)) return;
+  missingSeen.add(key);
+  errors.push(`${where}:${line} cites scenario ${id}, which no row in ${EVAL_DIRS.join(' or ')} has`);
+};
+// Inside the eval files a bare id is a citation: X1, or <file name>-<n>. One
+// in backticks is code, as `P0`.
+const bare = new RegExp(`(?<![\\w\`-])(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${stemIds})-\\d+[a-z]?` : ''})(?![\\w\`-])`, 'g');
+for (const [where, lines] of evalTexts) {
+  lines.forEach((line, i) => { for (const [id] of line.matchAll(bare)) if (!NOT_ROW_IDS.includes(id)) missingRow(where, i + 1, id); });
+}
+// In every Markdown file, eval files included: "scenario X1", "scenarios F1
+// to F14", "scenarios S1, S2 and S4".
+const cued = new RegExp(`\\b[Ss]cenarios?\\s+((?:${EVAL_ID})(?:(?:,\\s*|\\s+)(?:and\\s+|or\\s+|to\\s+)?(?:${EVAL_ID}))*)`, 'g');
+for (const file of mdFiles(ROOT)) {
+  const text = fs.readFileSync(file, 'utf8');
+  for (const m of text.matchAll(cued)) {
+    const line = text.slice(0, m.index).split('\n').length;
+    for (const [id] of m[1].matchAll(new RegExp(EVAL_ID, 'g'))) missingRow(rel(file), line, id.replace(/`/g, ''));
+  }
+}
+
 // ---- generated files --------------------------------------------------------
 const id = (n) => 's_' + n.replace(/[^a-z0-9]/g, '_');
 function graphDoc() {

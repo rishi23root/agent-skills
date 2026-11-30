@@ -37,7 +37,8 @@ are frozen during the cleanup. Do not run `scripts/graph.mjs` or
 `scripts/site.mjs`, or edit either page. One graph PR at the end of the
 cleanup updates the scripts and regenerates both.
 
-If you changed behaviour, add or update a row in `evals/scenarios.md`.
+If you changed behaviour, add or update a row in `evals/`: in the section file
+it belongs to, or in a new one, as `evals/README.md` says.
 
 To release, raise `version` in `.claude-plugin/plugin.json`. Installed plugin
 copies update only when it changes.
