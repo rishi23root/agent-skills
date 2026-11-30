@@ -45,7 +45,8 @@ When the factory scripts are installed (find them as
 node <repo>/harness/scripts/runlog.mjs add --type feature --size small --seat junior \
   --placement subagent --provider <provider> --model <model id> \
   --effort medium --status DONE --outcome pending --ticket <link> \
-  --tokens 41200 --minutes 9 --extras "tdd,file-pr" \
+  --tokens 412000 --minutes 9 --replies 12 --first-turn 46000 \
+  --end-context 61000 --extras "tdd,file-pr" \
   --lesson "ticket lacked the test command"
 ```
 
@@ -61,14 +62,51 @@ JSON object with the same fields by hand.
 | `size` | `trivial`, `small`, `feature`, `project`, `fog` |
 | `seat` | `junior`, `mid`, `senior`, `10x`, `manager` |
 | `placement` | `here`, `subagent`, `thread` |
-| `provider`, `model`, `effort` | what actually ran |
+| `provider`, `model`, `effort` | what actually ran. The script writes one name per provider: `claude` and `claudeAgent` become `anthropic`, `codex` becomes `openai`, `antigravity` becomes `google` |
 | `status` | the worker's own status code |
 | `outcome` | `pending`, `merged`, `sent-back`, `capped` (hit the review round cap), `abandoned`. After a merge only: `reverted`, `defect-after-merge` |
 | `rounds` | review rounds used |
-| `tokens`, `minutes` | from the harness. Leave empty when it does not report them. Do not estimate |
+| `tokens`, `minutes` | from the run's session record, or from the harness. Leave empty when neither reports them. Do not estimate |
+| `replies`, `firstTurn`, `firstWorker`, `endContext` | from the session record only. Flags: `--replies`, `--first-turn`, `--first-worker`, `--end-context` |
 | `ticket` | link |
 | `extras` | names of any optional extras that were loaded, comma separated. This is how an extra earns a place in the core |
 | `lesson` | one sentence: what would make the next run of this kind cheaper or safer |
+
+## Tokens and time
+
+They come from the run's session record, through a script, never from a
+guess:
+
+```
+node <repo>/harness/scripts/usage.mjs <the run's record> --row
+```
+
+It prints the flags to paste into `add`. The record is the run's own: each
+worker, native subagent or thread has a `*.jsonl` file. Claude Code keeps them
+under `~/.claude/projects/`, in one folder per working directory, and a native
+subagent's file is in its parent session's `subagents/` folder.
+
+- `tokens` is all input, cache reads and writes included, plus output. Most of
+  it is cache reads, so compare it only with another `tokens`.
+- `minutes` is wall clock from the record's start to its last reply, waiting
+  included.
+- `firstTurn`, `firstWorker` and `endContext` are context sizes: the input of
+  the first reply, of the reply that started the first worker, and of the last
+  reply. `firstWorker` stays empty when no worker started.
+- A forked session's record begins with copies of its parent's replies. They
+  count in `replies` and the context sizes, never in `tokens` or `minutes`.
+- A record still being written gives the numbers so far. A manager's own row
+  counts its session up to then, not its workers' records.
+- The script reads Claude Code records only. For another provider it says
+  `unknown` and prints no flags: leave the fields empty. Unknown is not zero.
+
+`close` takes the same measured flags when the ticket has exactly one row to
+close and the outcome is not a post-merge one. They replace that row's numbers.
+
+Without `--row`, the script prints a table, one session per line, and over
+several sessions their medians. Give it a folder to read every record under
+it. `--command factory` keeps the sessions that began with that command, and
+`--until <time>` those that started before it.
 
 ## Outcome is not status
 
@@ -104,8 +142,10 @@ node <repo>/harness/scripts/runlog.mjs summary
 ```
 
 Per task type and model: runs, the share merged without a send-back, the
-share of merged PRs that stayed good, and median tokens. Ten rows is the
-minimum before a number changes a rule.
+share of merged PRs that stayed good, and the medians of tokens, first-turn
+context, context at the first worker, context at the end and replies, each
+over the rows that have it. Ten rows is the minimum before a number changes a
+rule.
 
 `stayed good` counts each ticket once and shows the counts, as `80% (8/10)`. A
 PR counts as good until a row says otherwise, so the number is only as true as
