@@ -54,7 +54,8 @@ verdict says "same provider". Gate condition 7, in `ship`, says what follows.
 
 ## Two axes
 
-Review both. Report them separately, never blended into one score.
+Review both. Report them separately, never blended into one score. Bound what
+your commands print (`../principles/bounded-output.md`).
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when

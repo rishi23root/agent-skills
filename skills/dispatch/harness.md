@@ -1,25 +1,19 @@
 # Harness adapters
 
-Same procedure everywhere; only tool names differ. Use your harness's
-column. A tool missing from it: fall to the last column. Do not switch
-provider or tool family without telling the owner.
+Same procedure everywhere; only tool names differ. Read the file for the
+harness you run in, and no other harness's file:
 
-| Need | T3 Code | Claude Code | Codex | No orchestration tools |
-|---|---|---|---|---|
-| What can run, and options | `orchestrator_capabilities`, once per thread | The Agent tool's listed agent types and models | `spawn_agent` options | Nothing to query |
-| Subagent in this session | `delegate_task` for another provider or a separate checkout. The native subagent tool for the same provider | Agent tool | `spawn_agent`, then wait | Do read-only work in this session. A build: ask the owner to open a session ([role-table.md](role-table.md)) |
-| Separate checkout for a builder | `isolation: "worktree"` on `delegate_task` | `isolation: "worktree"` on the Agent tool | A git worktree | A git worktree you create |
-| Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
-| Wait for a worker | Follow the `next` it returns. Do not poll | The tool returns when the agent finishes | Wait call | n/a |
-| Watch a PR's checks | `watch_pull_request`, then end the turn | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
-| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
-| Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
-| A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
-| Stop a worker | `task_cancel` | Stop the agent | Cancel | n/a |
-| Settle an issue's thread after its PR merges | `t3_thread_organize` | Nothing to settle: the session ends | Nothing to settle | n/a |
-| Another machine | Only an environment that is linked. Pass its environment id | Not available | Not available | Not available |
-| Set a worker's permission mode on start | `runtimeMode` on `delegate_task` or `t3_thread_launch` | `permissionMode` in the agent definition, or `--permission-mode` on its own session | `--sandbox` and `--ask-for-approval` | n/a |
-| A value only the owner has | `request_secret` | The owner runs the command in their own terminal | The owner runs the command in their own terminal | The owner runs the command in their own terminal |
+| You run in | Read |
+|---|---|
+| T3 Code, whichever agent runs inside it | [harness-t3.md](harness-t3.md) |
+| Claude Code | [harness-claude-code.md](harness-claude-code.md) |
+| Codex | [harness-codex.md](harness-codex.md) |
+| A harness with no orchestration tools, or any other | [harness-none.md](harness-none.md) |
+
+A tool your file names that your session does not have: read
+[harness-none.md](harness-none.md) for that need. Do not switch provider or
+tool family without telling the owner. The four files hold the same needs in
+the same order: a new or changed need goes into all four.
 
 A missing mode falls back to the next stricter one, never a looser one. If
 that mode stops to ask and nobody can answer, report the stall. No run
