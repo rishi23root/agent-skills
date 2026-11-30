@@ -107,7 +107,9 @@ test('a closed issue, or one in a second state, is refused', () => {
 
 test('an issue with no block, or a block missing a line, is refused', () => {
   refused({ issues: [ready(`${SECRET} only prose`)] }, /no Technical Dependencies block/);
-  refused({ issues: [ready(body().replace(/- \*\*Seam to test.*\n/, ''))] }, /no Seam to test/);
+  for (const name of ['Seam to test', 'Runs on', 'Blocked by']) {
+    refused({ issues: [ready(body().replace(new RegExp(`- \\*\\*${name}.*\\n`), ''))] }, new RegExp(`no ${name} line`));
+  }
   refused({ issues: [ready(body({ seat: 'wizard' }))] }, /names a seat/);
   refused({ issues: [ready(body({ risk: 'medium' }))] }, /Risk line/);
   refused({ issues: [ready(body({ touches: 'whatever it takes' }))] }, /no Touches paths/);
@@ -213,6 +215,21 @@ test('no code or escape makes HTML before the block readable', () => {
 test('a plain web link, a lone <, and HTML after the block leave it readable', () => {
   const before = 'See <https://example.test> and [docs](https://example.test), a < b, `x <= y`.\n\n```\nan example\n```\n\n';
   allowed({ issues: [ready(`${before}${body()}\n<details>\n<summary>\`<seat>\` [x]: y</summary>\n\ntext\n\n</details>\n`)] });
+});
+
+test('a line a reader may see differently refuses the block', () => {
+  const blocker = issue(5, ['needs-owner']);
+  const swap = (from, to) => ({ issues: [ready(body({ blockedBy: '#5' }).replace(from, to)), blocker] });
+  // A fence inside a list item ends with the item, so what follows is text.
+  refused(swap('- **Blocked by:**', '- **Note:** x\n\n  ````\n- **Blocked by:**'), /code fence comes before/);
+  refused(swap('- **Blocked by:**', '- ```\n- **Blocked by:**'), /code fence comes before/);
+  // Indented, it is code or a nested item, never the ticket's own line.
+  refused(swap('- **Seat:**', '    - **Seat:** 10x\n\n- **Seat:**'), /left edge/);
+  refused(swap('- **Blocked by:**', '  - **Blocked by:**'), /left edge|no Blocked by/);
+  for (const marker of ['> - ', '+ ', '1. ']) refused(swap('- **Blocked by:**', `${marker}**Blocked by:**`), /left edge/);
+  refused(swap('- **Base:**', '- **Seat:** 10x\n- **Base:**'), /twice/);
+  // A heading in a fence ends the block early: the lines after it are missed, so it is refused.
+  refused(swap('- **Runs on:**', '```\n## x\n```\n- **Runs on:**'), /no Runs on line/);
 });
 
 test('an in-progress block that may not be what a reader sees is not trusted', () => {

@@ -177,6 +177,14 @@ const headings = (body) => (body || '').split('\n').filter((line) => {
   return BLOCK_TITLE.test(bare.match(HEADING)?.[2] || '') || /^<h[1-6][^>]*>\s*Technical Dependencies\b/i.test(bare);
 }).length;
 
+// Inside the block, code is not told from text either: the code host ends a
+// fence in a list where a simple reader does not. So a key line is one at the
+// left edge, and anything that could make a reader see the lines differently
+// refuses the block. KEYLIKE is such a line with any indent, quote or marker.
+const KEY = /^[-*] +\*\*([^*]+?):?\*\*:?\s*(.*)$/;
+const KEYLIKE = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)+(?:\*\*|__)[^*_]+(?::(?:\*\*|__)|(?:\*\*|__):)/;
+const FENCED = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)*(?:`{3}|~{3})/;
+
 // null: no block. { unsafe: why } when it may not be what a reader sees.
 // A block inside fenced code is an example, and is skipped.
 function block(body) {
@@ -184,24 +192,28 @@ function block(body) {
   const lines = (body || '').replace(/\r\n?/g, '\n').split('\n');
   let fence = '', level = 0, last = -1;
   const out = {};
-  let key = '';
+  let key = '', code = false, odd = '';
   for (const [i, line] of lines.entries()) {
-    const mark = line.match(FENCE);
-    if (fence) {
-      if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = '';
-      continue;
-    }
-    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; key = ''; continue; }
     const h = line.match(HEADING);
     if (!level) {
-      if (h && BLOCK_TITLE.test(h[2])) { level = h[1].length; last = i; }
+      const mark = line.match(FENCE);
+      if (fence) {
+        if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = '';
+      } else if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) fence = mark[1];
+      else if (h && BLOCK_TITLE.test(h[2])) { level = h[1].length; last = i; }
       continue;
     }
     if (h && h[1].length <= level) break;
-    const m = line.match(/^\s*[-*]\s+\*\*([^*]+?):?\*\*:?\s*(.*)$/);
+    if (FENCED.test(line)) { code = true; key = ''; continue; }
+    const m = line.match(KEY);
     if (m) {
       key = m[1].replace(/\(.*$/, '').replace(/:$/, '').trim().toLowerCase();
-      if (key in out) key = ''; else { out[key] = m[2].trim(); last = i; }
+      if (key in out) odd ||= 'a line is in the Technical Dependencies block twice';
+      if (code) odd ||= 'a code fence comes before a line of the Technical Dependencies block';
+      out[key] ??= m[2].trim();
+      last = i;
+    } else if (KEYLIKE.test(line)) {
+      odd ||= 'a line of the Technical Dependencies block is indented, quoted or marked in a way the script does not read: start it with "- **" at the left edge';
     } else if (key && /^\s+\S/.test(line)) { out[key] += ' ' + line.trim(); last = i; }
     else key = '';
   }
@@ -209,7 +221,7 @@ function block(body) {
   if (HIDES.test(lines.slice(0, last + 1).join('\n'))) {
     return { unsafe: 'the body has "<" before a name, or "]:", at or before the Technical Dependencies block, which can hide text from a reader (in backticks too): move the block above it, or reword it' };
   }
-  return out;
+  return odd ? { unsafe: odd } : out;
 }
 
 // The paths and globs in a Touches line. A word in backticks with no space is
@@ -320,7 +332,10 @@ function decide(arg) {
     if (!ladder.has(seat)) refuse('the Technical Dependencies block has no Seat line that names a seat');
     if (!['normal', 'high'].includes(risk)) refuse('the Technical Dependencies block has no Risk line of normal or high');
     if (!touches.length) refuse('the Technical Dependencies block has no Touches paths');
-    if (!mine['seam to test']) refuse('the Technical Dependencies block has no Seam to test line');
+    // A line left out, or lost by the reader, must not read as "none".
+    for (const name of ['Seam to test', 'Runs on', 'Blocked by']) {
+      if (!mine[name.toLowerCase()]) refuse(`the Technical Dependencies block has no ${name} line`);
+    }
 
     const raw = (mine.base || '').trim();
     if (/^`?default branch\b/i.test(raw)) base = repo.defaultBranchRef?.name || die('the repository has no default branch');
