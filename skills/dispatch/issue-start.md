@@ -14,22 +14,23 @@ be read (no tracker, no access): stop and say so.
 
 ## 2. Check it, take it, build it
 
-A run another agent started on the issue is a started run. A session the
-owner opened with `/<seat> #N` is not.
+A run another agent started on the issue is a started run: its first
+message is a starter's brief ([SKILL.md](SKILL.md) section 5). A session
+the owner opened with `/<seat> #N` is not.
 
-1. **Approved?** Stop unless the issue is open, has a Technical
+1. **Taken?** Stop if an open PR is linked to it, or a thread link that is
+   not yours. A session the owner opened also stops on `in-progress`: a
+   session with no link may hold it. Read that work and report it; start
+   nothing. A starter posts your link when it starts you, so a started run
+   takes the newest link on the issue as its own. A link whose thread later
+   wrote `BLOCKED:` on the issue no longer counts: that thread has stopped.
+2. **Approved?** Stop unless the issue is open, has a Technical
    Dependencies block with its Seat line, and has the `ready-for-agent`
    label. A started run also accepts `in-progress`: its starter set it in
    that label's place. Say what is missing. Only the owner approves: never
    set that label on your own issue. Stop too while an issue on its
    `Blocked by` line is open, unless its `Base` line names that issue's
    branch.
-2. **Taken?** Stop if an open PR is linked to it, or a thread link that is
-   not yours. A session the owner opened also stops on `in-progress`: a
-   session with no link may hold it. Read that work and report it; start
-   nothing. A starter posts your link when it starts you, so a started run
-   takes the newest link on the issue as its own. A link whose thread later
-   wrote `BLOCKED:` on the issue no longer counts: that thread has stopped.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
    tell you your link: post that a session under the seat took it, with

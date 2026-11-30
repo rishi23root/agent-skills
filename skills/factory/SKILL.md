@@ -122,8 +122,8 @@ its comments and its linked PRs. You build nothing here.
      what it waits for.
    - No threads in this harness: the table's case. Run it as one subagent
      in its own checkout, or give the owner `/<seat> #N` to type in a new
-     session.
-4. Post the thread's link on the issue and set `in-progress` in its place.
+     session and leave the labels: that session takes the issue.
+4. Post the run's link on the issue and set `in-progress` in its place.
    The thread owns its work to the merge gate (`../dispatch/issue-start.md`).
    You check its report (step 5), relay the owner's merge word to it, and
    report (step 8).
