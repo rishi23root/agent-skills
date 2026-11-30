@@ -215,3 +215,24 @@ test('--remove still prunes the worktrees when their folders are already gone', 
   assert.equal(r.status, 0, r.stderr);
   assert.equal(f.g('worktree', 'list', '--porcelain'), worktrees);
 });
+
+test('builds that start at the same moment: one gets the folder, the others stop without pointing at it', async () => {
+  const f = fixture();
+  const dir = path.join(f.root, 'same');
+  const { spawn } = await import('node:child_process');
+  const env = { ...process.env, ...ENV, PATH: path.join(f.root, 'bin') + path.delimiter + process.env.PATH, STUB_TABLE: path.join(f.root, 'table.json') };
+  const one = () => new Promise((done) => {
+    const c = spawn(process.execPath, [PACK, '7', '--out', dir], { cwd: f.clone, env });
+    let err = '';
+    c.stderr.on('data', (d) => { err += d; });
+    c.on('close', (status) => done({ status, err }));
+  });
+  const runs = await Promise.all([one(), one(), one(), one()]);
+  assert.equal(runs.filter((r) => r.status === 0).length, 1, JSON.stringify(runs));
+  for (const r of runs.filter((r) => r.status !== 0)) {
+    assert.equal(r.status, 2);
+    assert.match(r.err, /already exists/);
+    assert.doesNotMatch(r.err, /partial pack/);
+  }
+  assert.equal(fs.readFileSync(path.join(dir, 'head', 'value.txt'), 'utf8'), 'head\n');
+});

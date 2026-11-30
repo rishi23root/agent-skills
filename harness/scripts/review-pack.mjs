@@ -96,7 +96,11 @@ if (!id) fail('the PR has an empty diff; there is nothing to review');
 const localId = patchId(must('git', ['diff', base, head]));
 
 // ---- write the pack -----------------------------------------------------------
-fs.mkdirSync(path.join(dir, 'checks'), { recursive: true });
+// Made without `recursive`, so of two builds that pass the check above at the
+// same moment, only one gets the folder and the other stops here.
+fs.mkdirSync(path.dirname(dir), { recursive: true });
+try { fs.mkdirSync(dir); } catch (e) { fail(e.code === 'EEXIST' ? `${dir} already exists: another build made it. Nothing here was changed.` : `could not make ${dir}: ${e.message}`); }
+fs.mkdirSync(path.join(dir, 'checks'));
 // From here a failure leaves a partial pack; say how to remove it.
 const failHere = (msg) => fail(`${msg}\nThe partial pack is at ${dir}. Remove it: review-pack.mjs --remove ${dir}`);
 const put = (name, text) => fs.writeFileSync(path.join(dir, name), text);
