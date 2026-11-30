@@ -61,8 +61,8 @@ Review both. Report them separately, never blended into one score.
   you can: the author's pasted output tells you what to run, not the result.
 - A change a user can see has before and after screenshots in the report.
   Missing ones are an unmet check (`../principles/visual-proof.md`).
-- A claimed gain has before and after numbers. One without them is reasoned,
-  not met (`../principles/be-empirical.md`).
+- A claimed gain has before and after numbers, or the PR labels it reasoned.
+  Neither is an unmet check (`../principles/be-empirical.md`).
 - Nothing was built that the ticket did not ask for.
 - Edits stay inside `Touches`, or are ones `ship`'s "Docs pass" allows, if
   the PR says one ran.
