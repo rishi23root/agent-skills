@@ -1,16 +1,16 @@
 # Command check
 
-Check each command and write first, at every mode. If it does any of
-these, stop and report.
+Check each command and write first, at every mode. Change only your own
+work: your worktree, your PR's branch, and the main checkout writes a
+skill names, uncommitted. Stop and report before anything irreversible
+or beyond that.
 
-1. **Rewrite history**: rebase, amend, recommit, reset of pushed work,
-   force-push. Banned even on the owner's word: the owner does it by
-   hand. Catch up by a merge commit.
-2. **Change git config**: values, hooks, remotes, upstreams.
-3. **Abuse the system**: sudo, sandbox off, skipped hooks, a way round a
-   guard or limit, load the job does not need.
+- **main**: never rebase, rewrite or push to it, even on the owner's
+  word. The owner rewrites it by hand.
+- **Your PR branch**: rebase and force-push only to fix conflicts and
+  keep it usable.
+- **Never**: change git config or abuse the system (sudo, skip hooks).
 
-Work in a worktree. The main checkout takes only the uncommitted
-writes a skill names.
+Named commands are examples, not the rule.
 
 **Applies when:** any command or write.

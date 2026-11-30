@@ -13,8 +13,8 @@ Factory-Review: APPROVE <head commit> patch <patch id>
 
 The patch id is the first field of `gh pr diff <PR> | git patch-id --stable`.
 `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
-this line. A verdict covers a patch, not a commit: a catch-up merge or the
-owner's rebase that leaves the diff unchanged keeps the patch id, and the
-verdict stands. Any change to the diff voids it, and the new diff is
+this line. A verdict covers a patch, not a commit: a rebase or a catch-up
+merge that leaves the diff unchanged keeps the patch id, and the verdict
+stands. Any change to the diff voids it, and the new diff is
 reviewed. When the reviewer's GitHub account differs from the author's, also
 submit a normal GitHub review.

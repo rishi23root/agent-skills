@@ -81,8 +81,9 @@ Read your own diff once as a stranger would. Look for: anything outside
 passes for the wrong reason. Then commit with a message that states the
 behaviour that changed and why.
 
-Never rewrite history (`../principles/command-check.md`). Commit a fix on
-top, and catch up with the base by a merge commit.
+Commit a fix on top; never amend it in. Catch up with the base by a merge,
+or rebase and force-push your own PR branch when that fixes a conflict.
+Never push to or rewrite main (`../principles/command-check.md`).
 
 A self-check is not a review. The review comes from someone else.
 

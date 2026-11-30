@@ -84,9 +84,9 @@ run as subagents in that thread, never as threads of their own: their result
 lands on that PR, so the table says subagent.
 
 A follow-up on work an open session owns goes to that session: a question or
-update about its PR, a fix, a re-review or a catch-up merge, or a group of
-ticket PRs it leads. One context, one owner. Start a new session only when no
-open session owns that PR or group.
+update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs
+it leads. One context, one owner. Start a new session only when no open
+session owns that PR or group.
 
 Tool names per harness: [harness.md](harness.md).
 

@@ -122,7 +122,8 @@ earlier commit does not count. The one exception is in condition 3.
    dismissed with a reason.
 5. No person has requested changes.
 6. The branch has no conflicts with its base, and is up to date wherever the
-   repository requires that. It catches up by a merge commit.
+   repository requires that. It catches up by a merge, or by a rebase of
+   its own branch (`../principles/command-check.md`).
 7. A model from a different provider than the author's reviewed, and so did
    every voice the review's `Voices:` line called for, at the level and on a
    model `review` gives under "Who reviews". If no other provider could run,
@@ -151,8 +152,8 @@ gate. Say so in the report.
 - **You are a worker:** never merge, whatever was said. Report the PR ready.
 
 Never use an admin override. Check every command first
-(`../principles/command-check.md`): no force-push and no skipped hooks, at any
-mode. If the gate cannot be met, that is a finding for the
+(`../principles/command-check.md`): no push to main, no force-push but to the
+PR's own branch under that rule, and no skipped hooks, at any mode. If the gate cannot be met, that is a finding for the
 owner, not a problem to route around.
 
 "Merge it" applies to the change it was said about. It is not standing

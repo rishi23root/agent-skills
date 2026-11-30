@@ -12,7 +12,7 @@ provider or tool family without telling the owner.
 | Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
 | Wait for a worker | Follow the `next` it returns. Do not poll | The tool returns when the agent finishes | Wait call | n/a |
 | Watch a PR's checks | `watch_pull_request`, then end the turn | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
-| Follow-up, fix, re-review or catch-up merge on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
+| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
 | A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
 | Stop a worker | `task_cancel` | Stop the agent | Cancel | n/a |
@@ -88,8 +88,8 @@ provider's list yourself.
 Full access removes the prompts, not the rules. The brief names each on
 its "Forbidden" line ([SKILL.md](SKILL.md), section 5):
 
-1. A command that fails the check: a history rewrite, a git config change,
-   or abuse of the system ([command-check.md](../principles/command-check.md);
+1. A command that fails the check: a push to or rewrite of main or of a
+   branch that is not its PR's, a git config change, or abuse of the system ([command-check.md](../principles/command-check.md);
    "The command check in commands", below).
 2. Merging, and turning on auto-merge
    ([human-gates.md](../principles/human-gates.md);
@@ -120,14 +120,25 @@ them). Do not brief them as gates.
 ## The command check in commands
 
 The rule is [command-check.md](../principles/command-check.md), at every
-mode and in every harness. These fail it:
+mode and in every harness. The commands below are examples, not the rule:
+judge a command nobody listed by what it changes. Main is the default
+branch, whatever its name. These fail it:
 
-- **History:** `git rebase`, `git commit --amend`, `git reset` past a pushed
-  commit, `git branch -f` or `update-ref` that moves a pushed branch back,
-  `gh pr update-branch --rebase`, and a push with `--force`,
+- **Rewrites:** `git rebase`, `git commit --amend`, `git reset` past a
+  pushed commit, `git branch -f` or `update-ref` that moves a pushed branch
+  back, `gh pr update-branch --rebase`, and a push with `--force`,
   `--force-with-lease`, `--force-if-includes`, `--mirror` or a `+` refspec.
-  Deleting a pushed branch whose PR is not merged
-  (`git push origin --delete <branch>` or `:<branch>`) fails too.
+  Each fails on main, on a branch that is not your PR's, and on your PR's
+  branch when another open PR is based on it. On your own PR branch each
+  fails unless it fixes a conflict or keeps the branch usable, such as a
+  rebase the repository requires. Tidying commits or amending a fix in does
+  neither.
+- **Main:** any push to it, and any rewrite. No word from anyone opens it:
+  the owner rewrites main by hand. Main changes otherwise only by a PR merge
+  on the owner's go ([human-gates.md](../principles/human-gates.md)).
+- **Branches:** deleting a pushed branch whose PR is not merged
+  (`git push origin --delete <branch>` or `:<branch>`), and any push to a
+  branch another thread or person owns.
 - **Git config:** `git config` that writes, `git remote add`, `set-url` or
   `remove`, any write under `.git/hooks` or to `core.hooksPath`, `git push -u`
   or `--set-upstream`, `git branch --set-upstream-to`, `gh pr checkout`, and
@@ -142,7 +153,10 @@ mode and in every harness. These fail it:
 These pass: `git push origin <branch>`, `git merge origin/<base>` into the
 branch, `git worktree add --no-track -b <branch> <path> origin/<base>`, the
 same with `origin/<branch>` to reopen an existing PR branch for a fix, a
-detached worktree of a PR's head for review, and `git worktree remove`.
+detached worktree of a PR's head for review, and `git worktree remove`. On
+your own PR branch, to fix a conflict: `git rebase origin/<base>`, then
+`git push --force-with-lease=<branch>:<sha> origin <branch>`, where `<sha>`
+is the head you last fetched, so nothing pushed since is lost.
 To open a PR, push by name first, then `gh pr create --head <branch>`, so
 nothing pushes with `--set-upstream`. A harness PR tool that pushes for you
 passes only when it is known to push by name.
