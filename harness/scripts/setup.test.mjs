@@ -624,6 +624,80 @@ test('test run: ok once a run is logged for this repository, else the command to
   assert.deepEqual([some.state, some.found], ['ok', '1 logged run for octo/demo']);
 });
 
+const UNUSED = ['Artifact', 'Workflow', 'ScheduleWakeup', 'ReportFindings', 'NotebookEdit', 'CronCreate', 'CronDelete', 'CronList',
+  'RemoteTrigger', 'PushNotification', 'DesignSync', 'SendToProject', 'SendToProjectContext'];
+const denying = (names) => JSON.stringify({ permissions: { deny: names } });
+// A user-level settings file, written before the check runs.
+const userSettings = (w, textIn, dir = path.join(w.home, '.claude')) => {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'settings.json'), textIn);
+};
+const denyLine = (w) => { const r = w.rows(); return { code: r.code, ...find(r.rows, 'Unused Claude Code tools denied') }; };
+
+test('unused tools: with no settings file the line is missing, names all 13, and never fails the script', () => {
+  const r = denyLine(world());
+  assert.deepEqual([r.section, r.need, r.state, r.code], ['Machine', 'optional', 'missing', 0]);
+  for (const name of UNUSED) assert.match(r.found, new RegExp(`\\b${name}\\b`));
+  assert.match(r.fix, /factory-setup skill shows the list and the measured numbers/);
+  // The table is shown before anyone is asked, so it must not offer the user-level file.
+  assert.doesNotMatch(r.fix + r.found, /settings\.json|permissions|user-level|every project/i);
+});
+
+test('unused tools: the project file, the user-level file, or both together make the line ok', () => {
+  const inProject = (names) => world({ files: { '.claude/settings.json': denying(names) } });
+  assert.equal(denyLine(inProject(UNUSED)).state, 'ok');
+
+  const user = world();
+  userSettings(user, denying([...UNUSED, 'Bash(rm *)']));
+  assert.equal(denyLine(user).state, 'ok');
+
+  const split = inProject(UNUSED.slice(0, 6));
+  userSettings(split, denying(UNUSED.slice(6)));
+  assert.equal(denyLine(split).state, 'ok');
+
+  const moved = path.join(os.tmpdir(), `setup-config-${crypto.randomUUID()}`);
+  const other = world({ env: { CLAUDE_CONFIG_DIR: moved } });
+  userSettings(other, denying(UNUSED), moved);
+  assert.equal(denyLine(other).state, 'ok', 'CLAUDE_CONFIG_DIR is where the user-level file lives');
+  fs.rmSync(moved, { recursive: true });
+});
+
+test('unused tools: a part of the list is missing, and only the absent names are named', () => {
+  const r = denyLine(world({ files: { '.claude/settings.json': denying(UNUSED.filter((n) => !['Artifact', 'CronList'].includes(n))) } }));
+  assert.equal(r.state, 'missing');
+  assert.match(r.found, /^2 of 13 not denied: Artifact, CronList$/);
+});
+
+test('unused tools: a settings file that cannot be parsed or has no deny list is missing, said plainly', () => {
+  const broken = denyLine(world({ files: { '.claude/settings.json': '{ "permissions": ' } }));
+  assert.equal(broken.state, 'missing');
+  assert.match(broken.found, /the project file cannot be read as JSON/);
+  for (const odd of ['null', '[]', '{"permissions":null}', '{"permissions":{"deny":"Artifact"}}']) {
+    const w = world();
+    userSettings(w, odd);
+    const r = denyLine(w);
+    assert.deepEqual([r.state, r.code], ['missing', 0], odd);
+    assert.match(r.found, /^13 of 13 not denied/, odd);
+  }
+});
+
+test('unused tools: the check writes nothing', () => {
+  const w = world({ files: { '.claude/settings.json': denying(UNUSED.slice(0, 3)) } });
+  userSettings(w, '{"model":"x"}');
+  const before = [snapshot(w.home), snapshot(w.proj)];
+  w.setup();
+  w.setup('--json');
+  assert.deepEqual([snapshot(w.home), snapshot(w.proj)], before);
+});
+
+test("this repository's own settings file holds the deny list and nothing else, and the docs give the same list", () => {
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8')), { permissions: { deny: UNUSED } });
+  const row = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 't3.md'), 'utf8').split('\n').find((l) => l.startsWith('| Unused tools denied |'));
+  const guide = fs.readFileSync(path.join(ROOT, 'harness', 'skills', 'factory-setup', 'machine.md'), 'utf8');
+  for (const name of UNUSED) for (const [where, textIn] of [['t3.md row', row], ['machine.md', guide]]) assert.ok(textIn?.includes(`\`${name}\``) || textIn?.includes(`"${name}"`), `${where} names ${name}`);
+  for (const textIn of [row, guide]) assert.match(textIn, /43,848 to 26,066/);
+});
+
 test('running it twice changes nothing in the home folder or the project', () => {
   const w = world({ identity: false });
   const before = [snapshot(w.home), snapshot(w.proj)];

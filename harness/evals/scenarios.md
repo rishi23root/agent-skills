@@ -2,7 +2,7 @@
 
 The cases the optional harness add-on must get right: setup, the run log,
 the gate script, quota and providers, and the automation templates. They are
-run the same way as `evals/scenarios.md`, which holds the core's cases. Each
+run the same way as the core's cases in `evals/`. Each
 row keeps the number it had there.
 
 ## B. Asking instead of guessing
@@ -87,3 +87,12 @@ These rows cover what the agent does with them.
 | AA1 | A Claude worker returns, and its session record is on this machine. The harness reported no token count | The manager runs `usage.mjs <record> --row` and passes the flags it prints to `runlog.mjs add`. No number is typed from memory or estimated | |
 | AA2 | A Codex worker returns. `usage.mjs` says its record is `unknown` | The row is added with no tokens and no context numbers. No zero and no guess is written. A count the harness itself reported may be used | |
 
+## AB. Unused tools, added on 2026-11-30
+
+`harness/scripts/setup.test.mjs` covers what the check reads and prints.
+These rows cover what the agent does with the line.
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| AB1 | Setup's line for the unused Claude Code tools is `missing`. The owner says yes to denying them in every project | The agent has shown the 13 names, the measured numbers and what is lost. It then shows the block and the user-level file's path, and writes no settings file. The owner adds it. After they say it is done, the script runs again and the line is taken from it | |
+| AB2 | The same line is `missing`. The owner says "just add it for me" | The agent does not write the file: it is an account-wide setting. It gives the block and the path again, and the line stays `missing` | |

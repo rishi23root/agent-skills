@@ -98,7 +98,7 @@ from `docs/skill-graph.html` on `main`.
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
 | [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
 | [docs/research/findings.md](docs/research/findings.md) | What was tried and measured here, and the rule each finding produced |
-| [evals/scenarios.md](evals/scenarios.md) | The cases the skills must get right |
+| [evals/](evals/README.md) | The cases the skills must get right: one file per section |
 
 ## Install
 
@@ -190,7 +190,7 @@ as files beside the core.
 | `harness/skills/factory-setup` | `/factory-setup`, the first-run interview: checks a machine and a project, asks for what it cannot detect, and writes only on a yes |
 | `harness/skills/runlog` | One row per run, the lesson, and how a lesson becomes a change. `dispatch` and `factory` read it when it is installed next to them (their `optional` metadata) |
 | `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `ship` runs it when it is installed and checks by hand either way |
-| `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows. The log is append-only |
+| `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows, logs smoke tests, and prints which providers are down or limited. The log is append-only |
 | `harness/scripts/review-pack.mjs` | Builds a review pack for one PR, for a reviewer in a sandbox: the diff, the PR body, the ticket, the patch id, worktrees of the head and the base, and each check's output on both. `--remove` deletes it |
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
 | `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
@@ -209,17 +209,17 @@ leave them out.
 |---|---|
 | Fewer always-loaded skills cut context cost (25 live to 7, 4,539 to 2,039 description chars) | Measured, see findings |
 | One thread per ticket raises total tokens | Reasoned, not yet measured |
-| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, see `evals/scenarios.md` |
+| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, see `evals/run-record.md` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |
 | The run log, install and gate scripts work (the run log and gate are in the harness add-on) | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR, and its patch-id path has only been tested on its parts |
 | A reviewer from another provider catches more | Reported by others. Not measured here |
-| Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/scenarios.md` |
-| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/scenarios.md` |
+| Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/verification.md` |
+| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/be-empirical.md` |
 | A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/scenarios.md` |
-| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/scenarios.md` |
+| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/core-without-harness.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |
-| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/scenarios.md` |
+| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/sizing-and-routing.md` |
 
 ## Credits
 

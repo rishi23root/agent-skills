@@ -129,6 +129,6 @@ These live in `harness/skills/`. No core skill loads them. Each may read core sk
 | Skill | Typed by you | Loads | Reads a file from | Read, when installed, by | Reference files |
 |---|---|---|---|---|---|
 | `factory-setup` | yes | none | principles, dispatch | none | fleet.md, machine.md, project.md |
-| `runlog` | no | none | principles | factory, dispatch | reflect.md |
+| `runlog` | no | none | principles | factory, dispatch | health.md, reflect.md |
 
 Standing cost: the 10 skills an agent may load through the skill loader (`factory`, `10x`, `junior`, `mid`, `senior`, `handoff`, `improve`, `review`, `ship`, `spec`) keep their name and description in every session's skill listing, about 285 tokens measured in Claude Code (2026-11-29). Every other skill sets `disable-model-invocation: true` and costs nothing until it is read. A skill loads another only when its step starts.
