@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Artifact",
+      "Workflow",
+      "ScheduleWakeup",
+      "ReportFindings",
+      "NotebookEdit",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "RemoteTrigger",
+      "PushNotification",
+      "DesignSync",
+      "SendToProject",
+      "SendToProjectContext"
+    ]
+  }
+}
