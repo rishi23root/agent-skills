@@ -185,7 +185,7 @@ Your own rules for a reviewer to apply to every diff go in the project's
 | `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
 
-The harness add-on's five scripts are under
+The harness add-on's six scripts are under
 [Harness add-on](#harness-add-on-optional).
 
 ## Harness add-on (optional)
@@ -198,6 +198,7 @@ as files beside the core.
 |---|---|
 | `harness/skills/factory-setup` | `/factory-setup`, the first-run interview: checks a machine and a project, asks for what it cannot detect, and writes only on a yes |
 | `harness/skills/runlog` | One row per run, the lesson, and how a lesson becomes a change. `dispatch` and `factory` read it when it is installed next to them (their `optional` metadata) |
+| `harness/scripts/launch.mjs` | Prints whether an issue may start its thread, and its seat, tier, model, mode, base ref and first message. Starts nothing. The dispatcher template runs it |
 | `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `ship` runs it when it is installed and checks by hand either way |
 | `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows, logs smoke tests, and prints which providers are down or limited. The log is append-only |
 | `harness/scripts/review-pack.mjs` | Builds a review pack for one PR, for a reviewer in a sandbox: the diff, the PR body, the ticket, the patch id, worktrees of the head and the base, and each check's output on both. `--remove` deletes it |

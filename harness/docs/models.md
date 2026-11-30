@@ -31,6 +31,20 @@ What is down or limited now is not written here: `node
 (`harness/skills/runlog/health.md`). The native Grok provider is disabled on
 this machine.
 
+## Model for an issue thread
+
+`harness/scripts/launch.mjs` reads this table: the one model this machine
+starts an issue thread on, per tier. The tier and effort come from
+`skills/dispatch/allocation.md`; the provider is the builders' family in the
+repo profile. Change a row when the machine's model changes. Under the quota
+floor, or on a failed start, `allocation.md`, "Before choosing", picks a peer.
+
+| Tier | Provider instance | Model | Effort option |
+|---|---|---|---|
+| frontier | `claudeAgent` | `claude-opus-5-5` | `effort` |
+| workhorse | `claudeAgent` | `claude-sonnet-5-5` | `effort` |
+| fast | `claudeAgent` | `claude-haiku-5-5` | `effort` |
+
 ## Heavy or case-sensitive delegation
 
 The rule is `skills/dispatch/SKILL.md` section 4. On this machine:
