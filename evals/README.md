@@ -22,8 +22,8 @@ the contracts table in
 
 Each file in this folder other than this one and `run-record.md` is one
 section, named by its topic: lowercase words joined by hyphens, starting
-with a letter, such as `command-check.md`. The file starts with the section's heading and holds one
-table:
+with a letter, such as `command-check.md`. The file starts with the
+section's heading and holds one table:
 
 ```markdown
 | # | Input | Must produce | Result |
@@ -58,8 +58,7 @@ Cite a row by its id. Outside these two folders, write "scenario" or
 Only a space or a colon may come between that word and the first id: do not
 put a bracket, a dash, bold marks or another word there. Write a range with
 "to", not a hyphen or a dash. The validator checks the two ends of a range,
-not the ids between them. Inside the eval files the validator
-reads any capital letter or two followed by digits as a row id, so write a
+not the ids between them. Inside the eval files the validator reads any capital letter or two followed by digits as a row id, so write a
 token like P0 or ES2022 in backticks. A bare T3 is read as the T3 Code
 harness, so cite that row as "scenario T3".
 
