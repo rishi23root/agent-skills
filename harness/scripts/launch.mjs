@@ -161,38 +161,70 @@ function profile(dir) {
 }
 
 // ---- the ticket's block ----------------------------------------------------------
-// Fenced code and comments hold examples, never the ticket's own block.
-const visible = (body) => (body || '').replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '')
-  .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
-
-// A fence, a fold or a quote can show a reader something else than this script
-// reads. So the body may hold one such heading, wherever it is: counted in the
-// raw body and again in what the parser sees, where a comment may be gone.
-const BLOCK_TITLE = /^Technical Dependencies$/i;
-const titled = (text) => text.split('\n').filter((line) => {
-  const bare = line.replace(/^[\s>]+/, '');
-  return BLOCK_TITLE.test(bare.match(HEADING)?.[2] || '') || /^<h[1-6][^>]*>\s*Technical Dependencies\b/i.test(bare);
-}).length;
-const headings = (body) => Math.max(titled(body || ''), titled(visible(body)));
-
-function block(body) {
-  const text = section(visible(body), /^Technical Dependencies$/);
-  if (text === null) return null;
-  const out = {};
-  let key = '';
-  for (const line of text.split('\n')) {
-    const m = line.match(/^\s*[-*]\s+\*\*([^*]+?):?\*\*:?\s*(.*)$/);
-    if (m) {
-      key = m[1].replace(/\(.*$/, '').replace(/:$/, '').trim().toLowerCase();
-      if (key in out) key = ''; else out[key] = m[2].trim();
-    } else if (key && /^\s+\S/.test(line)) out[key] += ' ' + line.trim();
-    else key = '';
+// What the script reads must be what a reader sees. Markdown has too many ways
+// to write a heading to spot every second block, so the rule is about hiding:
+// text can be hidden only by raw HTML (a fold, a comment) or a link definition.
+// A block is not read when either comes at or before one of its lines.
+const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
+const HIDES = /<(?!https?:)[A-Za-z!/?]|^ {0,3}\[[^\]]+\]:/;
+// The lines outside fenced code, each with whether something before it, or on
+// it, could hide it. Inline code is text. After a backtick left open, a later
+// pair may not be code, so nothing more in that paragraph is taken as code.
+function shown(body) {
+  const out = [];
+  let fence = '', hidden = false, open = false;
+  for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
+    const mark = line.match(FENCE);
+    if (fence) {
+      if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = '';
+      continue;
+    }
+    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; open = false; continue; }
+    if (!line.trim()) open = false;
+    const text = line.replace(/\\[\\`<\[]/g, '');
+    const bare = open ? text : text.replace(/(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, '');
+    if (HIDES.test(open ? line : bare)) hidden = true;
+    if (bare.includes('`')) open = true;
+    out.push({ line, hidden });
   }
   return out;
 }
 
-// The paths and globs in a Touches line. A word in backticks is one, so a bare
-// folder or `Makefile` counts. Outside them only what looks like a path does.
+// One heading only, so the ticket cannot say two things.
+const BLOCK_TITLE = /^Technical Dependencies$/i;
+const headings = (body) => (body || '').split('\n').filter((line) => {
+  const bare = line.replace(/^[\s>]+/, '');
+  return BLOCK_TITLE.test(bare.match(HEADING)?.[2] || '') || /^<h[1-6][^>]*>\s*Technical Dependencies\b/i.test(bare);
+}).length;
+
+// null: no block. { unsafe: why } when it may not be what a reader sees.
+function block(body) {
+  if (headings(body) > 1) return { unsafe: 'more than one Technical Dependencies heading in the body: a reader and this script could read different ones' };
+  const lines = shown(body || '');
+  let level = 0;
+  const out = {};
+  let key = '';
+  for (const { line, hidden } of lines) {
+    const h = line.match(HEADING);
+    if (!level) {
+      if (!h || !BLOCK_TITLE.test(h[2])) continue;
+      level = h[1].length;
+    } else if (h && h[1].length <= level) break;
+    const m = line.match(/^\s*[-*]\s+\*\*([^*]+?):?\*\*:?\s*(.*)$/);
+    const more = !m && key && /^\s+\S/.test(line);
+    if (hidden && (h || m || more)) return { unsafe: 'raw HTML or a link definition comes before or inside the Technical Dependencies block, so a reader may see another one: move it below the block, or put it in backticks' };
+    if (m) {
+      key = m[1].replace(/\(.*$/, '').replace(/:$/, '').trim().toLowerCase();
+      if (key in out) key = ''; else out[key] = m[2].trim();
+    } else if (more) out[key] += ' ' + line.trim();
+    else key = '';
+  }
+  return level ? out : null;
+}
+
+// The paths and globs in a Touches line. A word in backticks with no space is
+// one, so a bare folder or `Makefile` counts. Outside backticks only what looks
+// like a path does.
 // `unread` holds what is in backticks, looks like a path (a slash or a file
 // ending) and cannot be read: dropping it would drop it from the overlap check,
 // so the caller refuses.
@@ -283,11 +315,11 @@ function decide(arg) {
   }
   for (const pr of prs.filter((p) => closes(p, issue.number, repo.url))) refuse(`a PR is already open for it: ${pr.url}`);
 
-  const twice = headings(issue.body) > 1;
-  const mine = twice ? null : block(issue.body);
+  const read = block(issue.body);
+  const mine = read?.unsafe ? null : read;
   const ladder = seats();
   let seat = '', risk = '', base = '', touches = [];
-  if (twice) refuse('more than one Technical Dependencies heading in the body: a reader and this script could read different ones');
+  if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
   else {
     seat = firstWord(mine.seat || '');
@@ -327,7 +359,8 @@ function decide(arg) {
 
   const ports = runsOn(mine?.['runs on']);
   for (const other of busy) {
-    const theirs = headings(other.body) > 1 ? null : block(other.body);
+    const found = block(other.body);
+    const theirs = found?.unsafe ? null : found;
     const said = pathsIn(theirs?.touches);
     if (said.unread.length) refuse(`cannot check overlap with #${other.number}: a path in its Touches line cannot be read`);
     const theirPrs = prs.filter((p) => closes(p, other.number, repo.url));
