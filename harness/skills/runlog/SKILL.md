@@ -25,7 +25,7 @@ is installed next to them, through their `optional` metadata.
 ## When
 
 - One row each time a worker run ends, whatever its status, written when the
-  worker returns. A failed start is a `BLOCKED` row.
+  worker returns. A failed start is a `BLOCKED` row with `--failed-start`.
 - One row for `small` or larger work a seat did in the top session, written by
   the manager at the end.
 - No row for `trivial` work, or for a run that stopped before anything was
@@ -71,6 +71,7 @@ JSON object with the same fields by hand.
 | `ticket` | link |
 | `extras` | names of any optional extras that were loaded, comma separated. This is how an extra earns a place in the core |
 | `lesson` | one sentence: what would make the next run of this kind cheaper or safer |
+| `failedStart`, `cannot` | the two marks provider health is made from ([health.md](health.md)). Add them to every row they fit |
 
 ## Tokens and time
 
@@ -157,6 +158,8 @@ node <repo>/harness/scripts/runlog.mjs audit
 
 Lists rows that cannot be trusted as they stand: no ticket, a `DONE` with no
 tokens or minutes, a row `pending` for more than 14 days.
+
+Down or limited providers, and logging a smoke test: [health.md](health.md).
 
 ## The lesson field
 

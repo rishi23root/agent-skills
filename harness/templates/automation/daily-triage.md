@@ -27,9 +27,9 @@ Check every command and write first, as skills/principles/command-check.md says.
      described in skills/review/SKILL.md)
    - blocked by something else: say what, and on whom
 3. Run the audit and summary commands as harness/skills/runlog/SKILL.md
-   gives them, and nothing else of that script. Report the rows the audit
-   lists; listing rows is a normal result, even if the command exits
-   non-zero. If the summary prints the share of merged PRs that stayed good,
+   gives them, and the health command as health.md next to it gives it, and
+   nothing else of that script. Report the rows the audit lists; listing rows
+   is a normal result, even if the command exits non-zero. If the summary prints the share of merged PRs that stayed good,
    report it. Estimate and compute nothing the commands do not print, and
    never give one figure under another's name. Scripts not installed, or a
    log with no rows: something you could not check, not a clean log.
@@ -41,7 +41,8 @@ Check every command and write first, as skills/principles/command-check.md says.
    means. A capped run is not done.
    Report only rows and capped runs since the last run: the last 24 hours, or
    since Friday's run on a Monday. Name that window at the top of the report.
-   The open PRs in step 2 are listed whatever their age.
+   The open PRs in step 2 are listed whatever their age, and so is each
+   provider or model the health command marks down.
 4. On the first run of each week, also audit the project's scheduled and
    webhook tasks as "Weekly audit" in harness/templates/automation/README.md
    says. Change none of them. If you cannot read the list, say so.
@@ -49,6 +50,8 @@ Check every command and write first, as skills/principles/command-check.md says.
    - What needs the owner's word: each with its link, the evidence, the risk
      and your recommendation.
    - What else is stuck on the owner, each with its link.
+   - Each provider or model marked down, with the time last seen and the log
+     line that shows it: the owner fixes or disables it.
    - What is stuck on others: on whom, each with its link.
    - Each capped run on its own line: "capped: <why>, <link>". A line that
      waits on the owner goes with the owner's items above. The others go here.
