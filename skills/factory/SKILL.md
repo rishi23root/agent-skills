@@ -34,9 +34,10 @@ your context was summarised since.
    step 2, or to step 3 when they are `trivial`. A go-ahead the owner gives
    you in this session follows "The go-ahead" below.
 
-2. **File, then stop.** Rough words above `trivial` always stop here,
-   whatever the size and risk: the owner reads the issue before anything is
-   built. You edit no product file, open no PR and start no thread.
+2. **File, then stop.** Rough words above `trivial` stop here, whatever the
+   size and risk: the owner reads the issue before anything is built, unless
+   a standing grant covers it. You edit no product file, open no PR and
+   start no thread.
    - **Look for a twin first** in the open issues and PRs: a match gets a
      comment with what is new, not a second issue.
    - **File one issue per unit that will be one PR**, in
@@ -49,7 +50,7 @@ your context was summarised since.
      this session, go to step 3 with the brief.
    - **Report and stop.** Each issue's link, size, risk, seat and open
      questions with their recommended answers. Then ask "Go ahead on #N?" in
-     the same reply. A run that stops here built nothing: no log row.
+     the same reply, or under a grant go to "The go-ahead". No log row.
 
 3. **Route** by `../improve/sizing.md`, after its risk adjustment:
    - `trivial`: answer it, or make the change here and leave it uncommitted
@@ -65,8 +66,9 @@ your context was summarised since.
    `../dispatch/role-table.md`. Read it now.
    - **As the orchestrator** you build nothing above `trivial`. Each
      approved issue gets its own thread: "The go-ahead", below. With no
-     tracker, so does the brief the owner approved here. You keep the
-     check of what comes back and the report. Your context holds the plan.
+     tracker, so does the brief the owner approved here. Your context holds
+     the plan. How you read the owner, run the queue, ask to merge and relay
+     the word: [orchestrator.md](orchestrator.md).
    - **As an issue thread**, follow `../dispatch/issue-start.md`. You build
      your own PR, or on a parent issue leave what the table says, and start
      only what the table lets an issue thread start.
@@ -106,15 +108,14 @@ its comments and its linked PRs. You build nothing here.
    (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
    report that link and start nothing. So two go-aheads start one thread.
 2. **Approve.** No Technical Dependencies block: say so and start nothing.
-   On "go ahead on #N", record it and set `ready-for-agent`, as
-   `../tickets/SKILL.md`, "States", says. Only the owner approves, and
-   `/factory #N` alone is not a go-ahead: with no label, ask "Go ahead on
-   #N?" and start nothing.
+   On "go ahead on #N", or under a standing grant that covers #N, record it
+   and set `ready-for-agent`, as `../tickets/SKILL.md`, "States", says. Only
+   the owner approves, and `/factory #N` alone is not a go-ahead: with no
+   label and no grant, ask "Go ahead on #N?" and start nothing.
 3. **Start** one issue thread, as `../dispatch/role-table.md` says, with the
    brief of `../dispatch/SKILL.md` section 5, under the seat on the issue,
    through the harness add-on's launch script when it is installed.
-   - `small`: once the clone gate of section 1 passes. The thread builds the
-     PR.
+   - `small`: once the clone gate of section 1 passes. The thread builds it.
    - `feature`, `project` or `fog`: the thread's seat writes the spec or map
      on the parent and files the child issues. A child its thread marks
      `ready-for-agent` starts the same way, with no go-ahead of its own.
@@ -140,8 +141,7 @@ it). One line per ticket:
 ```
 
 States: `ready`, `building`, `in-review`, `sent-back (n)`, `at-gate`, `merged`,
-`blocked: <why>`. Update it on each state change. Read it before deciding
-anything after a long gap.
+`blocked: <why>`. Update it on each change. Read it after a long gap.
 
 Below `feature` there is no ledger. What another skill says to write in the
 ledger goes in your report to the owner.
