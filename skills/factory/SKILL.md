@@ -24,14 +24,15 @@ your context was summarised since.
 
 ## The loop
 
-1. **Intake.** Run `../improve/SKILL.md` on the task. You get a size, a risk
-   and, unless it was a plain question, a brief with a suggested seat. Rough
-   words go to step 2, or to step 3 when they are `trivial`. A go-ahead the
-   owner gives you in this session follows "The go-ahead" below. A thread
-   started on an issue labelled `ready-for-agent` is that issue's thread, not
-   the orchestrator (`../dispatch/role-table.md`). It goes to step 3, and works
-   under the seat step 3 names: `improve` lists the issue's gaps and does not
-   rewrite it.
+1. **Intake.** A run another agent started on an issue is its thread,
+   whatever skill its first message names (`../dispatch/role-table.md`):
+   follow `../dispatch/issue-start.md`, not this loop. The owner typing
+   `/factory #N` or "go ahead on #N" makes you the orchestrator: go to
+   "The go-ahead" below, with no `improve` or sizing. Otherwise run
+   `../improve/SKILL.md` on the task. You get a size, a risk and, unless it
+   was a plain question, a brief with a suggested seat. Rough words go to
+   step 2, or to step 3 when they are `trivial`. A go-ahead the owner gives
+   you in this session follows "The go-ahead" below.
 
 2. **File, then stop.** Rough words above `trivial` always stop here,
    whatever the size and risk: the owner reads the issue before anything is
@@ -66,18 +67,11 @@ your context was summarised since.
      approved issue gets its own thread: "The go-ahead", below. With no
      tracker, so does the brief the owner approved here. You keep the
      check of what comes back and the report. Your context holds the plan.
-   - **As an issue thread**, read `../<seat>/SKILL.md` and work under it in
-     this session. You build your own PR, or on a parent issue leave what the
-     table says. You start only what the table lets an issue thread start,
-     through `../dispatch/SKILL.md`, on the tier `../dispatch/allocation.md`
-     picks.
-   - **A harness with no threads**: the table's case for it.
+   - **As an issue thread**, follow `../dispatch/issue-start.md`. You build
+     your own PR, or on a parent issue leave what the table says, and start
+     only what the table lets an issue thread start.
 
    If your brief says to start nothing, start nothing and report.
-
-   First check nothing is already working on the ticket: no thread link on
-   it, no open PR for it. If something is, read that work instead of
-   starting it again.
 
 5. **Check what comes back.** A thread's or a helper's "done" is a claim.
    Read the status code and evidence in its report
@@ -103,15 +97,22 @@ your context was summarised since.
    Owner-only decisions as tight bullets: link, evidence, risk,
    recommendation.
 
-## The go-ahead
+## The go-ahead, and `/factory #N`
 
-When the owner tells you "go ahead on #N":
+When the owner says "go ahead on #N" or types `/factory #N`, read the issue,
+its comments and its linked PRs. You build nothing here.
 
-1. Record it on the issue and set `ready-for-agent`, as
-   `../tickets/SKILL.md`, "States", says. Only the owner approves.
-2. Start one issue thread for it, as `../dispatch/role-table.md` says, with the
-   brief of `../dispatch/SKILL.md` section 5, under the seat on the issue.
-   You build nothing here.
+1. **Taken?** A thread link that still counts
+   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
+   report that link and start nothing. So two go-aheads start one thread.
+2. **Approve.** No Technical Dependencies block: say so and start nothing.
+   On "go ahead on #N", record it and set `ready-for-agent`, as
+   `../tickets/SKILL.md`, "States", says. Only the owner approves, and
+   `/factory #N` alone is not a go-ahead: with no label, ask "Go ahead on
+   #N?" and start nothing.
+3. **Start** one issue thread, as `../dispatch/role-table.md` says, with the
+   brief of `../dispatch/SKILL.md` section 5, under the seat on the issue,
+   through the harness add-on's launch script when it is installed.
    - `small`: once the clone gate of section 1 passes. The thread builds the
      PR.
    - `feature`, `project` or `fog`: the thread's seat writes the spec or map
@@ -119,9 +120,13 @@ When the owner tells you "go ahead on #N":
      `ready-for-agent` starts the same way, with no go-ahead of its own.
    - A gate or cap that does not pass leaves the issue `ready-for-agent`: say
      what it waits for.
-3. Post the thread's link on the issue and set `in-progress`. The thread owns
-   its work to the merge gate. You check its report (step 5), relay the
-   owner's merge word to it, and report (step 8).
+   - No threads in this harness: the table's case. Run it as one subagent
+     in its own checkout, or give the owner `/<seat> #N` to type in a new
+     session and leave the labels: that session takes the issue.
+4. Unless you handed it to the owner, post the run's link on the issue and
+   set `in-progress` in its place. The thread owns its work to the merge
+   gate (`../dispatch/issue-start.md`). You check its report (step 5),
+   relay the owner's merge word to it, and report (step 8).
 
 ## The ledger
 

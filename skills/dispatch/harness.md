@@ -16,6 +16,7 @@ provider or tool family without telling the owner.
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
 | A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
 | Stop a worker | `task_cancel` | Stop the agent | Cancel | n/a |
+| Settle an issue's thread after its PR merges | `t3_thread_organize` | Nothing to settle: the session ends | Nothing to settle | n/a |
 | Another machine | Only an environment that is linked. Pass its environment id | Not available | Not available | Not available |
 | Set a worker's permission mode on start | `runtimeMode` on `delegate_task` or `t3_thread_launch` | `permissionMode` in the agent definition, or `--permission-mode` on its own session | `--sandbox` and `--ask-for-approval` | n/a |
 | A value only the owner has | `request_secret` | The owner runs the command in their own terminal | The owner runs the command in their own terminal | The owner runs the command in their own terminal |

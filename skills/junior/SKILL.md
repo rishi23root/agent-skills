@@ -17,13 +17,14 @@ to 200 changed lines).
 
 ## You take
 
+Given an issue number or link, start as `../dispatch/issue-start.md` says.
+
 - One ticket labelled `ready-for-agent` that has a Technical Dependencies
   block (`Touches`, `Must not touch`, `Seam to test`).
 - Or one brief of size `small` and risk `normal`, from `factory` or `mid`,
   with its scope lines.
 
-A ticket with no Technical Dependencies block: do not start; hand it back to
-`mid`. What counts as a brief's written scope, and what to do when it is
+A ticket with no Technical Dependencies block: do not start; say so. What counts as a brief's written scope, and what to do when it is
 missing: `../build/SKILL.md`.
 
 ## Done means

@@ -77,6 +77,7 @@ built change included, and build it yourself.
 
 | Step | Read |
 |---|---|
+| You are given an issue number or link | `../dispatch/issue-start.md` |
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
 | Start scouts, council members or design drafts | `../dispatch/SKILL.md` |
 | Turn the result into a spec | `../spec/SKILL.md` |
