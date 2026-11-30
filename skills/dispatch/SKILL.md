@@ -25,11 +25,11 @@ use a seat (`../principles/seat-calls.md`).
 Before starting any issue thread, all five must hold. Else the issue waits.
 
 1. What to build is settled, for the size:
-   - `project`: the spec is Accepted, or a waiver or a spec-gate exemption is
-     written on the ticket.
-   - `feature`: the spec on the parent ticket is Accepted, or a spec-gate
-     exemption is written on it.
-   - `small`: the brief has its scope lines.
+   - A parent issue (`feature`, `project`, `fog`): nothing yet. Its thread
+     writes the spec or map, and builds nothing.
+   - A child of a parent: the parent's spec is Accepted, or a waiver or a
+     spec-gate exemption is written on the parent.
+   - `small`: the issue or brief has its scope lines.
 2. The ticket has no open question.
 3. Nothing else is working on it or in its way: no thread link on the ticket,
    no open PR for it, and its `Touches` and `Runs on` (port, local database)
@@ -98,11 +98,11 @@ Choose provider, model and effort in one pass with
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or
 deep: a rescue, a wide change, a hard design choice. Case-sensitive is where
 a small slip is costly or hard to undo: risk `high`, or a rule a gate or
-another skill reads. As an issue thread the orchestrator starts, or as an
-issue thread's one heavy child, it goes to the strongest model that can run,
-at effort high (not maximum), under the owner's `10x` skill. Never drop a
-tier for it: wait, or ask the owner. What it may start: [roles.md](roles.md).
-The heavy child's Seat line: [brief.md](brief.md), "A heavy child".
+another skill reads. It goes to the strongest model that can run, at effort
+high (not maximum). As an issue thread, it keeps the seat on its issue; as
+an issue thread's one heavy child, it works under the owner's `10x` skill.
+Never drop a tier for it: wait, or ask the owner. What it may start:
+[roles.md](roles.md). The heavy child's Seat line: [brief.md](brief.md).
 
 A model no run on this machine has confirmed, a failed start aside, gets the
 smoke test in `../principles/smoke-test.md` before its first ticket. On a

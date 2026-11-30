@@ -63,7 +63,8 @@ your context was summarised since.
 4. **Run the seat.** Who builds and who starts what is the role table in
    `../dispatch/roles.md`. Read it now.
    - **As the orchestrator** you build nothing above `trivial`. Each
-     approved issue gets its own thread: "The go-ahead", below. You keep the
+     approved issue gets its own thread: "The go-ahead", below. With no
+     tracker, so does the brief the owner approved here. You keep the
      check of what comes back and the report. Your context holds the plan.
    - **As an issue thread**, read `../<seat>/SKILL.md` and work under it in
      this session. You build your own PR, or on a parent issue leave what the
@@ -80,11 +81,11 @@ your context was summarised since.
 
 5. **Check what comes back.** A thread's or a helper's "done" is a claim.
    Read the status code and evidence in its report
-   (`../dispatch/report-format.md`). Then someone not the author reviews it. Start the review without asking the
-   owner: `../ship/SKILL.md`, "Start the review", says when it is due, for a
-   worker's PR and your own; `../review/SKILL.md` says how. A send-back
-   follows that skill's fix loop and round cap; the pushed fix starts the
-   recheck the same way.
+   (`../dispatch/report-format.md`). Then someone not the author reviews it.
+   Start the review without asking the owner: `../ship/SKILL.md`, "Start the
+   review", says when it is due, for a worker's PR and your own;
+   `../review/SKILL.md` says how. A send-back follows that skill's fix loop
+   and round cap; the pushed fix starts the recheck the same way.
 
 6. **Ship.** Read `../ship/SKILL.md`. It takes the change to a PR ready at
    the merge gate. Merge only when the owner has said to merge this change.
@@ -147,8 +148,8 @@ ledger goes in your report to the owner.
 - **Scale the process to the task.** A stage run on a trivial task is waste.
   A stage skipped on a risky one is a debt.
 - **Fan-out is not free.** Each thread or helper pays a cold start. So a
-  trivial edit gets no thread, and tickets that touch the same files are not built in
-  parallel (`../dispatch/SKILL.md`, section 1, point 3).
+  trivial edit gets no thread, and tickets that touch the same files are not
+  built in parallel (`../dispatch/SKILL.md`, section 1, point 3).
 - **Strong model to manage, small model to do.** `dispatch` has the table.
 - **Pass pointers, not content.** A thread or helper gets the brief, the
   ticket and paths, never your conversation or a pasted folder.

@@ -34,9 +34,9 @@ add-on's T3 page, "Antigravity at full access".
   need no worktree.
 - **New top-level threads** only for an approved issue, started by the
   orchestrator ([roles.md](roles.md)), or when the owner asks for one.
-  "Parallel" and "delegate" alone do not mean a new thread. A review, recheck or council
-  voice never does: it runs as a subagent in the PR's own thread, through the
-  "Subagent in this session" row.
+  "Parallel" and "delegate" alone do not mean a new thread. A review,
+  recheck or council voice never does: it runs as a subagent in the PR's own
+  thread, through the "Subagent in this session" row.
 - **A voice that cannot start** at its brief's mode is skipped, with the
   reason in the review. No agent opens a thread of its own to get a broader
   mode. The one exception is a thread the owner starts by hand (the harness

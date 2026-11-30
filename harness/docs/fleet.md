@@ -28,9 +28,9 @@ flowchart TD
   A & C & D -->|report: status and evidence| MG
 ```
 
-Every builder is an issue thread, and no builder is a child, so a failure
-shows in the thread that owns it. Who may start what is the role table in
-`skills/dispatch/roles.md`, decision #81 in `docs/decisions/gh-81.md`.
+Who may start what, and which run builds, is the role table in
+`skills/dispatch/roles.md` (decision #81, `docs/decisions/gh-81.md`). This
+page does not restate it.
 
 ## Subagent or own thread
 

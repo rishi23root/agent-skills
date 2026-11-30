@@ -20,29 +20,36 @@ for it. Two runs edit without being an issue thread, and only these two:
   that thread's own PR, in its own worktree, under `10x`
   ([SKILL.md](SKILL.md) section 4). It starts helpers only, and never a
   second one. It opens no PR of its own.
-- **A harness with no threads** (the last column of
-  [harness.md](harness.md)). The issue runs as one subagent of the
-  orchestrator in its own checkout, or in a session the owner opens. This is
-  the one case where a builder is a child. In all else it is the issue
-  thread.
+- **A harness with no threads**, where the "Own thread" row of
+  [harness.md](harness.md) says not available. The issue runs as one
+  subagent of the orchestrator, in its own checkout. This is the one case
+  where a builder is a child. In all else it is the issue thread, but where
+  its harness lets a subagent start nothing, it reports its review as due
+  and the orchestrator starts the review. With no subagents either (the last
+  column of [harness.md](harness.md)), the orchestrator asks the owner to
+  open a session for the issue, and builds nothing itself.
 
 ## Who is which
 
 - **Approved** means labelled `ready-for-agent`. Who may set that label,
   including the one case where a thread may set it on a child of its approved
-  parent: `../tickets/SKILL.md`, "States". An agent starts a thread for no
-  other issue.
+  parent: `../tickets/SKILL.md`, "States". With no tracker, it means a brief
+  the owner said go ahead on in the orchestrator's session. An agent starts a
+  thread for nothing else.
 - **A thread started on an approved issue** is that issue's thread, whatever
   skill its first message names. It loads the seat on the issue.
 - **A session the owner opens** with `factory` is the orchestrator. Under a
   seat, it is the issue thread for its task.
-- **Older names.** "Manager" in other files means the orchestrator. "Worker",
-  as in the worker brief and the worker report, means an issue thread or a
-  helper.
+- **Older names.** "Manager" in other files means the orchestrator. A "top
+  session" includes an issue thread: it starts its own review and answers to
+  the owner. "Worker" means a run that can start nothing: a helper, or an
+  issue run as a subagent that its harness lets start none. The worker brief
+  and the worker report are what an issue thread gets and sends.
 
 ## What an issue thread leaves
 
-- A `small` issue: its PR, at the merge gate.
+- A `small` issue: its PR, at the merge gate, whatever the seat. The thread
+  runs the review's fix loop itself; no seat above it takes the PR over.
 - A `feature`, `project` or `fog` parent issue: the spec or the map on the
   parent, and one child issue per PR. It builds none of the children. The
   orchestrator starts a thread for each child once the child is approved.

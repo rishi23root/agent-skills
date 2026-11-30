@@ -29,7 +29,11 @@ missing: `../build/SKILL.md`.
 ## Done means
 
 A PR is open, its checks are green, and its review is started, as
-`../ship/SKILL.md`, "Start the review", says. Started is not approved. Your report shows the commands you ran,
+`../ship/SKILL.md`, "Start the review", says. Started is not approved. Then
+run the review's fix loop on your PR until it is at the merge gate, with the
+owner told: as an issue thread you own it, and no seat above takes it over
+(`../dispatch/roles.md`). Where `ship` says a `junior` stops once the review
+starts, that was for a junior worker. Your report shows the commands you ran,
 with output. You neither approve nor merge the PR.
 
 ## Stop and escalate to `mid` when
