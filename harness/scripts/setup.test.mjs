@@ -712,17 +712,22 @@ test('validate fails when git tracks the generated graph, and when git cannot an
   for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin', '.gitignore']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
-  const validate = (env) => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp, env: { ...process.env, ...env } });
-  sh('git', ['init', '-q'], { cwd: tmp });
-  sh('git', ['add', '-A'], { cwd: tmp });
+  // No GIT_* variable from the caller reaches git here: run from a git hook,
+  // GIT_DIR or GIT_INDEX_FILE would point these commands at the caller's repository.
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')));
+  const env = { ...clean, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(tmp, '.gitconfig') };
+  const validate = (extra) => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp, env: { ...env, ...extra } });
+  const git = (...a) => sh('git', a, { cwd: tmp, env });
+  git('init', '-q');
+  git('add', '-A');
   const ignored = validate();
   assert.equal(ignored.status, 0, 'the written graph is ignored, so adding everything leaves it out: ' + ignored.stderr);
-  assert.equal(sh('git', ['ls-files', '--', 'docs/skill-graph.md'], { cwd: tmp }), '', 'no tracked copy');
-  sh('git', ['add', '-f', 'docs/skill-graph.md'], { cwd: tmp });
+  assert.equal(git('ls-files', '--', 'docs/skill-graph.md'), '', 'no tracked copy');
+  git('add', '-f', 'docs/skill-graph.md');
   const kept = validate();
   assert.equal(kept.status, 1);
   assert.match(kept.stderr, /^FAIL docs\/skill-graph\.md is generated and must not be committed; run: git rm --cached docs\/skill-graph\.md$/m);
-  sh('git', ['rm', '-q', '--cached', 'docs/skill-graph.md'], { cwd: tmp });
+  git('rm', '-q', '--cached', 'docs/skill-graph.md');
   const broken = validate({ GIT_DIR: path.join(tmp, 'no-such-git-dir') });
   assert.equal(broken.status, 1, 'a checkout where git fails does not pass silently');
   assert.match(broken.stderr, /^FAIL cannot ask git whether docs\/skill-graph\.md is tracked: /m);
