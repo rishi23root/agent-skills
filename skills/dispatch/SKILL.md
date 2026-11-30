@@ -114,7 +114,14 @@ failed start, follow step 5 of [allocation.md](allocation.md).
 A worker starts with nothing but what you send. Send this, and only this:
 
 ```markdown
-**Seat:** <junior | mid>. Read <path>/<seat>/SKILL.md and work under it.
+**Seat:** <junior | mid>. Load the <seat> skill and work under it: use your
+skill loader, or open the file your skill list gives for it. Neither: find
+`<seat>/SKILL.md` in a skills folder your harness reads, not in a
+repository's source. A plugin prefix such as `agent-skills:` may come before
+the name. Not found: say so and stop; never work from memory. Begin your
+first reply with one line: the skill you loaded and the folder it came from,
+your home folder written `~`. A `../<skill>/<file>` below is relative to that
+folder.
 **Ticket:** <link or path>   **Spec:** <link to the section>
 **Objective:** <one sentence, the outcome>
 **Mode:** <the permission mode for this worker's role, from [brief.md](brief.md)>
@@ -123,16 +130,17 @@ Do not start workers, apart from one read-only helper to locate code. Tell
 it to reply only with `path:first-last  reason` lines for ranges it read, or
 `no relevant locations found`.
 **Forbidden, at every mode:** a command or write that fails
-<path>/principles/command-check.md, a merge, auto-merge. At full access, also
+`../principles/command-check.md`, a merge, auto-merge. At full access, also
 the list in [harness.md](harness.md). Stop and report instead.
 **Done when:** <the acceptance checks>
 **Stop and report when:** a stop condition in your seat or in the build
 procedure applies.
-**Send back:** a report in the format of <path>/dispatch/report-format.md
+**Send back:** a report in the format of `../dispatch/report-format.md`
 ```
 
-Before sending, read [brief.md](brief.md): briefs for a read-only worker and
-a PR thread, each role's permission mode, and what a brief may carry.
+A brief names skills, never your file paths (`../principles/seat-calls.md`).
+Before sending, read [brief.md](brief.md): read-only and PR-thread briefs,
+naming a skill, permission modes, and what a brief may carry.
 
 ## 6. While it runs
 
@@ -141,7 +149,9 @@ depend on it, or end the turn. Stop a worker you no longer need.
 
 ## 7. When it returns
 
-1. Read the status code first ([report-format.md](report-format.md)).
+1. Check the line naming the skill and its folder, where the brief asked
+   for one ([brief.md](brief.md), "Naming a skill"). Then read the status
+   code ([report-format.md](report-format.md)).
 2. `DONE`: check the evidence the brief asked for is there
    (`../principles/evidence.md`), then start the review at once, as `ship`
    says under "Start the review". Missing: ask the same worker once. A second

@@ -12,15 +12,15 @@ but may run checks in its own worktree of the PR's head. A reviewer that
 may run in a sandbox gets a review pack instead: its brief names the pack's
 folder where it would name the PR, and says to return the findings and
 verdict as text (`review`, "Reviewing from a pack"). A reviewer's or
-voice's brief names `<path>/review/SKILL.md` by path and no seat. It never
-asks the skill loader for `review`: a harness may hold a built-in skill of a
-similar name, and the loader may pick that one.
+voice's brief names the `review` skill and no seat, and opens with the lines
+in `review/level.md`: it reads the skill's file and does not ask the loader,
+since a harness may hold a built-in skill of a similar name.
 
 **A thread that owns a PR.** Not a worker (`../principles/depth.md`). In its
 brief, replace "Do not start workers, apart from one read-only helper to
 locate code" with: "You own this PR. Start its review and council voices as
 subagents in this thread, and at most one heavy child, as
-`<path>/principles/depth.md` says. Start no builder." Keep the rest.
+`../principles/depth.md` says. Start no builder." Keep the rest.
 
 A reviewer or voice runs as a subagent of the PR's thread and still starts
 clean (`../principles/independent-review.md`): a fresh context where the
@@ -68,15 +68,36 @@ any agent may work under them in its own session
 **A heavy child** ([SKILL.md](SKILL.md) section 4) is not a worker either: it
 is the top session of its own context and works under `10x`. What it may
 start, and who may start it: `../principles/depth.md`. Its Seat line names
-`10x` and its `SKILL.md`. In its brief, replace "Do not start workers, apart
+the `10x` skill. In its brief, replace "Do not start workers, apart
 from one read-only helper to locate code" with: "You are a heavy child, not a
 worker. Build this yourself in your own worktree. Start read-only workers
-only, as `<path>/principles/depth.md` says. Start no builder." Keep the rest.
+only, as `../principles/depth.md` says. Start no builder." Keep the rest.
 A reviewer or council voice is not such a child: it loads no seat skill, as
 `review` says, and takes the model `review` gives it.
 
-Give links and paths. Never paste the conversation, a notes folder or file
-contents. Paths must work where the worker runs: a worker in another worktree
+## Naming a skill
+
+A brief names a skill; the receiver finds it in its own install. Your skills
+folder may not be theirs: another machine, account, provider or plugin cache.
+So write no skill's file path in a brief, a task or a thread's first message,
+and no typed command: in a delegated message it arrives as plain text.
+
+- **Other files** are written `../<skill>/<file>`, relative to the skill the
+  receiver loaded. A brief that loads no skill replaces the Seat line, so it
+  says: "`../<skill>/<file>` is `<skill>/<file>` in a skills folder your
+  harness reads. Not found: say so and stop."
+- **Check the first reply.** It names the skill the brief named and its
+  folder. Another skill, no line, or a folder that is no install, such as a
+  repository's own source: stop that worker; its work does not count.
+- **Not found** is a good answer: the receiver did not improvise. Do not
+  send it a path of yours. Give the role to a provider or session that has
+  the skills, or tell the owner which one lacks them.
+
+## What a brief may carry
+
+Give links and paths to the work: the ticket, the spec, the pack, the files
+at stake. Never paste the conversation, a notes folder or file contents.
+These paths must work where the worker runs: a worker in another worktree
 or on another machine cannot see files not in git. Reading is where a
 worker's tokens go, so a narrow brief is the cheapest saving: one logged
 read-only run here used over 80,000 tokens.

@@ -112,6 +112,7 @@ for (const s of [...skills, ...harness]) {
     const optional = s.optional.includes(target);
     const home = optional ? HARNESS_SKILLS : where(s, target);
     if (!(optional && !fs.existsSync(HARNESS_SKILLS)) && !fs.existsSync(path.join(home, target, file))) err(s.dir, `links to ../${target}/${file}, which does not exist`);
+    if (target === s.dir) continue; // a brief template names its own siblings
     const declared = file === 'SKILL.md' ? [...s.requires, ...s.optional] : [...s.requires, ...s.reads];
     if (!declared.includes(target)) err(s.dir, `uses ../${target}/${file} but does not declare "${target}" in metadata.${file === 'SKILL.md' ? 'requires' : 'requires or reads'}`);
   }
@@ -176,6 +177,21 @@ if (fs.existsSync(pdir)) {
     if (!index.includes(`(${f})`)) err('principles', `${f} is not listed in the index in SKILL.md`);
     if (!skills.some((s) => s.dir !== 'principles' && s.body?.includes(`../principles/${f}`))) err('principles', `${f} is cited by no skill; cite it or delete it`);
   }
+}
+
+// ---- brief templates: a skill is named, never addressed by a path ------------
+// A sender cannot know the receiver's folders, so no template leaves a
+// "<path>/" for it to fill in (skills/dispatch/brief.md, "Naming a skill").
+const SENDER_PATH = /<(?:[a-z]+ )*path>\//;
+const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
+  const p = path.join(dir, e.name);
+  if (e.isDirectory()) return e.name === 'node_modules' ? [] : markdownUnder(p);
+  return e.name.endsWith('.md') && e.name !== 'local.md' ? [p] : [];
+});
+for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) {
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (SENDER_PATH.test(line)) errors.push(`${path.relative(ROOT, file).split(path.sep).join('/')}:${i + 1}: a path for the sender to fill in; name the skill, and write other files as ../<skill>/<file>`);
+  });
 }
 
 // ---- decisions: one file each, every cited one exists -----------------------
