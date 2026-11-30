@@ -10,9 +10,9 @@ metadata:
 
 # ship
 
-Ship takes a proven branch to a PR that is ready at the merge gate, and by
-default stops there. Merging is a separate act that needs the owner's word
-for this change.
+Takes a proven branch to a PR ready at the merge gate, and by default stops
+there. Merging is a separate act that needs the owner's word for this
+change.
 
 ## Typed by the owner, with no ticket
 
@@ -23,42 +23,39 @@ owner's words and the diff. The proof and the merge gate are unchanged.
 
 ## Docs pass
 
-A change that alters what a user sees or how they use the project reaches the
-gate with its words already updated: the README, the changelog and the text a
-user reads. The **Change** item of the PR description says that a docs pass
-ran. For any other change, write "no docs pass: nothing user-facing changed"
-there and skip the rest of this section.
+A change to what a user sees or how they use the project reaches the gate
+with its words already updated: the README, the changelog and the text a user
+reads. The PR description's **Change** item says a docs pass ran. Any other
+change: write "no docs pass: nothing user-facing changed" there and skip the
+rest of this section.
 
 **When.** On the finished diff, after the build's proof and before the review
 that gates the merge. A verdict covers only the diff it saw (`review`,
-"Recording the verdict"), so a docs edit after an approval voids it. When a
-send-back fix changes behaviour, run the pass again before the recheck.
+"Recording the verdict"), so a docs edit after an approval voids it. A
+send-back fix that changes behaviour: run the pass again before the recheck.
 
-**Who.** When the manager dispatches, a separate worker does it, on the
-cheapest model that fits (`../dispatch/allocation.md`). That worker is an
-author too, so the reviewer is from a provider that wrote none of the diff.
-Give the docs worker a provider other than the builder's only if a third one
-can still run the review; with only two, it uses the builder's. A seat
-working alone in the top session does the pass itself. A builder never starts
-it: its report says a docs pass is due before the review. The docs worker's
-brief points to this section and to the finished diff.
+**Who.** When the manager dispatches, a separate worker, on the cheapest
+model that fits (`../dispatch/allocation.md`). That worker is an author too,
+so the reviewer is from a provider that wrote none of the diff. Give the docs
+worker a provider other than the builder's only if a third can still run the
+review; with only two, it uses the builder's. A seat working alone in the top
+session does the pass itself. A builder never starts it: its report says a
+docs pass is due before the review. The docs worker's brief points to this
+section and the finished diff.
 
 **What it may edit.** Only the docs paths in the repository's profile
-(`docs/agents/factory.md`). With no profile, or no docs paths line in it: the
-README, a changelog if the repository has one, and nothing else. It never
-edits code, tests or skills, even inside a docs path. Report wrong or missing
-words that it may not edit.
+(`docs/agents/factory.md`). No profile, or no docs paths line: the README, a
+changelog if there is one, nothing else. Never code, tests or skills, even
+inside a docs path. Report wrong or missing words it may not edit.
 
-**What it writes.** Write from the finished diff, not from the plan, which can
-differ from what was built. Say what changed and why a user should care, in
-short sentences with no hype. A changelog entry is three lines or fewer.
+**What it writes.** From the finished diff, not the plan, which can differ
+from what was built. What changed and why a user should care, in short
+sentences, no hype. A changelog entry is three lines or fewer.
 
 ## 1. Open the PR
 
-Open a real PR, not a draft, so checks and review bots run. Write the body
-and PR comments under `../principles/terse-output.md`: short fragments or
-bullets, one or two lines per item, no filler. Keep proof output and
-irreversible rollback steps clear.
+Open a real PR, not a draft, so checks and review bots run. Body and PR
+comments follow `../principles/terse-output.md`, one or two lines per item.
 
 The description, in this order, after a first line
 `Needs second approval: <why>` when `../principles/human-gates.md` asks:
@@ -77,13 +74,12 @@ reason in the description.
 
 ## 2. Watch it
 
-Watch the checks and the review bots until they settle. Use the harness's
-watch tool when it has one (`../dispatch/harness.md`). Do not sit in a sleep
-loop.
+Watch the checks and review bots until they settle, with the harness's watch
+tool when it has one (`../dispatch/harness.md`). Never a sleep loop.
 
 - A failing check caused by your change: fix it inside the ticket's scope.
-- A flaky or unrelated failure: show the evidence that it is unrelated, rerun
-  it once, and report it if it fails again.
+- A flaky or unrelated failure: show the evidence it is unrelated, rerun it
+  once, and report it if it fails again.
 - A bot finding that is right: fix it.
 - A bot finding that is wrong, or that asks for work outside the ticket:
   dismiss it with a written reason. Scope questions go up one seat.
@@ -94,30 +90,29 @@ loop.
 
 When the PR is open, its checks have settled and you have no fix left to
 push, a review is due, unless one is running or a `Factory-Review:` line
-names the PR's head commit or its patch id. Start it now, without being asked
-and without asking the owner: nobody else knows the PR is waiting, and gate
-condition 3 cannot be met without it. A docs pass that is due runs first.
+names the PR's head commit or patch id. Start it now, unasked and without
+asking the owner: nobody else knows the PR is waiting, and gate condition 3
+needs it. A docs pass that is due runs first.
 
 - **The top session** (a skill the owner typed, the manager, or a thread
   that owns this PR, as `../principles/depth.md` says) starts it: read
   `../review/SKILL.md` and start the reviewer and the voices it picks,
   through `dispatch`, as subagents in this PR's own thread, never in a new
   thread. With no other provider to run, its "Who reviews" section says what
-  follows. If you can start no worker at all, report the review as due, as a
-  worker does. You never review your own change.
+  follows. Can start no worker at all: report the review as due, as a worker
+  does. Never review your own change.
 - **A worker** starts no workers. Its report says the review is due, with
-  the PR and its head commit (`../dispatch/report-format.md`). The top
-  session starts the review when it reads that report.
+  the PR and head commit (`../dispatch/report-format.md`). The top session
+  starts it on reading that report.
 
 A fix pushed after a send-back has no verdict on its head, so the recheck
 starts the same way, in the same thread (`review`, "The fix loop"). A
-`junior` stops here and reports. The seat above takes the PR to the gate.
+`junior` stops here and reports; the seat above takes the PR to the gate.
 
 ## 3. The merge gate
 
-Every condition is checked against the PR's latest commit. A check that passed
-on an earlier commit does not count. The one exception is written into
-condition 3.
+Every condition is checked against the PR's latest commit; a pass on an
+earlier commit does not count. The one exception is in condition 3.
 
 1. The proof covers the whole diff, and it is on the PR.
 2. Required checks are green.
@@ -138,20 +133,20 @@ Check each condition by hand with `gh pr view` and `gh pr checks`. If the
 harness gate is installed (`../principles/locations.md`), run it and paste
 its output on the PR.
 
-A repository with no required checks passes condition 2 with a note. That is
-a weak gate. Say so in the report.
+A repository with no required checks passes condition 2 with a note: a weak
+gate. Say so in the report.
 
 ## 4. At the gate
 
-- **Gate met, no word to merge:** stop. Report that the PR is ready, with its
-  link. This is the normal ending.
+- **Gate met, no word to merge:** stop. Report the PR ready, with its link.
+  The normal ending.
 - **Gate met, and the owner said to merge this change:** merge with the
   repository's normal method, never by auto-merge
   (`../principles/human-gates.md`). Then read the PR back
-  (`gh pr view <PR> --json state,mergedAt`). A PR that was queued, or set to
-  merge automatically, is not merged yet. Report "merged" only when the state
-  says so. Then close the ticket, delete the branch and the worktree, and
-  report which tickets are now unblocked.
+  (`gh pr view <PR> --json state,mergedAt`). A PR queued, or set to merge
+  automatically, is not merged yet. Report "merged" only when the state says
+  so. Then close the ticket, delete the branch and the worktree, and report
+  which tickets are now unblocked.
 - **Gate not met:** the PR stays open. Say which condition failed.
 - **You are a worker:** never merge, whatever was said. Report the PR ready.
 

@@ -13,10 +13,9 @@ metadata:
 
 # principles
 
-Each file holds one rule, written once, and skills link to it. Read a file
-only when the skill you follow points at it, never all of them. A file you
-read this session needs no second read unless your context was summarised
-since.
+Each file holds one rule, written once; skills link to it. Read a file only
+when the skill you follow points at it, never all of them. A file read this
+session needs no second read unless your context was summarised since.
 
 | File | The rule in one line |
 |---|---|
@@ -38,6 +37,6 @@ since.
 ## Adding one
 
 A rule earns a file when two or more skills state it. Write it in this
-repository's own words, in under 600 bytes, with one `**Applies when:**` line.
+repository's own words, under 600 bytes, with one `**Applies when:**` line.
 Then replace the restated copies with a link. The validator fails on a file
-that no skill cites, and on a link to a file that does not exist.
+no skill cites, and on a link to a file that does not exist.

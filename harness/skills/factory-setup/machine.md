@@ -1,8 +1,8 @@
 # Machine, GitHub, skills and locations
 
 Detail for the first four sections of [SKILL.md](SKILL.md). The script's
-table already holds the fix for each line. This file says what to ask, what a
-yes allows, and what stays the owner's act.
+table holds each line's fix. This file says what to ask, what a yes allows,
+and what stays the owner's act.
 
 ## Machine
 
@@ -11,12 +11,12 @@ yes allows, and what stays the owner's act.
 | Node, git | Nothing. Give the fix from the table | Nothing. Installing a runtime is the owner's act |
 | git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Nothing. The owner runs them in their own terminal: they write git config, which no agent changes (`../principles/command-check.md`). Then run the script again and take the line from it |
 
-- The address the table offers is the GitHub account's noreply address. It
+- The address the table offers is the GitHub account's noreply address: it
   keeps the owner's real address out of public history, and GitHub still
-  credits the commits to them. If the owner gives another name or address,
-  use theirs.
-- The table can offer that address only when `gh` is signed in. If it shows
-  a placeholder, do the GitHub section first and run the script again.
+  credits the commits to them. The owner gives another name or address: use
+  theirs.
+- The table offers that address only when `gh` is signed in. A placeholder:
+  do the GitHub section first and run the script again.
 - An identity set only inside this project counts as `ok`: commits here
   work. Say that other repositories on the machine still have none.
 - Until the owner sets it, an agent that must commit passes the identity per
@@ -42,8 +42,8 @@ result from it. Sign-in can be checked, so check it.
 
 ## Skills
 
-One line per agent, and one required line: at least one agent must be able
-to load the skills, or `/factory` cannot be typed anywhere.
+One line per agent, and one required line: at least one agent must load the
+skills, or `/factory` cannot be typed anywhere.
 
 | Way to install | Offer it when | Command |
 |---|---|---|
@@ -55,16 +55,16 @@ to load the skills, or `/factory` cannot be typed anywhere.
   two skills folders to this project and nothing outside it.
 - Run the linker with `--dry-run` first and show what it printed.
 - Skip a line for an agent the owner does not use. One agent is enough.
-- `unknown` means the agent's own plugin list did not answer. Ask the owner
-  to run the command in the table and say what it shows.
+- `unknown`: the agent's own plugin list did not answer. Ask the owner to
+  run the table's command and say what it shows.
 - The script asks an agent for its plugin list only when that agent has run
-  on this machine before. Asking one that never ran would make it create
-  its own settings folder.
+  on this machine before: asking one that never ran would make it create its
+  own settings folder.
 - A harness that drives other agents shows a thread the skills its
-  provider's agent can load. The lines for those agents are the ones that
-  count there.
-- New skills appear only after the agent session restarts. Setup itself
-  goes on. Say so in the last part of your report.
+  provider's agent can load, so those agents' lines are the ones that count
+  there.
+- New skills appear only after the agent session restarts. Setup itself goes
+  on. Say so in the last part of your report.
 
 ## Locations
 

@@ -4,31 +4,30 @@
 
 A small set of agent skills that run a personal software factory: a task goes
 in, in any wording, and a reviewed pull request comes out, waiting for your
-word to merge. This repository
-holds the skills, the graph of how they depend on each other, the scripts that
-enforce the rules, and the research behind the design.
+word to merge. This repository holds the skills, their dependency graph, the
+scripts that enforce the rules, and the research behind the design.
 
-Status: **v0.1, not yet run on a real ticket.** The design is grounded in
-measured findings and in published practice, but the pipeline as a whole still
-has to pass its pilot. See [What is proven and what is not](#what-is-proven-and-what-is-not).
+Status: **v0.1, not yet run on a real ticket.** The design rests on measured
+findings and published practice, but the whole pipeline has yet to pass its
+pilot. See [What is proven and what is not](#what-is-proven-and-what-is-not).
 
 ## The idea
 
 You usually type one of two commands.
 
-- **`/improve <task>`** is the front door only. It works out what you are
-  asking, checks it against the project as it is today, and writes a clear
-  brief for the next agent. Then it stops.
+- **`/improve <task>`** is only the front door. It works out what you are
+  asking, checks it against the project as it is today, writes a clear brief
+  for the next agent, and stops.
 - **`/factory <task>`** manages everything. It runs `improve`, decides how much
   process the task deserves, gives the work to the right seat, has it reviewed
   by someone who did not write it, takes it to the merge gate and reports
   back.
 
 Behind those are four **seats** you can also call directly (`/junior`, `/mid`,
-`/senior`, `/10x`) and nine **procedures** that the seats load one at a time,
-only when a step needs them. `improve` is one of the nine: a seat loads it
-when you hand it rough words. Whichever door you use, the review of a PR
-starts by itself once its checks settle. You are not asked first.
+`/senior`, `/10x`) and nine **procedures** the seats load one at a time, only
+when a step needs them. `improve` is one of the nine: a seat loads it when you
+hand it rough words. Whichever door you use, a PR's review starts by itself
+once its checks settle, without asking you first.
 
 ```mermaid
 flowchart LR
@@ -66,10 +65,9 @@ flowchart LR
 | | `handoff` | yes | The note that lets a fresh session continue |
 | | `principles` | no | Short rules that several skills share, one file each |
 
-Ten skills are typed by you. Their descriptions total 642 characters.
-Those ten are also listed to the model, so an agent can call one by name.
-The other skills are read by path only, so none of them is loaded until a
-step points at it.
+You type ten skills. Their descriptions total 642 characters. The same ten
+are listed to the model, so an agent can call one by name. The rest are read
+by path only, so none is loaded until a step points at it.
 
 ### Cost at a glance
 
@@ -83,12 +81,10 @@ The table's figures are bytes divided by 4, not measurements. The standing
 cost is measured: the ten listed skills add about 285 tokens to every Claude
 Code session (2026-11-29). `claude plugin details` reports an always-on cost
 for all the skills, but it counts every description and ignores
-`disable-model-invocation`. To see the real cost, run `/context` in a
-session.
+`disable-model-invocation`. Run `/context` in a session for the real cost.
 
-The full dependency graph, generated from the skills themselves, is in
-[docs/skill-graph.md](docs/skill-graph.md). An interactive version you can
-drag, filter and click through is
+The full dependency graph, generated from the skills, is in
+[docs/skill-graph.md](docs/skill-graph.md). An interactive version is
 [online](https://rishi23root.github.io/agent-skills/skill-graph.html), built
 from `docs/skill-graph.html` on `main`.
 
@@ -121,16 +117,16 @@ codex plugin marketplace add rishi23root/agent-skills
 codex plugin add agent-skills@rishi23root
 ```
 
-These install for your user, in every project. To try it in one project first,
-add `--scope project` to the Claude Code command. Restart the agent session,
-then type `/factory` or `/improve` followed by a task.
+These install for your user, in every project. To try one project first, add
+`--scope project` to the Claude Code command. Restart the agent session, then
+type `/factory` or `/improve` followed by a task.
 
 Requirements: Node 20 or later, git, and an authenticated GitHub CLI (`gh`).
 
 ## Install from a clone (for working on the skills)
 
-Nothing here installs itself. Start with one test project so it cannot affect
-the skills you already use.
+Nothing here installs itself. Start with one test project, so the skills you
+already use are not affected.
 
 ```
 git clone https://github.com/rishi23root/agent-skills.git
@@ -140,8 +136,8 @@ node scripts/install.mjs --project <project> --dry-run
 node scripts/install.mjs --project <project>
 ```
 
-`--project` makes the skills available to every agent that opens that project.
-It links them into two folders:
+`--project` links the skills into two folders, for every agent that opens
+that project:
 
 | Folder | Read by |
 |---|---|
@@ -149,8 +145,7 @@ It links them into two folders:
 | `<project>/.agents/skills` | Codex, Cursor, Antigravity, Gemini CLI, Copilot, OpenCode, Windsurf |
 
 Restart the agent session in that project, then type `/improve` or `/factory`
-followed by a task (`$factory` in Codex, `@factory` in OpenCode). To take it
-out again:
+followed by a task (`$factory` in Codex, `@factory` in OpenCode). To remove:
 
 ```
 node scripts/install.mjs --project <project> --remove
@@ -158,18 +153,17 @@ node scripts/install.mjs --project <project> --remove
 
 To install into one folder only, name it: `--target <skills dir>`.
 
-Two limits to know. "Read by path only" is a frontmatter flag
+Two limits. "Read by path only" is a frontmatter flag
 (`disable-model-invocation`) that Claude Code, Cursor, Copilot and OpenCode
-honour; the ten listed skills leave it out. Codex, Antigravity, Gemini CLI
-and Windsurf do not document it, so there the model may load any skill from
-its description. And an agent that reads both folders (Cursor) may list each skill
+honour; the ten listed skills leave it out. Codex, Antigravity, Gemini CLI and
+Windsurf do not document it, so there the model may load any skill from its
+description. And an agent that reads both folders (Cursor) may list each skill
 twice.
 
 Per-project settings (tracker, labels, test commands) go in the project as
-`docs/agents/factory.md`. Copy [templates/factory.md](templates/factory.md).
-
-Rules of your own that a reviewer should apply to every diff go in the
-project as `checks/`, one plain-English rule per file. Copy
+`docs/agents/factory.md`; copy [templates/factory.md](templates/factory.md).
+Your own rules for a reviewer to apply to every diff go in the project's
+`checks/`, one plain-English rule per file; copy
 [templates/checks](templates/checks).
 
 ## Scripts
@@ -181,14 +175,14 @@ project as `checks/`, one plain-English rule per file. Copy
 | `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
 
-The harness add-on has three scripts of its own, listed under
+The harness add-on's three scripts are under
 [Harness add-on](#harness-add-on-optional).
 
 ## Harness add-on (optional)
 
-The core above is all a project needs. `harness/` holds what one owner's
-machine and harness use on top of it. No core skill loads any of it, and the
-plugin ships it only as files beside the core.
+The core is all a project needs. `harness/` holds what one owner's machine
+and harness use on top. No core skill loads it, and the plugin ships it only
+as files beside the core.
 
 | Part | What it is |
 |---|---|
@@ -201,7 +195,7 @@ plugin ships it only as files beside the core.
 | `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps, and the harness decisions |
 | `harness/evals/scenarios.md` | The add-on's cases |
 
-To install the add-on skills too, add `--harness` to the linker:
+To install the add-on skills too, add `--harness`:
 `node scripts/install.mjs --project <project> --harness`. `--remove` takes out
 both. With the plugin, link them from the plugin's folder the same way, or
 leave them out.
@@ -228,7 +222,7 @@ leave them out.
 The core is written here, in its own words. The ideas come from people who
 published theirs: Matt Pocock (`mattpocock/skills`), Theo Browne
 (`t3dotgg/tstack`), Dietrich Gebert (`ponytail`), Julius Brussee (`caveman`),
-Lauren Tan (`pstack`, in `cursor/plugins`),
-Jesse Vincent (`obra/superpowers`) and Anthropic's engineering posts. The
-research documents say which idea came from where. Their repositories are not
-copied into this one.
+Lauren Tan (`pstack`, in `cursor/plugins`), Jesse Vincent
+(`obra/superpowers`) and Anthropic's engineering posts. The research
+documents say which idea came from where. None of their repositories is
+copied here.

@@ -48,12 +48,12 @@ Seat and stage this should go to, from the sizing table.
 
 ## Rules
 
-- Write under `../principles/terse-output.md`: fragments and bullets, no
-  filler. Acceptance checks and open questions stay unambiguous.
+- Write under `../principles/terse-output.md`. Acceptance checks and open
+  questions stay unambiguous.
 - Behaviour, not procedure: what must be true, not which lines to change.
-- Pointers are not `Touches`. Someone who has read the code sets `Touches`
-  later: on the ticket for `feature` and above, or as scope lines added to
-  this brief for `small`.
+- Pointers are not `Touches`. Someone who read the code sets `Touches` later:
+  on the ticket for `feature` and above, or as scope lines added to this
+  brief for `small`.
 - Anything that needs a missing fact to be checkable is an open question,
   not an acceptance check.
 - A recommended answer is not an assumption. Nothing is built on it until the

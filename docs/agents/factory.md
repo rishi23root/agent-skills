@@ -43,8 +43,8 @@
 | Build | `node scripts/validate.mjs --write` (regenerates `docs/skill-graph.md`) |
 
 The commands come from `AGENTS.md` and `.github/workflows/validate.yml`.
-Do not run `scripts/graph.mjs` or `scripts/site.mjs`: the graph and site
-pages are frozen until the graph PR at the end of the cleanup.
+Do not run `scripts/graph.mjs` or `scripts/site.mjs`: the graph and site pages
+are frozen until the graph PR at the end of the cleanup.
 
 ## Rules for this repository
 

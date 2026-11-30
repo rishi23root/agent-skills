@@ -10,19 +10,19 @@ metadata:
 
 # review
 
-A review is only worth something when the reviewer is independent
-(`../principles/independent-review.md`). The reviewer gets the ticket, the
-spec section and the diff. Nothing else. Check every command and write
-first, at every mode (`../principles/command-check.md`).
+A review is worth something only when the reviewer is independent
+(`../principles/independent-review.md`): the ticket, the spec section and the
+diff, nothing else. Check every command and write first, at every mode
+(`../principles/command-check.md`).
 
 ## Typed by the owner, with no ticket
 
-Review the PR the owner names, else the current branch against its base. With
-no ticket there is nothing to check the Spec axis against: review Standards
-and the project checks only, and say "no ticket: spec axis not checked". If
-this session wrote the change, do not review it: start a fresh subagent in
-this thread with a clean brief, or say so and stop. Record the verdict on the
-PR when there is one, else report it to the owner.
+Review the PR the owner names, else the current branch against its base. No
+ticket, no Spec axis: review Standards and the project checks only, and say
+"no ticket: spec axis not checked". If this session wrote the change, do not
+review it: start a fresh subagent in this thread with a clean brief, or say so
+and stop. Record the verdict on the PR when there is one, else report it to
+the owner.
 
 ## Who reviews
 
@@ -35,32 +35,31 @@ PR when there is one, else report it to the owner.
 | A decision, or a change that cannot be rolled back once merged | a council, sized by [council.md](council.md) |
 
 The reviewer is one seat above the author, at every risk: that seat catches
-what the author's seat misses. A level is the experience and the bar you
-judge with, not a seat: you work under this procedure and load no seat's
-skill. [level.md](level.md) has each level's bar and the cases the table
-leaves out. Write `Level: <level>, author <seat>` in your report.
+what the author's seat misses. A level is the bar you judge with, not a seat:
+work under this procedure and load no seat's skill. [level.md](level.md) has
+each level's bar and the cases the table leaves out. Write
+`Level: <level>, author <seat>` in your report.
 
 The reviewer's model is at least as strong as the author's, and on at least
-the tier `../dispatch/allocation.md` gives the level. That comes first: a
-model from another provider on a weaker tier does not count as the
-other-provider review.
+the tier `../dispatch/allocation.md` gives the level. That comes first: an
+other-provider model on a weaker tier does not count as the other-provider
+review.
 
 **Another provider, every time** (`../principles/independent-review.md`).
 Before you review, pick the row of [council.md](council.md) that fits and
-write the `Voices:` line in your report. The same file says who starts the
-voices: as subagents in the thread that owns the PR, never in a thread of
-their own. A council voice skips this step. When no other provider can run
-above the quota floor (`../dispatch/allocation.md`) on a model that meets the
-rule above, a fresh agent on the strongest model available reviews, and the
+write the `Voices:` line in your report; that file says who starts the
+voices. A council voice skips this step. When no other provider can run above
+the quota floor (`../dispatch/allocation.md`) on a model that meets the rule
+above, a fresh agent on the strongest model available reviews, and the
 verdict says "same provider". Gate condition 7, in `ship`, says what follows.
 
 ## Two axes
 
-Review both. Report them separately. Do not blend them into one score.
+Review both. Report them separately, never blended into one score.
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when
-  you can. The author's pasted output tells you what to run, not the result.
+  you can: the author's pasted output tells you what to run, not the result.
 - A change a user can see has before and after screenshots in the report.
   Missing ones are an unmet check (`../principles/visual-proof.md`).
 - Nothing was built that the ticket did not ask for.
@@ -78,25 +77,24 @@ Review both. Report them separately. Do not blend them into one score.
   have avoided.
 
 **Project checks.** When the repository has a checks folder (the profile names
-it; the default is `checks/`), read every file in it and apply it to the
-diff. Each file is one rule. Report one line per file: `PASS`, or `FAIL` with
-`file:line` for each place it fails. A `FAIL` is at least an Important finding.
+it; default `checks/`), apply every file in it to the diff. Each file is one
+rule. Report one line per file: `PASS`, or `FAIL` with `file:line` for each
+place it fails. A `FAIL` is at least an Important finding.
 
-Skip style. A formatter owns style. A reviewer who is asked to find something
-always finds something, so report only what you would stop a merge for or
-would want fixed soon. Block only for a problem this change causes, or a bug
-a user would hit. A problem that was already in the base gets one line and
-does not block.
+Skip style: a formatter owns it. A reviewer asked to find something always
+finds something, so report only what you would stop a merge for or want fixed
+soon. Block only for a problem this change causes, or a bug a user would hit.
+A problem already in the base gets one line and does not block.
 
 ## Break it
 
 When a user can reach the change (a screen, a command, an API, an input file),
 try to break it too: users do what the ticket never named. Work through every
-attack in [attacks.md](attacks.md) and report each as that file says.
+attack in [attacks.md](attacks.md), reporting each as it says.
 
 ## Findings
 
-Write findings and PR comments under `../principles/terse-output.md`:
+Findings and PR comments follow `../principles/terse-output.md`:
 `[Severity] file:line - problem; case (input, state or sequence)`.
 
 | Severity | Meaning | Effect |
@@ -109,21 +107,21 @@ Write findings and PR comments under `../principles/terse-output.md`:
 something and saw it fail. Give the exact command, its output, and the output
 the ticket needs. Reading the diff is enough for four kinds only: an edit
 outside `Touches`, an acceptance check with no evidence, a `FAIL` from a
-project check, and a security, data-loss or money defect that you can point
-to in the diff and explain with a concrete input or sequence. Any other
-finding you could not prove by a run is a **suspicion**: list it, say what you
-tried, and it does not block. End the findings with a count of suspicions.
+project check, and a security, data-loss or money defect you can point to in
+the diff and explain with a concrete input or sequence. Any other finding not
+proved by a run is a **suspicion**: list it, say what you tried; it does not
+block. End the findings with a count of suspicions.
 
 ## Verdict
 
 Exactly one:
 
-- **Approve.** No Critical or Important findings. An approval may carry Minor
-  notes. The author decides whether to act on them.
+- **Approve.** No Critical or Important findings. It may carry Minor notes;
+  the author decides whether to act on them.
 - **Send back.** At least one Critical or Important finding. List them.
 - **Comment.** Only for a review that does not gate a merge: an early look, a
-  decision, a council voice. Never use it on a PR that is waiting at the gate,
-  because the gate accepts only an approval.
+  decision, a council voice. Never on a PR waiting at the gate: the gate
+  accepts only an approval.
 
 ## Recording the verdict
 
@@ -134,16 +132,16 @@ void. For a council, the synthesizer posts one comment for all the voices
 
 ## The fix loop
 
-After a send-back, follow [fix-loop.md](fix-loop.md). It holds the steps and
-the round cap. The fix and every recheck run in the PR's own thread.
+After a send-back, follow [fix-loop.md](fix-loop.md): the steps and the round
+cap. The fix and every recheck run in the PR's own thread.
 
 ## Reviewing as a worker
 
-When a review is dispatched to you, you run as a subagent of the PR's
-thread, from your brief alone. You read, run and report. You do not edit
-the branch, push, or fix anything. A council voice does not post either, and
-its report has no `Factory-Review:` line: only the synthesizer writes one. You
-may run checks and the product, in a worktree of the PR's head commit, on
-the port and database the ticket names in `Runs on`. Remove the worktree when
-you finish. Your report is the findings and the verdict, in the format above
-and in [verdict.md](verdict.md).
+A review dispatched to you runs as a subagent of the PR's thread, from your
+brief alone. You read, run and report. Never edit the branch, push, or fix
+anything. A council voice does not post either, and its report has no
+`Factory-Review:` line: only the synthesizer writes one. You may run checks
+and the product in a worktree of the PR's head commit, on the port and
+database the ticket names in `Runs on`. Remove the worktree when you finish.
+Your report is the findings and the verdict, in the format above and in
+[verdict.md](verdict.md).

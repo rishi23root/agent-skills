@@ -42,14 +42,11 @@ One line per place, only ranges you opened and read. Nothing fits: reply
 
 ## Rules
 
-- Values follow `../principles/terse-output.md`: fragments and bullets, no
-  filler. Status codes, paths and quoted output stay verbatim.
-- Evidence follows `../principles/evidence.md`: quote output you saw, never
-  "tests pass"; a check not run is `not run`, with why.
-- A long report goes in a file or on the PR. The reply carries the status and
+- Values: `../principles/terse-output.md`. Evidence:
+  `../principles/evidence.md`.
+- A long report goes in a file or on the PR; the reply carries the status and
   the path.
 - Never `DONE` with an open question.
-- `Review:`: a worker never starts the review of its own PR. After every push
-  that changes the diff, it writes `due` with the PR and head commit, and the
-  top session starts it (`../ship/SKILL.md`, "Start the review", owns this).
-  `none` when there is no PR, or the work was read-only.
+- `Review:` `due` after every push that changes the diff; the top session
+  starts it (`../ship/SKILL.md`, "Start the review"). `none` when there is no
+  PR, or the work was read-only.

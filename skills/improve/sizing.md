@@ -1,7 +1,7 @@
 # Sizing and risk
 
 One table sets how much process a request gets. More than the size needs
-wastes tokens. Less loses the work.
+wastes tokens; less loses the work.
 
 ## Size
 

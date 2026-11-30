@@ -4,8 +4,8 @@
 > factory profile). The reviewer reads every file here and applies it to each
 > diff. See `skills/review/SKILL.md`, "Project checks".
 
-A check is a rule about this project that a linter cannot express and that you
-are tired of repeating in reviews.
+A check is a rule about this project that a linter cannot express and you are
+tired of repeating in reviews.
 
 ## Rules for a check file
 

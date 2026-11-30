@@ -1,9 +1,8 @@
 # Harness adapters
 
-The procedure is the same everywhere. Only the tool names differ. Use the
-column for the harness you are running in. If a tool in your column is not
-available, fall to the last column. Do not switch provider or tool family
-without telling the owner.
+Same procedure everywhere; only tool names differ. Use your harness's
+column. A tool missing from it: fall to the last column. Do not switch
+provider or tool family without telling the owner.
 
 | Need | T3 Code | Claude Code | Codex | No orchestration tools |
 |---|---|---|---|---|
@@ -23,69 +22,68 @@ without telling the owner.
 
 A missing mode falls back to the next stricter one, never a looser one. If
 that mode stops to ask and nobody can answer, report the stall. No worker
-starts above the manager's mode. For Antigravity in T3, see "Antigravity at
-full access", below.
+starts above the manager's mode. Antigravity in T3: "Antigravity at full
+access", below.
 
 ## Notes
 
-- **A separate checkout is not optional for builders.** Two builders in one
-  working tree overwrite each other.
+- **Builders always get a separate checkout.** Two in one working tree
+  overwrite each other.
 - **Read-only workers** (search, review, research) at or below the manager's
-  mode do not need a worktree. An owner-started worker at full access does
+  mode need no worktree. An owner-started worker at full access does
   ("Antigravity at full access", below).
-- **New top-level threads** are created only when the owner asked for threads,
-  or the ticket owns a PR under the placement table in `SKILL.md`. "Parallel"
-  and "delegate" do not by themselves mean a new thread. A review, a recheck
-  or a council voice is never a reason for one: it runs as a subagent in the
-  PR's own thread, through the "Subagent in this session" row.
-- **A voice that cannot start** at the mode its brief asks for is skipped,
-  with the reason in the review. An agent does not open a thread of its own
-  to get a broader mode. The one exception is a thread the owner starts by
-  hand ("Antigravity at full access", below); the synthesizer reads its
-  report and names it as a voice.
+- **New top-level threads** only when the owner asked for threads, or the
+  ticket owns a PR under the placement table in `SKILL.md`. "Parallel" and
+  "delegate" alone do not mean a new thread. A review, recheck or council
+  voice never does: it runs as a subagent in the PR's own thread, through the
+  "Subagent in this session" row.
+- **A voice that cannot start** at its brief's mode is skipped, with the
+  reason in the review. No agent opens a thread of its own to get a broader
+  mode. The one exception is a thread the owner starts by hand ("Antigravity
+  at full access", below); the synthesizer reads its report and names it as a
+  voice.
 
 ## Antigravity at full access
 
 The owner's rule (2026-11-29). In T3 Code, the manager stays at auto and
 never starts a worker above its own mode. Antigravity runs at full access
-(`full-access`) only in a thread the owner starts by hand, and for review
-roles only: one review or council voice each, in its own throwaway
-worktree. Never a builder, never the manager, and no other read-only work:
-research or a docs lookup at full access is not a review role. Every other
-provider keeps the mode its role has in [brief.md](brief.md). The mode names
-are in "Permission modes" on the harness add-on's T3 page.
+(`full-access`) only in a thread the owner starts by hand, for review roles
+only: one review or council voice each, in its own throwaway worktree. Never
+a builder, never the manager, no other read-only work: research or a docs
+lookup is not a review role. Every other provider keeps its role's mode from
+[brief.md](brief.md). Mode names: "Permission modes" on the harness add-on's
+T3 page.
 
-Why: T3 offers Antigravity only `approval-required`, `auto-accept-edits`
-and `full-access`. It keeps Antigravity in its own asking mode and answers
-each request itself, so every mode below full access asks the owner before
-every shell command: about 70 prompts for 70 commands across 11 threads at
-auto-accept edits. A review at full access ran 7 commands with no prompt.
-T3 refuses a child above its parent's mode (`runtime_mode_escalation_denied`),
-so an auto manager cannot start one. An explicit mode the provider does not
-offer fails as `invalid_request`. An inherited mode steps down to the
-broadest mode the provider offers, so auto becomes `auto-accept-edits`.
-Pick from the provider's list yourself.
+Why (evidence in decision 30, `docs/architecture.md`): T3 offers Antigravity
+only `approval-required`, `auto-accept-edits` and `full-access`, keeps it in
+its own asking mode, and answers each request itself, so every mode below
+full access asks the owner before each shell command. T3 refuses a child
+above its parent's mode (`runtime_mode_escalation_denied`), so an auto
+manager cannot start one. An explicit mode the provider does not offer fails
+as `invalid_request`. An inherited mode steps down to the broadest the
+provider offers, so auto becomes `auto-accept-edits`. Pick from the
+provider's list yourself.
 
 - **No owner-started thread, no Antigravity for commands.** Unattended work
-  that runs commands skips it and takes the next candidate
-  ([allocation.md](allocation.md), step 1). That is a rule, not a failed
-  start. Work that runs no commands may still use it at the inherited
+  that runs commands skips it for the next candidate
+  ([allocation.md](allocation.md), step 1). A rule, not a failed start. Work
+  that runs no commands may still use it at the inherited
   `auto-accept-edits`.
 - **Its own throwaway worktree**, though it changes nothing. A worktree is
-  not a sandbox: full access can write anywhere the account can. The brief's
+  not a sandbox: full access writes anywhere the account can. The brief's
   boundaries carry the rest.
 - **No fork, no stranger's text.** Never give a full-access worker a fork
   PR, or code or text from an author without write access to the
-  repository. It would read that text with the account's full reach.
-- **It reports in its own thread only.** It never posts on the PR, and its
-  report carries no `Factory-Review:` line: only the synthesizer posts the
-  council's verdict ([council.md](../review/council.md)). An auto manager
-  cannot write to a full-access thread, so it sends that thread nothing.
-- **The manager checks after it.** Before it hands the task over, it records
-  the PR's remote head, state, reviews and comments, and the branch list.
-  When the result comes back, it compares them. On any change, a new
-  `Factory-Review:` line above all, it stops and reports to the owner. This
-  sees the code host only, not writes on this machine.
+  repository: it would read it with the account's full reach.
+- **It reports in its own thread only.** Never on the PR, and with no
+  `Factory-Review:` line: only the synthesizer posts the council's verdict
+  ([council.md](../review/council.md)). An auto manager cannot write to a
+  full-access thread, so sends it nothing.
+- **The manager checks after it.** Before handing over, it records the PR's
+  remote head, state, reviews and comments, and the branch list. When the
+  result is back, it compares them. On any change, above all a new
+  `Factory-Review:` line, it stops and reports to the owner. This sees the
+  code host only, not writes on this machine.
 
 Full access removes the prompts, not the rules. The brief names each on
 its "Forbidden" line ([SKILL.md](SKILL.md), section 5):
@@ -117,7 +115,7 @@ mode. At full access T3 approves every Antigravity request itself, so for
 this worker they hold only by its brief, which says to stop and report
 instead of taking any of them. Sending or posting outside, spending and
 deploying are not gates in these skills (the owner dropped deploy config from
-them). Do not brief them as if they were.
+them). Do not brief them as gates.
 
 ## The command check in commands
 
@@ -161,5 +159,5 @@ The main checkout takes only these uncommitted writes: a `trivial` edit
 cursor at `.factory/dispatcher-cursor.md`, and the profile at
 `docs/agents/factory.md` until the owner commits it, and the project skills
 folders and `local.md` that the setup's project install writes on the
-owner's yes. Nothing is committed,
-pushed or branch-switched there. Read-only commands may run there.
+owner's yes. Nothing is committed, pushed or branch-switched there.
+Read-only commands may run there.
