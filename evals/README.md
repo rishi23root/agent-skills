@@ -14,6 +14,10 @@ The rows have not been run as written. The Result column is empty on
 purpose. One informal run was done while writing v0.1. It is recorded in
 [run-record.md](run-record.md).
 
+This layout is decision #98. To find the file that owns another format, use
+the contracts table in
+[../docs/architecture.md](../docs/architecture.md#the-contracts-between-stages).
+
 ## One file per section
 
 Each file in this folder other than this one and `run-record.md` is one
