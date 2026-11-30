@@ -152,6 +152,7 @@ owner.
 | Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |
 | Locator map | read-only locators to the top session | `skills/dispatch/report-format.md`, "Locator replies" |
 | Findings and verdict | reviewer to manager | `skills/review/SKILL.md` |
+| Review pack: what a reviewer in a sandbox gets, and who posts its verdict | PR thread to reviewer, and back | `skills/review/SKILL.md`, "Reviewing from a pack" and "Recording the verdict" |
 | When a review starts, and who starts it | an open PR to the top session | `skills/ship/SKILL.md`, "Start the review" |
 | Merge gate | ship to owner | `skills/ship/SKILL.md` |
 | Handoff note | one session to the next | `skills/handoff/SKILL.md` |
