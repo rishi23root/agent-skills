@@ -33,7 +33,7 @@ session needs no second read unless your context was summarised since.
 | [human-gates.md](human-gates.md) | Merges wait for the owner's go; dispatcher and access-control PRs need a second approval |
 | [command-check.md](command-check.md) | Every command is checked first: change only your worktree and PR branch; never main, git config or the system |
 | [terse-output.md](terse-output.md) | Caveman fragments in chat and PRs; full sentences only for safety or user docs |
-| [depth.md](depth.md) | Only a manager starts builders; a PR thread starts its read-only voices and at most one heavy child, which builds itself |
+| [depth.md](depth.md) | Who may start whom, what each role builds and its mode: one table, in `dispatch/role-table.md` |
 | [seat-calls.md](seat-calls.md) | Any agent may work under a seat, found by name in its own install; who may start one is `depth.md` |
 
 ## Adding one

@@ -15,22 +15,21 @@ metadata:
 
 # dispatch
 
-Whether a worker may start, where it runs, which model, what it is told, and
-what it sends back. Only the top session dispatches; how deep is
-`../principles/depth.md`. Any agent may still use a seat
-(`../principles/seat-calls.md`).
+Whether a run may start now, where it runs, which model, what it is told,
+and what it sends back. Who may start whom, and in which mode, is the role
+table in [role-table.md](role-table.md) (`../principles/depth.md`). Any agent may still
+use a seat (`../principles/seat-calls.md`).
 
 ## 1. The clone gate
 
-Before starting any builder, the first included, all five must hold. Else
-the ticket waits.
+Before starting any issue thread, all five must hold. Else the issue waits.
 
 1. What to build is settled, for the size:
-   - `project`: the spec is Accepted, or a waiver or a spec-gate exemption is
-     written on the ticket.
-   - `feature`: the spec on the parent ticket is Accepted, or a spec-gate
-     exemption is written on it.
-   - `small`: the brief has its scope lines.
+   - A parent issue (`feature`, `project`, `fog`): nothing yet. Its thread
+     writes the spec or map, and builds nothing.
+   - A child of a parent: the parent's spec is Accepted, or a waiver or a
+     spec-gate exemption is written on the parent.
+   - `small`: the issue or brief has its scope lines.
 2. The ticket has no open question.
 3. Nothing else is working on it or in its way: no thread link on the ticket,
    no open PR for it, and its `Touches` and `Runs on` (port, local database)
@@ -39,16 +38,16 @@ the ticket waits.
 4. A review slot is free.
 5. The run stays inside the caps.
 
-Read-only workers (search, review, research, council voices) need only point 5.
+Helpers need only point 5.
 
 ## 2. Caps
 
-| Mode | Builders in flight | Reviews in flight | Workers of any kind in flight |
+| Mode | Issue threads open | Reviews in flight | Helpers in flight |
 |---|---|---|---|
 | **Pilot** | 1 | 1 | 3 |
 | **Steady** | 4 | 2 | 6 |
 
-A council counts as one review in flight, and each voice as one worker.
+A council counts as one review in flight, and each voice as one helper.
 
 The mode is in the repo profile (`docs/agents/factory.md`). No profile, or
 no mode in it: pilot. Only the owner changes the mode.
@@ -57,11 +56,11 @@ Stay in pilot in a repository until one ticket has gone the whole way there:
 brief, ticket, build, independent review, merge, and a fresh session that
 picked the work up from the ticket alone.
 
-A machine with under 16 GB of memory runs at most 2 active workers. The rest
-wait or run elsewhere.
+A machine with under 16 GB of memory runs at most 2 active runs, threads
+and helpers together. The rest wait or run elsewhere.
 
-The review cap is the real limit: builders faster than reviews only make a
-queue. Two PRs waiting for review: start no builder.
+The review cap is the real limit: threads faster than reviews only make a
+queue. Two PRs waiting for review: start no issue thread.
 
 ## 3. Subagent or own thread
 
@@ -71,7 +70,8 @@ queue. Two PRs waiting for review: start no builder.
 | The work is read-only: search, review, research, a council voice | It needs nothing unpublished from this session |
 | You must integrate the output before anything is pushed | It should keep running while this session does other work |
 
-Unsure: subagent. Cheaper and easier to observe.
+Unsure: subagent. Cheaper and easier to observe. Only a heavy child, or the
+no-threads case, edits as a subagent ([role-table.md](role-table.md)).
 
 A thread that owns a ticket owns its PR. It works in a worktree cut from the
 ticket's `Base`, pushes its own branch, opens the PR, watches the checks, and
@@ -98,12 +98,11 @@ Choose provider, model and effort in one pass with
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or
 deep: a rescue, a wide change, a hard design choice. Case-sensitive is where
 a small slip is costly or hard to undo: risk `high`, or a rule a gate or
-another skill reads. Delegated from a PR thread or a manager thread alike, it
-goes to the strongest model that can run, at effort high (not maximum), and
-the child works under the owner's `10x` skill. Never drop a tier for it: wait,
-or ask the owner. That child is the top session of its own context, not a
-worker. What it may start, and its Seat line: [brief.md](brief.md), "A heavy
-child".
+another skill reads. It goes to the strongest model that can run, at effort
+high (not maximum). As an issue thread, it keeps the seat on its issue; as
+an issue thread's one heavy child, it works under the owner's `10x` skill.
+Never drop a tier for it: wait, or ask the owner. What it may start:
+[role-table.md](role-table.md). The heavy child's Seat line: [brief.md](brief.md).
 
 A model no run on this machine has confirmed, a failed start aside, gets the
 smoke test in `../principles/smoke-test.md` before its first ticket. On a
@@ -114,24 +113,25 @@ failed start, follow step 5 of [allocation.md](allocation.md).
 A worker starts with nothing but what you send. Send this, and only this:
 
 ```markdown
-**Seat:** <junior | mid>. Load the <seat> skill and work under it: use your
-skill loader, or read the file your skill list gives for it, by any means, a
-shell command included. Neither: find `<seat>/SKILL.md` in a skills folder
-your harness reads, not in your checkout's source. A prefix such as
+**Seat:** <the seat on the issue>. Load the <seat> skill and work under it:
+use your skill loader, or read the file your skill list gives for it, by any
+means, a shell command included. Neither: find `<seat>/SKILL.md` in a skills
+folder your harness reads, not in your checkout's source. A prefix such as
 `agent-skills:` may come before the name. Not found: say so and stop; never
 work from memory. Begin your first reply, and your report, with one line: the
 skill you loaded and its folder, your home folder written `~`. A
 `../<skill>/<file>` below is relative to that folder.
 **Ticket:** <link or path>   **Spec:** <link to the section>
 **Objective:** <one sentence, the outcome>
-**Mode:** <the permission mode for this worker's role, from [brief.md](brief.md)>
+**Mode:** <the Mode column of [role-table.md](role-table.md) for this role>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.
-Do not start workers, apart from one read-only helper to locate code. Tell
-it to reply only with `path:first-last  reason` lines for ranges it read, or
-`no relevant locations found`.
+You are this issue's thread and own its PR. Start helpers (its review,
+council voices, locators) as subagents here, and at most one heavy child, as
+`../dispatch/role-table.md` says. Start no builder and no thread. Work that needs
+another PR: file an issue for it and start nothing.
 **Forbidden, at every mode:** a command or write that fails
-`../principles/command-check.md`, a merge, auto-merge. At full access, also
-the list in [harness.md](harness.md). Stop and report instead.
+`../principles/command-check.md`, a merge, auto-merge. Stop and report
+instead.
 **Done when:** <the acceptance checks>
 **Stop and report when:** a stop condition in your seat or in the build
 procedure applies.
@@ -139,8 +139,8 @@ procedure applies.
 ```
 
 A brief names skills, never your file paths (`../principles/seat-calls.md`).
-Before sending, read [brief.md](brief.md): read-only and PR-thread briefs,
-naming a skill, permission modes, and what a brief may carry.
+Before sending, read [brief.md](brief.md): helper and heavy-child briefs,
+naming a skill, and what a brief may carry.
 
 ## 6. While it runs
 

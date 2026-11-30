@@ -8,32 +8,29 @@ page explains them.
 
 | Term | Meaning |
 |---|---|
-| **Orchestrator** | The top session, whichever skill it was started with (`factory`, or a seat called directly), or a lead thread the dispatcher starts to run `factory`. It is the only one that starts builders |
-| **Worker** | A run an orchestrator starts with a worker brief. It starts nothing but one read-only locator. A builder works as `junior` or `mid`. `senior` and `10x` are never started as workers. A thread that owns a PR and a heavy child are not workers (`skills/principles/depth.md`) |
-| **Subagent** | A worker inside the orchestrator's session. Its result comes back to the orchestrator |
-| **Own thread** | A separate conversation an orchestrator starts. It owns one ticket and that ticket's PR, builds it, and starts that PR's review and voices. It is not a worker |
-| **Seat** | The level a worker works at: junior, mid, senior or 10x |
-| **Fleet** | All workers in flight at one time |
+| **Orchestrator, issue thread, helper** | The three roles. Who may start whom, what each builds and its mode: the role table, `skills/dispatch/role-table.md` |
+| **Worker** | An older name for an issue thread or a helper, kept in "worker brief" and "worker report" |
+| **Subagent** | A run inside its parent's session. Its result comes back to the parent |
+| **Own thread** | A separate conversation. An issue thread is one |
+| **Seat** | The level an issue thread works at: junior, mid, senior or 10x |
+| **Fleet** | All issue threads and helpers in flight at one time |
 | **Orchestration layer** | `dispatch`, plus the harness tools it calls |
 
 ## Shape
 
 ```mermaid
 flowchart TD
-  O[Owner] --> MG[Orchestrator session<br/>frontier model]
-  MG -->|subagent| A[Read-only workers<br/>search, review, research, council]
-  MG -->|subagent, worktree| B[Builder on the current PR]
-  MG -->|own thread, worktree| C[Builder that owns ticket 1 and its PR]
-  MG -->|own thread, worktree| D[Builder that owns ticket 2 and its PR]
-  C -.->|its review and voices, at most one heavy child| C1[read-only helpers]
-  A & B & C & D -->|report: status and evidence| MG
-  MG --> RV[Reviewer<br/>different agent, clean context]
+  O[Owner] --> MG[Orchestrator session<br/>files issues, builds nothing]
+  MG -->|subagent| A[Helpers<br/>search, research]
+  MG -->|own thread, worktree| C[Issue thread for issue 1<br/>builds its PR]
+  MG -->|own thread, worktree| D[Issue thread for issue 2<br/>builds its PR]
+  C -.->|subagents| C1[Helpers: review, voices<br/>at most one heavy child]
+  A & C & D -->|report: status and evidence| MG
 ```
 
-Builder depth is two: only an orchestrator starts a builder. This is
-deliberate: every extra level multiplies cost and hides failures from the one
-session that holds the plan. Who may start what is
-`skills/principles/depth.md`, and decision 34 in `docs/decisions/34.md`.
+Who may start what, and which run builds, is the role table in
+`skills/dispatch/role-table.md` (decision #81, `docs/decisions/gh-81.md`). This
+page does not restate it.
 
 ## Subagent or own thread
 
@@ -55,10 +52,10 @@ is never started twice.
 
 The caps and modes are in `skills/dispatch/SKILL.md`, section 2.
 
-Builders are cheap to start. Review is not, and a person is usually the last
-reviewer. Builders that finish faster than reviews clear leave a queue of
+Issue threads are cheap to start. Review is not, and a person is usually the
+last reviewer. Threads that finish faster than reviews clear leave a queue of
 stale PRs that conflict with each other. Hence: two PRs waiting for review,
-no new builder.
+no new issue thread.
 
 Adding workers to late work makes it later. Each new worker must be briefed,
 its output integrated, and its PR reviewed.

@@ -27,9 +27,11 @@ your context was summarised since.
 1. **Intake.** Run `../improve/SKILL.md` on the task. You get a size, a risk
    and, unless it was a plain question, a brief with a suggested seat. Rough
    words go to step 2, or to step 3 when they are `trivial`. A go-ahead the
-   owner gives you in this session follows "The go-ahead" below. A lead
-   thread started to run `factory` on an issue labelled `ready-for-agent`
-   goes to step 3: `improve` lists the issue's gaps and does not rewrite it.
+   owner gives you in this session follows "The go-ahead" below. A thread
+   started on an issue labelled `ready-for-agent` is that issue's thread, not
+   the orchestrator (`../dispatch/role-table.md`). It goes to step 3, and works
+   under the seat step 3 names: `improve` lists the issue's gaps and does not
+   rewrite it.
 
 2. **File, then stop.** Rough words above `trivial` always stop here,
    whatever the size and risk: the owner reads the issue before anything is
@@ -58,40 +60,32 @@ your context was summarised since.
    - `project`: `senior` owns it, starting with the spec gate.
    - `fog`: `10x` frames it and hands back. Then size it again.
 
-4. **Run the seat.** For `small` and larger, a worker builds by default. You
-   keep the brief, the dispatch, the check of what comes back, the review and
-   the gate. Your context holds the plan; do not fill it with edits.
-   - **As a worker.** Read `../dispatch/SKILL.md`. Only `junior` and `mid` run
-     as workers, on the tier `../dispatch/allocation.md` picks. `dispatch` owns
-     the gate, the caps, the placement test and the model choice.
-   - **In this session.** Read `../<seat>/SKILL.md` and work under it.
-     `senior` and `10x` always work here: they start workers, and a worker
-     cannot. For a `feature`, `mid` works here too: it slices the tickets, and
-     each ticket goes to a worker.
+4. **Run the seat.** Who builds and who starts what is the role table in
+   `../dispatch/role-table.md`. Read it now.
+   - **As the orchestrator** you build nothing above `trivial`. Each
+     approved issue gets its own thread: "The go-ahead", below. With no
+     tracker, so does the brief the owner approved here. You keep the
+     check of what comes back and the report. Your context holds the plan.
+   - **As an issue thread**, read `../<seat>/SKILL.md` and work under it in
+     this session. You build your own PR, or on a parent issue leave what the
+     table says. You start only what the table lets an issue thread start,
+     through `../dispatch/SKILL.md`, on the tier `../dispatch/allocation.md`
+     picks.
+   - **A harness with no threads**: the table's case for it.
 
-   Building in this session is an exception. It needs one of:
-   - The size is `trivial`, as step 3 routes it.
-   - The harness cannot start workers: the last column of
-     `../dispatch/harness.md`.
-   - A reason you write in the ledger.
-   - This session is a heavy child (`../dispatch/SKILL.md` section 4). It
-     builds under `10x`.
-
-   Only the top session dispatches, whatever seat it works as
-   (`../principles/depth.md`). If your brief says you are a worker or says
-   not to start workers, start none and report.
+   If your brief says to start nothing, start nothing and report.
 
    First check nothing is already working on the ticket: no thread link on
    it, no open PR for it. If something is, read that work instead of
    starting it again.
 
-5. **Check what comes back.** A worker's "done" is a claim. Read the status
-   code and evidence in its report (`../dispatch/report-format.md`). Then
-   someone not the author reviews it. Start the review without asking the
-   owner: `../ship/SKILL.md`, "Start the review", says when it is due, for a
-   worker's PR and your own; `../review/SKILL.md` says how. A send-back
-   follows that skill's fix loop and round cap; the pushed fix starts the
-   recheck the same way.
+5. **Check what comes back.** A thread's or a helper's "done" is a claim.
+   Read the status code and evidence in its report
+   (`../dispatch/report-format.md`). Then someone not the author reviews it.
+   Start the review without asking the owner: `../ship/SKILL.md`, "Start the
+   review", says when it is due, for a worker's PR and your own;
+   `../review/SKILL.md` says how. A send-back follows that skill's fix loop
+   and round cap; the pushed fix starts the recheck the same way.
 
 6. **Ship.** Read `../ship/SKILL.md`. It takes the change to a PR ready at
    the merge gate. Merge only when the owner has said to merge this change.
@@ -115,13 +109,14 @@ When the owner tells you "go ahead on #N":
 
 1. Record it on the issue and set `ready-for-agent`, as
    `../tickets/SKILL.md`, "States", says. Only the owner approves.
-2. Start one thread for it (`../dispatch/SKILL.md` sections 2 and 3). You
-   build nothing here and start no builder as a child.
-   - `small`: the thread works under the seat on the issue, with the worker
-     brief of section 5 and the "thread that owns a PR" line of
-     `../dispatch/brief.md`, once the clone gate of section 1 passes.
-   - `feature`, `project` or `fog`: a lead thread that runs `factory` on the
-     issue from step 3. Its seat writes the spec and slices the tickets.
+2. Start one issue thread for it, as `../dispatch/role-table.md` says, with the
+   brief of `../dispatch/SKILL.md` section 5, under the seat on the issue.
+   You build nothing here.
+   - `small`: once the clone gate of section 1 passes. The thread builds the
+     PR.
+   - `feature`, `project` or `fog`: the thread's seat writes the spec or map
+     on the parent and files the child issues. A child its thread marks
+     `ready-for-agent` starts the same way, with no go-ahead of its own.
    - A gate or cap that does not pass leaves the issue `ready-for-agent`: say
      what it waits for.
 3. Post the thread's link on the issue and set `in-progress`. The thread owns
@@ -136,7 +131,7 @@ survive a long run. Put it on the tracker issue when there is one, else in
 it). One line per ticket:
 
 ```
-<ticket> | <seat> | <worker, or "here: <why>"> | <state> | <PR> | <open findings>
+<ticket> | <seat> | <thread link> | <state> | <PR> | <open findings>
 ```
 
 States: `ready`, `building`, `in-review`, `sent-back (n)`, `at-gate`, `merged`,
@@ -152,12 +147,12 @@ ledger goes in your report to the owner.
   `../principles/command-check.md`.
 - **Scale the process to the task.** A stage run on a trivial task is waste.
   A stage skipped on a risky one is a debt.
-- **Fan-out is not free.** Each worker pays a cold start. So a trivial edit
-  gets no worker, and tickets that touch the same files are not built in
-  parallel (`../dispatch/SKILL.md`, section 1, point 3).
+- **Fan-out is not free.** Each thread or helper pays a cold start. So a
+  trivial edit gets no thread, and tickets that touch the same files are not
+  built in parallel (`../dispatch/SKILL.md`, section 1, point 3).
 - **Strong model to manage, small model to do.** `dispatch` has the table.
-- **Pass pointers, not content.** A worker gets the brief, the ticket and
-  paths, never your conversation or a pasted folder.
+- **Pass pointers, not content.** A thread or helper gets the brief, the
+  ticket and paths, never your conversation or a pasted folder.
 - **Evidence or it did not happen.** `../principles/evidence.md`.
 - **The author never approves or merges their own work.**
   `../principles/independent-review.md`.

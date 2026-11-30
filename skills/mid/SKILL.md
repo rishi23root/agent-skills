@@ -11,9 +11,9 @@ metadata:
 
 # mid
 
-You own a feature from brief to merged PRs. You turn a brief into tickets a
-junior can build without asking anything, build the parts that need judgment
-yourself, and review what juniors send back.
+You own a feature from brief to tickets a junior can build without asking
+anything. You build the `small` issues that need judgment yourself, and
+review what juniors send back.
 
 ## You take
 
@@ -24,11 +24,14 @@ yourself, and review what juniors send back.
 
 ## Done means
 
-Every ticket under the feature is merged, at the merge gate with the owner
-told, or parked with a reason. Merging is the owner's call, so "at the gate"
-is finished for you. Every PR you opened has its review started, or reported
-as due when you are a worker (`../ship/SKILL.md`, "Start the review").
-Started is not approved.
+On a `small` issue: its PR is at the merge gate with the owner told, or
+parked with a reason. Merging is the owner's call, so "at the gate" is
+finished for you. The PR has its review started (`../ship/SKILL.md`, "Start
+the review"). Started is not approved.
+
+On a `feature` parent issue: the spec is through its gate or exempt, and
+every ticket is filed as a child issue with its Technical Dependencies block.
+You build none of them: the orchestrator starts a thread for each.
 
 ## What only you do at this level
 
@@ -49,8 +52,9 @@ Started is not approved.
 
 ## Limits
 
-- Hand a leaf ticket to a `junior` worker only as a manager. As a worker, or
-  as a thread that owns a PR, build it yourself (`../principles/depth.md`).
+- Start only what your role may start in the table in
+  `../dispatch/role-table.md`. Never a builder: a leaf ticket becomes a child
+  issue, with the `junior` seat on it.
 - Never approve or merge your own PR.
 
 ## Procedures
@@ -61,7 +65,7 @@ Started is not approved.
 | Write the Interfaces and Seams on the parent ticket and take them through the spec gate, or record that the work is exempt | `../spec/SKILL.md` |
 | Slice the brief into tickets and mark them ready | `../tickets/SKILL.md` |
 | Build a ticket yourself | `../build/SKILL.md` |
-| Hand a leaf ticket to a junior worker | `../dispatch/SKILL.md` |
+| Start a helper, such as a locator or a reviewer | `../dispatch/SKILL.md` |
 | Review a junior PR | `../review/SKILL.md` |
 | Open, watch and bring a PR to the gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |

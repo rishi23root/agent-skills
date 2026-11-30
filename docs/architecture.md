@@ -63,9 +63,9 @@ flowchart TD
   F[factory] --> I[improve]
   F --> J[junior] & M[mid] & S[senior] & X[10x]
   J --> J0[improve] & J1[build] & J2[ship: PR, checks, start the review] & J3[handoff]
-  M --> M0[improve] & M1[tickets] & M2[build] & M3[review] & M4[ship] & M5[dispatch: junior leaves] & M6[handoff]
+  M --> M0[improve] & M1[tickets] & M2[build] & M3[review] & M4[ship] & M5[dispatch: helpers] & M6[handoff]
   S --> S0[improve] & S1[spec] & S2[tickets] & S3[dispatch] & S4[review] & S5[ship: owns the gate] & S6[handoff]
-  X --> X0[improve] & X1[spec] & X2[dispatch: read-only workers] & X3[review] & X4[handoff]
+  X --> X0[improve] & X1[spec] & X2[dispatch: helpers] & X3[review] & X4[handoff]
 ```
 
 Three things follow from this shape.
@@ -112,22 +112,23 @@ rule: an `optional` skill must be a harness skill.
 ```mermaid
 sequenceDiagram
   participant O as Owner
-  participant F as factory (manager)
-  participant W as Worker (a seat)
-  participant R as Reviewer (not the author)
+  participant F as factory (orchestrator)
+  participant W as Issue thread (a seat)
+  participant R as Reviewer (a helper, not the author)
   O->>F: task, any wording
   F->>F: improve: brief, size, risk
   F->>O: issues filed, open questions, "go ahead?"
   O->>F: go ahead on #N
-  F->>W: worker brief (pointers, boundaries, done-when)
-  W->>F: report: status code and evidence
-  F->>R: ticket, spec section, diff
-  R->>F: findings and verdict
+  F->>W: brief (pointers, boundaries, done-when)
+  W->>W: build: one PR
+  W->>R: ticket, spec section, diff
+  R->>W: findings and verdict
   loop up to the round cap
-    F->>W: findings
-    W->>F: fixes and evidence
+    W->>W: fixes and evidence
+    W->>R: recheck
   end
-  F->>F: ship: PR at the merge gate
+  W->>W: ship: PR at the merge gate
+  W->>F: report: status code and evidence
   F->>F: lesson for the next run
   F->>O: what was done, proof, what is open, cost
 ```
@@ -146,7 +147,8 @@ owner.
 | Reviewer's level: one seat above the author, and the line its brief carries | manager to reviewer | `skills/review/SKILL.md`, "Who reviews", and `skills/review/level.md` |
 | Ticket and its Technical Dependencies block | mid to a builder | `skills/tickets/ticket-format.md` |
 | Issue states, who approves, and the issue for work found on the way | factory and every agent to the tracker | `skills/tickets/SKILL.md`, "States" |
-| Worker brief | manager to worker | `skills/dispatch/SKILL.md` |
+| Roles: who may start whom, what each builds, and in which mode | orchestrator, issue thread and helper, at every start | `skills/dispatch/role-table.md` |
+| Worker brief | orchestrator to issue thread, any run to a helper | `skills/dispatch/SKILL.md` |
 | Calling a seat or naming a skill in a brief: by name, found in the receiver's own install, and who starts one | any agent to a seat, sender to receiver | `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/brief.md`, "Naming a skill" |
 | Worker report and status code | worker to manager | `skills/dispatch/report-format.md` |
 | Locator map | read-only locators to the top session | `skills/dispatch/report-format.md`, "Locator replies" |

@@ -41,8 +41,8 @@ Exactly one of these, written where the team will find it:
 - A **spec** ready for the gate, through `../spec/SKILL.md`.
 - A **reproduction**: the smallest case that shows the bug, and the cause.
 
-Then hand back to whoever called you, the manager or `senior`, with
-`../handoff/SKILL.md`. They size the work again and carry it on.
+Then hand back to the orchestrator with `../handoff/SKILL.md`. It sizes the
+work again and carries it on.
 
 The exception is heavy or case-sensitive work delegated to you
 (`../dispatch/SKILL.md` section 4): leave what its brief's Done when asks, a
@@ -64,15 +64,12 @@ built change included, and build it yourself.
 
 - Check every command and write first, at every mode
   (`../principles/command-check.md`).
-- Never started as a worker: you start workers. A delegated child under
-  section 4 of `../dispatch/SKILL.md` is the top session of its own context.
-  Any agent may still work under this seat in its own session
+- Start only what your role may start in the table in
+  `../dispatch/role-table.md`: helpers (scouts, council members, design drafts)
+  through `../dispatch/SKILL.md`, inside its caps. Never a builder. Any agent
+  may work under this seat in its own session
   (`../principles/seat-calls.md`), keeping its own limits.
-- If your brief says you are a worker or says not to start workers, start
-  none and report.
-- You may start read-only workers (scouts, council members, design drafts)
-  through `../dispatch/SKILL.md`, inside its caps. Never builders: `senior`
-  starts those.
+- If your brief says to start nothing, start nothing and report.
 - A council or a design contest costs several times a normal run. Use one
   when the decision is expensive to get wrong, and say so in the report.
 

@@ -1,6 +1,6 @@
 ---
 name: senior
-description: Senior seat. Owns the spec gate, parallel workers and the merge gate.
+description: Senior seat. Owns the spec gate, the split into tickets and the merge gate.
 metadata:
   layer: "1"
   role: seat
@@ -25,21 +25,25 @@ reviews of `mid`'s work and the final gate.
 
 ## Done means
 
-The spec is accepted, every worker's report is checked, and every ticket is
-merged, at the merge gate with the owner told, or parked with a reason.
-Merging is the owner's call, so "at the gate" is finished for you.
+On a `project` parent issue: the spec is accepted, and every ticket is
+filed as a child issue with its seat and its Technical Dependencies block.
+On a `small` issue: its PR is at the merge gate with the owner told, or
+parked with a reason. Merging is the owner's call, so "at the gate" is
+finished for you.
 
 ## What only you do at this level
 
-- **Split and assign.** Your main job. Cut the work into tickets and give
-  each to the seat and model that fits (`../dispatch/SKILL.md`). You may build a
-  piece yourself when needed: a fix too small to brief, or a slice no worker
-  could finish. Write why on its ledger line. Your attention is the scarce
-  part; every edit you hold takes room the plan needs.
+- **Split and assign.** Your main job. Cut the work into child issues, one
+  per PR, each with the seat that fits. You start none of them: the
+  orchestrator starts a thread for each, as the table in
+  `../dispatch/role-table.md` says. Your attention is the scarce part; every edit
+  you hold takes room the plan needs.
 - **Hold the spec gate at `project` size.** `../spec/SKILL.md`, "The gate",
   says when a build may start, with the waiver and the exemptions.
-- **Decide fan-out.** The clone gate and caps are in `../dispatch/SKILL.md`.
-  You are the only seat that may pass them.
+- **Decide fan-out.** Write on the parent which child issues may be built at
+  once: their `Touches` and `Runs on` must not overlap, as the clone gate in
+  `../dispatch/SKILL.md` says. The orchestrator starts them inside the
+  caps.
 - **Review what `mid` wrote.** Who reviews, at which level and with how many
   voices: `../review/SKILL.md`, "Who reviews". The risk rating comes from the
   brief or ticket; do not re-derive it. Start the review in the PR's own
@@ -60,11 +64,11 @@ Merging is the owner's call, so "at the gate" is finished for you.
 
 - Check every command and write first, at every mode
   (`../principles/command-check.md`).
-- Never started as a worker: you start workers. Any agent may still work
-  under this seat in its own session (`../principles/seat-calls.md`), keeping
-  its own limits.
-- If your brief says you are a worker or says not to start workers, start
-  none and report.
+- Start only what your role may start in the table in
+  `../dispatch/role-table.md`: helpers, and never a builder. Any agent may work
+  under this seat in its own session (`../principles/seat-calls.md`),
+  keeping its own limits.
+- If your brief says to start nothing, start nothing and report.
 - Never merge a PR you wrote.
 
 ## Procedures
@@ -74,7 +78,7 @@ Merging is the owner's call, so "at the gate" is finished for you.
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
 | Write the spec and take it through the gate | `../spec/SKILL.md` |
 | Check tickets before they are marked ready | `../tickets/SKILL.md` |
-| Pass the clone gate, pick models, start workers | `../dispatch/SKILL.md` |
+| Start helpers, or one heavy child, and pick their models | `../dispatch/SKILL.md` |
 | Review a mid PR, or brief its reviewer | `../review/SKILL.md` |
 | Confirm the merge gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |
