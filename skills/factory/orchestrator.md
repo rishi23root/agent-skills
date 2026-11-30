@@ -66,18 +66,9 @@ Offer a PR for merge only when all of these hold now:
    each other (`git merge-tree --write-tree`, nothing pushed). Where two
    conflict, say which must go first and that the other catches up after.
 
-For each PR, give:
-
-- its number with a short phrase on what it does, and its issue's number;
-- its risk, its proof (each check, with its result), and its review voices
-  and level;
-- the gaps left open, or "none";
-- whether it needs the second approval, and why.
-
-Then the order to merge in, and last the exact reply that approves. Make it
-short, with PR numbers only: `merge 12`, or `merge 12, 14`. Link every PR
-and issue number in the ask. Leave commit hashes out unless the owner needs
-one to decide, such as to show that a head moved since your last ask.
+Write the ask as [owner-reply.md](owner-reply.md) says: it holds what the
+ask gives, its shape and the reply that approves. Where PRs conflict, give
+the order to merge in.
 
 The owner types no hash, so you pin the head. Before you send the ask, write
 down the full head commit you checked for each PR in it. A reply approves
@@ -116,7 +107,6 @@ refuses a relayed word, `../ship/relayed-word.md` says who merges then.
 
 ## 7. Talking to the owner
 
-Few words, under `../principles/terse-output.md`: what changed, what waits,
-and what the owner must do. A PR or issue number never stands alone: give
-it with a short phrase on what it does, "#120 (relayed merge word)". The
-shape of PR text is `../ship/pr-text.md`.
+Every reply takes [owner-reply.md](owner-reply.md): links, status updates,
+merge asks and direct answers. The shape of PR text is
+`../ship/pr-text.md`.
