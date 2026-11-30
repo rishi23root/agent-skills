@@ -4,7 +4,7 @@ One file per decision: what was decided, why, and what would change it. Read
 a decision when you change the rule it records, not before. To find the file
 that owns a rule, use the contracts table in
 [../architecture.md](../architecture.md#the-contracts-between-stages). This
-layout is decision #78.
+layout is decision #92.
 
 Decisions that concern only the harness add-on are in
 `harness/docs/decisions/`, under the same rules. One set of names covers both
