@@ -33,8 +33,8 @@ names are unique across `evals/` and `harness/evals/`.
 
 ## Row ids
 
-- **Lettered sections.** Sections A to Z and AA keep the letter ids they had
-  in the old single file: X1, B14a. Those letters are closed. A new row in a
+- **Lettered sections.** Sections A to Z, AA and AB keep the letter ids they
+  had in the old single files: X1, B14a. Those letters are closed. A new row in a
   lettered file takes the next number of its letter. Only a heading that
   already has a letter keeps it; a new heading takes none.
 - **A new section** takes no letter. Its rows are `<file name>-<number>`,
@@ -74,8 +74,9 @@ A bare T3 is read as the T3 Code harness, so cite that row as "scenario T3".
 | X | [command-check.md](command-check.md) |
 | Z | [be-empirical.md](be-empirical.md) |
 
-J (setup), Q, R and AA are harness sections, in `harness/evals/`. B, D and E
-have rows there too. Y was never used.
+J (setup), Q, R, AA and AB are harness sections, in `harness/evals/`. B, D
+and E have rows there too. Y was never used. AB is the last letter: PR #95
+took it before this rule.
 
 ## What the validator checks
 

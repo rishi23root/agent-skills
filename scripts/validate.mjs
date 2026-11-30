@@ -221,7 +221,8 @@ for (const file of mdFiles(ROOT)) {
 // The format is evals/README.md. Section letters are closed; a new section's
 // rows are <file name>-<n>. Both folders share one set of file names and ids.
 const EVAL_DIRS = ['evals', 'harness/evals'];
-const EVAL_LETTERS = 'A B C D E F G H I J K L M N O P Q R S T U V W X Z AA'.split(' ');
+// AB is PR #95's harness section, opened before this rule: the last letter.
+const EVAL_LETTERS = 'A B C D E F G H I J K L M N O P Q R S T U V W X Z AA AB'.split(' ');
 const EVAL_NOT_SECTIONS = ['README.md', 'run-record.md'];
 const LETTER_ID = /^([A-Z]{1,2})\d+[a-z]?$/;
 // A bare token that names something else, not a row: the T3 Code harness.
