@@ -127,10 +127,13 @@ Exactly one:
 
 ## Recording the verdict
 
-Read [verdict.md](verdict.md) before you post, and post as it says: it has
-the exact final line the merge gate reads, and when a verdict stands or is
-void. For a council, the synthesizer posts one comment for all the voices
-([council.md](council.md)).
+A reviewer started by another session returns its findings and verdict as
+text and posts nothing, so one with no code host still gets its verdict on
+the PR. The PR's own thread posts that report as it came back; for a
+council, the synthesizer posts one comment for all the voices
+([council.md](council.md)). Whoever posts reads [verdict.md](verdict.md)
+first and posts as it says: the exact final line the merge gate reads, and
+when a verdict stands or is void.
 
 ## The fix loop
 
@@ -140,10 +143,27 @@ cap. The fix and every recheck run in the PR's own thread.
 ## Reviewing as a worker
 
 A review dispatched to you runs as a subagent of the PR's thread, from your
-brief alone. You read, run and report. Never edit the branch, push, or fix
-anything. A council voice does not post either, and its report has no
-`Factory-Review:` line: only the synthesizer writes one. You may run checks
-and the product in a worktree of the PR's head commit, on the port and
-database the ticket names in `Runs on`. Remove the worktree when you finish.
-Your report is the findings and the verdict, in the format above and in
-[verdict.md](verdict.md).
+brief alone. You read, run and report. Never edit the branch, push, post or
+fix anything. A council voice's report has no `Factory-Review:` line: only
+the synthesizer writes one. You may run checks and the product in a worktree
+of the PR's head commit, on the port and database the ticket names in
+`Runs on`. Remove the worktree when you finish. Your report is the findings
+and the verdict, in the format above and in [verdict.md](verdict.md).
+
+## Reviewing from a pack
+
+A reviewer in a sandbox may have no network, no code host and no way to
+start a process. Before starting one there, the PR's thread builds a review
+pack outside the sandbox and names its folder in the brief: with the harness
+review pack when installed (`../principles/locations.md`) and the profile's
+check commands, else by hand. It holds the diff, the PR body, the ticket and
+its comments, the patch id, worktrees of the head and of the base the diff
+was cut from, each check's output on both, and an index naming which is
+which. The thread removes it after.
+
+From a pack, first check that its head and patch id are the ones your
+brief names: a verdict on any other is void. Run each check in the head
+worktree yourself when you can. When you cannot, its output in the pack
+stands in for your run: a script ran it on this head, outside the sandbox.
+Write one line per check: `ran` or `read from the pack`. A failure on the
+head but not on the base is this change's; on both, it is the base's.

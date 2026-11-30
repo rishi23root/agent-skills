@@ -59,6 +59,13 @@ hint changes neither.
    only for unattended work that runs commands: building, reviewing, running
    checks. It stays a full candidate for work that runs none (reading files,
    locating code, research, docs and copy), and for work the owner watches.
+   A provider the harness lists can still fail to run. Where the machine
+   keeps a health record of what has run (when the `runlog` skill is
+   installed next to this one, it says how to read it), skip a candidate the
+   record marks down, and skip one it marks limited for work that needs what
+   it lacks. Name each one skipped for health, and why: on the `Voices:` line
+   of a review or a spec, else in your report. No record: skip nothing for
+   health.
 2. **Ask what is left.** Read each candidate's remaining quota when the
    harness exposes it. If not, say so in your report and go on.
 3. **Apply the quota floor: 15 percent.** A model below the floor is skipped.

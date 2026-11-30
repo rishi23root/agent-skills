@@ -74,7 +74,7 @@ which is which.
 | Rule | Enforced by | Strength |
 |---|---|---|
 | Skill names, layers, links, sizes, no upward edges, no cycles | `scripts/validate.mjs`, run in CI on every push | **Mechanism** |
-| The dependency graph matches the skills | Generated from metadata, CI fails if stale | **Mechanism** |
+| The dependency graph is never committed, so two skill PRs cannot meet in it | `scripts/validate.mjs` builds it from metadata on every run and fails if git tracks `docs/skill-graph.md` | **Mechanism** |
 | Install never overwrites other skills | `scripts/install.mjs` refuses | **Mechanism** |
 | The plugin manifests ship every skill and carry a version | `scripts/validate.mjs` checks `.claude-plugin/` | **Mechanism** |
 | The core needs no harness add-on: no core skill file references `harness/` or requires a harness skill. A harness skill is read only through `optional` metadata, when installed | `scripts/validate.mjs` checks every file in `skills/`, and checks `harness/skills/` under its own rule | **Mechanism** |
