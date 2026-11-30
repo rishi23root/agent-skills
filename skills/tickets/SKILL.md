@@ -50,7 +50,7 @@ A ticket is not ready if any of these is true:
 
 Risk `high`: `senior` checks the block before the label goes on.
 
-## One PR per ticket, or a join
+## One PR per ticket, a join, or a batch
 
 By default each ticket gets its own PR against the base branch: a small PR is
 reviewed well and can be reverted alone.
@@ -62,6 +62,29 @@ targets it and is reviewed as usual. One last PR takes the integration branch
 to the base, reviewed and gated like any other. Every merge, into either
 branch, is still the owner's call. Write on the parent ticket which you chose,
 and why, before the first builder starts.
+
+A batch is not a join. A join is one feature split over several PRs; a batch
+is several small issues in one PR. Batch 2 to 6 issues only when all of these
+hold:
+
+- Each is `trivial` or `small`, risk `normal`.
+- One kind of change: doc or typo fixes, lint, dependency bumps, or one rule
+  edit across files. Issues that look alike but need different fixes are not
+  one kind.
+- One area, one owner, one review level.
+- No blocking edges between them. None needs a spec or an owner decision, and
+  none may stall.
+- About 300 changed lines or fewer in all.
+
+An issue that breaks a condition keeps its own PR; the rest may still batch if two
+or more are left.
+`improve` proposes the batch at triage. One batch ticket lists each issue with
+its acceptance check and asks for one commit per issue, so each reverts alone,
+and one `Closes #n` per issue in the PR body. One branch, one PR, one thread.
+Review checks every item. An item that review sends back leaves the batch: a
+new commit reverts it, and it gets its own ticket, thread and PR, so the rest
+is not held. Every merge is still the owner's call. Write on the batch ticket
+that you chose a batch, and why, before the build starts.
 
 ## Triage of an issue that already exists
 

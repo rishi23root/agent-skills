@@ -15,6 +15,11 @@ wastes tokens; less loses the work.
 
 When two rows fit, take the smaller and say what would move it up.
 
+Two to six alike `trivial` or `small` issues may share one PR as a batch,
+run as one `small`. Propose it when the conditions in
+[../tickets/SKILL.md](../tickets/SKILL.md), "One PR per ticket, a join, or a
+batch", hold.
+
 Count every file the repository's rules force the change to touch: tests,
 generated files, a changelog. A one-line fix that must also update a test and
 a generated file is `small`, not `trivial`.
