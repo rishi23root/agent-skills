@@ -35,7 +35,7 @@ const UNCHECKED = [
   'the ticket has no open question the go-ahead did not answer (point 2)',
   'a review slot is free (point 4, and the review limits in section 2)',
   'the helper cap and the machine\'s memory limit (section 2)',
-  'who set the approval label (skills/tickets/SKILL.md, "States")',
+  'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
   'the model can run now: quota floor and health (skills/dispatch/allocation.md, "Before choosing")',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
 ];
@@ -162,6 +162,10 @@ function profile(dir) {
 const visible = (body) => (body || '').replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '')
   .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
 
+// A fence, a fold or a quote can show a reader something else than this script
+// reads. So the body may hold one such heading, wherever it is.
+const headings = (body) => ((body || '').match(/^[ \t>]*(#{1,6}[ \t]+|<h[1-6][^>]*>[ \t]*)Technical Dependencies\b/gim) || []).length;
+
 function block(body) {
   const text = section(visible(body), /^Technical Dependencies$/);
   if (text === null) return null;
@@ -180,18 +184,25 @@ function block(body) {
 
 // The paths and globs in a Touches line. A word in backticks is one, so a bare
 // folder or `Makefile` counts. Outside them only what looks like a path does.
+// `unread` holds what is in backticks with a slash but cannot be read: dropping
+// it would drop it from the overlap check, so the caller refuses.
 const FILE = /\.(md|mjs|cjs|js|jsx|ts|tsx|json|ya?ml|toml|sh|py|go|rs|html|css|sql|txt)$/i;
+const PATH = /^[\p{L}\p{M}\p{N}_.@+*?\/\[\]{},-]+$/u;
+const clean = (t) => t.replace(/[.:]+$/, '').replace(/^(\.?\/)+/, '');
 function pathsIn(line) {
-  const clean = (t) => t.replace(/[.:]+$/, '').replace(/^\.\//, '');
-  const PATH = /^[\w.@*\/\[\]{}-]+$/;
-  const quoted = [...(line || '').matchAll(/`([^`\s]+)`/g)].map((m) => clean(m[1]));
+  const quoted = [...(line || '').matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
   const prose = (line || '').replace(/`[^`]*`/g, ' ').split(/[\s,;()"']+/).map(clean)
     .filter((t) => (t.includes('/') || t.includes('*') || FILE.test(t)) && !/^(and\/or|e\.g|i\.e)$/i.test(t));
-  return [...new Set([...quoted, ...prose].filter((t) => PATH.test(t) && /\w|\*/.test(t)))];
+  const readable = (t) => PATH.test(t) && /[\p{L}\p{N}*]/u.test(t);
+  const paths = [...new Set([...quoted.map(clean), ...prose].filter(readable))];
+  return { paths, unread: quoted.filter((t) => t.includes('/') && !readable(clean(t))) };
 }
 
-const trim = (p) => p.replace(/(\/\*\*?)?\/*$/, '');
-const regex = (glob) => new RegExp('^' + glob.split(/(\*\*|\*)/).map((s) => (s === '**' ? '.*' : s === '*' ? '[^/]*' : s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '(/.*)?$');
+// A set or a choice in a glob is read as "anything here".
+const trim = (p) => p.replace(/\[[^\]]*\]|\{[^}]*\}|\?/g, '*').replace(/(\/\*\*?)?\/*$/, '');
+// `**/` also stands for no folder at all.
+const regex = (glob) => new RegExp('^' + glob.split(/(\*\*\/|\*\*|\*)/).map((s) => (
+  s === '**/' ? '(?:.*/)?' : s === '**' ? '.*' : s === '*' ? '[^/]*' : s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '(/.*)?$');
 // Two entries overlap when one names, holds or matches the other. Two globs
 // overlap when their fixed starts do: a wait too many is the safe mistake.
 function overlaps(a, b) {
@@ -246,7 +257,7 @@ function decide(arg) {
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
   const { labels, fleet } = profile(top.status === 0 ? top.stdout.trim() : process.cwd());
   const open = all(['issue', 'list', '--state', 'open', '--json', 'number,body,labels']);
-  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,closingIssuesReferences,files']);
+  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,closingIssuesReferences,files,changedFiles']);
 
   const reasons = [];
   const refuse = (why) => reasons.push(why);
@@ -262,14 +273,18 @@ function decide(arg) {
   }
   for (const pr of prs.filter((p) => closes(p, issue.number, repo.url))) refuse(`a PR is already open for it: ${pr.url}`);
 
-  const mine = block(issue.body);
+  const twice = headings(issue.body) > 1;
+  const mine = twice ? null : block(issue.body);
   const ladder = seats();
   let seat = '', risk = '', base = '', touches = [];
-  if (!mine) refuse('no Technical Dependencies block');
+  if (twice) refuse('more than one Technical Dependencies heading in the body: a reader and this script could read different ones');
+  else if (!mine) refuse('no Technical Dependencies block');
   else {
     seat = firstWord(mine.seat || '');
     risk = firstWord(mine.risk || '');
-    touches = pathsIn(mine.touches);
+    const listed = pathsIn(mine.touches);
+    touches = listed.paths;
+    for (const t of listed.unread) refuse(`cannot read a Touches path: ${JSON.stringify(t)}`);
     if (!ladder.has(seat)) refuse('the Technical Dependencies block has no Seat line that names a seat');
     if (!['normal', 'high'].includes(risk)) refuse('the Technical Dependencies block has no Risk line of normal or high');
     if (!touches.length) refuse('the Technical Dependencies block has no Touches paths');
@@ -285,7 +300,11 @@ function decide(arg) {
 
     // A blocker still open is fine only when this ticket is stacked on it.
     if (base && base === repo.defaultBranchRef?.name) {
-      const waiting = [...(mine['blocked by'] || '').matchAll(/(?:^|[\s(,])#(\d+)\b/g)].map((m) => Number(m[1]));
+      // A number, `owner/repo#N`, `[#N](url)` or an issue's link. One of another
+      // repository holds this issue too: a wait too many is the safe mistake.
+      const by = (mine['blocked by'] || '').trim();
+      const waiting = [...by.matchAll(/#(\d+)\b|\/(?:issues|pull)\/(\d+)\b/g)].map((m) => Number(m[1] || m[2]));
+      if (by && !waiting.length && !/^`?none\b/i.test(by)) refuse('the Blocked by line names no issue number and does not say none');
       for (const n of new Set(waiting)) {
         if (n !== issue.number && open.some((i) => i.number === n)) refuse(`blocked by #${n}, which is still open, and Base is the default branch`);
       }
@@ -298,9 +317,15 @@ function decide(arg) {
 
   const ports = runsOn(mine?.['runs on']);
   for (const other of busy) {
-    const theirs = block(other.body);
-    const files = prs.filter((p) => closes(p, other.number, repo.url)).flatMap((p) => (p.files || []).map((f) => f.path));
-    const listed = [...new Set([...pathsIn(theirs?.touches), ...files])];
+    const theirs = headings(other.body) > 1 ? null : block(other.body);
+    const said = pathsIn(theirs?.touches);
+    if (said.unread.length) refuse(`cannot check overlap with #${other.number}: a path in its Touches line cannot be read`);
+    const theirPrs = prs.filter((p) => closes(p, other.number, repo.url));
+    // The code host cuts a PR's file list without saying so.
+    const cut = theirPrs.filter((p) => (p.files || []).length < (p.changedFiles || 0));
+    for (const p of cut) refuse(`cannot check overlap with #${other.number}: the file list of ${p.url} is cut short`);
+    const files = theirPrs.flatMap((p) => (p.files || []).map((f) => f.path));
+    const listed = [...new Set([...said.paths, ...files])];
     if (!listed.length) { refuse(`cannot check overlap with #${other.number}: it is in progress with no Touches paths and no open PR`); continue; }
     const hit = touches.filter((t) => listed.some((o) => overlaps(t, o)));
     if (hit.length) refuse(`Touches overlaps #${other.number}, which is in progress: ${hit.join(', ')}`);
