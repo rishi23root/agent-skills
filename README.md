@@ -212,6 +212,7 @@ leave them out.
 | The run log, install and gate scripts work (the run log and gate are in the harness add-on) | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR, and its patch-id path has only been tested on its parts |
 | A reviewer from another provider catches more | Reported by others. Not measured here |
 | Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/scenarios.md` |
+| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/scenarios.md` |
 | A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/scenarios.md` |
 | The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/scenarios.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |

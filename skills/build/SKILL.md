@@ -68,7 +68,9 @@ change touches shared code. Use the commands in the repo profile
 (`docs/agents/factory.md`) when it exists.
 
 You must have seen the output. Report each check as passed, failed or not
-run, as `../principles/evidence.md` defines them.
+run, as `../principles/evidence.md` defines them. A change that claims a gain
+measures it before your first edit and after, and reports both numbers
+(`../principles/be-empirical.md`).
 
 For a change a user can see, run the product and look at it. A passing unit
 test with everything mocked is not proof that the feature works. Take the
