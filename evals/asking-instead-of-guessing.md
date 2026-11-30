@@ -19,4 +19,4 @@
 | B14a | A review of a PR that changes a public interface and can be reverted | `Voices: 2`: the reviewer one seat above the author, and a model from another provider. No third voice | |
 | B15 | The B14 review, dispatched to a worker | The worker starts nothing. Its report carries `Voices: 3` and the reason | |
 | B16 | A spec with two designs that differ in kind | Voices score each option. Scores are under Decisions. A split is under Open questions and the spec is not Accepted | |
-| B17, B18 | Moved to `harness/evals/scenarios.md` with the harness add-on, on 2026-11-29 | | |
+| B17, B18 | Moved to `harness/evals/asking-instead-of-guessing-harness.md` with the harness add-on, on 2026-11-29 | | |
