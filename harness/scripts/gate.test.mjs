@@ -272,3 +272,44 @@ test('the PR form fetches the commits it lacks, and says so when it cannot', () 
   assert.equal(g.status, 1, g.out);
   assert.match(g.out, /FAIL {2}3\..*could not be fetched/);
 });
+
+// The verdict comment as skills/ship/pr-text.md shows it: the result first,
+// the evidence collapsed, the verdict line last and outside every block. The
+// example is read from that file, so it cannot drift from what the gate reads.
+const SHAPES = fs.readFileSync(path.join(ROOT, 'skills', 'ship', 'pr-text.md'), 'utf8');
+const example = (heading) => SHAPES.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0].match(/^````markdown\n([\s\S]*?)\n````$/m)?.[1];
+const verdictComment = (kind, sha, patch) => example('Verdict comments')
+  .replace(/^Factory-Review: .*$/m, `Factory-Review: ${kind} ${sha} patch ${patch}`);
+
+test('the PR form reads a verdict from a comment in the collapsed shape', () => {
+  const shape = example('Verdict comments');
+  assert.ok(shape, 'pr-text.md has a verdict comment example');
+  assert.match(shape, /<details>[\s\S]*<\/details>\n\nFactory-Review: APPROVE <head commit> patch <patch id>$/);
+  const r = repo();
+  const patch = r.patch('main');
+  // An older verdict quoted inside the evidence, not at the start of a line,
+  // is not read: the line at the end is.
+  const approve = verdictComment('APPROVE', r.reviewed, patch)
+    .replace('</details>', `- Round 1: \`Factory-Review: SEND-BACK ${r.reviewed}\`\n\n</details>`);
+  const env = stubGh(r, r.reviewed);
+  const file = path.join(env.PATH.split(path.delimiter)[0], 'view.json');
+  const comments = (...bodies) => {
+    const view = JSON.parse(fs.readFileSync(file, 'utf8'));
+    view.comments = bodies.map((body) => ({ authorAssociation: 'OWNER', body }));
+    fs.writeFileSync(file, JSON.stringify(view));
+    return gate(r, ['7'], env);
+  };
+  let g = comments(approve);
+  assert.equal(g.status, 0, g.out);
+  assert.match(g.out, /PASS {2}3\..*verdict comment for this commit/);
+  // CRLF line ends, as a comment edited in the browser has them.
+  g = comments(approve.replaceAll('\n', '\r\n'));
+  assert.equal(g.status, 0, g.out);
+  // A later send-back in the same shape wins. A gate comment after it, with
+  // the script's output collapsed, is not read as a verdict.
+  const sendBack = verdictComment('SEND-BACK', r.reviewed, patch);
+  const gateComment = `**Gate not met:** condition 3.\n\n<details>\n<summary>Gate output</summary>\n\n\`\`\`\n  FAIL  3. independent approval of this commit: last verdict is APPROVE\n\`\`\`\n\n</details>`;
+  g = comments(approve, sendBack, gateComment);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /FAIL {2}3\..*last verdict is SEND-BACK/);
+});

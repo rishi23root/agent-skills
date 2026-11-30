@@ -34,7 +34,7 @@ fs.writeSync(1, hit[1]); process.exit(0);
 //   main:  A (check.js, value.txt = base) -> C (unrelated, after the branch)
 //   PR 7:  A -> B (value.txt = head, new.txt)
 // The pack's base must be A, the merge base, not C, the tip of main.
-function fixture({ cross = false, moved = false, state = 'OPEN' } = {}) {
+function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT' } = {}) {
   const root = tempDir('review-pack-test-');
   const env = { ...process.env, ...ENV };
   const g = (cwd, ...a) => sh('git', a, { cwd, env });
@@ -67,13 +67,13 @@ function fixture({ cross = false, moved = false, state = 'OPEN' } = {}) {
   const table = path.join(root, 'table.json');
   fs.writeFileSync(table, JSON.stringify({
     'pr view 7 ': JSON.stringify({
-      number: 7, url: 'https://example.com/pr/7', state, title: 'Make the value head', body: 'Closes #5. PR-BODY-TEXT',
+      number: 7, url: 'https://example.com/pr/7', state, title: 'Make the value head', body,
       headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: [{ number: 5 }],
     }),
     'pr diff 7': diff,
     'issue view 5 ': JSON.stringify({
       number: 5, url: 'https://example.com/issue/5', title: 'Value should be head', body: 'TICKET-BODY-TEXT',
-      comments: [{ author: { login: 'owner' }, createdAt: '2026-11-30T00:00:00Z', body: 'TICKET-COMMENT-TEXT' }],
+      comments: [{ author: { login: 'owner' }, createdAt: '2026-11-30T00:00:00Z', body: comment }],
     }),
   }));
   const pack = (...args) => spawnSync(process.execPath, [PACK, ...args], {
@@ -236,4 +236,20 @@ test('builds that start at the same moment: one gets the folder, the others stop
     assert.doesNotMatch(r.err, /partial pack/);
   }
   assert.equal(fs.readFileSync(path.join(dir, 'head', 'value.txt'), 'utf8'), 'head\n');
+});
+
+test('a body and a verdict comment in the collapsed shape reach the pack whole', () => {
+  const shapes = read(path.join(ROOT, 'skills', 'ship'), 'pr-text.md');
+  const example = (heading) => shapes.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0].match(/^````markdown\n([\s\S]*?)\n````$/m)?.[1];
+  const body = example('The PR body');
+  const comment = example('Verdict comments');
+  assert.ok(body && comment, 'pr-text.md has both examples');
+  const top = body.split('<details>')[0].split('\n').filter((l) => l.trim());
+  assert.ok(top.length <= 10, `the example's top part is ${top.length} lines`);
+  const f = fixture({ body, comment });
+  const r = f.pack('7');
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  assert.ok(read(dir, 'pr.md').includes(body), 'pr.md holds the whole body, collapsed blocks too');
+  assert.ok(read(dir, 'ticket.md').includes(comment), 'ticket.md holds the whole comment');
 });
