@@ -1,22 +1,25 @@
 # Working in this repository
 
-Agent skills and the research behind them. Read `README.md`, then
-`docs/architecture.md`.
+Agent skills and the research behind them. Read `README.md`. Read other
+docs only when a step below sends you to them.
 
 ## Before you change a skill
 
-1. Find the one file that owns the rule (the contracts table in
-   `docs/architecture.md`). Change it there, nowhere else.
-2. Keep the layer rule: a skill loads only skills in a layer below it.
+1. Find the one file that owns the rule: the contracts table, "The contracts
+   between stages" in `docs/architecture.md`. Change it there, nowhere else.
+2. Read a decision only when you change the rule it records: the ones the
+   owner file cites, in `docs/decisions/`. A change that makes a new decision
+   adds one file there, named as `docs/decisions/README.md` says.
+3. Keep the layer rule: a skill loads only skills in a layer below it.
    Dependencies are declared in each skill's `metadata` block:
    - `requires`: skills whose `SKILL.md` this one loads.
    - `reads`: skills whose reference files this one reads.
    - `escalates`: for seats, the seat it hands problems up to.
    - `optional`: harness add-on skills this one reads only when they are
      installed next to it.
-3. Do not add a skill when a section or a reference file will do. A new typed
-   skill needs a reason written in `docs/architecture.md` under Decisions.
-4. A rule that a second skill needs is moved to `skills/principles/<name>.md`
+4. Do not add a skill when a section or a reference file will do. A new typed
+   skill needs a reason written as a decision in `docs/decisions/`.
+5. A rule that a second skill needs is moved to `skills/principles/<name>.md`
    and cited from both. Do not restate it.
 
 ## After you change a skill

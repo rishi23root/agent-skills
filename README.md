@@ -92,7 +92,8 @@ from `docs/skill-graph.html` on `main`.
 
 | Document | What it answers |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and the decisions behind them |
+| [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and which file owns each contract |
+| [docs/decisions/](docs/decisions/README.md) | Why each rule is the way it is: one file per decision |
 | [docs/skill-graph.md](docs/skill-graph.md) | Which skill loads which |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
 | [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
