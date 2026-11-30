@@ -244,13 +244,24 @@ for (const dir of EVAL_DIRS) {
       else evalStems.set(stem, where);
     }
     const lines = fs.readFileSync(path.join(abs, f), 'utf8').replace(/\r\n/g, '\n').split('\n');
+    // A section file starts with its heading, and every table in it is an
+    // eval table, so no row can hide from the checks under another header.
+    const isSection = !EVAL_NOT_SECTIONS.includes(f);
+    if (isSection && !/^# \S/.test(lines[0])) errors.push(`${where}: must start with the section's "# " heading`);
     let inTable = false;
+    let tables = 0;
     let section = ''; // the letter of the nearest heading, as "X" in "# X. The command check"
     lines.forEach((line, i) => {
       if (/^#+ /.test(line)) section = (line.match(/^#+ ([A-Z]{1,2})\. /) || [])[1] || '';
       if (!line.startsWith('|')) { inTable = false; return; }
-      if (/^\|\s*#\s*\|/.test(line)) { inTable = true; return; }
-      if (!inTable || EVAL_NOT_SECTIONS.includes(f) || /^\|\s*-/.test(line)) return;
+      if (!inTable && !isSection) return;
+      if (!inTable) {
+        inTable = true;
+        if (/^\|\s*#\s*\|/.test(line)) tables++;
+        else errors.push(`${where}:${i + 1}: a table in a section file must have the header "| # | Input | Must produce | Result |"`);
+        return;
+      }
+      if (/^\|\s*-/.test(line)) return;
       const [, idCell, input] = line.split('|').map((c) => c.trim());
       // A row that says where its rows went defines nothing; its ids are
       // citations, checked below with the rest of the text.
@@ -265,11 +276,13 @@ for (const dir of EVAL_DIRS) {
       else evalRows.set(idCell, `${where}:${i + 1}`);
       lines[i] = line.replace(idCell, '');
     });
+    if (isSection && !tables) errors.push(`${where}: has no "| # |" table of rows`);
     if (f !== 'README.md') evalTexts.push([where, lines]);
   }
 }
 const stemIds = [...evalStems.keys()].sort((a, b) => b.length - a.length).map(reEscape).join('|');
-const EVAL_ID = `[A-Z]{1,2}\\d+[a-z]?\\b|[a-z0-9]+(?:-[a-z0-9]+)*-\\d+[a-z]?\\b`;
+// An id, in backticks or not: X1, or <file name>-<n> for a file that exists.
+const EVAL_ID = `\`?(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${stemIds})-\\d+[a-z]?` : ''})\\b\`?`;
 const missingSeen = new Set();
 const missingRow = (where, line, id) => {
   const key = `${where}:${line} ${id}`;
@@ -277,8 +290,9 @@ const missingRow = (where, line, id) => {
   missingSeen.add(key);
   errors.push(`${where}:${line} cites scenario ${id}, which no row in ${EVAL_DIRS.join(' or ')} has`);
 };
-// Inside the eval files a bare id is a citation: X1, or <file name>-<n>.
-const bare = new RegExp(`(?<![\\w-])(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${stemIds})-\\d+[a-z]?` : ''})(?![\\w-])`, 'g');
+// Inside the eval files a bare id is a citation: X1, or <file name>-<n>. One
+// in backticks is code, as `P0`.
+const bare = new RegExp(`(?<![\\w\`-])(?:[A-Z]{1,2}\\d+[a-z]?${stemIds ? `|(?:${stemIds})-\\d+[a-z]?` : ''})(?![\\w\`-])`, 'g');
 for (const [where, lines] of evalTexts) {
   lines.forEach((line, i) => { for (const [id] of line.matchAll(bare)) if (!NOT_ROW_IDS.includes(id)) missingRow(where, i + 1, id); });
 }
@@ -289,7 +303,7 @@ for (const file of mdFiles(ROOT)) {
   const text = fs.readFileSync(file, 'utf8');
   for (const m of text.matchAll(cued)) {
     const line = text.slice(0, m.index).split('\n').length;
-    for (const [id] of m[1].matchAll(new RegExp(EVAL_ID, 'g'))) missingRow(rel(file), line, id);
+    for (const [id] of m[1].matchAll(new RegExp(EVAL_ID, 'g'))) missingRow(rel(file), line, id.replace(/`/g, ''));
   }
 }
 

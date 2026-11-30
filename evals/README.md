@@ -33,7 +33,10 @@ table:
 
 A behaviour change adds a row to the section it belongs to, or a new file
 when no section fits. Two open PRs that each add a file never meet. File
-names are unique across `evals/` and `harness/evals/`.
+names are unique across `evals/` and `harness/evals/`. Git stops two branches
+that add the same name in one folder; the same name in the two folders shows
+only when the validator runs after both merge, so look in both before you
+name a file.
 
 ## Row ids
 
@@ -43,15 +46,18 @@ names are unique across `evals/` and `harness/evals/`.
   already has a letter keeps it; a new heading takes none.
 - **A new section** takes no letter. Its rows are `<file name>-<number>`,
   counted from 1 in that file: the rows of `merge-conflicts.md` would be
-  `merge-conflicts-1`, `merge-conflicts-2`. A file name exists once, so no
-  other branch can take the same ids. Keep the name short; it is part of
-  every id.
+  `merge-conflicts-1`, `merge-conflicts-2`. Ids follow the file name, so a
+  branch can take them only by taking the same name. Keep the name short;
+  it is part of every id.
 - A row moved to another file keeps its id, and the old place may keep a
   row that says where it went.
 
 Cite a row by its id. Outside these two folders, write "scenario" or
 "scenarios" before it ("scenarios F1 to F14"), so the validator can find it.
-A bare T3 is read as the T3 Code harness, so cite that row as "scenario T3".
+Write a range with "to", not a hyphen. Inside the eval files the validator
+reads any capital letter or two followed by digits as a row id, so write a
+token like P0 or ES2022 in backticks. A bare T3 is read as the T3 Code
+harness, so cite that row as "scenario T3".
 
 | Letter | File |
 |---|---|
