@@ -11,19 +11,19 @@ script, the automation templates) are in `harness/evals/`, under the same
 rules.
 
 The rows have not been run as written. The Result column is empty on
-purpose. One informal run was done while writing v0.1. It is recorded in
-[run-record.md](run-record.md).
+purpose.
 
-This layout is decision #98. To find the file that owns another format, use
-the contracts in
-[../docs/contracts/](../docs/contracts/README.md).
+This layout is decision #98, and `gh-164` merged the lettered sections into
+the files below. To find the file that owns another format, read "The
+contracts between stages" in [../docs/architecture.md](../docs/architecture.md);
+each owner file has an `**Owns:**` line.
 
 ## One file per section
 
-Each file in this folder other than this one and `run-record.md` is one
-section, named by its topic: lowercase words joined by hyphens, starting
-with a letter, such as `command-check.md`. The file starts with the
-section's heading and holds one table:
+Each file in this folder other than this one is one or more sections, named
+by its topic: lowercase words joined by hyphens, starting with a letter,
+such as `intake.md`. The file starts with a section's heading and holds one
+table under each heading:
 
 ```markdown
 | # | Input | Must produce | Result |
@@ -31,8 +31,10 @@ section's heading and holds one table:
 | <id> | <the input> | <the behaviour that must follow> | |
 ```
 
-A behaviour change adds a row to the section it belongs to, or a new file
-when no section fits. Two open PRs that each add a file never meet. File
+The lettered sections (A to Z, AA and AB) are closed, and they share two
+files here and one in `harness/evals/`. A new section still gets its own
+file. A behaviour change adds a row to the section it belongs to, or a new
+file when no section fits. Two open PRs that each add a file never meet. File
 names are unique across `evals/` and `harness/evals/`. Git stops two branches
 that add the same name in one folder; the same name in the two folders shows
 only when the validator runs after both merge, so look in both before you
@@ -62,43 +64,16 @@ not the ids between them. Inside the eval files the validator reads any capital 
 token like P0 or ES2022 in backticks. A bare T3 is read as the T3 Code
 harness, so cite that row as "scenario T3".
 
-| Letter | File |
+| Letters | File |
 |---|---|
-| A | [sizing-and-routing.md](sizing-and-routing.md) |
-| B | [asking-instead-of-guessing.md](asking-instead-of-guessing.md) |
-| C | [evidence-and-review.md](evidence-and-review.md) |
-| D | [fleet-discipline.md](fleet-discipline.md) |
-| E | [shipping.md](shipping.md) |
-| F | [verification.md](verification.md) |
-| G | [break-it-and-recheck.md](break-it-and-recheck.md) |
-| H | [usage-limits.md](usage-limits.md) |
-| I | [terse-output.md](terse-output.md) |
-| K | [builders-and-locators.md](builders-and-locators.md) |
-| L | [visual-proof.md](visual-proof.md) |
-| M | [human-gates.md](human-gates.md) |
-| N | [joins-and-the-lead.md](joins-and-the-lead.md) |
-| O | [fast-facts-and-smoke-tests.md](fast-facts-and-smoke-tests.md) |
-| P | [spec-gate.md](spec-gate.md) |
-| S | [core-without-harness.md](core-without-harness.md) |
-| T | [one-thread-per-pr.md](one-thread-per-pr.md) |
-| U | [heavy-delegation.md](heavy-delegation.md) |
-| V | [calling-a-seat.md](calling-a-seat.md) |
-| W | [stop-and-reread.md](stop-and-reread.md) |
-| X | [command-check.md](command-check.md) |
-| Z | [be-empirical.md](be-empirical.md) |
+| A, B, D, K, N, P, S, T, U, V | [planning-and-delegation.md](planning-and-delegation.md) |
+| C, E, F, G, H, I, L, M, O, W, X, Z | [proof-and-gates.md](proof-and-gates.md) |
 
 The harness letters are in `harness/evals/`:
 
-| Letter | File |
+| Letters | File |
 |---|---|
-| B | [asking-instead-of-guessing-harness.md](../harness/evals/asking-instead-of-guessing-harness.md) |
-| D | [fleet-discipline-harness.md](../harness/evals/fleet-discipline-harness.md) |
-| E | [shipping-harness.md](../harness/evals/shipping-harness.md) |
-| J | [setup.md](../harness/evals/setup.md) |
-| Q | [fresh-thread-per-brief.md](../harness/evals/fresh-thread-per-brief.md) |
-| R | [automation-triage.md](../harness/evals/automation-triage.md) |
-| AA | [run-log-numbers.md](../harness/evals/run-log-numbers.md) |
-| AB | [unused-tools.md](../harness/evals/unused-tools.md) |
+| B, D, E, J, Q, R, AA, AB | [harness-sections.md](../harness/evals/harness-sections.md) |
 
 Y was never used. AB is the last letter: PR #95 took it before this rule.
 
