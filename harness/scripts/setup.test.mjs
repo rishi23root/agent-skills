@@ -251,7 +251,7 @@ test('a job named like a Markdown link is shown as text, not as a link', () => {
 test('validate skips a skills folder that holds only an ignored local.md, and fails on any other folder with no SKILL.md', () => {
   const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
-  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
+  for (const e of ['scripts', 'skills', 'harness', 'docs', 'evals', 'templates', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   // --write builds the copy's own graph, so a file left in the checkout does not decide the test.
@@ -272,7 +272,7 @@ test('validate skips a skills folder that holds only an ignored local.md, and fa
 test('validate fails a core skill that references the harness add-on, and passes the add-on reading the core', () => {
   const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
-  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
+  for (const e of ['scripts', 'skills', 'harness', 'docs', 'evals', 'templates', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   const validate = () => node([path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp });
@@ -301,7 +301,7 @@ test('validate fails a core skill that references the harness add-on, and passes
 test('validate fails on a skill path written for a receiver, in a skill or the add-on', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
   const skip = new Set(['.git', 'node_modules', '.factory']);
-  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin']) {
+  for (const e of ['scripts', 'skills', 'harness', 'docs', 'evals', 'templates', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   const validate = () => spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs'), '--write'], { cwd: tmp, encoding: 'utf8' });
@@ -779,7 +779,7 @@ test('running it twice changes nothing in the home folder or the project', () =>
 test('validate fails when git tracks the generated graph, and when git cannot answer in a checkout', () => {
   const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
-  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin', '.gitignore']) {
+  for (const e of ['scripts', 'skills', 'harness', 'docs', 'evals', 'templates', '.claude-plugin', '.gitignore']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   // No GIT_* variable from the caller reaches git here: run from a git hook,
@@ -809,8 +809,8 @@ const NAME = ['Qx', 'Throwaway'].join(' ');
 
 test('validate fails on a tracked file that holds the name from local.md or git, without printing it', () => {
   const tmp = tempDir('validate-test-');
-  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
-  for (const e of ['scripts', 'skills', 'harness', 'docs', '.claude-plugin', '.gitignore']) {
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md', 'personal-names.md']);
+  for (const e of ['scripts', 'skills', 'harness', 'docs', 'evals', 'templates', '.claude-plugin', '.gitignore']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
   }
   // Only this copy's own git config counts, not the machine's.
