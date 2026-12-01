@@ -26,9 +26,9 @@ and no review, only proof. The owner can ask for more voices. The `Voices:`
 line records the number the row calls for, never fewer. Fewer can run: run
 those that can, and write how many ran and each one that could not, with
 why: `Voices: 3, two ran, <provider> under the quota floor`. Do not call it
-a council of three. For a review, that is a gap at the merge gate. A voice that cannot
-run is reported, never silently replaced: a model from another provider
-takes its place only when the record names it as the replacement.
+a council of three. For a review, that is a gap at the merge gate. A voice
+that cannot run is reported, never silently replaced: a model from another
+provider takes its place only when the record names it as the replacement.
 
 ## How it runs
 
@@ -75,7 +75,7 @@ spec, the session that called the council weighs it the same way.
   Stop on that point alone. Write both positions and their reasons, read the
   code or run a check to settle it, and write which you took and why. When
   evidence cannot settle it and the choice is expensive to reverse, ask the
-  owner, with both sides.
+  owner, with both sides. When it is cheap to reverse, take one and say why.
 - **Every finding gets an outcome**, one line each in the record
   ([verdict.md](verdict.md)): fix; decline, with a reason from the code, a
   run or the ticket's scope; a new issue, for a sound finding outside the

@@ -10,7 +10,8 @@ place after each later one, never a new comment per round. It holds:
   round its score out of 10 and its verdict. A voice that gave no score gets
   `no score`, never an invented one. A voice skipped or replaced is named,
   with why;
-- each voice's headline for the latest round;
+- each voice's headline for the latest round, and its report as it came
+  back, collapsed;
 - every finding's outcome, one line each ([council.md](council.md),
   "Weighing the answers"), the declined ones with their reasons;
 - the `Factory-Review:` line, set from the voices' own verdicts

@@ -7,8 +7,8 @@ the top session fits the voices into one machine's quota and caps.
 - **Quota.** The quota floor in `skills/dispatch/allocation.md` applies to
   every voice. The top session reads each provider's quota before it starts
   the voices (`models.md`, "Quota"). A provider below the floor is not a
-  voice; a voice from another provider in the same tier takes its place,
-  named in the review record as the replacement.
+  voice; a voice from another provider in the same tier takes its place, as
+  `skills/review/council.md` says.
 - **One model per provider.** Each voice is the strongest model its provider
   can run at the tier `skills/dispatch/allocation.md` gives that voice.
 - **Caps.** The voices count against the caps in `skills/dispatch/SKILL.md`,
@@ -16,5 +16,5 @@ the top session fits the voices into one machine's quota and caps.
   slots rather than start fewer.
 - **Start order.** A review already written counts as its provider's answer,
   so only the missing voices start, all at once, as subagents of the PR's own
-  thread, so none reads another. The thread checks each answer as it
-  arrives, and edits nothing until every voice has answered or been skipped.
+  thread, so none reads another. The thread weighs them as
+  `skills/review/council.md` says.

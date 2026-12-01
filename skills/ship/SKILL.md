@@ -32,13 +32,13 @@ rest of this section.
 **When.** On the finished diff, after the build's proof and before the review
 that gates the merge. A verdict covers only the diff it saw (`review`,
 "Recording the verdict"), so a docs edit after an approval voids it. A
-send-back fix that changes behaviour: run the pass again before the recheck.
+send-back fix that changes behaviour: run the pass again before the next review.
 
 **Who.** When the manager dispatches, a separate worker, on the cheapest
 model that fits (`../dispatch/allocation.md`). That worker is an author too,
-so the reviewer is from a provider that wrote none of the diff. Give the docs
-worker a provider other than the builder's only if a third can still run the
-review; with only two, it uses the builder's. A seat working alone in the top
+so at least one voice is from a provider that wrote none of the diff. Give
+the docs worker a provider other than the builder's only if a third can still
+be a voice; with only two, it uses the builder's. A seat working alone in the top
 session does the pass itself. A builder never starts it: its report says a
 docs pass is due before the review. The docs worker's brief points to this
 section and the finished diff.

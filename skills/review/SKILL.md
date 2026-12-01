@@ -143,7 +143,7 @@ fix pass, the rounds and their cap, all in the PR's own thread.
 
 A review dispatched to you runs as a subagent of the PR's thread, from your
 brief alone. You read, run and report. Never edit the branch, push, post or
-fix anything. Give a score out of 10 for the change with your verdict. Your
+fix anything. Add a score out of 10 for the round table; the axes stay apart. Your
 report has no `Factory-Review:` line: the PR's thread sets the record's line
 from the voices' verdicts. You may run checks and the product in a worktree
 of the PR's head commit, on the port and database the ticket names in

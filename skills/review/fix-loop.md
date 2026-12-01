@@ -13,14 +13,17 @@ is not a round.
 2. **A fresh round only after a blocking fix.** When the pass fixed a
    Critical or Important finding, all the voices run again, together, as a
    new round. A later round reads the fix diff and the open findings only,
-   as [recheck.md](recheck.md) says. A finding it raises on code the fixes
-   did not touch is weighed like any other; when it is outside the ticket's
-   scope, its outcome is a new issue.
+   as [recheck.md](recheck.md) says. A voice that has not yet reviewed the
+   whole diff, a replacement or one that lacked the evidence, reviews all of
+   it. A finding a round raises on code the fixes did not touch is weighed
+   like any other; when it is outside the ticket's scope, its outcome is a
+   new issue.
 3. **A fix with nothing blocking.** When the pass fixed only Minor findings
    or suspicions, one voice from another provider than the author's checks
    the fix diff as [recheck.md](recheck.md) says, so a verdict covers the new
-   head. That check is not a round. A send-back the pass did not fix waits
-   for the owner's answer: no pass clears it otherwise.
+   head. That check is not a round: the record shows it as a check. A
+   send-back the pass did not fix waits for the owner's answer: no pass
+   clears it otherwise.
 4. Cap: **three rounds**, the first review included. This is the only place
    the number is written. A round is one start of all the voices. The cap is
    hit when the last round still has a Critical or Important finding open.
