@@ -200,7 +200,7 @@ for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) 
 // closed; a new decision is gh-<issue or PR>.md, cited as "decision #<n>".
 // The core and harness folders share one set of names.
 const LAST_NUMBERED = 38;
-const NEVER_USED = [37]; // closed too: it was never used on main
+const NEVER_USED = [37, 6, 15, 19, 23, 24]; // closed too: 37 was never used on main, and the files of the others were removed
 const DECISION_DIRS = ['docs/decisions', 'harness/docs/decisions'];
 const decisions = new Map();
 for (const dir of DECISION_DIRS) {
