@@ -45,9 +45,9 @@ Each voice must meet the author's model floor and the review level's tier
 **Another provider, every time** (`../principles/independent-review.md`).
 Before you review, pick the matching row of [council.md](council.md) and
 write its `Voices:` line; that file says who starts the voices. A council
-voice skips this. If no other provider meets both floors, a fresh agent
-reviews on the strongest available model and reports "same provider". Gate
-condition 7 in `ship` says what follows.
+voice skips this. If no other provider clears both floors above the quota
+floor, a fresh agent reviews on the strongest available model and reports
+"same provider". Gate condition 7 in `ship` says what follows.
 
 ## Two axes
 
