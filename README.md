@@ -219,17 +219,17 @@ leave them out.
 |---|---|
 | Fewer always-loaded skills cut context cost (25 live to 7, 4,539 to 2,039 description chars) | Measured, see findings |
 | One thread per ticket raises total tokens | Reasoned, not yet measured |
-| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, see `evals/run-record.md` |
+| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, by hand. The record of that run was deleted in `gh-164` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |
 | The run log, install and gate scripts work (the run log and gate are in the harness add-on) | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR. Its approval check (patch id and catch-up merges) passes tests on fixture repositories |
 | A reviewer from another provider catches more | Reported by others. Not measured here |
-| Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/verification.md` |
-| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/be-empirical.md` |
-| A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/setup.md` |
-| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/core-without-harness.md` |
+| Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/proof-and-gates.md` |
+| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/proof-and-gates.md` |
+| A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/harness-sections.md` |
+| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/planning-and-delegation.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |
-| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/sizing-and-routing.md` |
+| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/planning-and-delegation.md` |
 
 ## Credits
 
