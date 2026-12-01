@@ -53,9 +53,8 @@ verdict says "same provider". Gate condition 7, in `ship`, says what follows.
 
 ## Two axes
 
-Review both. Report them separately; do not blend them into one score. Read the diff in full;
-bound other output. Search indexes for needed rules or read a line range; do not print a whole
-index, document or eval file because extra text adds context without helping you judge (`../principles/bounded-output.md`).
+Review spec and standards separately. Read the full diff and bound other output.
+Search indexes or read needed ranges; do not read a whole index, document or eval file, since that adds context without helping you judge (`../principles/bounded-output.md`).
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when

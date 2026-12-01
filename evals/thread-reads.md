@@ -1,6 +1,6 @@
 # What a thread reads before it starts, added on 2026-11-30
 
-The rules are `skills/principles/bounded-output.md`, `skills/improve/SKILL.md` step 1, `skills/dispatch/harness.md` and `skills/build/SKILL.md` (decision #88).
+The rules are `skills/principles/bounded-output.md`, `skills/improve/SKILL.md` step 1, `skills/dispatch/harness.md`, `skills/build/SKILL.md`, `skills/review/SKILL.md` and `AGENTS.md` (decisions #88 and #152).
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
