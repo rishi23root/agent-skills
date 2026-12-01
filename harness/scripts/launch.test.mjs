@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 import { tempDir } from './test-tmp.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'launch.mjs');
+const ROOT = path.join(path.dirname(SCRIPT), '..', '..');
+const MODELS = path.join(ROOT, 'harness', 'docs', 'models.md');
 const REPO = 'https://example.test/someone/project';
 const SECRET = 'ISSUE-TEXT';
 
@@ -62,7 +64,7 @@ else if (a === 'api' && args.at(-1).startsWith('repos/{owner}/{repo}/issues/') &
 } else process.exit(1);
 `;
 
-function launch({ issues = [ready()], prs = [], mode = 'steady', profileText } = {}, args = ['7']) {
+function launch({ issues = [ready()], prs = [], mode = 'steady', profileText, script = SCRIPT } = {}, args = ['7']) {
   const dir = tempDir('launch-');
   fs.writeFileSync(path.join(dir, 'gh'), STUB, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, 'world.json'), JSON.stringify({ issues, prs }));
@@ -71,7 +73,7 @@ function launch({ issues = [ready()], prs = [], mode = 'steady', profileText } =
     fs.mkdirSync(path.join(dir, 'docs', 'agents'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'docs', 'agents', 'factory.md'), text);
   }
-  const r = spawnSync(process.execPath, [SCRIPT, ...args], {
+  const r = spawnSync(process.execPath, [script, ...args], {
     cwd: dir, encoding: 'utf8',
     env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, STUB_WORLD: path.join(dir, 'world.json'), GIT_CEILING_DIRECTORIES: path.dirname(dir) },
   });
@@ -84,7 +86,7 @@ const refused = (world, why) => {
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.equal(r.out.ok, false);
   assert.match(r.out.reasons.join('\n'), why);
-  for (const key of ['message', 'modelSelection', 'runtimeMode']) assert.ok(!(key in r.out), `a refusal must not print ${key}`);
+  for (const key of ['message', 'modelSelection', 'peerSelection', 'runtimeMode']) assert.ok(!(key in r.out), `a refusal must not print ${key}`);
   return r.out;
 };
 const allowed = (world) => {
@@ -103,8 +105,34 @@ test('an approved issue prints what its thread starts with', () => {
   assert.equal(o.runtimeMode, 'auto');
   assert.equal(o.baseRef, 'origin/main');
   assert.ok(o.modelSelection.instanceId && o.modelSelection.model);
-  assert.deepEqual(o.modelSelection.options, [{ id: 'effort', value: 'medium' }]);
+  assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: 'medium' }]);
   assert.ok(o.unchecked.length);
+});
+
+test('an issue thread starts on Antigravity, with the table\'s peer beside it', () => {
+  for (const [tier, html, effort] of [['workhorse', body(), 'medium'], ['frontier', body({ risk: 'high' }), 'high']]) {
+    const o = allowed({ issues: [ready(html)] });
+    assert.equal(o.modelSelection.instanceId, 'antigravity');
+    assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: effort }]);
+    // Each model comes from its own column of the tier's row.
+    const cells = fs.readFileSync(MODELS, 'utf8').match(new RegExp(`^\\| ${tier} \\| \`antigravity\`.*$`, 'm'))[0]
+      .split('|').map((c) => c.replace(/`/g, '').trim());
+    assert.deepEqual([o.modelSelection.model, o.peerSelection.instanceId, o.peerSelection.model], [cells[3], cells[5], cells[6]]);
+    assert.notEqual(o.peerSelection.instanceId, o.modelSelection.instanceId);
+    assert.deepEqual(o.peerSelection.options, [{ id: 'effort', value: effort }]);
+  }
+});
+
+test('a model row that lacks a peer cell stops the launch', () => {
+  // The script reads the rule files beside it, so a copy gets the broken table.
+  const copy = tempDir('launch-rules-');
+  for (const part of ['skills', 'harness']) fs.cpSync(path.join(ROOT, part), path.join(copy, part), { recursive: true });
+  const models = path.join(copy, 'harness', 'docs', 'models.md');
+  fs.writeFileSync(models, fs.readFileSync(models, 'utf8').replace(/^(\| workhorse \| `antigravity`.*\|)[^|\n]+\|$/m, '$1 |'));
+  const r = launch({ script: path.join(copy, 'harness', 'scripts', 'launch.mjs') });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.out.reasons.join('\n'), /workhorse row .* is not complete/);
+  assert.ok(!('modelSelection' in r.out));
 });
 
 test('an unapproved issue is refused', () => {

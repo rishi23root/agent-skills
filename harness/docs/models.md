@@ -35,17 +35,25 @@ this machine.
 
 ## Model for an issue thread
 
-`harness/scripts/launch.mjs` reads this table: the one model this machine
-starts an issue thread on, per tier. The tier and effort come from
-`skills/dispatch/allocation.md`; the provider is the builders' family in the
-repo profile. Change a row when the machine's model changes. Under the quota
-floor, or on a failed start, `allocation.md`, "Before choosing", picks a peer.
+`harness/scripts/launch.mjs` reads this table: per tier, the model this
+machine starts an issue thread on, and its peer. The tier and effort come from
+`skills/dispatch/allocation.md`. An issue thread starts on Antigravity, the
+owner's word of 2026-12-01 (#179), until the owner says otherwise. The script
+prints the first choice as `modelSelection` and the peer as `peerSelection`.
+The caller starts the peer when `allocation.md`, "Before choosing", skips the
+first choice (under the quota floor, or the health record rules it out for the
+work) or when it fails to start. The peer passes the same checks. A thread that
+stalls in Antigravity's sandbox: `t3.md`, "Antigravity at auto". Change a row
+when the machine's model changes.
 
-| Tier | Provider instance | Model | Effort option |
-|---|---|---|---|
-| frontier | `claudeAgent` | `claude-opus-5-5` | `effort` |
-| workhorse | `claudeAgent` | `claude-sonnet-5-5` | `effort` |
-| fast | `claudeAgent` | `claude-haiku-5-5` | `effort` |
+| Tier | Provider instance | Model | Effort option | Peer instance | Peer model | Peer effort option |
+|---|---|---|---|---|---|---|
+| frontier | `antigravity` | `claude-opus-5-5` | `thought_level` | `claudeAgent` | `claude-opus-5-5` | `effort` |
+| workhorse | `antigravity` | `gemini-4-neon` | `thought_level` | `claudeAgent` | `claude-sonnet-5-5` | `effort` |
+| fast | `antigravity` | `gemini-4-hydrogen` | `thought_level` | `claudeAgent` | `claude-haiku-5-5` | `effort` |
+
+The fast model is the Gemini model Antigravity listed on 2026-12-01 with the
+lowest price per token in T3's rate file; it listed no Flash model.
 
 ## Heavy or case-sensitive delegation
 
