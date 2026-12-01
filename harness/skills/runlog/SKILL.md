@@ -47,7 +47,7 @@ JSON object with the same fields by hand.
 | `size` | `trivial`, `small`, `feature`, `project`, `fog` |
 | `seat` | `junior`, `mid`, `senior`, `10x`, `manager` |
 | `placement` | `here`, `subagent`, `thread` |
-| `provider`, `model`, `effort` | what actually ran. The script stores one name per provider |
+| `provider`, `model`, `effort` | what actually ran |
 | `status` | the worker's own status code |
 | `outcome` | `pending`, `merged`, `sent-back`, `capped` (hit the review round cap), `abandoned`. After a merge only: `reverted`, `defect-after-merge` |
 | `rounds` | review rounds used |
@@ -80,8 +80,9 @@ kept, what each number counts, and when `close` takes the flags too.
 
 `status` is what the worker said. `outcome` is what happened: merged, sent
 back or dropped. Set `outcome` from the review and the merge, never from the
-worker's report. A row starts `pending`. When its PR closes, close the row
-as [reflect.md](reflect.md), "Closing a row", says.
+worker's report. A row starts `pending`. Close it when its PR closes, and
+again if a merged change is reverted or holds a defect: [reflect.md](reflect.md),
+"Closing a row".
 
 The log is append-only. `close` adds a closing line and never rewrites a row,
 so a logged number can always be traced. To correct a row, add a new one and
@@ -90,9 +91,8 @@ the round cap must not look like an ordinary send-back.
 
 ## Reading it
 
-`runlog.mjs summary` prints the rates per task type and model, and
-`runlog.mjs audit` the rows that cannot be trusted: [reflect.md](reflect.md),
-"Reading the log". Down or limited providers, and logging a smoke test:
+`runlog.mjs summary` gives the rates per task type and model, and `audit`
+the rows that cannot be trusted: [reflect.md](reflect.md), "Reading the log". Down or limited providers, and logging a smoke test:
 [health.md](health.md).
 
 ## The lesson field

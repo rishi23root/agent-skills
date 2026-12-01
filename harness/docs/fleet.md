@@ -158,12 +158,6 @@ worker, then answers.
 What `factory-setup` tells the owner, where its pages send it here. The
 rules stay in `harness/skills/factory-setup/`.
 
-### One provider
-
-Every PR will stop at the merge gate, because its condition 7 needs a
-reviewer from another provider, and the owner would have to waive that in
-writing on each PR. The way out: sign in to a second provider.
-
 ### Codex and AppArmor
 
 On Linux the setup script tests Codex's sandbox. When that line is
@@ -220,8 +214,3 @@ it loading a skill from there, or following a linked skill folder.
 Once the rule is created, nobody pushes straight to the branch, force-pushes
 it or deletes it any more, the owner included. Every change arrives through
 a PR whose checks passed.
-
-### The git identity
-
-The noreply address the setup table offers keeps the owner's real address
-out of public history, and GitHub still credits the commits to them.

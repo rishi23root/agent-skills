@@ -1,8 +1,9 @@
 # After a run: closing rows, reading the log, reflecting
 
-Read "Closing a row" when a PR closes, and the rest when a lesson has shown
-up three times in the log, the owner has corrected the same mistake twice,
-or the owner asks for a retro.
+Read "Closing a row" when a PR closes, or a merged change is reverted or
+holds a defect. Read the rest when a lesson has shown up three times in the
+log, the owner has corrected the same mistake twice, or the owner asks for a
+retro.
 
 ## Closing a row
 

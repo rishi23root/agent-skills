@@ -12,8 +12,8 @@ and what stays the owner's act.
 | git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Nothing. The owner runs them in their own terminal: they write git config, which no agent changes (`../principles/command-check.md`). Then run the script again and take the line from it |
 
 - The table offers the GitHub account's noreply address, which keeps the
-  owner's real address out of public history. The owner gives another name
-  or address: use theirs.
+  owner's real address out of public history; GitHub still credits the
+  commits to them. The owner gives another name or address: use theirs.
 - The table offers that address only when `gh` is signed in. A placeholder:
   do the GitHub section first and run the script again.
 - An identity set only inside this project counts as `ok`. Say that other

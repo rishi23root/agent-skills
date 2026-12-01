@@ -22,9 +22,12 @@ this section comes before anything is built.
 3. **Ask one batch:** which provider manages, which builds, which reviews?
    Recommend the family hint in `allocation.md`: builders on one provider,
    reviewers on another. The manager is the session the owner types in.
-4. **Warn plainly when no provider other than the builder's can review**
-   ("One provider"). The line is `missing`. Do not soften it, and do not
-   offer the same provider as its own reviewer.
+4. **Warn plainly when no provider other than the builder's can review.**
+   Say: every PR will stop at the merge gate, because its condition 7 needs
+   a reviewer from another provider, and you would have to waive it in
+   writing on each PR. Then give the way out: sign in to a second provider.
+   The line is `missing`. Do not soften it, and do not offer the same
+   provider as its own reviewer.
 5. **Offer to prove it** with the smoke test in `../principles/smoke-test.md`,
    for the builders' and reviewers' providers, the reviewer's first, each in
    its role's mode. The manager's needs none: it is this session. Say first
@@ -38,7 +41,8 @@ this section comes before anything is built.
    every Codex worker fails before its first command. The fix is one AppArmor
    profile and one reload, both as root, so both are the owner's:
    - Print the profile with the command in that line and show it whole. Say
-     what it allows and what it costs ("Codex and AppArmor"), and name the
+     what it allows and what it costs (`<repo>/harness/docs/fleet.md`,
+     "Codex and AppArmor"), and name the
      stricter option there: the system's own `bwrap-userns-restrict` profile.
    - On a yes, the owner saves it as the file its first line of `profile`
      names, in the system's AppArmor folder, and reloads it with
@@ -106,7 +110,8 @@ webhook is half wired, and the owner adds the webhook as step 4 says.
 **The PR review webhook** (`pr-opened.md`). Without it, a PR opened outside
 the skills gets no review until someone starts one.
 
-1. Say what a yes starts ("The PR review webhook").
+1. Say what a yes starts, from `<repo>/harness/docs/fleet.md`, "The PR
+   review webhook".
 2. On a yes, create the webhook task in the harness, with the template's
    block as its prompt and the placeholder its first lines name. Limit it to
    the event of a PR being opened, so an edit or a close starts nothing.
