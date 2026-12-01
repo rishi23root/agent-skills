@@ -10,10 +10,8 @@ metadata:
 
 # review
 
-A review is worth something only when the reviewer is independent
-(`../principles/independent-review.md`): the ticket, the spec section and the
-diff, nothing else. Check every command and write first, at every mode
-(`../principles/command-check.md`).
+The reviewer is independent and starts clean (`../principles/independent-review.md`).
+Check every command and write first, at every mode (`../principles/command-check.md`).
 
 ## Typed by the owner, with no ticket
 
@@ -26,28 +24,33 @@ when there is one, else report it to the owner.
 
 ## Who reviews
 
-| Change | Reviewer |
-|---|---|
-| Junior PR | at `mid` level |
-| Mid PR | at `senior` level |
-| Senior PR | at `10x` level |
-| Any PR, at any risk | three voices or more, each at that level, sized by [council.md](council.md) |
+Every voice reviews one seat above the author, at every risk: that seat
+catches what the author's seat misses. Write `Level: <level>, author <seat>`
+in your report. The two axes, project checks and attacks are the same at
+every level. The level adds the questions the author's seat tends not to ask,
+and a higher level asks the lower levels' questions too. It raises what you
+look for, not what you must prove: "Proof by run" still decides what blocks.
 
-Every voice reviews one seat above the author, at every risk: that seat catches
-what the author's seat misses. A level is the bar you judge with, not a seat:
-work under this procedure and load no seat's skill. [level.md](level.md) has
-each level's bar and the cases the table leaves out. Write
-`Level: <level>, author <seat>` in your report.
+| Level | Author | The author's seat tends to miss | So you also ask |
+|---|---|---|---|
+| `mid` | `junior` | The cause, and the code around the ticket | Is the cause fixed, or only the symptom? Does the change fit the code it sits in? Is the test on behaviour, at the seam the ticket names? |
+| `senior` | `mid` | What lies outside the feature | Does it agree with the spec, and use its terms? Does it hold where it meets other modules, shared data and work in flight? Can it be merged, and rolled back, safely? |
+| `10x` | `senior` | Whether the design is the right kind | Would a different shape make this simpler? What could be deleted? What here is expensive to reverse? |
 
-Each voice must meet the author's model floor and the review level's tier
-(`../dispatch/helpers.md`); this includes other-provider reviews.
+A level is the bar you judge with, not a seat: work under this procedure and
+load no seat's skill. A brief that says to load one is overruled: review at
+that level and say so in your report. A top-session seat reviewing the seat
+below it does the same.
 
-**Another provider, every time** (`../principles/independent-review.md`).
-Before you review, pick the matching row of [council.md](council.md) and
-write its `Voices:` line; that file says who starts the voices. A council
-voice skips this. If no other provider clears both floors above the quota
-floor, a fresh agent reviews on the strongest available model and reports
-"same provider". Gate condition 7 in `ship` says what follows.
+Each voice runs on at least the tier `../dispatch/helpers.md` gives a review
+at its level, and at least the author's model, other providers included.
+Whoever starts a reviewer finds examples, the cases this table leaves out and
+the brief's first lines in [level.md](level.md). At least one voice is from
+another provider (`../principles/independent-review.md`). Before you review,
+pick the row of [council.md](council.md) and write its `Voices:` line; a
+council voice skips this. If no other provider clears both floors above the
+quota floor, a fresh agent reviews on the strongest available model and
+reports "same provider". Gate condition 7 in `ship` says what follows.
 
 ## Two axes
 
@@ -57,8 +60,9 @@ its line range, not the whole file; the rest adds context without helping
 (`../principles/bounded-output.md`). Bound other output.
 
 **Spec.** Does the diff do what the ticket asked?
-- Every acceptance check is met, with evidence. Run each check yourself when
-  you can: the author's pasted output tells you what to run, not the result.
+- Every acceptance check is met, with evidence (`../principles/evidence.md`).
+  Run each check yourself when you can: the author's pasted output tells you
+  what to run, not the result.
 - A change a user can see has before and after screenshots in the report.
   Missing ones are an unmet check (`../principles/visual-proof.md`).
 - A claimed gain has before and after numbers, or the PR labels it reasoned.
@@ -82,16 +86,15 @@ it; default `checks/`), apply every file in it to the diff. Each file is one
 rule. Report one line per file: `PASS`, or `FAIL` with `file:line` for each
 place it fails. A `FAIL` is at least an Important finding.
 
-Skip style: a formatter owns it. A reviewer asked to find something always
-finds something: report only what you would stop a merge for or want fixed
-soon. Block only for a problem this change causes, or a bug a user would hit;
-one already in the base gets one line and does not block.
+Skip style: a formatter owns it. Report only what you would stop a merge for
+or want fixed soon; a reviewer asked to find something always finds
+something. Block only for a problem this change causes, or a bug a user
+would hit; one already in the base gets one line and does not block.
 
 ## Break it
 
 When a user can reach the change (a screen, a command, an API, an input file),
-try to break it too: users do what the ticket never named. Work through every
-attack in [attacks.md](attacks.md), reporting each as it says.
+also try to break it with every attack in [attacks.md](attacks.md).
 
 ## Findings
 
@@ -116,54 +119,48 @@ block. End the findings with a count of suspicions.
 
 ## Verdict
 
-Exactly one:
-
-- **Approve.** No Critical or Important findings. It may carry Minor notes;
-  the author decides whether to act on them.
-- **Send back.** At least one Critical or Important finding. List them.
-- **Comment.** Only for a review that does not gate a merge: an early look, a
-  decision, a spec voice. Never on a PR waiting at the gate: the gate
-  accepts only an approval.
+Exactly one. **Approve:** no Critical or Important findings; Minor notes are
+the author's to act on or not. **Send back:** at least one Critical or
+Important finding; list them. **Comment:** only for a review that does not
+gate a merge (an early look, a decision, a spec voice); never on a PR
+waiting at the gate, which accepts only an approval.
 
 ## Recording the verdict
 
-A reviewer started by another session returns its findings and verdict as text
-and posts nothing, so one with no code host still gets its verdict on the PR.
-The PR's own thread puts each voice's report in the PR's one record as it
-came back, its verdict never rewritten ([council.md](council.md)).
-Whoever posts reads [verdict.md](verdict.md) first and posts as it says: the
-exact final line the merge gate reads, and when a verdict stands or is void.
+A reviewer started by another session returns its report as text ("Reviewing
+as a worker"). The PR's own thread puts each voice's report in the PR's one
+record as it came back, its verdict never rewritten. Whoever posts reads
+[verdict.md](verdict.md) first and posts as it says.
 
 ## The fix loop
 
-After the voices answer, follow [fix-loop.md](fix-loop.md): one plan, one
-fix pass, the rounds and their cap, all in the PR's own thread.
+After the voices answer, the PR's thread follows [fix-loop.md](fix-loop.md).
 
 ## Reviewing as a worker
 
-A review dispatched to you runs as a subagent of the PR's thread, from your
-brief alone. You read, run and report. Never edit the branch, push, post or
-fix anything. Add a score out of 10 for the round table; the axes stay apart. Your
-report has no `Factory-Review:` line: the PR's thread sets the record's line
-from the voices' verdicts. You may run checks and the product in a worktree
-of the PR's head commit, on the port and database the ticket names in
-`Runs on`. Remove the worktree when you finish. Your report is the findings
-and the verdict, in the format above and in [verdict.md](verdict.md).
+A review started for you runs as a subagent of the PR's thread, from your
+brief alone. You read, run and report. Never edit the branch, push, post,
+fix or start anything. You may run checks and the product in a worktree of
+the PR's head commit, on the port and database the ticket names in
+`Runs on`; remove it when you finish.
+
+Your report puts the result first, in one or two lines: the verdict, a
+score out of 10, how many findings block, and the commit reviewed with its
+patch id, the first field of `gh pr diff <PR> | git patch-id --stable`.
+Below it come `Level:`, `Voices:` if you wrote one, the findings with their
+commands and output, the axes still apart, one `PASS` or `FAIL` line per
+project check, the attack lines and the suspicion count. Keep those labels
+exact. It has no `Factory-Review:` line: the PR's thread sets the record's
+line from the voices' verdicts.
 
 ## Reviewing from a pack
 
-A reviewer in a sandbox may have no network, no code host, no way to start
-a process and no reads outside its workspace. Before starting one, the PR's
-thread builds a review pack in its own checkout ([council.md](council.md),
-"Where a voice reads") and names it in the brief: with the harness review
-pack when installed (`../principles/locations.md`) and the profile's check
-commands, else by hand. It holds the diff, the PR body, the ticket and its
-comments, the patch id, head and base worktrees, each check's output on
-both, the skills the review reads, and an index. The thread removes it after.
-
-From a pack, first check that its head and patch id are the ones your
-brief names: a verdict on any other is void. Run each check in the head
-worktree yourself when you can. When you cannot, its output in the pack
-stands in for your run: a script ran it on this head, outside the sandbox.
-Write one line per check: `ran` or `read from the pack`. A failure on the
-head but not on the base is this change's; on both, it is the base's.
+A reviewer in a sandbox may have no network, no code host, no way to start a
+process and no reads outside its workspace, so its brief names a review pack
+([council.md](council.md), "Where a voice reads"). First check that the
+pack's head and patch id are the ones your brief names: a verdict on any
+other is void. Run each check in the head worktree yourself when you can.
+When you cannot, its output in the pack stands in for your run: a script ran
+it on this head, outside the sandbox. Write one line per check: `ran` or
+`read from the pack`. A failure on the head but not on the base is this
+change's; on both, it is the base's.

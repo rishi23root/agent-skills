@@ -46,9 +46,8 @@ const ROLES = {
     dispatch/report-format.md P:human-gates.md P:terse-output.md P:evidence.md
   `),
   'review-voice': expand(`
-    review/SKILL.md P:independent-review.md P:command-check.md review/level.md P:bounded-output.md
-    P:test-behaviour.md P:smallest-change.md P:terse-output.md P:roles.md review/verdict.md ship/pr-text.md
-    P:evidence.md
+    review/SKILL.md P:independent-review.md P:command-check.md P:bounded-output.md
+    P:test-behaviour.md P:smallest-change.md P:terse-output.md P:roles.md P:evidence.md
   `),
 };
 
