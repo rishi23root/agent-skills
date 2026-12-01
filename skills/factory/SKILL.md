@@ -28,17 +28,15 @@ your context was summarised since.
 1. **Intake.** A run another agent started on an issue is its thread,
    whatever skill its first message names (`../dispatch/role-table.md`):
    follow `../dispatch/issue-start.md`, not this loop. The owner typing
-   `/factory #N` or "go ahead on #N" makes you the orchestrator: go to
-   "The go-ahead" below, with no `improve` or sizing. Otherwise run
-   `../improve/SKILL.md` on the task. You get a size, a risk and, unless it
-   was a plain question, a brief with a suggested seat. Rough words go to
-   step 2, or to step 3 when they are `trivial`. A go-ahead the owner gives
-   you in this session follows "The go-ahead" below.
+   `/factory #N`, or saying "go ahead on #N" at any point in this session,
+   makes you the orchestrator: go to "The go-ahead", with no `improve` or
+   sizing. Otherwise run `../improve/SKILL.md` on the task. You get a size, a
+   risk and, unless it was a plain question, a brief with a suggested seat.
+   `trivial` goes to step 3, anything larger to step 2.
 
-2. **File, then stop.** Rough words above `trivial` stop here, whatever the
-   size and risk: the owner reads the issue before anything is built, unless
-   a standing grant covers it. You edit no product file, open no PR and
-   start no thread.
+2. **File, then stop.** Above `trivial`, whatever the size and risk, the
+   owner reads the issue before anything is built, unless a standing grant
+   covers it. You edit no product file, open no PR and start no thread.
    - **Look for a twin first** in the open issues and PRs: a match gets a
      comment with what is new, not a second issue.
    - **File one issue per unit that will be one PR**, in
@@ -54,40 +52,30 @@ your context was summarised since.
      answers. Ask "Go ahead on #N?" in the same reply, or under a grant go to
      "The go-ahead". No log row.
 
-3. **Route** by `../improve/sizing.md`, after its risk adjustment:
-   - `trivial`: answer it, or make the change here and leave it uncommitted
-     with the check you ran. Do not commit to the default branch, and do not
-     push. Go to step 8. No seat, no review thread, no log row.
-   - `small`: one seat (`junior` or `mid`).
-   - `feature`: `mid` owns it, starting with the spec gate
-     (`../spec/SKILL.md`, "The gate", which lists the exemptions).
-   - `project`: `senior` owns it, starting with the spec gate.
-   - `fog`: `10x` frames it and hands back. Then size it again.
+3. **Route** by `../improve/sizing.md`, after its risk adjustment. A
+   `trivial` task: answer it, or make the change here and leave it
+   uncommitted with the check you ran. Do not commit to the default branch,
+   and do not push. Go to step 8: no seat, no review thread, no log row.
+   `small` goes to one seat, `junior` or `mid`. `feature` goes to `mid` and
+   `project` to `senior`, each starting with the spec gate
+   (`../spec/SKILL.md`, "The gate", which lists the exemptions). `fog` goes
+   to `10x`, which frames it and hands back; then size it again.
 
-4. **Run the seat.** Who builds and who starts what is the role table in
-   `../dispatch/role-table.md`. Read it now.
-   - **As the orchestrator** you build nothing above `trivial`. Each
-     approved issue gets its own thread: "The go-ahead", below. With no
-     tracker, so does the brief the owner approved here. Your context holds
-     the plan. How you read the owner, run the queue, ask to merge and relay
-     the word: [orchestrator.md](orchestrator.md).
-   - **As an issue thread**, follow `../dispatch/issue-start.md`. You build
-     your own PR, or on a parent issue leave what the table says, and start
-     only what the table lets an issue thread start.
-
+4. **Run the seat.** Read `../dispatch/role-table.md` now. As the
+   orchestrator you build nothing above `trivial`: each approved issue, or
+   with no tracker each brief the owner approved here, gets its own thread
+   ("The go-ahead"). Your context holds the plan. How you read the owner, run
+   the queue, ask to merge and relay the word: [orchestrator.md](orchestrator.md).
    If your brief says to start nothing, start nothing and report.
 
-5. **Check what comes back.** A thread's or a helper's "done" is a claim.
-   Read the status code and evidence in its report
-   (`../dispatch/report-format.md`). Then someone not the author reviews it.
-   Start the review without asking the owner: `../ship/SKILL.md`, "Start the
-   review", says when it is due, for a worker's PR and your own;
-   `../review/SKILL.md` says how. A send-back follows that skill's fix loop
-   and round cap; the pushed fix starts the recheck the same way.
+5. **Check what comes back** as `../dispatch/SKILL.md`, section 7, says. A
+   "done" is a claim, and someone not the author reviews the work. Start the
+   review without asking the owner: `../ship/SKILL.md`, "Start the review",
+   says when it is due, for a worker's PR and your own; `../review/SKILL.md`
+   says how, with its fix loop and round cap.
 
-6. **Ship.** Read `../ship/SKILL.md`. It takes the change to a PR ready at
-   the merge gate. Merge only when the owner has said to merge this change.
-   Gate not met: the PR stays open and you say why.
+6. **Ship.** Read `../ship/SKILL.md`. Merge only when the owner has said to
+   merge this change. Gate not met: the PR stays open and you say why.
 
 7. **Lesson.** Add one sentence to your report on what would make the next
    run of this kind cheaper or safer, from what this run measured or saw
@@ -109,26 +97,23 @@ the issue, its comments and its linked PRs. You build nothing here.
    (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
    report that link and start nothing. So two go-aheads start one thread.
 2. **Approve.** No Technical Dependencies block: say so and start nothing.
-   On "go ahead on #N", or under a standing grant that covers #N, record it
-   and set `ready-for-agent`, as `../tickets/SKILL.md`, "States", says. Only
-   the owner approves, and `/factory #N` alone is not a go-ahead: with no
-   label and no grant, ask "Go ahead on #N?" and start nothing.
-3. **Start** one issue thread, as `../dispatch/role-table.md` says, with the
-   brief of `../dispatch/SKILL.md` section 5, under the seat on the issue,
-   through the harness add-on's launch script when it is installed.
-   - `small`: once the clone gate of section 1 passes. The thread builds it.
-   - `feature`, `project` or `fog`: the thread's seat writes the spec or map
-     on the parent and files the child issues. A child its thread marks
-     `ready-for-agent` starts the same way, with no go-ahead of its own.
-   - A gate or cap that does not pass leaves the issue `ready-for-agent`: say
-     what it waits for.
-   - No threads in this harness: the table's case. Run it as one subagent
-     in its own checkout, or give the owner `/<seat> #N` to type in a new
-     session and leave the labels: that session takes the issue.
+   Record a go-ahead, or a standing grant that covers #N, and set
+   `ready-for-agent`, as `../tickets/SKILL.md`, "States", says. Only the
+   owner approves: `/factory #N` alone is not a go-ahead. With no label and
+   no grant, ask "Go ahead on #N?" and start nothing.
+3. **Start** one issue thread under the seat on the issue, with the brief of
+   `../dispatch/SKILL.md` section 5, through the harness add-on's launch
+   script when it is installed. A `small` issue starts once the clone gate
+   passes. A parent's thread writes the spec or map and files the children;
+   a child it marks `ready-for-agent` starts the same way, with no go-ahead
+   of its own. A gate or cap that does not pass leaves the issue
+   `ready-for-agent`: say what it waits for. No threads in this harness: run
+   it as one subagent in its own checkout, or give the owner `/<seat> #N` to
+   type in a new session and leave the labels: that session takes the issue.
 4. Unless you handed it to the owner, post the run's link on the issue and
    set `in-progress` in its place. The thread owns its work to the merge
-   gate (`../dispatch/issue-start.md`). You check its report (step 5),
-   relay the owner's merge word to it, and report (step 8).
+   gate. You check its report, relay the owner's merge word to it, and
+   report.
 
 ## The ledger
 
@@ -148,22 +133,15 @@ skill says to write in it goes in your report.
 
 ## Rules that do not bend
 
-- **Check every command first**, at every mode:
-  `../principles/command-check.md`.
 - **Scale the process to the task.** A stage run on a trivial task is waste.
   A stage skipped on a risky one is a debt.
-- **Fan-out is not free.** Each thread or helper pays a cold start. So a
-  trivial edit gets no thread, and tickets that touch the same files are not
-  built in parallel (`../dispatch/SKILL.md`, section 1, point 3).
-- **Strong model to manage, small model to do.** `dispatch` has the table.
-- **Pass pointers, not content.** A thread or helper gets the brief, the
-  ticket and paths, never your conversation or a pasted folder.
-- **Evidence or it did not happen.** `../principles/evidence.md`.
-- **The author never approves or merges their own work.**
-  `../principles/independent-review.md`.
-- **One copy of each rule.** Need a rule: read the skill that owns it. Do not
+- **Fan-out is not free.** Each thread or helper pays a cold start, so a
+  trivial edit gets no thread.
+- **One copy of each rule.** Need a rule: read the file that owns it. Do not
   restate it in a brief from memory.
+- **Evidence or it did not happen** (`../principles/evidence.md`). **The
+  author never approves or merges their own work**
+  (`../principles/independent-review.md`). **Check every command first**, at
+  every mode (`../principles/command-check.md`).
 - **When blocked, stop cleanly.** Leave any PR open, write down where things
   stand, tell the owner. Do not work around a gate.
-- **Say less.** `../principles/terse-output.md`, in chat and PRs. Keep proof,
-  links and safety warnings clear.
