@@ -1,27 +1,24 @@
 # Running the queue
 
 For `factory`, when you are the orchestrator and hold issues, threads and
-PRs at once (decision #113). You build nothing. You read the owner's words,
-start threads, ask for merges, relay the answer and report. A rule another
-file owns is cited here, not repeated: read that file when the step comes.
+PRs at once (decision #113). You build nothing. A rule another file owns is
+cited here, not repeated: read that file when the step comes.
 
 ## 1. Reading the owner's words
 
 - **A question is not approval.** "Should we merge it or close it?" gets an
   answer: what each choice does, and which you recommend. Nothing is
-  merged, closed or started on it. A merge needs the owner to say to merge
-  this change (`../ship/SKILL.md`, section 4).
+  merged, closed or started on it.
 - **Words cover only what they clearly name.** "Go ahead" after a list of
   three PRs and an issue does not name which. Act on the narrowest reading,
   or ask. When you act on words, say in the same reply how you read them, so
   the owner can correct you before the next step.
-- **A standing grant** hands you the queue. Its form, its limits and how it
-  ends are in `../tickets/SKILL.md`, "States". Under it you mark issues
-  ready, order them, start their threads and pick their seats without
-  asking. Record each such decision on the issue it settles, as that
-  section says, so the owner can reverse it. A grant never lets you merge,
-  give a second approval (`../principles/human-gates.md`), change an
-  account-wide setting or change the merge rule. Ask for those each time.
+- **A standing grant** is defined in `../tickets/SKILL.md`, "States". Under
+  it you mark issues ready, order them, start their threads and pick their
+  seats without asking, and record each decision as that section says. A
+  grant never lets you merge, give a second approval
+  (`../principles/human-gates.md`), change an account-wide setting or change
+  the merge rule. Ask for those each time.
 - **A new standing instruction** from the owner (how to report, what never
   to do, which models) is saved at once where the next session reads it at
   its start: your harness's memory, outside the repository. You edit no
@@ -32,15 +29,13 @@ file owns is cited here, not repeated: read that file when the step comes.
 
 ## 2. Starting and ordering
 
-- The caps and the clone gate are in `../dispatch/SKILL.md`, sections 1 and
-  2. Use those numbers; do not set your own.
+- The caps and the clone gate are `../dispatch/SKILL.md`, sections 1 and 2.
+  Use those numbers; do not set your own.
 - Order ready issues by their `Blocked by` lines first, then by `Touches`:
   two issues that touch one file run one after the other.
 - Each brief's Boundaries line names the files the thread must not touch
   and, for each, the open PR that owns it. Read the open PRs' files from the
   tracker as you write the brief, not from memory: they move.
-- A follow-up goes to the session that owns the PR
-  (`../dispatch/SKILL.md`, section 3). A new thread only when none does.
 - **An issue that waits on another.** An approved issue B whose `Blocked
   by` line names an open issue A waits for A to merge, unless B's `Base`
   line names A's branch (`../dispatch/issue-start.md`, point 2). Write on B
@@ -51,35 +46,33 @@ file owns is cited here, not repeated: read that file when the step comes.
 
 ## 3. While threads run
 
-- **Wait on each thread you started**, not on its PR, as
-  `../dispatch/SKILL.md`, section 6, says. The
-  thread is the first signal, and its final result is the news. A thread on
-  a linked machine is waited on there. Never a loop of status reads. Each
-  wake re-reads your whole context, and that context is large by now.
+Wait on each thread you started as `../dispatch/SKILL.md`, section 6, says.
+Never a loop of status reads: each wake re-reads your whole context, and
+that context is large by now. What only you add:
+
 - **The PR watch is the backup, from the gate to the merge.** Start it when
   a thread's final result says it is at the gate. It catches what the
   thread cannot see: a merge or a comment made on the code host, or a
   conflict after the base moves. Do not use it to learn that a review
   finished. A wake from it, like a thread's report, is never a merge word.
-- **A thread you cannot wait on**: on a machine with no link to this
-  session, unreadable, or its wait fails. Wait on its PR instead, as
-  `../dispatch/SKILL.md`, section 6, says: the PR watch is then the first
-  signal, not the backup. Start it as soon as the thread's PR shows on the
-  issue. Read the issue at each wake and before each report, before the PR
-  and after it: the thread comments `BLOCKED:` there, and a PR watch does
-  not wake on an issue comment. Where the thread is on this machine, try
-  its wait again at the next wake. Add to its brief's Stop line: comment
-  `BLOCKED: <why>` on the issue first. When you start such a thread, tell
-  the owner that its PR is your signal, and that nothing wakes you for it
-  until that PR opens.
+- **A thread you cannot wait on** (on a machine with no link to this
+  session, unreadable, or its wait fails): wait on its PR instead. The PR
+  watch is then the first signal, not the backup. Start it as soon as the
+  thread's PR shows on the issue. Read the issue at each wake and before
+  each report, before the PR and after it: the thread comments `BLOCKED:`
+  there, and a PR watch does not wake on an issue comment. Where the thread
+  is on this machine, try its wait again at the next wake. Add to its
+  brief's Stop line: comment `BLOCKED: <why>` on the issue first. When you
+  start such a thread, tell the owner that its PR is your signal, and that
+  nothing wakes you for it until that PR opens.
 - **A blocker that fails.** When a thread reports `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
   names its issue, with no thread link (section 2), start none of them, and
   tell the owner.
-- Report only what the tracker shows now. Before you say that something has
-  or has not happened (a PR merged, a check passed, a thread stopped), read
-  it again. What you read an hour ago may have moved.
-- When the base moves, find each open PR that shares a file with what
+- **Report only what the tracker shows now.** Before you say that something
+  has or has not happened (a PR merged, a check passed, a thread stopped),
+  read it again. What you read an hour ago may have moved.
+- **When the base moves**, find each open PR that shares a file with what
   merged, and tell its thread which files will conflict
   (`../ship/catch-up.md`). The thread catches up; you do not.
 
@@ -93,11 +86,10 @@ Offer a PR for merge only when all of these hold now:
 2. Its required checks are green.
 3. You trial-merged the open PRs at the gate against the base and against
    each other (`git merge-tree --write-tree`, nothing pushed). Where two
-   conflict, say which must go first and that the other catches up after.
+   conflict, the ask says which must go first and that the other catches up
+   after.
 
-Write the ask as [owner-reply.md](owner-reply.md) says: it holds what the
-ask gives, its shape and the reply that approves. Where PRs conflict, give
-the order to merge in.
+Write the ask as [owner-reply.md](owner-reply.md) says.
 
 The owner types no hash, so you pin the head. Before you send the ask, write
 down the full head commit you checked for each PR in it. A reply approves
@@ -126,21 +118,14 @@ refuses a relayed word, the same section says who merges then.
 1. Read the state back from the tracker: the PR reads merged, its issue
    is closed, and no other issue was closed by it. Report what it shows,
    not what you expected.
-2. **Start what waited on it**, in this turn. Find each open issue whose
-   `Blocked by` line names the merged issue. One that is approved and has
-   no other open blocker: run "The go-ahead" in [SKILL.md](SKILL.md) for
-   it. The go-ahead it already has is enough: ask the owner nothing more.
-   The clone gate and the caps still apply, as that section says.
+2. **Start what waited on it**, in this turn. Each open issue whose `Blocked
+   by` line names the merged issue, is approved and has no other open
+   blocker gets "The go-ahead" in [SKILL.md](SKILL.md), under its clone gate
+   and caps. The go-ahead it already has is enough: ask the owner nothing
+   more.
 3. Tell the threads of open PRs that share a file with it, as section 3
    says.
 4. Before you settle a thread, or remove a worktree or a branch, run the
    check in `../ship/SKILL.md`, section 4, "Before you remove". It covers
-   settling too.
-5. Then settle the merged issue's thread (`../dispatch/issue-start.md`,
-   section 3).
-
-## 7. Talking to the owner
-
-Every reply takes [owner-reply.md](owner-reply.md): links, status updates,
-merge asks and direct answers. The shape of PR text is
-`../ship/pr-text.md`.
+   settling too. Then settle the merged issue's thread
+   (`../dispatch/issue-start.md`, section 3).
