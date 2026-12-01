@@ -34,14 +34,12 @@ provider takes its place only when the record names it as the replacement.
 
 The top session starts the voices, through `../dispatch/SKILL.md`. For a PR,
 that is the thread that owns it (`../principles/depth.md`): every voice runs
-as a subagent there, never in a thread an agent starts for it. One
-exception: a voice's thread the owner starts by hand, where
-`../dispatch/harness.md` allows it; its report counts as that voice's
-answer. A worker starts no voices: it writes the `Voices:` line and its
-reason in its report. A review voice runs at the tier
-`../dispatch/allocation.md` gives the review; a spec voice, at the tier it
-gives a council voice. A voice that cannot start as its brief asks is
-skipped, and the record says which and why.
+as a subagent there, never in a thread an agent starts for it. A worker
+starts no voices: it writes the `Voices:` line and its reason in its
+report. A review voice runs at the tier `../dispatch/allocation.md` gives
+the review; a spec voice, at the tier it gives a council voice. A voice
+that cannot start as its brief asks is skipped, and the record says which
+and why.
 
 1. **Known fixes first.** Before the voices start, the PR's thread fixes
    what it already knows is wrong, settles open PR comments and bot
