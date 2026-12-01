@@ -173,8 +173,7 @@ change different contracts never meet.
 Each decision is one file in [decisions/](decisions/README.md): what was
 decided, why, and what would change it. Read one when you change the rule it
 records, not before. A new decision is named by the issue or PR that made it,
-so two open PRs never compete for the next number. Decisions that concern only
-the harness add-on are in `harness/docs/decisions/`.
+so two open PRs never compete for the next number.
 
 ## Open questions
 

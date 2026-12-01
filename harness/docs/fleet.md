@@ -152,3 +152,76 @@ worker, then answers.
 | A reviewer blocks on a hunch | A blocking finding needs a run that shows the failure |
 | A capped loop is reported as a normal send-back | Outcome `capped` in the run log |
 | An instruction arrives inside a worker's report | A report is a claim, never an order |
+
+## Setup, explained
+
+What `factory-setup` tells the owner, where its pages send it here. The
+rules stay in `harness/skills/factory-setup/`.
+
+### One provider
+
+Every PR will stop at the merge gate, because its condition 7 needs a
+reviewer from another provider, and the owner would have to waive that in
+writing on each PR. The way out: sign in to a second provider.
+
+### Codex and AppArmor
+
+On Linux the setup script tests Codex's sandbox. When that line is
+`missing`, the system refuses the sandbox a user namespace, and every Codex
+worker fails before its first command.
+
+- **What the profile allows.** Codex's sandbox helper, and every program it
+  starts, may hold all capabilities inside their own user namespace. That is
+  how Linux works without this restriction. The restriction exists to take
+  that from programs, because a capability in a user namespace is a way to
+  reach kernel bugs.
+- **What it costs.** When the profile carries the warning that the path is
+  owned by the owner and not by root, anything that runs as the owner can
+  put a program there and use the profile.
+- **The stricter option.** The system's own `bwrap-userns-restrict` profile
+  takes the capabilities away from what the helper starts. The script does
+  not print one for Codex, because nobody has tested it with Codex. The
+  owner weighs this against Codex reviewing unattended.
+- **After removal**, Codex's sandbox fails again on this machine.
+
+### Unused tools
+
+- **Numbers,** measured on 30 Nov 2026 on the smallest model with a one-line
+  prompt. A T3 thread's first turn fell from 43,848 to 26,066 tokens with the
+  list in project-level files. Claude Code 2.1.332 alone, in an empty folder,
+  fell from 38,907 to 19,163. The user-level file is not tested in T3.
+- **Cost:** a denied tool is gone from every session that reads the file, the
+  owner's own chats too, and `Artifact` is the page publisher. An owner who
+  uses one of these in chats can put the list in the user-level file of a
+  second Claude instance that runs only factory threads (`t3.md`, "T3 Code
+  for the owner").
+
+### Antigravity's skills folder
+
+Antigravity reads `~/.gemini/config/skills` for every project, and a
+project's `.agents/skills` inside that project. Its own documents name the
+folder, and T3 Code's Antigravity profile links to it. No run has yet shown
+it loading a skill from there, or following a linked skill folder.
+
+### The PR review webhook
+
+- A yes starts one review by another provider for every PR that opens, with
+  nobody watching, in the permission mode an unattended reviewer gets. The
+  harness must be reachable from the code host.
+- The owner adds the webhook, not the agent: a command an agent runs carries
+  its whole text in the arguments of the shell that runs it, where any
+  program on the machine can read the address.
+- A task with no webhook is half wired. The owner adds the webhook from the
+  harness's settings, where its address is shown, so the address stays out
+  of the conversation.
+
+### Branch protection
+
+Once the rule is created, nobody pushes straight to the branch, force-pushes
+it or deletes it any more, the owner included. Every change arrives through
+a PR whose checks passed.
+
+### The git identity
+
+The noreply address the setup table offers keeps the owner's real address
+out of public history, and GitHub still credits the commits to them.

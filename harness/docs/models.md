@@ -74,6 +74,20 @@ Where the harness exposes a model's remaining quota, read it before each
 start. In T3 Code, `orchestrator_capabilities` shows which providers can run a
 child task now. No quota shown: say so in the run row.
 
+## Council voices on this machine
+
+How many voices, and how their answers merge, is `skills/review/council.md`.
+On this machine:
+
+- **One model per provider.** Each voice is the strongest model its provider
+  can run at the tier `skills/dispatch/helpers.md` gives that voice. A
+  provider below the quota floor is not a voice.
+- **Caps.** The voices count against the caps in `skills/dispatch/helpers.md`,
+  "Caps". In pilot mode three voices is the most that fit: wait for free
+  slots rather than start fewer.
+- **A review already written** counts as its provider's answer, so only the
+  missing voices start.
+
 ## Ranking by the run log
 
 The run log (`harness/skills/runlog/SKILL.md`) records task type, model,

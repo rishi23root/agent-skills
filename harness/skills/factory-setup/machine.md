@@ -11,14 +11,13 @@ and what stays the owner's act.
 | Node, git | Nothing. Give the fix from the table | Nothing. Installing a runtime is the owner's act |
 | git identity | "Commit on this machine as this name and this address?" Show the two commands from the table | Nothing. The owner runs them in their own terminal: they write git config, which no agent changes (`../principles/command-check.md`). Then run the script again and take the line from it |
 
-- The address the table offers is the GitHub account's noreply address: it
-  keeps the owner's real address out of public history, and GitHub still
-  credits the commits to them. The owner gives another name or address: use
-  theirs.
+- The table offers the GitHub account's noreply address, which keeps the
+  owner's real address out of public history. The owner gives another name
+  or address: use theirs.
 - The table offers that address only when `gh` is signed in. A placeholder:
   do the GitHub section first and run the script again.
-- An identity set only inside this project counts as `ok`: commits here
-  work. Say that other repositories on the machine still have none.
+- An identity set only inside this project counts as `ok`. Say that other
+  repositories on the machine still have none.
 - Until the owner sets it, an agent that must commit passes the identity per
   command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*` environment variables,
   as `../dispatch/harness.md` says.
@@ -32,7 +31,7 @@ does not use it: skip the line. The script reads the project's
 
 | Line | Ask | On a yes |
 |---|---|---|
-| Unused tools | Show the list, the numbers and the cost below. Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Only after that yes, show the block and the user-level file's path. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
+| Unused tools | Show the list, the numbers and the cost ("Unused tools" in `<repo>/harness/docs/fleet.md`). Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Only after that yes, show the block and the user-level file's path. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
 
 ```json
 { "permissions": { "deny": ["Artifact", "Workflow", "ScheduleWakeup",
@@ -41,34 +40,28 @@ does not use it: skip the line. The script reads the project's
   "SendToProjectContext"] } }
 ```
 
-- **Numbers,** measured on 30 Nov 2026 on the smallest model with a one-line
-  prompt. A T3 thread's first turn fell from 43,848 to 26,066 tokens with the
-  list in project-level files. Claude Code 2.1.332 alone, in an empty folder,
-  fell from 38,907 to 19,163. The user-level file is not tested in T3.
-- **Cost:** a denied tool is gone from every session that reads the file, the
-  owner's own chats too, and `Artifact` is the page publisher. An owner who
-  uses one of these in chats can put the list in the user-level file of a
-  second Claude instance that runs only factory threads
-  (`<repo>/harness/docs/t3.md`, "T3 Code for the owner").
+- **Numbers:** a T3 thread's first turn fell from 43,848 to 26,066 tokens
+  with the list in project-level files (30 Nov 2026, smallest model,
+  one-line prompt).
 - **Never write the user-level file,** on a yes either: it is an
   account-wide setting, so it is the owner's.
 
 ## GitHub
 
-Nothing is written here. The owner signs in, in their own terminal, because
-the sign-in opens a browser and ends with a token that you must never see.
+Nothing is written here. The owner signs in, in their own terminal: the
+sign-in ends with a token that you must never see.
 
 | Line | Tell the owner |
 |---|---|
 | GitHub CLI | Install it. The table has the link |
 | Signed in | Run `gh auth login`, then say when it is done |
-| Scope `repo` | Run the `gh auth refresh` line from the table. Without this scope no PR can be opened, commented on or merged, and branch protection cannot be read |
+| Scope `repo` | Run the `gh auth refresh` line from the table. Without it no PR can be opened, commented on or merged, and branch protection cannot be read |
 | Scope `workflow` | Optional. Needed only to push a PR that edits a CI workflow file |
 | Scopes `unknown` | The token is a fine-grained one, which lists no scopes. Go by the Repository line and the Guards lines. If a later step is refused, the token lacks that permission: say which |
 | Repository | The account needs write access. With read access only, the owner asks for access or works in a fork they own |
 
 After the owner says they signed in, run the script again and take the
-result from it. Sign-in can be checked, so check it.
+result from it.
 
 ## Skills
 
@@ -77,7 +70,7 @@ skills, or `/factory` cannot be typed anywhere.
 
 | Way to install | Offer it when | Command |
 |---|---|---|
-| Plugin | The owner wants the skills in every project, updating themselves | The line in the table. It is the one in the repository's README |
+| Plugin | The owner wants the skills in every project, updating themselves | The line in the table, the one in the repository's README |
 | Linked into this project | They want to try one project first, or they work on the skills from a clone | `node <repo>/scripts/install.mjs --project <project>` |
 
 - Installing is the owner's decision. Say what the command changes before
@@ -88,16 +81,14 @@ skills, or `/factory` cannot be typed anywhere.
 - `unknown`: the agent's own plugin list did not answer. Ask the owner to
   run the table's command and say what it shows.
 - The script asks an agent for its plugin list only when that agent has run
-  on this machine before: asking one that never ran would make it create its
-  own settings folder.
-- **Antigravity** reads `~/.gemini/config/skills` for every project, and a
-  project's `.agents/skills` inside that project. Its line is about the first,
-  so it can read `missing` while the project's folder holds the skills. Its
-  own documents name the folder, and T3 Code's Antigravity profile links to
-  it. No run has yet shown it loading a skill from there, or following a
-  linked skill folder: say so before you ask for a yes, and again after an
-  install. Its fix writes into the owner's home folder, outside the project,
-  and the line alone does not satisfy "Reachable in at least one agent".
+  on this machine before, so it creates no settings folder.
+- **Antigravity**: its line is about `~/.gemini/config/skills`, read for
+  every project, so it can read `missing` while the project's
+  `.agents/skills` holds the skills. Say before the yes, and again after an
+  install, that no run has yet shown it loading a skill from there
+  (`<repo>/harness/docs/fleet.md`, "Antigravity's skills folder"). Its fix writes into the owner's home
+  folder, outside the project, and the line alone does not satisfy
+  "Reachable in at least one agent".
 - A harness that drives other agents shows a thread the skills its
   provider's agent can load, so those agents' lines are the ones that count
   there.
@@ -113,8 +104,8 @@ The rule is `../principles/locations.md`. The script follows it.
 | Factory scripts | The folder the script ran from holds the other scripts too | Nothing. If it is `missing`, this copy is incomplete: install again |
 | A skills folder whose `local.md` "does not lead to the scripts" (on a Skills line) | The skills were linked or copied, and `local.md` is gone or names a folder that moved | Run the linker again for that project. It rewrites `local.md`. Never write `local.md` by hand: the installer owns its format |
 
-- A plugin install has no `local.md` and needs none: the scripts are found
-  two folders above each skill.
+A plugin install has no `local.md` and needs none: the scripts are found two
+folders above each skill.
 
 ### The owner's name
 

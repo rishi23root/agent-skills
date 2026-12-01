@@ -1,7 +1,7 @@
 # The launch script, added on 2026-11-30
 
 The script's own behaviour is held by `harness/scripts/launch.test.mjs`. These
-rows are about the agent that calls it (decision #84).
+rows are about the agent that calls it.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
