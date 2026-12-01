@@ -51,7 +51,7 @@ It lets users take their reports out of the app, which they cannot do today.
   [#9](https://github.com/o/r/issues/9).
 - Risk is low: it only reads data.
 - Checks: tests and lint passed.
-- Review: one voice from another provider approved, senior level.
+- Review: three voices, three providers, all approved at senior level.
 - Gaps: none. No second approval needed.
 
 **Not ready:** PR [#15](https://github.com/o/r/pull/15), date filter: it has
@@ -59,3 +59,8 @@ no review verdict yet.
 
 Reply `merge 12`.
 ```
+
+When fewer voices ran, the review line counts those that did, and the gap line
+names what is missing and why: "Gaps: two of three voices ran; the third
+provider was under the quota floor." Make your call as the merge gate says
+(`../ship/SKILL.md`, section 3, condition 7).
