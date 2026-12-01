@@ -17,9 +17,12 @@ the same order: a new or changed need goes into all four.
 
 A missing mode falls back to the next stricter one, never a looser one. If
 that mode stops to ask and nobody can answer, report the stall. No run
-starts above its parent's mode ([role-table.md](role-table.md)). A thread the owner
-starts by hand at full access, such as Antigravity in T3, follows the harness
-add-on's T3 page, "Antigravity at full access".
+starts above its parent's mode ([role-table.md](role-table.md)). A run at
+full access, such as Antigravity in T3, follows the harness add-on's T3
+page, "Antigravity at full access": an issue thread the project allows, or
+a thread the owner starts by hand. A run restarted on another provider
+takes that provider's own mode, never full access (the role table,
+"Modes").
 
 ## Notes
 
