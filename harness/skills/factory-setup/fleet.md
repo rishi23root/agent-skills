@@ -36,7 +36,7 @@ writing, PR by PR. So this section comes before anything is built.
    report each failure with its error. A provider that asks before each
    command can run checks only while the owner is at the desk: say so.
    Unattended, it can only be a voice that runs nothing
-   (`../dispatch/allocation.md`), which is no second provider for review. The
+   (`../dispatch/helpers.md`), which is no second provider for review. The
    line is `ok` only after a run you saw.
    One cause has a known fix. On Linux the script tests Codex's sandbox. When
    that line is `missing`, the system refuses the sandbox a user namespace,

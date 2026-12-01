@@ -40,7 +40,7 @@ and stops.
    locator reply counts as one. This skill's reference files do not count.
    You learn the ground; you do not design. Bound each command's output
    (`../principles/bounded-output.md`). Grounding spread wide: follow
-   "Locator fan-out" in `../dispatch/brief.md`.
+   "Locator fan-out" in `../dispatch/helpers.md`.
    - `docs/agents/factory.md` if it exists. It is the per-repo profile:
      tracker, labels, test and run commands, where the spec and glossary live,
      and any outside notes folder.

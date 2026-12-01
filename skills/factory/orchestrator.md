@@ -52,7 +52,7 @@ file owns is cited here, not repeated: read that file when the step comes.
 ## 3. While threads run
 
 - **Wait on each thread you started**, not on its PR, as
-  `../dispatch/report-format.md`, "Waiting for a thread's result", says. The
+  `../dispatch/SKILL.md`, section 6, says. The
   thread is the first signal, and its final result is the news. A thread on
   a linked machine is waited on there. Never a loop of status reads. Each
   wake re-reads your whole context, and that context is large by now.

@@ -39,9 +39,8 @@ One ticket, one branch, one small change, proven.
    Read other files in full when you must follow, edit or judge.
    When grounding spans three or more areas, or a saved check, CI, eval or text
    read is over 20 KB and you need only a verdict or conclusion, send it to a
-   fast-tier helper (`../dispatch/allocation.md`, "When a read goes to a
-   helper" and "When a thread hands work to a helper"; `../dispatch/brief.md`,
-   "Locator fan-out").
+   fast-tier helper (`../dispatch/helpers.md`, "When work goes to a
+   helper").
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
@@ -104,7 +103,7 @@ Stop and report, with status `NEEDS_CONTEXT` or `BLOCKED`, when:
 - The same check has failed three times after three different attempts. After
   the second, test the belief first (`../principles/attack-the-premise.md`),
   and you may ask one read-only voice from another provider before a third try
-  (`../dispatch/allocation.md`, "When a thread hands work to a helper").
+  (`../dispatch/helpers.md`, "When work goes to a helper").
 - You find the ticket or the spec is wrong.
 
 ## Report

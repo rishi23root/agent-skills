@@ -36,7 +36,7 @@ blocks.
 ## The model
 
 `review` gives two floors under "Who reviews": the tier
-`../dispatch/allocation.md` gives the level's seat, and the author's model.
+`../dispatch/helpers.md` gives a review at that level, and the author's model.
 Take the stronger.
 
 - A `mid` PR built on a workhorse model is reviewed at `senior` level, so on

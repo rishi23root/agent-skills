@@ -115,7 +115,7 @@ the ticket. The waiver is the record. Use it rarely.
   the voices, through `dispatch`, and where the scores go.
 - Ask the owner open questions in one batch, each with its options and what
   each costs. Answer from the code what the code can answer; when that spreads
-  wide, follow "Locator fan-out" in `../dispatch/brief.md`.
+  wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
 - Challenge fuzzy terms. Two words for one thing: pick one and fix the
   glossary.
 - The same question survives two rounds: the gate is stuck. Escalate to
