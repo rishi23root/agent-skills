@@ -142,9 +142,9 @@ naming a skill, and what a brief may carry.
 
 ## 6. While it runs
 
-Do not poll. If you owe the owner a result from a thread you started or
-messaged, or from any run, wait on it before your turn ends, as your tool
-names say ([harness.md](harness.md)): no wake may come. If you cannot, say
+Do not poll. Wait on any run you owe the owner a result from before your turn
+ends, as your tool names say ([harness.md](harness.md)) and, for a thread,
+[report-format.md](report-format.md): no wake may come. If you cannot, say
 that nothing will wake you, not that you will check. Stop unneeded runs.
 
 ## 7. When it returns
