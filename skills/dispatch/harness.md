@@ -16,10 +16,14 @@ tool family without telling the owner. The four files hold the same needs in
 the same order: a new or changed need goes into all four.
 
 A missing mode falls back to the next stricter one, never a looser one. If
-that mode stops to ask and nobody can answer, report the stall. No run
-starts above its parent's mode ([role-table.md](role-table.md)). A thread the owner
-starts by hand at full access, such as Antigravity in T3, follows the harness
-add-on's T3 page, "Antigravity at full access".
+that mode stops to ask and nobody can answer, or a command fails because
+the mode's sandbox blocks it (no git in a worktree, no network), report the
+stall. Never raise your own mode to get past it. An issue thread is then
+restarted on another provider, as [role-table.md](role-table.md), "Modes",
+says; a helper or voice is skipped for the next candidate
+([allocation.md](allocation.md), step 5). No run
+starts above its parent's mode ([role-table.md](role-table.md)), and no run
+starts at full access.
 
 ## Notes
 
@@ -34,9 +38,7 @@ add-on's T3 page, "Antigravity at full access".
   thread, through the "Subagent in this session" row.
 - **A voice that cannot start** at its brief's mode is skipped, with the
   reason in the review. No agent opens a thread of its own to get a broader
-  mode. The one exception is a thread the owner starts by hand (the harness
-  add-on's T3 page); the PR's thread reads its report and names it as a
-  voice.
+  mode.
 
 ## The command check in commands
 

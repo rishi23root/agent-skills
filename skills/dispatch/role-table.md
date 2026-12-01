@@ -61,9 +61,18 @@ always allowed. Supervised is right when the owner is at the desk and
 nothing runs unattended. No run starts above its parent's mode, so a
 supervised orchestrator's threads and helpers are all supervised.
 
-Nothing an agent starts runs with no limits. The one exception is a thread
-the owner starts by hand, under the harness add-on's rule for it on its T3
-page. How to set a mode on each start: [harness.md](harness.md).
+No role and no thread runs with no limits, with no exception for any
+provider (decision #155). How to set a mode on each start:
+[harness.md](harness.md).
+
+Read the provider's mode list from the harness before each start. Every
+provider whose list has `auto` takes this table's mode, with no exception
+for any provider. An issue thread that stops on a quota under the floor
+([allocation.md](allocation.md), step 3), fails to start, or stalls in its
+sandbox is restarted on another provider. Cancel the stopped thread
+first, even when it looks idle: a thread stopped on a quota can resume by
+itself, and two threads must never work one PR. The new thread takes that
+provider's mode from this table, never a broader one.
 
 A helper takes a real read-only lock where its harness has one and it writes
 nothing. A T3 narrow mode pauses for a person; it is not a lock.

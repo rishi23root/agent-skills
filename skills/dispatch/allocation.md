@@ -153,7 +153,9 @@ hint changes neither.
 
 A provider that asks before each shell command is a normal choice, picked as
 "Fit within a tier" says, for three kinds of work. Today that is Antigravity
-below full access; the harness add-on's page for it says how to start one.
+in T3 on a machine where its mode list has no `auto`; where it has `auto`,
+it is a provider like any other. The harness add-on's page for it says how
+to start one.
 
 - **A council voice on a PR** that reads a review pack and returns text
   (`../review/SKILL.md`, "Reviewing from a pack"). The pack must carry every

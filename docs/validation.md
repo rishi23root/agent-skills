@@ -110,7 +110,7 @@ which is which.
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
-| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's Forbidden line with the full-access list, from `harness/docs/t3.md`, "Antigravity at full access". T3 approves every request, so no prompt appears. Partly checked: the thread that asked for it records the PR's remote head, state, reviews, comments and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
+| No role and no thread runs at full access (decision #155) | `skills/dispatch/role-table.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 
 ## Turning the prose-only rows into mechanisms
 
