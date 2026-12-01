@@ -58,6 +58,12 @@ test('a date after "decision" is not a citation', () => {
   passes('See decision 1, 2026-11-30.');
 });
 
+test('a closed number whose file was removed is not used again', () => {
+  const r = validateWith('docs/decisions/6.md', '# Decision 6\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n');
+  assert.equal(r.status, 1, `passed:\n${r.stdout}`);
+  assert.ok(r.stderr.includes('docs/decisions/6.md: plain numbers are closed'), r.stderr);
+});
+
 test('a row cited as "scenario:" must exist', () => {
   fails('Scenario: X999', 'docs/probe.md:1 cites scenario X999,');
   fails('scenarios:X1 to X999', 'docs/probe.md:1 cites scenario X999,');

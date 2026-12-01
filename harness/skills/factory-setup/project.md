@@ -29,20 +29,17 @@ first, so its facts are not guessed again each run. Its template is
    touch, what counts as high risk here, the release note, machines and
    ports. "None" is an answer. A skipped line is written as `not set`, so
    nobody mistakes the template's words for a fact.
-5. **Confirm the merge method** when the draft says "Confirm it". The draft
-   read it from how the last PRs landed: a habit, not a rule.
+5. **Confirm the merge method** when the draft says "Confirm it": it was read
+   from how the last PRs landed, a habit, not a rule.
 6. **The mode is `pilot`.** Always, in a new profile. Do not ask, and do not
    offer `steady`. Only the owner changes that line, later, by their own
    edit, after one ticket has gone the whole way.
-7. **Show the whole file, then write on a yes.** Write it as an uncommitted
-   change in the project. Do not commit or push it: the owner reads the diff
-   first, and a profile that reaches the default branch unread teaches every
-   later run something nobody checked.
+7. **Show the whole file, then write on a yes,** as an uncommitted change in
+   the project. Do not commit or push it: the owner reads the diff first.
 
 ## Verification
 
-A builder learns it is wrong from the project's checks. The cheaper the
-builder and the less anyone watches, the more rests on them. A command in the
+A builder learns it is wrong from the project's checks, and a command in the
 profile is a claim until it has run, so this section runs them.
 
 Take the commands from the profile, or from the draft when there is none.
@@ -61,8 +58,7 @@ with the owner's access.
 | One full check | The full suite is one command that exits non-zero when any part fails. Read its definition: `;`, `\|\| true` or a pipe can hide a failure |
 | Repeatable | The full check, run twice, gives the same result, and asks nobody anything |
 
-- Report how long the one test and the full check took. A builder runs the
-  first often; the owner judges whether it is fast enough.
+- Report how long the one test and the full check took.
 - A command the profile calls "none" is a recorded fact, not a pass.
 - Remove the throwaway checkout. Never commit or keep the broken assertion.
 - The line is `ok` only when all five passed in runs you saw. A fail makes it
@@ -78,31 +74,27 @@ Two guards. Both are settings on the repository, so each needs its own yes.
 
 ### The default branch
 
-The merge gate reads the checks the repository requires. With none required
-the gate is weak: it passes with a note. With administrators exempt, the
-owner's own token can merge past a red check. So the line is `ok` only when
-the branch requires at least one check, for administrators too.
+The line is `ok` only when the branch requires at least one check, for
+administrators too: with none required the merge gate is weak, and with
+administrators exempt the owner's own token can merge past a red check.
 
 - **Which checks.** The owner names the checks a pull request must pass. Give
   them to the script, one `--require-check <name>` per check. Each name is
   taken whole, so a matrix job with a comma in its name works. Until they are
   named, the script builds no command; it lists what the newest pull request
   ran, as a hint to ask about. Never require a check that runs only after a
-  merge, such as a deploy: no PR could pass it, and every merge would stop.
+  merge, such as a deploy: no PR could pass it.
 - **Use the fix in the table, exactly.** For a branch that already has a
-  rule, it only adds a check or includes administrators. Do not write a call
+  rule, it only adds a check or includes administrators. Never write a call
   of your own that sets the whole protection of such a branch: that call
   replaces every rule on it, including ones the owner set by hand.
 - **An unprotected branch** gets one command that creates the rule: the
-  named checks, administrators included. It asks for no review approval,
-  because one account cannot approve its own PR. Say what follows before the
-  yes: nobody pushes straight to the branch, force-pushes it or deletes it
-  any more, the owner included. Every change arrives through a PR whose
-  checks passed.
-- **Check again right before you run it.** The fix was built from how the
-  branch looked when the script ran. If time has passed, run the script
-  again first: a rule added in between would be replaced by the create
-  command.
+  named checks, administrators included, and no review approval, since one
+  account cannot approve its own PR. Before the yes, say what follows
+  (`<repo>/harness/docs/fleet.md`, "Branch protection").
+- **Check again right before you run it.** If time has passed since the
+  script ran, run it again first: a rule added in between would be replaced
+  by the create command.
 - **A refused command ends the attempt.** Show the refusal and stop. Do not
   try another call in its place. A rule that covers the branch by a pattern
   may not accept these calls: the owner then changes it in the settings.
@@ -122,8 +114,8 @@ the branch requires at least one check, for administrators too.
 
 A ticket moves through seven states, each a label: the table in
 `skills/tickets/SKILL.md`, "States". The profile may rename them in its
-"Used here" column. Fill that in first, so the script checks the
-names this project uses. A cell empty or `not set` means the default name.
+"Used here" column. Fill that in first, so the script checks the names this
+project uses. A cell empty or `not set` means the default name.
 
 - On a yes, run the create commands from the table. They add labels. Never
   rename or delete a label that is already there.
