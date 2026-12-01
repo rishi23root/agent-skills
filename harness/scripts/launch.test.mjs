@@ -84,7 +84,7 @@ const refused = (world, why) => {
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.equal(r.out.ok, false);
   assert.match(r.out.reasons.join('\n'), why);
-  for (const key of ['message', 'modelSelection', 'runtimeMode']) assert.ok(!(key in r.out), `a refusal must not print ${key}`);
+  for (const key of ['message', 'modelSelection', 'peerSelection', 'runtimeMode']) assert.ok(!(key in r.out), `a refusal must not print ${key}`);
   return r.out;
 };
 const allowed = (world) => {
@@ -103,8 +103,19 @@ test('an approved issue prints what its thread starts with', () => {
   assert.equal(o.runtimeMode, 'auto');
   assert.equal(o.baseRef, 'origin/main');
   assert.ok(o.modelSelection.instanceId && o.modelSelection.model);
-  assert.deepEqual(o.modelSelection.options, [{ id: 'effort', value: 'medium' }]);
+  assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: 'medium' }]);
   assert.ok(o.unchecked.length);
+});
+
+test('an issue thread starts on Antigravity, with the table\'s peer beside it', () => {
+  for (const [html, effort] of [[body(), 'medium'], [body({ risk: 'high' }), 'high']]) {
+    const o = allowed({ issues: [ready(html)] });
+    assert.equal(o.modelSelection.instanceId, 'antigravity');
+    assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: effort }]);
+    assert.ok(o.peerSelection.instanceId && o.peerSelection.model);
+    assert.notEqual(o.peerSelection.instanceId, o.modelSelection.instanceId);
+    assert.deepEqual(o.peerSelection.options, [{ id: 'effort', value: effort }]);
+  }
 });
 
 test('an unapproved issue is refused', () => {
