@@ -10,6 +10,8 @@ metadata:
 
 # ship
 
+**Owns:** Merge gate; When a review starts, and who starts it (section "Start the review")
+
 Takes a proven branch to a PR ready at the merge gate, and by default stops
 there. Merging is a separate act that needs the owner's word for this
 change.

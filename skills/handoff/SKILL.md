@@ -10,6 +10,8 @@ metadata:
 
 # handoff
 
+**Owns:** Handoff note
+
 A long session gets slower, costlier, and worse at remembering its own
 decisions. A handoff ends it on purpose: write what the next session needs,
 then stop. The next session starts clean and reads only the note.

@@ -10,6 +10,8 @@ metadata:
 
 # spec
 
+**Owns:** Spec
+
 The spec is the contract between the person who asked and everyone who
 builds. The spec gate: no build starts until it is Accepted, because a
 builder who meets a hole fills it with a guess, and guesses compound.

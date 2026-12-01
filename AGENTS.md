@@ -11,9 +11,11 @@ below sends you to them.
 
 ## Before you change a skill
 
-1. Find the one file that owns the rule: the contracts, one file each in
-   `docs/contracts/`. Change it there, nowhere else. A new contract is a new
-   file there. Search `docs/contracts/README.md` for the naming rule.
+1. Find the one file that owns the rule: its `**Owns:**` line names the
+   artifact. `grep -rn '^\*\*Owns:' skills harness` lists them; owners
+   outside those folders are listed in `docs/architecture.md`, "The contracts
+   between stages". Change it there, nowhere else. A new artifact is a new
+   Owns line. Search that section for how to add one.
 2. Read a decision only when you change the rule it records: the ones the
    owner file cites, in `docs/decisions/`. A change that makes a new decision
    adds one file there. Search `docs/decisions/README.md` for the filename rule.

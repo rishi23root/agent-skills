@@ -101,7 +101,7 @@ and shows it in the run's summary.
 | Document | What it answers |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and where the contracts are |
-| [docs/contracts/](docs/contracts/README.md) | One file per contract: which file owns each format and rule |
+| [The contracts between stages](docs/architecture.md#the-contracts-between-stages) | How to find the file that owns each format and rule: its `**Owns:**` line |
 | [docs/decisions/](docs/decisions/README.md) | Why each rule is the way it is: one file per decision |
 | [Skill graph](https://rishi23root.github.io/agent-skills/skill-graph.html) | Which skill loads which. The table form is `docs/skill-graph.md`, built by `node scripts/validate.mjs --write` and not committed |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |

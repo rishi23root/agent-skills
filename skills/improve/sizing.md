@@ -1,5 +1,7 @@
 # Sizing and risk
 
+**Owns:** Size and risk
+
 One table sets how much process a request gets. More than the size needs
 wastes tokens; less loses the work.
 

@@ -1,4 +1,4 @@
-// The citation, file name and contract checks of validate.mjs, each run on a
+// The citation, file name and Owns-line checks of validate.mjs, each run on a
 // throwaway copy of the repository with one file added or changed.
 //   node --test scripts/validate.test.mjs
 import { test, after } from 'node:test';
@@ -75,39 +75,10 @@ test('an eval file name must start with a letter, so its cited rows are checked'
     'evals/2fa.md: name must be lowercase words joined by hyphens, starting with a letter', 'evals/2fa.md');
 });
 
-const contract = (name) => `# ${name}\n\n**From, to:** a to b\n\n**Owned by:** \`README.md\`\n`;
-const badContract = (file, text, expected) => {
-  const r = validateWith(file, text);
-  assert.equal(r.status, 1, `passed: ${file}\n${r.stdout}`);
-  assert.ok(r.stderr.includes(expected), r.stderr);
-};
-
-test('a well formed contract file passes, with CRLF too', () => {
-  for (const text of [contract('Probe'), contract('Probe').replace(/\n/g, '\r\n')]) {
-    const r = validateWith('docs/contracts/probe.md', text);
-    assert.equal(r.status, 0, r.stderr);
-  }
-});
-
-test('a contract file has its three parts and nothing else', () => {
-  const shape = 'docs/contracts/probe.md: must be "# <Artifact>"';
-  badContract('docs/contracts/probe.md', '# Probe\n\n**From, to:** a to b\n', shape);
-  badContract('docs/contracts/probe.md', '# Probe\n\n**From, to:** \n\n**Owned by:** x\n', shape);
-  badContract('docs/contracts/probe.md', contract('Probe') + '\nMore.\n', shape);
-});
-
-test('a contract file is named in hyphenated lowercase words', () => {
-  badContract('docs/contracts/Probe_1.md', contract('Probe'), 'docs/contracts/Probe_1.md: only README.md and contract files');
-});
-
-test('two contracts may not share a heading', () => {
-  badContract('docs/contracts/probe.md', contract('merge GATE'), 'has the same heading');
-});
-
-// Runs the validator with docs/architecture.md changed (null removes it), and
+// Runs the validator with one file of the copy changed (null removes it), and
 // puts the file back.
-const validateArch = (change) => {
-  const p = path.join(tmp, 'docs', 'architecture.md');
+const validateChange = (file, change) => {
+  const p = path.join(tmp, file);
   const text = fs.readFileSync(p, 'utf8');
   try {
     const next = change(text);
@@ -117,11 +88,76 @@ const validateArch = (change) => {
     return spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
   } finally { fs.writeFileSync(p, text); }
 };
+const failsWith = (r, expected) => {
+  assert.equal(r.status, 1, `passed:\n${r.stdout}`);
+  assert.ok(r.stderr.includes(expected), r.stderr);
+};
+const SHIP = 'skills/ship/SKILL.md';
+const ARCH = 'docs/architecture.md';
+const SHIP_OWNS = '**Owns:** Merge gate; When a review starts, and who starts it (section "Start the review")';
+
+test('an Owns line passes, with CRLF too', () => {
+  const r = validateChange(SHIP, (t) => t.replace(/\r?\n/g, '\r\n'));
+  assert.equal(r.status, 0, r.stderr);
+  const probe = validateWith('skills/review/probe.md', '# Probe\r\n\r\n**Owns:** Merge gate\r\n');
+  failsWith(probe, 'artifact "Merge gate" has 2 owners');
+  assert.ok(probe.stderr.includes('skills/review/probe.md:3'), probe.stderr);
+});
+
+test('an Owns line sits directly under the first heading, names its artifacts, and is the only one', () => {
+  const under = 'an Owns line goes directly under the file\'s first heading, one per file';
+  failsWith(validateChange(SHIP, (t) => t.replace(`${SHIP_OWNS}\n\n`, '').replace('## Docs pass\n', `## Docs pass\n\n${SHIP_OWNS}\n`)), under);
+  failsWith(validateChange(SHIP, (t) => t.replace(SHIP_OWNS, `${SHIP_OWNS}\n**Owns:** Merge gate`)), under);
+  failsWith(validateChange(SHIP, (t) => t.replace(SHIP_OWNS, '**Owns:** ')), 'must be <artifact>, or <artifact> (section "<heading>")');
+});
+
+test('an Owns line names only an artifact in the validator\'s list', () => {
+  const r = validateChange(SHIP, (t) => t.replace('**Owns:** Merge gate;', '**Owns:** Merge gates;'));
+  failsWith(r, 'skills/ship/SKILL.md:13: owns "Merge gates", which is not an artifact in the list');
+  assert.ok(r.stderr.includes('artifact "Merge gate" has no owner'), r.stderr);
+});
+
+test('an artifact owned twice fails', () => {
+  const r = validateWith('skills/review/probe.md', '# Probe\n\n**Owns:** merge GATE\n');
+  failsWith(r, 'artifact "Merge gate" has 2 owners');
+  for (const where of ['skills/review/probe.md:3', 'skills/ship/SKILL.md:13']) assert.ok(r.stderr.includes(where), r.stderr);
+  const listed = validateChange(ARCH, (t) => t.replace('- Repo profile:', '- Merge gate: `templates/factory.md`\n- Repo profile:'));
+  failsWith(listed, 'artifact "Merge gate" has 2 owners');
+  assert.match(listed.stderr, /docs\/architecture\.md:\d+ and |and docs\/architecture\.md:\d+/);
+});
+
+test('an artifact whose Owns line is gone fails, and is named', () => {
+  failsWith(validateChange(SHIP, (t) => t.replace(`${SHIP_OWNS}\n\n`, '')), 'artifact "Merge gate" has no owner');
+  failsWith(validateChange(SHIP, (t) => t.replace('Merge gate; ', '')), 'artifact "Merge gate" has no owner');
+});
+
+test('a file or a section an Owns line names must exist', () => {
+  failsWith(validateChange(SHIP, (t) => t.replace('## Start the review', '## Starting the review')),
+    'skills/ship/SKILL.md:13: "When a review starts, and who starts it" names section "Start the review", which skills/ship/SKILL.md has no heading for');
+  failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and council.md, section', 'and counsel.md, section')),
+    '"Review pack" names counsel.md, which does not exist');
+  failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('section "Where a voice reads"', 'section "Where a voice looks"')),
+    'names section "Where a voice looks", which skills/review/council.md has no heading for');
+});
+
+test('an Owns line outside skills/ and harness/ fails', () => {
+  failsWith(validateWith('docs/probe.md', '# Probe\n\n**Owns:** Merge gate\n'), 'docs/probe.md:3: an Owns line outside skills/ and harness/');
+});
+
 const HEADING = '## The contracts between stages';
 const withRow = (text) => text.replace('## Design rules', '| Probe | a to b | `README.md` |\n\n## Design rules');
 
+test('an owner in the architecture list must exist, and be listed once', () => {
+  failsWith(validateChange(ARCH, (t) => t.replace('`templates/factory.md`', '`templates/factories.md`')),
+    ': the owner of "Repo profile", templates/factories.md, does not exist');
+  failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`\n', '')), 'artifact "Repo profile" has no owner');
+  failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile:', '- Repo profile, the format:')), 'owns "Repo profile, the format", which is not an artifact');
+  failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`', '- Repo profile, in templates/factory.md')),
+    'a list item here must be "- <artifact>: `<owner file>`"');
+});
+
 test('a table row back in the contracts section fails', () => {
-  const r = validateArch(withRow);
+  const r = validateChange(ARCH, withRow);
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stderr, /docs\/architecture\.md:\d+: a table row/);
 });
@@ -133,13 +169,13 @@ for (const [how, change] of [
   ['gone with its file', () => null],
 ]) {
   test(`the contracts section ${how} fails`, () => {
-    const r = validateArch(change);
+    const r = validateChange(ARCH, change);
     assert.equal(r.status, 1, r.stdout);
     assert.ok(r.stderr.includes(`docs/architecture.md: has no "${HEADING}" heading`), r.stderr);
   });
 }
 
 test('the contracts heading passes with CRLF', () => {
-  const r = validateArch((t) => t.replace(/\r?\n/g, '\r\n'));
+  const r = validateChange(ARCH, (t) => t.replace(/\r?\n/g, '\r\n'));
   assert.equal(r.status, 0, r.stderr);
 });

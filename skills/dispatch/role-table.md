@@ -1,5 +1,7 @@
 # Roles
 
+**Owns:** Roles
+
 Who may start whom, what each role builds, and in which mode. This is the one
 table. Read it before you start any run: an issue thread, a helper, a heavy
 child or a seat. Every other file that speaks about starting a run cites it

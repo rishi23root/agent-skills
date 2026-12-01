@@ -1,5 +1,7 @@
 # Replies to the owner
 
+**Owns:** Merge ask; Owner reply
+
 For every reply `factory` sends the owner, on any project (decision #129).
 Keep it short, as `../principles/terse-output.md` says, but write whole
 sentences in plain words: the owner finds clipped lines dry.

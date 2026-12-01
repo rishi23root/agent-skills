@@ -1,5 +1,7 @@
 # Worker report format
 
+**Owns:** Worker report and status code
+
 Every worker ends with this report. The manager reads its status line and acts
 on it. When the brief asked for a line naming the loaded skill, that line comes
 first, above the status line. A helper replies as its brief says instead

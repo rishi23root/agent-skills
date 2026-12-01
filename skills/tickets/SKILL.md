@@ -14,6 +14,8 @@ metadata:
 
 # tickets
 
+**Owns:** Issue states, who approves, and the issue for work found on the way (section "States")
+
 A ticket is ready when a builder with a clean context can finish it without
 asking anything and without colliding with another builder.
 

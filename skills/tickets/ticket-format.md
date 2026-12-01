@@ -1,5 +1,7 @@
 # Ticket format
 
+**Owns:** Ticket and its Technical Dependencies block
+
 ```markdown
 ## <Behaviour in one line>
 

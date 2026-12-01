@@ -5,7 +5,7 @@
 // skills/.
 // The optional harness add-on is harness/skills/: a harness skill may read
 // core skills, and no core skill may reference the harness. It also checks
-// the decision and contract files and that every cited decision exists.
+// the decision files, the Owns lines and that every cited decision exists.
 //
 //   node scripts/validate.mjs            check only
 //   node scripts/validate.mjs --write    check, and write docs/skill-graph.md to read
@@ -241,40 +241,91 @@ for (const file of mdFiles(ROOT)) {
   }
 }
 
-// ---- contracts: one file each, none left in the old table --------------------
-// The format is docs/contracts/README.md. One file per contract, so two open
-// PRs that add contracts never meet (decision #106).
-const CONTRACTS = 'docs/contracts';
-const contractsDir = path.join(ROOT, CONTRACTS);
-if (!fs.existsSync(contractsDir)) errors.push(`${CONTRACTS}/: missing; it says which file owns each contract`);
-else {
-  const artifacts = new Map(); // heading -> file
-  for (const f of fs.readdirSync(contractsDir).filter((x) => x !== 'README.md')) {
-    const where = `${CONTRACTS}/${f}`;
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(f) || !fs.statSync(path.join(contractsDir, f)).isFile()) { errors.push(`${where}: only README.md and contract files, named in lowercase words joined by hyphens, belong here`); continue; }
-    const text = fs.readFileSync(path.join(contractsDir, f), 'utf8').replace(/\r\n/g, '\n').trimEnd();
-    const m = text.match(/^# (\S.*)\n\n\*\*From, to:\*\* \S.*\n\n\*\*Owned by:\*\* \S.*$/);
-    if (!m) { errors.push(`${where}: must be "# <Artifact>", then "**From, to:**", then "**Owned by:**", one line each with a blank line between`); continue; }
-    const artifact = m[1].trim().toLowerCase();
-    if (artifacts.has(artifact)) errors.push(`${where}: ${artifacts.get(artifact)} has the same heading`);
-    else artifacts.set(artifact, where);
-  }
-}
-// A branch made before the split can merge a row back into the old section,
-// where no reader looks for it. The section is found by its heading, so a
-// missing heading fails: the row check would otherwise stop without a word.
+// ---- contracts: each artifact owned once, by an Owns line -------------------
+// The file that holds an artifact's rule names it on one line directly under
+// its first heading: "**Owns:** <artifact>", or "<artifact> (section
+// "<heading>")", several split by "; ". An owner outside skills/ and harness/
+// is an item in the list under the contracts heading of docs/architecture.md,
+// whose text is the format (decision #164). A new artifact adds its name here.
+const ARTIFACTS = [
+  'Agent brief', 'Calling a seat or naming a skill in a brief', 'Decision record', 'Eval scenario',
+  'Findings and verdict', 'Handoff note', 'Starting from an issue number',
+  'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
+  'Merge gate', 'Merge relay', 'Owner reply', 'Project check', 'Reader reply', 'Repo profile',
+  "Reviewer's level", 'Review pack', 'When a review starts, and who starts it', 'Review voices', 'Roles',
+  'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
+  'Worker brief', 'Worker report and status code',
+];
 const ARCH = 'docs/architecture.md';
 const CONTRACTS_HEADING = '## The contracts between stages';
-const arch = fs.existsSync(path.join(ROOT, ARCH)) ? fs.readFileSync(path.join(ROOT, ARCH), 'utf8') : '';
+const known = new Map(ARTIFACTS.map((a) => [a.toLowerCase(), a]));
+const owners = new Map(ARTIFACTS.map((a) => [a.toLowerCase(), []])); // artifact, lowercase -> where it is owned
+const own = (name, where) => {
+  const key = name.toLowerCase();
+  if (!known.has(key)) errors.push(`${where}: owns "${name}", which is not an artifact in the list in scripts/validate.mjs`);
+  else owners.get(key).push(where);
+};
+const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
+const headingsOf = (file) => lf(file).filter((l) => /^#+ /.test(l)).map((l) => l.replace(/^#+ /, '').trim());
+// An item is a name, then in brackets the sections that own it. A file named
+// in the brackets holds a part too, and each heading after it is one of its
+// sections. Every file and section named must exist.
+const ownsItems = (text, where, file) => {
+  for (const item of text.split(';').map((x) => x.trim())) {
+    const m = item.match(/^([^()]+?)(?:\s+\((.+)\))?$/);
+    if (!m) { errors.push(`${where}: "${item}" must be <artifact>, or <artifact> (section "<heading>")`); continue; }
+    own(m[1], where);
+    let part = file;
+    for (const [, ref, heading] of (m[2] || '').matchAll(/((?:\.\.\/[a-z0-9-]+\/)?[A-Za-z0-9._-]+\.md)|"([^"]+)"/g)) {
+      if (ref) {
+        part = path.join(path.dirname(file), ref);
+        if (!fs.existsSync(part)) errors.push(`${where}: "${m[1]}" names ${ref}, which does not exist`);
+      } else if (fs.existsSync(part) && !headingsOf(part).includes(heading)) errors.push(`${where}: "${m[1]}" names section "${heading}", which ${rel(part)} has no heading for`);
+    }
+  }
+};
+for (const file of mdFiles(ROOT)) {
+  const lines = lf(file);
+  const at = lines.flatMap((l, i) => (/^\*\*Owns:\*\*/.test(l) ? [i] : []));
+  if (!at.length) continue;
+  const where = rel(file);
+  if (!/^(skills|harness)\//.test(where)) { errors.push(`${where}:${at[0] + 1}: an Owns line outside skills/ and harness/; list this owner under "${CONTRACTS_HEADING}" in ${ARCH}`); continue; }
+  const first = lines.findIndex((l) => /^# /.test(l));
+  const under = first < 0 ? -1 : lines.findIndex((l, i) => i > first && l.trim());
+  for (const i of at) {
+    if (i !== under) errors.push(`${where}:${i + 1}: an Owns line goes directly under the file's first heading, one per file`);
+    ownsItems(lines[i].replace(/^\*\*Owns:\*\*/, ''), `${where}:${i + 1}`, file);
+  }
+}
+// The owners outside skills/ and harness/ are a list under the contracts
+// heading. No table: a branch made before the contract files can merge a row
+// back, where no reader looks for it. The section is found by its heading, so
+// a missing heading fails: the checks would otherwise stop without a word.
+const arch = fs.existsSync(path.join(ROOT, ARCH)) ? lf(path.join(ROOT, ARCH)) : [];
 let inContracts = false;
 let hasContracts = false;
-arch.split('\n').forEach((line, i) => {
+let fence = false;
+arch.forEach((line, i) => {
+  if (/^\s*```/.test(line)) fence = !fence;
+  if (fence) return;
   if (/^## /.test(line)) {
     inContracts = line.trimEnd() === CONTRACTS_HEADING;
     hasContracts ||= inContracts;
-  } else if (inContracts && /^\s*\|/.test(line)) errors.push(`${ARCH}:${i + 1}: a table row; each contract is a file in ${CONTRACTS}/`);
+  } else if (!inContracts) return;
+  else if (/^\s*\|/.test(line)) errors.push(`${ARCH}:${i + 1}: a table row; an owner here is a list item, and every other owner is an Owns line`);
+  else if (/^\s*[-*] /.test(line)) {
+    const m = line.match(/^- ([^:`]+): `([^`]+)`/);
+    if (!m) { errors.push(`${ARCH}:${i + 1}: a list item here must be "- <artifact>: \`<owner file>\`"`); return; }
+    own(m[1].trim(), `${ARCH}:${i + 1}`);
+    if (!fs.existsSync(path.join(ROOT, m[2]))) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, does not exist`);
+  }
 });
-if (!hasContracts) errors.push(`${ARCH}: has no "${CONTRACTS_HEADING}" heading; it points to ${CONTRACTS}/, and no table row may come back under it`);
+if (!hasContracts) errors.push(`${ARCH}: has no "${CONTRACTS_HEADING}" heading; its list names the owners outside skills/ and harness/, and no table row may come back under it`);
+for (const [key, name] of known) {
+  const where = owners.get(key);
+  if (!where.length) errors.push(`artifact "${name}" has no owner: add "**Owns:** ${name}" under the first heading of the file that holds its rule, or list it under "${CONTRACTS_HEADING}" in ${ARCH}`);
+  else if (where.length > 1) errors.push(`artifact "${name}" has ${where.length} owners, ${where.join(' and ')}; an artifact has one owner`);
+}
 
 // ---- eval scenarios: one file per section, unique ids, every cited row exists
 // The format is evals/README.md. Section letters are closed; a new section's

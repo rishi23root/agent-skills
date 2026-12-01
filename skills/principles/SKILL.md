@@ -13,6 +13,8 @@ metadata:
 
 # principles
 
+**Owns:** A rule shared by several skills (section "Adding one")
+
 Each file holds one rule, written once; skills link to it. Read a file only
 when the skill you follow points at it, never all of them. A file read this
 session needs no second read unless your context was summarised since.

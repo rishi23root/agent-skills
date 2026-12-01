@@ -1,5 +1,7 @@
 # Helpers
 
+**Owns:** Calling a seat or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
+
 How a thread starts a helper: a reader, a locator, a reviewer, a council
 voice or a diagnosis voice. To start one, an issue thread reads this page,
 its harness files ([harness.md](harness.md)) and the role table

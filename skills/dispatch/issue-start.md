@@ -1,5 +1,7 @@
 # Starting from an issue
 
+**Owns:** Starting from an issue number
+
 What an issue thread does when a seat is given an issue number or link:
 `/<seat> #N`, or a brief whose Ticket line is an issue. The issue is the
 brief. Who may start whom is [role-table.md](role-table.md): read it when you

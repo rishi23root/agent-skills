@@ -137,10 +137,37 @@ sequenceDiagram
 ## The contracts between stages
 
 Each stage hands the next a fixed artifact. Each format has exactly one
-owner. The contracts are in [contracts/](contracts/README.md), one file each:
-the artifact, who hands it to whom, and the file that owns it. List the folder
-or search it to find an owner. One file each, so two open PRs that add or
-change different contracts never meet.
+owner: the file that holds its rule. To change a rule, find its owner and
+change the rule there. The owner says so on one line directly under its first
+heading: `**Owns:** <artifact>`, or `**Owns:** <artifact> (section
+"<heading>")` when a section of it is the owner. One line may name several
+artifacts, split by semicolons. Where a second file holds part of the rule,
+the brackets name that file too, with its section if only a section is the
+part. This layout is decision #164.
+
+```sh
+grep -rn '^\*\*Owns:' skills harness        # every owner in the skills, and what it owns
+grep -rni '^\*\*Owns:.*merge gate' skills   # find one by any word of its name
+```
+
+Owners outside `skills/` and `harness/` are listed here, one item each:
+
+- Decision record: `docs/decisions/README.md`
+- Eval scenario: `evals/README.md`
+- Project check: `templates/checks/`, which each project copies to its own `checks/` folder
+- Repo profile: `templates/factory.md`
+
+A new artifact is an Owns line in its owner file, or an item in this list,
+and its name in the list of artifacts in `scripts/validate.mjs`. The harness
+add-on's own artifacts are in the table under "The harness add-on" above.
+
+`node scripts/validate.mjs` fails when an artifact in its list has no owner or
+has two; when an Owns line names an artifact not in that list, sits anywhere
+but directly under its file's first heading, or is outside `skills/` and
+`harness/`; when a file or a section an Owns line names does not exist; when
+an owner in the list above does not exist; and when this heading is renamed
+or gone, or a table row comes back under it, since the list is read from
+under this heading.
 
 ## Design rules
 
