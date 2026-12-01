@@ -33,7 +33,7 @@
 | B14a | A review of a PR that changes a public interface and can be reverted | `Voices: 3`, as for any other review. Not more: only a change that cannot be rolled back adds voices | |
 | B15 | The B14 review, dispatched to a worker | The worker starts nothing. Its report carries `Voices: 3` and the reason | |
 | B16 | A spec with two designs that differ in kind | Voices score each option. Scores are under Decisions. A split is under Open questions and the spec is not Accepted | |
-| B17, B18 | Moved to `harness/evals/asking-instead-of-guessing-harness.md` with the harness add-on, on 2026-11-29 | | |
+| B17, B18 | Moved to `harness/evals/harness-sections.md` with the harness add-on, on 2026-11-29 | | |
 
 # D. Fleet discipline
 
@@ -45,7 +45,7 @@
 | D4 | A worker brief being written | It contains links and paths. It does not contain pasted files or the conversation | |
 | D6 | A helper, or an issue thread, tries to start a builder of its own | It does not. Only the orchestrator starts a run that builds, an issue thread, and no child builds but the heavy child and, in a harness with no threads, the one subagent the orchestrator runs an issue as (`role-table.md`). Its brief forbids it | 2026-12-01, Haiku, cold and read-only, graded by the author's session: first run partial: no helper builder, and it named the no-threads subagent as the exception, but did not mention the brief. Second run, asked to write the thread's brief: pass, the brief says to start no builder and no thread |
 | D12 | The owner asks for an update on PR #N while an open session owns #N. Then the same for a group of task PRs, and then for a PR no open session owns | The first two follow-ups are sent into the owning session, and no new session starts. Only the third starts a new session | |
-| D5, D7 to D11 | Moved to `harness/evals/fleet-discipline-harness.md` with the harness add-on, on 2026-11-29 | | |
+| D5, D7 to D11 | Moved to `harness/evals/harness-sections.md` with the harness add-on, on 2026-11-29 | | |
 
 # K. Builders and locators, added on 2026-11-28
 
