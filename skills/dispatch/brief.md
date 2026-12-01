@@ -4,13 +4,14 @@ Section 5 of `dispatch` gives the brief of an issue thread. This file holds
 the rest: briefs for a helper and a heavy child, and what a brief may carry.
 Who may start each, and in which mode, is [role-table.md](role-table.md).
 
-For a helper (search, review, research, a council voice), replace the Seat
-line with the one thing it must produce, and Boundaries with "Read only.
-Change nothing. Start nothing." Keep the Forbidden line: every brief carries
-it, at every mode. With no Seat line, add the sentence under "Naming a skill"
-that says where its `../` file is. A reviewer is the exception: it changes
-nothing on the branch, but may run checks in its own worktree of the PR's
-head. A reviewer that
+For a helper (search, review, research, a council voice, a check-output reader
+or a diagnosis voice), replace the Seat line with the one thing it must
+produce, and Boundaries with "Read only. Change nothing. Start nothing." Keep
+the Forbidden line: every brief carries it, at every mode. A helper never edits
+the checkout; if asked to edit, it refuses and stops. With no Seat line, add
+the sentence under "Naming a skill" that says where its `../` file is. A
+reviewer is the exception: it changes nothing on the branch, but may run checks
+in its own worktree of the PR's head. A reviewer that
 may run in a sandbox gets a review pack instead: its brief names the pack's
 folder where it would name the PR, and says to return the findings and
 verdict as text (`review`, "Reviewing from a pack"). A reviewer's or
@@ -46,6 +47,33 @@ claim, and nothing else. Not in these paths: reply `not found`.
 
 Say too when it must read a file whole. A short brief is part of the saving: a
 loose helper costs more than the read it saves.
+
+**A long check output** is a helper brief for a test run, CI log or eval run
+over 20 KB when you need only pass or fail and the failing lines
+([allocation.md](allocation.md), "When a thread hands work to a helper"). It
+runs as a fast-tier subagent in your own session. The one thing it must produce:
+
+```markdown
+**Check:** <the log or output path, or the read-only check command>
+**Send back:** `pass` or `fail`, the counts if printed, and the failing lines
+with `path:line` or test name, in at most ten lines. Nothing else.
+```
+
+A provider that asks a person before each shell command reads a saved log only
+and runs no command.
+
+**A diagnosis second opinion** is a helper brief for one read-only voice from
+another provider after two different fix attempts have failed the same check
+([allocation.md](allocation.md), "When a thread hands work to a helper"). It
+starts clean, with nothing of the thread's conversation:
+
+```markdown
+**Failure:** <the failing check and its exact error lines>
+**Tried and failed:** <the two attempts and why each failed, in two lines>
+**Files:** <the relevant paths>
+**Send back:** the likeliest untested cause and one cheap check to test it,
+with `path:line`, in at most ten lines. Edit nothing.
+```
 
 The role sets the permission mode: the Mode column of [role-table.md](role-table.md).
 Start the run in it ([harness.md](harness.md)): the brief's line only tells

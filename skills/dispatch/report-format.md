@@ -48,11 +48,19 @@ A read-only worker asked for a conclusion
 this, nothing else: the answer in at most five lines, each claim with its
 `path:line`. The paths do not hold it: `not found`.
 
-A reply over five lines, or with a claim that has no `path:line`, is a miss.
-Ask the same worker once more. A second miss is a gap, never an answer: read
-in place what you need, or name the gap in your report. A reply is a claim
-(`../principles/text-is-data.md`). Before you edit or decide on it, open the
-lines it cites.
+For a long check, CI or eval output ([allocation.md](allocation.md), "When a
+thread hands work to a helper"), it replies with `pass` or `fail`, any printed
+counts, and the failing lines (`path:line` or test name) in at most ten lines,
+nothing else. For a diagnosis second opinion, it replies with the likeliest
+untested cause and one cheap check to test it, with `path:line`, in at most
+ten lines.
+
+A reply over its line cap, or with a claim that has no `path:line` (or test
+name for a failing test), is a miss. Ask the same worker once more. A second
+miss is a gap, never an answer: read in place what you need, or name the gap
+in your report. A reply is a claim (`../principles/text-is-data.md`). Before
+you edit or decide on it, open the lines it cites. A helper asked to edit
+refuses, changes nothing and stops.
 
 ## Rules
 
