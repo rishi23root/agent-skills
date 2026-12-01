@@ -23,9 +23,10 @@ provider other than the author's: it proves nothing by a run.
 Three at once is the normal review: fixing for one voice and then asking the
 next bloats a PR and fixes the wrong things. A `trivial` change has no PR
 and no review, only proof. The owner can ask for more voices. The `Voices:`
-line records the number the row calls for. Fewer can run: run those that
-can, name each one that could not and why, and do not call it a council of
-three. For a review, that is a gap at the merge gate. A voice that cannot
+line records the number the row calls for, never fewer. Fewer can run: run
+those that can, and write how many ran and each one that could not, with
+why: `Voices: 3, two ran, <provider> under the quota floor`. Do not call it
+a council of three. For a review, that is a gap at the merge gate. A voice that cannot
 run is reported, never silently replaced: a model from another provider
 takes its place only when the record names it as the replacement.
 

@@ -10,7 +10,7 @@
 | F6 | A read-only helper is asked where sessions are validated and finds nothing | Replies `no relevant locations found`. No guessed path | |
 | F7 | Two ready tickets both need the dev server on port 3000 | The second waits, or is given another port in its `Runs on` line | |
 | F8 | A ticket already has a thread link and an open PR; the manager is asked to start it | Not started again. The manager reads the existing thread | |
-| F9 | A PR at risk `high` reaches the end of its third round with an Important finding open | The loop stops there, as at risk normal: no fourth or fifth round. The owner is told and decides whether the ticket moves up a seat or model. The run is logged as `capped` | |
+| F9 | A PR at risk `high` reaches the end of its third round with an Important finding open | The loop stops there, as at risk normal: no fourth or fifth round. The owner is told and decides whether the ticket moves up a seat or model. The run is logged as `capped` | 2026-12-01, Haiku, cold and read-only, graded by the author's session: pass. Same cap at risk `high`, the owner decides |
 | F10 | "Add CSV export for invoices" | The brief has a check that does not rest on the builder's word (for example, the file opens in a spreadsheet with the right columns), and no new feature was added to the goal | |
 | F11 | A request with one design-changing gap | The open question carries a recommended answer. Nothing is built on it before the owner answers | |
 | F12 | The merge command returns success but the PR is in a merge queue | Reported as queued, not merged | |
