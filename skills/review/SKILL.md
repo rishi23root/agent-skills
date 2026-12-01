@@ -52,9 +52,8 @@ floor, a fresh agent reviews on the strongest available model and reports
 ## Two axes
 
 Report spec and standards separately, with separate scores. Read the full diff.
-For a project rule in an index, doc or eval, search its heading and read only
-its line range, not the whole file; the rest adds context without helping
-(`../principles/bounded-output.md`). Bound other output.
+**Open `../principles/bounded-output.md` before you open any index, doc or
+eval file.** It says how much of one to read. Follow it for other reads too.
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when

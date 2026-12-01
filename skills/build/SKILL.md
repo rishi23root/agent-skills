@@ -33,10 +33,9 @@ One ticket, one branch, one small change, proven.
 3. Work in a worktree cut from the ticket's `Base`, or from the default
    branch when there is no ticket. Never build on the default branch itself.
    Check every command and write first (`../principles/command-check.md`).
-   For a project rule in an index, doc or eval, search its heading and read
-   only its line range, not the whole file; the rest adds context without
-   helping (`../principles/bounded-output.md`). Bound other output.
-   Read other files in full when you must follow, edit or judge.
+   **Open `../principles/bounded-output.md` before you open any index, doc or
+   eval file.** It says how much of one to read. Follow it for other reads and
+   command output too.
    When grounding spans three or more areas, or a saved check, CI, eval or text
    read is over 20 KB and you need only a verdict or conclusion, send it to a
    fast-tier helper (`../dispatch/allocation.md`, "When a read goes to a
