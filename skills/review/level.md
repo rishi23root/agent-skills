@@ -1,14 +1,12 @@
 # Review level
 
-"Who reviews" in `review` gives the level and its bar. This page is for
-whoever starts a reviewer or checks gate condition 7 in `ship`: the model
-floor, the cases that table leaves out, and the lines a brief opens with.
+"Who reviews" in `review` gives the level, its bar and the model floors.
+This page is for whoever starts a reviewer: how to apply the floors, the
+cases that table leaves out, and the lines a brief opens with.
 
 ## The model
 
-Each voice, one from another provider included, meets two floors: the tier
-`../dispatch/helpers.md` gives a review at that level, and the author's
-model. Take the stronger. A `mid` PR built on a workhorse model is reviewed
+Of the two floors in "Who reviews", take the stronger. A `mid` PR built on a workhorse model is reviewed
 at `senior` level, so on a frontier model; a `junior` ticket built on a
 frontier model is still reviewed on a frontier model. A model below either
 floor is not a review at that level, whatever its brief says. None that

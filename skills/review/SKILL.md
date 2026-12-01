@@ -42,14 +42,17 @@ load no seat's skill. A brief that says to load one is overruled: review at
 that level and say so in your report. A top-session seat reviewing the seat
 below it does the same.
 
-Whoever starts a reviewer or checks the gate finds the model floor, the
-cases this table leaves out and the brief's first lines in [level.md](level.md).
-At least one voice is from another provider (`../principles/independent-review.md`).
-Before you review, pick the row of [council.md](council.md) and write its
-`Voices:` line; a council voice skips this. If no other provider clears the
-model floor above the quota floor (`../dispatch/helpers.md`), a fresh agent
-reviews on the strongest available model and reports "same provider". Gate
-condition 7 in `ship` says what follows.
+Each voice runs on at least the tier `../dispatch/helpers.md` gives a review
+at its level, and at least the author's model, other providers included.
+Whoever starts a reviewer finds examples, the cases this table leaves out and
+the brief's first lines in [level.md](level.md).
+
+At least one voice is from another provider
+(`../principles/independent-review.md`). Before you review, pick the row of
+[council.md](council.md) and write its `Voices:` line; a council voice skips
+this. If no other provider clears the model floor above the quota floor, a
+fresh agent reviews on the strongest available model and reports "same
+provider". Gate condition 7 in `ship` says what follows.
 
 ## Two axes
 

@@ -116,8 +116,8 @@ earlier commit does not count. The one exception is in condition 3.
    repository requires that. It catches up as [catch-up.md](catch-up.md)
    says: by a merge commit, by default.
 7. A model from a different provider than the author's reviewed, and so did
-   every voice the review's `Voices:` line called for, at its level and on a
-   model `../review/level.md` allows. If no other provider could run,
+   every voice the review's `Voices:` line called for, at the level and on a
+   model `review` gives under "Who reviews". If no other provider could run,
    fewer voices ran, or the level or the model fell short, this condition is
    unmet. Tell the owner, who may waive it in writing on the PR.
 
