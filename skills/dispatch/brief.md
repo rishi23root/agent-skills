@@ -48,19 +48,18 @@ claim, and nothing else. Not in these paths: reply `not found`.
 Say too when it must read a file whole. A short brief is part of the saving: a
 loose helper costs more than the read it saves.
 
-**A long check output** is a helper brief for a test run, CI log or eval run
-over 20 KB when you need only pass or fail and the failing lines
-([allocation.md](allocation.md), "When a thread hands work to a helper"). It
-runs as a fast-tier subagent in your own session. The one thing it must produce:
+**A long check output** is a helper brief for a saved test, CI or eval output
+file over 20 KB when you need only pass or fail and the failing lines
+([allocation.md](allocation.md), "When a thread hands work to a helper"). Save
+the output to a file first so it never enters your context and the helper never
+runs test commands in your checkout. It runs as a fast-tier subagent in your
+own session. The one thing it must produce:
 
 ```markdown
-**Check:** <the log or output path, or the read-only check command>
+**Check output:** <path to the saved log or output file>. Read nothing else.
 **Send back:** `pass` or `fail`, the counts if printed, and the failing lines
 with `path:line` or test name, in at most ten lines. Nothing else.
 ```
-
-A provider that asks a person before each shell command reads a saved log only
-and runs no command.
 
 **A diagnosis second opinion** is a helper brief for one read-only voice from
 another provider after two different fix attempts have failed the same check
@@ -74,6 +73,9 @@ starts clean, with nothing of the thread's conversation:
 **Send back:** the likeliest untested cause and one cheap check to test it,
 with `path:line`, in at most ten lines. Edit nothing.
 ```
+
+For a provider that asks a person before each shell command, add the no-command
+lock from [allocation.md](allocation.md), "A voice that runs nothing".
 
 The role sets the permission mode: the Mode column of [role-table.md](role-table.md).
 Start the run in it ([harness.md](harness.md)): the brief's line only tells

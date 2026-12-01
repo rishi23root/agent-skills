@@ -68,17 +68,16 @@ Beyond large reads above, a run that may start helpers ([role-table.md](role-tab
 hands three job types to read-only helpers, inside the helper caps
 (decision #144):
 
-1. **Long check, CI or eval output, verdict only.** When a test run, CI log or
-   eval run outputs **over 20 KB** (the same measured threshold as decision
-   #89) and you need only pass or fail and the failing lines, send it to a
-   fast-tier subagent in your own session — never another provider and never a
-   thread. Brief: [brief.md](brief.md), "A long check output". Reply:
+1. **Long check, CI or eval output, verdict only.** When a check, CI or eval
+   run may produce long output, save or redirect it to a file and check its
+   size first. When the saved output is **over 20 KB** (reusing decision #89's
+   measured 20 KB file-read threshold until check output is measured directly)
+   and you need only pass or fail and the failing lines, send the log path to
+   a fast-tier subagent in your own session, never another provider and never
+   a thread. Brief: [brief.md](brief.md), "A long check output". Reply:
    [report-format.md](report-format.md), "Reader replies".
-2. **Wide searches before a build.** When pre-build grounding spans three or
-   more areas (modules, folders or subsystems), start one read-only fast-tier
-   locator per area at once ([brief.md](brief.md), "Locator fan-out") instead
-   of reading all areas yourself. Fewer than three areas or a single search
-   stays in place.
+2. **Wide searches before a build.** For pre-build grounding across multiple
+   areas, follow [brief.md](brief.md), "Locator fan-out", on the fast tier.
 3. **A second opinion on a hard diagnosis.** After two different fix attempts
    have failed the same check (`../principles/attack-the-premise.md`), you may
    ask one read-only helper from another provider before a third try, on the
@@ -86,14 +85,13 @@ hands three job types to read-only helpers, inside the helper caps
    in `../review/council.md`. Brief: [brief.md](brief.md), "A diagnosis second
    opinion". Reply: [report-format.md](report-format.md), "Reader replies". A
    provider that asks a person before each shell command runs no command
-   ("Before choosing", step 1).
+   ("Before choosing", step 1, and "A voice that runs nothing").
 
 **Stays in place:** a short read (20 KB or under, such as a 2 KB file), a
 single edit, or anything you must follow, edit or judge yourself. Every helper
-is read-only and starts nothing ([role-table.md](role-table.md)); a helper
-asked to edit refuses and stops. When no helper can run (no subagents, no
-matching tier, caps full, or no second provider for diagnosis), do the work in
-place.
+is read-only and starts nothing ([role-table.md](role-table.md); edit refusal
+in [brief.md](brief.md)). When no helper can run (no subagents, no matching
+tier, caps full, or no second provider for diagnosis), do the work in place.
 
 ## Family hint
 

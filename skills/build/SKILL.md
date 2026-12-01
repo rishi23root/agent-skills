@@ -34,10 +34,11 @@ One ticket, one branch, one small change, proven.
    branch when there is no ticket. Never build on the default branch itself.
    Check every command and write first (`../principles/command-check.md`).
    Bound output; read in full what you judge (`../principles/bounded-output.md`).
-   When grounding spans three or more areas, or a check, CI, eval or text read
-   is over 20 KB and you need only a verdict or conclusion, send it to a
-   fast-tier helper (`../dispatch/allocation.md`, "When a thread hands work to
-   a helper"; `../dispatch/brief.md`, "Locator fan-out").
+   When grounding spans three or more areas, or a saved check, CI, eval or text
+   read is over 20 KB and you need only a verdict or conclusion, send it to a
+   fast-tier helper (`../dispatch/allocation.md`, "When a read goes to a
+   helper" and "When a thread hands work to a helper"; `../dispatch/brief.md`,
+   "Locator fan-out").
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
