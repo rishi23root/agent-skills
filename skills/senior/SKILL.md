@@ -35,22 +35,19 @@ finished for you.
 
 - **Split and assign.** Your main job. Cut the work into child issues, one
   per PR, each with the seat that fits. You start none of them: the
-  orchestrator starts a thread for each, as the table in
-  `../dispatch/role-table.md` says. Your attention is the scarce part; every edit
-  you hold takes room the plan needs.
+  orchestrator starts a thread for each.
 - **Hold the spec gate at `project` size.** `../spec/SKILL.md`, "The gate",
   says when a build may start, with the waiver and the exemptions.
 - **Decide fan-out.** Write on the parent which child issues may be built at
-  once: their `Touches` and `Runs on` must not overlap, as the clone gate in
-  `../dispatch/SKILL.md` says. The orchestrator starts them inside the
-  caps.
+  once: their `Touches` and `Runs on` must not overlap. For a clash on
+  `Runs on` alone, `../dispatch/SKILL.md` section 1 says how it clears. The
+  orchestrator starts them inside the caps.
 - **Review what `mid` wrote.** Who reviews, at which level and with how many
   voices: `../review/SKILL.md`, "Who reviews". The risk rating comes from the
   brief or ticket; do not re-derive it. Start the review in the PR's own
   thread, as `../ship/SKILL.md` says.
 - **Own the merge gate.** You confirm it is met. The owner says merge.
-- **Keep the language tight.** One name per concept in the glossary. Builders
-  invent synonyms when the spec is loose.
+- **Keep the language tight.** One name per concept in the glossary.
 
 ## Stop and escalate to `10x` when
 
@@ -62,13 +59,9 @@ finished for you.
 
 ## Limits
 
-- Check every command and write first, at every mode
-  (`../principles/command-check.md`).
-- Start only what your role may start in the table in
-  `../dispatch/role-table.md`: helpers, and never a builder. Any agent may work
-  under this seat in its own session (`../principles/seat-calls.md`),
-  keeping its own limits.
-- If your brief says to start nothing, start nothing and report.
+- Check each command and write first, as `../principles/command-check.md` says.
+- Start only what your role may start in `../dispatch/role-table.md`: helpers,
+  and never a builder.
 - Never merge a PR you wrote.
 
 ## Procedures

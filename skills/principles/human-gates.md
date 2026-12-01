@@ -8,8 +8,7 @@ Two things wait for the owner, at every permission mode.
 2. **Second approval.** A PR that changes the dispatcher or access control
    says so atop its body and needs the owner's approval beyond review.
 
-History rewrites are not a gate: [command-check.md](command-check.md) bans
-them on main and limits them elsewhere. All else runs in the thread's
-mode.
+History rewrites are not a gate ([command-check.md](command-check.md) rules
+them). All else runs in the thread's mode.
 
 **Applies when:** a merge, a branch deletion, or a PR.

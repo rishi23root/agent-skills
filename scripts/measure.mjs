@@ -19,7 +19,7 @@ const expand = (s) => words(s).map((n) => (n.startsWith('harness/') ? n : 'skill
 const builder = (seat) => expand(`
   ${seat}/SKILL.md dispatch/issue-start.md P:text-is-data.md P:seat-calls.md build/SKILL.md P:command-check.md
   P:bounded-output.md P:test-behaviour.md P:smallest-change.md P:evidence.md dispatch/report-format.md ship/SKILL.md
-  ship/pr-text.md P:terse-output.md P:roles.md P:human-gates.md dispatch/harness.md dispatch/harness-t3.md P:depth.md
+  ship/pr-text.md P:terse-output.md P:roles.md P:human-gates.md dispatch/harness.md dispatch/harness-t3.md
   review/SKILL.md P:independent-review.md review/level.md review/council.md dispatch/helpers.md dispatch/role-table.md
   harness/skills/runlog/SKILL.md harness/skills/runlog/health.md P:locations.md review/verdict.md review/fix-loop.md
 `);
@@ -27,7 +27,7 @@ const builder = (seat) => expand(`
 const ROLES = {
   orchestrator: expand(`
     factory/SKILL.md dispatch/issue-start.md tickets/SKILL.md P:text-is-data.md dispatch/role-table.md
-    dispatch/SKILL.md P:depth.md P:seat-calls.md dispatch/allocation.md harness/skills/runlog/SKILL.md
+    dispatch/SKILL.md P:seat-calls.md dispatch/allocation.md harness/skills/runlog/SKILL.md
     harness/skills/runlog/health.md P:locations.md dispatch/helpers.md P:command-check.md dispatch/harness.md
     dispatch/harness-t3.md factory/orchestrator.md factory/owner-reply.md P:terse-output.md
     dispatch/report-format.md P:evidence.md ship/SKILL.md review/verdict.md review/SKILL.md
@@ -42,7 +42,7 @@ const ROLES = {
   `),
   'senior-project-parent': expand(`
     senior/SKILL.md dispatch/issue-start.md P:text-is-data.md P:seat-calls.md P:command-check.md spec/SKILL.md
-    tickets/SKILL.md tickets/ticket-format.md dispatch/role-table.md dispatch/SKILL.md P:depth.md
+    tickets/SKILL.md tickets/ticket-format.md dispatch/role-table.md
     dispatch/report-format.md P:human-gates.md P:terse-output.md P:evidence.md
   `),
   'review-voice': expand(`
