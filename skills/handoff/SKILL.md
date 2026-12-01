@@ -27,7 +27,7 @@ then stop. The next session starts clean and reads only the note.
 ## Typed by the owner, with no ticket
 
 Write the note for this session's work. Put it on the branch's PR when there
-is one. Otherwise ask the owner where to keep it before you stop.
+is one. Otherwise ask the owner where to keep it before you stop: a note left only in the chat is lost.
 
 ## Where the note goes
 

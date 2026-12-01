@@ -19,10 +19,10 @@ asking anything and without colliding with another builder.
 
 ## Slicing
 
-1. **Vertical.** One thin behaviour through every layer it needs, checkable
-   alone. Never a schema-only, API-only or UI-only ticket.
-2. **One sitting.** 100 to 200 changed lines, one PR. Cut a bigger slice by
-   behaviour, not by layer.
+1. **Vertical.** Each ticket delivers one thin behaviour through every layer
+   it needs, checkable alone. Never a schema-only, API-only or UI-only ticket.
+2. **One sitting.** Aim for 100 to 200 changed lines and one PR. Cut a bigger
+   slice by behaviour, not by layer.
 3. **Skeleton first.** The first ticket makes the thinnest end-to-end path
    work. Later ones widen it.
 4. **Blocking edges.** Name what blocks each ticket, with native links when
@@ -33,8 +33,8 @@ asking anything and without colliding with another builder.
 ## Marking a ticket ready
 
 Read the code the ticket changes, then add the block from
-[ticket-format.md](ticket-format.md): once per run, and again after a
-summary. The `ready-for-agent` label goes on only as "States" says.
+[ticket-format.md](ticket-format.md). Read that format once per run and
+reuse it for every ticket you mark; read it again after a summary. The `ready-for-agent` label goes on only as "States" says.
 
 A ticket is not ready if:
 
@@ -51,8 +51,9 @@ Risk `high`: `senior` checks the block before the label goes on.
 Each ticket gets its own PR: small PRs review well and revert alone. In a
 `feature` you may instead join slices that would leave the base broken or
 misleading if one merged without the rest, never slices merely related. Cut
-one integration branch, target each ticket's PR at it, and open one last PR
-to the base. Every merge is the owner's call. Before the first builder
+one integration branch. Each ticket's PR targets it and is reviewed as
+usual. One last PR takes it to the base, reviewed and gated like any other.
+Every merge, into either branch, is the owner's call. Before the first builder
 starts, write on the parent ticket which you chose and why.
 
 ## States
@@ -112,7 +113,7 @@ one state.
 
 ## No tracker
 
-Tickets are files in `docs/tickets/`, same format, blocking edges in the
+Tickets are files in `docs/tickets/`, one per ticket, same format, blocking edges in the
 block. Before any builder starts, commit them in a worktree, never the main
 checkout (`../principles/command-check.md`), push that branch by name and
 open its PR. Until it merges, each ticket's `Base` names that branch, since a

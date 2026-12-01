@@ -23,8 +23,8 @@ spec; say so and stop.
 
 ## What serves as the spec
 
-A `feature`: the brief plus Interfaces and Seams sections on the parent
-ticket, through the gate. A `project`: a full spec, as below. It lives on the
+A `feature` uses the brief plus Interfaces and Seams sections on the parent
+ticket, through the gate. A `project` needs a full spec, as below. It lives on the
 tracker as the parent issue when one is configured, else in
 `docs/specs/<short-name>.md`. One spec, one place; notes link to it.
 
@@ -39,11 +39,11 @@ Superseded by <link>`, then these sections in order:
   endpoints, signatures, events, schema), enough that two builders would
   produce parts that fit.
 - **Seams to test:** the highest boundary at which each behaviour can be
-  checked, and the check.
+  checked, and the check. Tests go here, not inside the implementation.
 - **Acceptance:** checks a stranger can run or observe.
 - **Out of scope**, **Risks** (what could go wrong, what is hard to undo, how
   it rolls back) and **Open questions** (empty for the spec to be Accepted).
-- **Decisions:** one line each, with the reason. A costly one also gets an ADR.
+- **Decisions:** one line each, with the reason. A decision that is expensive to reverse also gets an ADR.
 
 ## The gate
 
@@ -87,7 +87,8 @@ on the ticket. The waiver is the record. Use it rarely.
 - Ask the owner open questions in one batch, each with its options and their
   costs. Answer from the code what the code can answer; when that spreads
   wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
-- Two words for one thing: pick one and fix the glossary.
+- Challenge fuzzy terms. Two words for one thing: pick one and fix the
+  glossary.
 - The same question survives two rounds: the gate is stuck. Escalate to
   `10x`.
 
