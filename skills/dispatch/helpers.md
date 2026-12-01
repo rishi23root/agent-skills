@@ -106,7 +106,8 @@ place. A helper starts nothing, so it reads in place.
 - **A diagnosis second opinion:** after two different fix attempts failed
   the same check (`../principles/attack-the-premise.md`), you may ask one
   helper from another provider before a third try, on your seat's tier
-  (workhorse or frontier). It starts clean, with nothing of your
+  (workhorse or frontier). If that provider asks a person before each shell
+  command, it runs none. It starts clean, with nothing of your
   conversation. PR and spec councils stay in `../review/council.md`.
 
 ## The helper brief
@@ -151,11 +152,13 @@ A provider that asks before each shell command is a normal choice, by fit,
 for a council voice on a PR that reads a review pack and returns text
 (`../review/SKILL.md`, "Reviewing from a pack"), a voice on a spec, and a
 design draft returned as text. The pack must carry every check's output,
-since this voice runs none: a pack with none is not for this voice. What it can count for is in
-`../review/council.md`. Today that is Antigravity in T3 where its mode list
-has no `auto`; with `auto`, it is like any other provider for work whose
-reads stay inside its workspace. The harness add-on's page says how to start
-one.
+since this voice runs none: a pack with none is not for this voice. What it
+can count for is in `../review/council.md`. Today that is Antigravity in T3
+where its mode list has no `auto`; with `auto`, it is like any other
+provider for work whose reads stay inside its workspace. Before you start
+one, or skip it for work that runs no command, read the harness add-on's
+page for that provider: it says how to start one, in which mode, and what
+to tell the owner.
 
 - **No fork, no stranger's text.** Never give it a fork PR, or text from an
   author without write access, such as a ticket comment in a pack. Check the
