@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Builds a review pack: everything a reviewer needs to review one PR without
 // the network, the code host or the right to start a process. See
-// skills/review/SKILL.md, "The review pack". Run it in the PR's repository,
+// skills/review/SKILL.md, "Reviewing from a pack", and skills/review/council.md,
+// "Where a voice reads". Run it in the PR's repository,
 // outside any sandbox. Needs git and the GitHub CLI (`gh`).
 //
 //   node harness/scripts/review-pack.mjs <PR number or URL> [--check '<command>']... [--skills <dir>] [--out <dir>] [--remote <name>]
@@ -127,9 +128,18 @@ put('patch-id', id + '\n');
 put('pr.md', `# ${pr.title}\n\n${pr.url}\n\n${pr.body || '(no description)'}\n`);
 
 // The code host lists the issues a PR closes only when it targets the default
-// branch, so for a PR into another branch, read "Closes #N" from its body.
+// branch, so for a PR into another branch, read "Closes #N" from its body, in
+// the forms the code host takes: "Closes: #N", "Closes owner/repo#N" and the
+// issue's URL. An issue in another repository is left out: it is not this
+// repository's ticket, and `gh issue view` would read the wrong one.
 const closing = new Set((pr.closingIssuesReferences || []).map((ref) => ref.number));
-for (const [, n] of (pr.body || '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)\b/gi)) closing.add(Number(n));
+const repo = (pr.url.match(/^https?:\/\/[^/]+\/([^/]+\/[^/]+)\/pull\//) || [])[1]?.toLowerCase();
+const CLOSES = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:#(\d+)|([\w.-]+\/[\w.-]+)#(\d+)|https?:\/\/[^/\s]+\/([\w.-]+\/[\w.-]+)\/issues\/(\d+))\b/gi;
+for (const [, own, named, namedN, linked, linkedN] of (pr.body || '').matchAll(CLOSES)) {
+  if (own) closing.add(Number(own));
+  else if (named && named.toLowerCase() === repo) closing.add(Number(namedN));
+  else if (linked && linked.toLowerCase() === repo) closing.add(Number(linkedN));
+}
 const tickets = [...closing].map((number) => {
   const r = run('gh', ['issue', 'view', String(number), '--json', 'number,url,title,body,comments']);
   let t;

@@ -67,7 +67,7 @@ function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes 
   const table = path.join(root, 'table.json');
   fs.writeFileSync(table, JSON.stringify({
     'pr view 7 ': JSON.stringify({
-      number: 7, url: 'https://example.com/pr/7', state, title: 'Make the value head', body,
+      number: 7, url: 'https://example.com/Own/Repo/pull/7', state, title: 'Make the value head', body,
       headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: closes,
     }),
     'pr diff 7': diff,
@@ -315,6 +315,20 @@ test('a PR into a branch that is not the default still gets its ticket, from "Cl
   assert.match(ticket, /TICKET-BODY-TEXT[\s\S]*TICKET-COMMENT-TEXT/);
   assert.equal(ticket.match(/^# #5 /gm).length, 1);
 });
+
+for (const body of ['Closes: #5', 'Fixes own/repo#5', 'Resolves https://example.com/Own/Repo/issues/5']) {
+  test(`the ticket is read from "${body}" in the body`, () => {
+    const f = fixture({ closes: [], body });
+    assert.match(read(f.pack('7').stdout.trim(), 'ticket.md'), /TICKET-BODY-TEXT/);
+  });
+}
+
+for (const body of ['Closes other/repo#5', 'Closes https://example.com/other/repo/issues/5', 'Closes #5x']) {
+  test(`"${body}" in the body is not this repository's ticket`, () => {
+    const f = fixture({ closes: [], body });
+    assert.match(read(f.pack('7').stdout.trim(), 'ticket.md'), /^No issue is linked/);
+  });
+}
 
 test('an issue in both the closing list and the body is in the ticket once', () => {
   const f = fixture();
