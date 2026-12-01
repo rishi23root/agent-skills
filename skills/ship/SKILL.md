@@ -91,13 +91,13 @@ needs it. A docs pass that is due runs first.
   thread. With no other provider to run, its "Who reviews" section says what
   follows. Can start no worker at all: report the review as due, as a worker
   does. Never review your own change.
-- **A worker** starts no workers. Its report says the review is due, with
-  the PR and head commit (`../dispatch/report-format.md`). The top session
-  starts it on reading that report.
+- **A worker** (`../dispatch/role-table.md`, "Older names") reports the
+  review as due, with the PR and head commit
+  (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pushed after a send-back has no verdict on its head, so the recheck
 starts the same way, in the same thread (`review`, "The fix loop"). A
-`junior` stops here and reports; the seat above takes the PR to the gate.
+`junior` worker stops here; a `junior` issue thread goes on to the gate.
 
 ## 3. The merge gate
 
@@ -138,9 +138,9 @@ gate. Say so in the report.
   (`../principles/human-gates.md`). Then read the PR back
   (`gh pr view <PR> --json state,mergedAt`). A PR queued, or set to merge
   automatically, is not merged yet. Report "merged" only when the state says
-  so. Then close the ticket, delete the branch and the worktree, and report
-  which tickets are now unblocked. Tell the threads of open PRs that share a
-  file with it to catch up ([catch-up.md](catch-up.md)).
+  so. Then close the ticket, remove the branch and the worktree as below, and
+  report which tickets are now unblocked. Tell the threads of open PRs that
+  share a file with it to catch up ([catch-up.md](catch-up.md)).
 - **Gate not met:** the PR stays open. Say which condition failed.
 - **You are a worker:** never merge, whatever was said. Report the PR ready.
 - **Your harness refuses a merge on a relayed word** (one another session
@@ -152,6 +152,10 @@ gate. Say so in the report.
   own message to you is.
 - **That report reaches you:** read [relayed-word.md](relayed-word.md)
   before you merge or pass it on.
+
+**Before you remove a worktree or a branch** after a merge, with a merge flag
+too, check that no other open thread's checkout, brief or link names it. One
+does, or you cannot check: leave it and say so. It may hold work in progress.
 
 Never use an admin override. Check every command first
 (`../principles/command-check.md`): no push to main, no force-push but to the

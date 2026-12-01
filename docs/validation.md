@@ -101,14 +101,14 @@ which is which.
 | A junior starts no builder and does not approve | Its seat lists no `dispatch` or `review`. The one worker it starts, as a top session, is the reviewer `ship` calls for. Nothing stops an agent reading the file anyway | Prose |
 | A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
-| The author does not review their own work | Reviewer is started fresh by the manager | Prose |
+| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/role-table.md`) | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
-| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's Forbidden line with the full-access list, from `skills/dispatch/harness.md`, "Antigravity at full access". T3 approves every request, so no prompt appears. Partly checked: the manager records the PR's remote head, state, reviews and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
+| An owner-started Antigravity worker at full access takes no gated step (history, merge, secrets, settings, outside its worktree) | Its brief's Forbidden line with the full-access list, from `harness/docs/t3.md`, "Antigravity at full access". T3 approves every request, so no prompt appears. Partly checked: the thread that asked for it records the PR's remote head, state, reviews, comments and the branch list before it hands the task over, compares them after, and stops and reports on any change. That sees the code host only | **Prose only**, with a partial after-check |
 
 ## Turning the prose-only rows into mechanisms
 
