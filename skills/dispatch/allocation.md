@@ -52,9 +52,8 @@ when more than one provider can run:
 | The playtester, who tries to break the change, and the reviewers | another provider than the builders' |
 | The copywriter, who does the docs pass | a third provider, when one is available |
 
-The owner's choice comes first: a Families line in the repo profile
-(`docs/agents/factory.md`) wins; this table fills what it leaves out. It is
-a preference under the quota floor: it never brings in a model below the
+This table fills what the repo profile's Families line leaves out
+([helpers.md](helpers.md), "Choosing a model", step 4). It is a preference under the quota floor: it never brings in a model below the
 floor, never drops a tier, and changes neither how many voices review nor
 which are from another provider.
 

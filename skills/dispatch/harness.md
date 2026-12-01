@@ -18,12 +18,12 @@ goes into both.
 | Watch a PR's checks | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
 | Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
 | Resume with a clean context | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
-| A usage limit is reached | (all three) Start a new session from the handoff note | | |
+| A usage limit is reached | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
 | Stop a worker | Stop the agent | Cancel | n/a |
 | Settle an issue's thread after its PR merges | Nothing to settle: the session ends | Nothing to settle | n/a |
-| Another machine | (all three) Not available | | |
+| Another machine | Not available | Not available | Not available |
 | Set a worker's permission mode on start | `permissionMode` in the agent definition, or `--permission-mode` on its own session | `--sandbox` and `--ask-for-approval` | n/a |
-| A value only the owner has | (all three) The owner runs the command in their own terminal | | |
+| A value only the owner has | The owner runs the command in their own terminal | The owner runs the command in their own terminal | The owner runs the command in their own terminal |
 
 ## Modes
 

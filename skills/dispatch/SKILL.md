@@ -49,7 +49,8 @@ Before starting any issue thread, all five must hold. Else the issue waits.
 Helpers, memory and where the mode is read: [helpers.md](helpers.md),
 "Caps". Only the owner changes the mode. Stay in pilot in a repository until
 one ticket has gone the whole way there: brief, ticket, build, independent
-review, merge, and a fresh session that picked the work up from the ticket.
+review, merge, and a fresh session that picked the work up from the ticket
+alone.
 The review cap is the real limit: threads faster than reviews only make a
 queue. Two PRs waiting for review: start no issue thread.
 
@@ -75,7 +76,8 @@ leads. Start a new session only when none owns that PR or group.
 ## 4. Model and effort
 
 Choose provider, model and effort in one pass: the tier from
-[allocation.md](allocation.md), then "Choosing a model" in helpers.md.
+[allocation.md](allocation.md), then [helpers.md](helpers.md), "Choosing a
+model".
 
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or
 deep: a rescue, a wide change, a hard design choice. Case-sensitive is where
@@ -124,11 +126,9 @@ Before sending, read "Naming a skill" and "What a brief may carry" in
 
 ## 6. While it runs
 
-Do not poll. Before your turn ends, wait on any run you owe the owner a
-result from, as your tool names say ([harness.md](harness.md)): no wake may
-come. If you cannot, say that nothing will wake you, not that you will
-check. Stop unneeded runs. For a thread, including one you did not start,
-such as the one your issue's `Blocked by` line names:
+Wait as [helpers.md](helpers.md) says at its head, for any run. For a
+thread, including one you did not start, such as the one your issue's
+`Blocked by` line names:
 
 - **The thread first.** If you can read it from here, on this machine or one
   linked to it, wait on it: a thread that stops `BLOCKED` before it opens a

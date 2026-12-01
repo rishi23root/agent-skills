@@ -63,7 +63,7 @@ file owns is cited here, not repeated: read that file when the step comes.
   finished. A wake from it, like a thread's report, is never a merge word.
 - **A thread you cannot wait on**: on a machine with no link to this
   session, unreadable, or its wait fails. Wait on its PR instead, as
-  `../dispatch/report-format.md` says: the PR watch is then the first
+  `../dispatch/SKILL.md`, section 6, says: the PR watch is then the first
   signal, not the backup. Start it as soon as the thread's PR shows on the
   issue. Read the issue at each wake and before each report, before the PR
   and after it: the thread comments `BLOCKED:` there, and a PR watch does

@@ -1,14 +1,19 @@
 # Helpers
 
 How a thread starts a helper: a reader, a locator, a reviewer, a council
-voice or a diagnosis voice. To start one, an issue thread reads this page
-and its harness files ([harness.md](harness.md)), and no other page of
-`dispatch`. Who may start which run, and in which mode, is
-[role-table.md](role-table.md).
+voice or a diagnosis voice. To start one, an issue thread reads this page,
+its harness files ([harness.md](harness.md)) and the role table
+([role-table.md](role-table.md)), which says who may start which run and in
+which mode. It needs no other page of `dispatch`.
 
 A helper runs as a subagent of the session whose work it serves, never as a
 thread of its own. The review and every council voice run as subagents in
 the PR's own thread: their result lands on that PR.
+
+Do not poll. Before your turn ends, wait on any run you owe the owner a
+result from, as your harness page says: no wake may come. If you cannot,
+say that nothing will wake you, not that you will check. Stop unneeded
+runs.
 
 ## Caps
 
@@ -38,8 +43,10 @@ procedure's. Then, for any run you start:
    task now with no blocking error; logged out or disabled is not a
    candidate. Skip a provider that asks a person before each shell command
    only for unattended work that runs commands: building, reviewing,
-   running checks. It stays a candidate for work that runs none, as "A voice
-   that runs nothing" lists, and for work the owner watches. Skip a provider
+   running checks. It stays a full candidate for work that runs none
+   (reading files, locating code, research, docs and copy, and the review
+   and design work "A voice that runs nothing" adds), and for work the owner
+   watches. Skip a provider
    that asks before each read outside its workspace for unattended work that
    must read outside it; a review voice need not, as its pack sits in its
    workspace (`../review/council.md`, "Where a voice reads"). Where the
@@ -54,8 +61,10 @@ procedure's. Then, for any run you start:
    switch to another provider's model in the same tier. Only then drop one
    tier, and only if the task tolerates it. Never drop a tier for a
    high-risk review or a spec: wait, or ask the owner.
-4. **Choose by fit.** The families left in the tier are peers; none is
-   another's fallback. For a review, the provider rules
+4. **Choose by fit.** A Families line in the repo profile
+   (`docs/agents/factory.md`) comes first: it is the owner's choice. The
+   families left in the tier are peers; none is another's fallback. For a
+   review, the provider rules
    (`../principles/independent-review.md`, `../review/council.md`) filter
    them first. Then the first of these that decides: measured outcomes, when
    a run record holds at least ten runs for this task type and model (one bad
@@ -96,8 +105,9 @@ place. A helper starts nothing, so it reads in place.
   reads cost less than a cold start.
 - **A diagnosis second opinion:** after two different fix attempts failed
   the same check (`../principles/attack-the-premise.md`), you may ask one
-  helper from another provider before a third try, on your seat's tier. PR
-  and spec councils stay in `../review/council.md`.
+  helper from another provider before a third try, on your seat's tier
+  (workhorse or frontier). It starts clean, with nothing of your
+  conversation. PR and spec councils stay in `../review/council.md`.
 
 ## The helper brief
 
@@ -141,7 +151,7 @@ A provider that asks before each shell command is a normal choice, by fit,
 for a council voice on a PR that reads a review pack and returns text
 (`../review/SKILL.md`, "Reviewing from a pack"), a voice on a spec, and a
 design draft returned as text. The pack must carry every check's output,
-since this voice runs none. What it can count for is in
+since this voice runs none: a pack with none is not for this voice. What it can count for is in
 `../review/council.md`. Today that is Antigravity in T3 where its mode list
 has no `auto`; with `auto`, it is like any other provider for work whose
 reads stay inside its workspace. The harness add-on's page says how to start
