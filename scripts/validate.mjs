@@ -266,17 +266,28 @@ const own = (name, where) => {
   else owners.get(key).push(where);
 };
 const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
-const headingsOf = (file) => lf(file).filter((l) => /^#+ /.test(l)).map((l) => l.replace(/^#+ /, '').trim());
+const FENCE = /^\s*(```|~~~)/;
+// A "#" line inside a code fence is not a heading.
+const headingsOf = (file) => {
+  let inFence = false;
+  return lf(file).filter((l) => (FENCE.test(l) ? (inFence = !inFence, false) : !inFence && /^#+ /.test(l))).map((l) => l.replace(/^#+ /, '').trim());
+};
 // An item is a name, then in brackets the sections that own it. A file named
 // in the brackets holds a part too, and each heading after it is one of its
-// sections. Every file and section named must exist.
+// sections. The brackets take only these forms, so nothing in them goes
+// unchecked, and every file and section named must exist.
+const HEAD = '"[^"]+"';
+const SECTIONS = `sections? ${HEAD}(?:(?:, | and )${HEAD})*`;
+const REF = '(?:\\.\\./[a-z0-9-]+/)?[A-Za-z0-9._-]+\\.md';
+const PART = `(?:${SECTIONS}|${REF}(?:, ${SECTIONS})?)`;
+const BRACKETS = new RegExp(`^${PART}(?:,? and ${PART})*$`);
 const ownsItems = (text, where, file) => {
   for (const item of text.split(';').map((x) => x.trim())) {
     const m = item.match(/^([^()]+?)(?:\s+\((.+)\))?$/);
-    if (!m) { errors.push(`${where}: "${item}" must be <artifact>, or <artifact> (section "<heading>")`); continue; }
+    if (!m || (m[2] !== undefined && !BRACKETS.test(m[2]))) { errors.push(`${where}: "${item}" must be <artifact>, or <artifact> (section "<heading>"), and a second file as "and <file>, section "<heading>""`); continue; }
     own(m[1], where);
     let part = file;
-    for (const [, ref, heading] of (m[2] || '').matchAll(/((?:\.\.\/[a-z0-9-]+\/)?[A-Za-z0-9._-]+\.md)|"([^"]+)"/g)) {
+    for (const [, heading, ref] of (m[2] || '').matchAll(new RegExp(`"([^"]+)"|(${REF})`, 'g'))) {
       if (ref) {
         part = path.join(path.dirname(file), ref);
         if (!fs.existsSync(part)) errors.push(`${where}: "${m[1]}" names ${ref}, which does not exist`);
@@ -306,7 +317,7 @@ let inContracts = false;
 let hasContracts = false;
 let fence = false;
 arch.forEach((line, i) => {
-  if (/^\s*```/.test(line)) fence = !fence;
+  if (FENCE.test(line)) fence = !fence;
   if (fence) return;
   if (/^## /.test(line)) {
     inContracts = line.trimEnd() === CONTRACTS_HEADING;
@@ -317,9 +328,15 @@ arch.forEach((line, i) => {
     const m = line.match(/^- ([^:`]+): `([^`]+)`/);
     if (!m) { errors.push(`${ARCH}:${i + 1}: a list item here must be "- <artifact>: \`<owner file>\`"`); return; }
     own(m[1].trim(), `${ARCH}:${i + 1}`);
-    if (!fs.existsSync(path.join(ROOT, m[2]))) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, does not exist`);
+    // An owner here is a file or folder inside the repository and outside the
+    // skill folders, whose owners are Owns lines, so one grep finds them.
+    const p = path.posix.normalize(m[2]);
+    if (path.isAbsolute(m[2]) || p === '.' || p === './' || p.startsWith('../') || /^(skills|harness)(\/|$)/.test(p)) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, must be a path inside the repository and outside skills/ and harness/`);
+    else if (!fs.existsSync(path.join(ROOT, m[2]))) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, does not exist`);
   }
 });
+// A branch made before the Owns lines can bring a contract file back.
+if (fs.existsSync(path.join(ROOT, 'docs/contracts'))) errors.push('docs/contracts/: gone since decision #164; make each file in it an Owns line in the owner file it names');
 if (!hasContracts) errors.push(`${ARCH}: has no "${CONTRACTS_HEADING}" heading; its list names the owners outside skills/ and harness/, and no table row may come back under it`);
 for (const [key, name] of known) {
   const where = owners.get(key);

@@ -138,6 +138,35 @@ test('a file or a section an Owns line names must exist', () => {
     '"Review pack" names counsel.md, which does not exist');
   failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('section "Where a voice reads"', 'section "Where a voice looks"')),
     'names section "Where a voice looks", which skills/review/council.md has no heading for');
+  // A "#" line in a code fence is not a heading.
+  for (const fence of ['```', '~~~']) {
+    failsWith(validateChange(SHIP, (t) => t.replace('## Start the review\n', `${fence}\n## Start the review\n${fence}\n`)),
+      'names section "Start the review", which skills/ship/SKILL.md has no heading for');
+  }
+});
+
+test('the brackets of an Owns item take only the given forms, so nothing in them goes unchecked', () => {
+  const shape = 'must be <artifact>, or <artifact> (section "<heading>")';
+  for (const [from, to] of [
+    ['section "Start the review"', 'section No Such Section'],
+    ['section "Start the review"', "section 'No Such Section'"],
+    ['(section "Start the review")', '( )'],
+    ['(section "Start the review")', '(anything at all)'],
+  ]) failsWith(validateChange(SHIP, (t) => t.replace(from, to)), shape);
+  for (const to of ['and skills/missing/SKILL.md', 'and ../Missing/level.md', 'and nowhere/level.md']) {
+    failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and level.md', to)), shape);
+  }
+  failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and level.md', 'and ../nowhere/level.md')),
+    '"Reviewer\'s level" names ../nowhere/level.md, which does not exist');
+});
+
+test('a contract file back in docs/contracts/ fails', () => {
+  const dir = path.join(tmp, 'docs', 'contracts');
+  fs.mkdirSync(dir);
+  try {
+    failsWith(validateWith('docs/contracts/merge-gate.md', '# Merge gate\n\n**From, to:** ship to owner\n\n**Owned by:** `skills/ship/SKILL.md`\n'),
+      'docs/contracts/: gone since decision #164');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('an Owns line outside skills/ and harness/ fails', () => {
@@ -154,6 +183,14 @@ test('an owner in the architecture list must exist, and be listed once', () => {
   failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile:', '- Repo profile, the format:')), 'owns "Repo profile, the format", which is not an artifact');
   failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`', '- Repo profile, in templates/factory.md')),
     'a list item here must be "- <artifact>: `<owner file>`"');
+  // The repository root, a path outside it, and the skill folders, whose owners are Owns lines.
+  for (const to of ['.', '../x.md', '/etc/hosts', 'skills/spec/SKILL.md', 'harness']) {
+    failsWith(validateChange(ARCH, (t) => t.replace('`templates/factory.md`', `\`${to}\``)),
+      `: the owner of "Repo profile", ${to}, must be a path inside the repository and outside skills/ and harness/`);
+  }
+  // A list item in a code fence is not an owner.
+  failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`\n', '~~~\n- Repo profile: `templates/factory.md`\n~~~\n')),
+    'artifact "Repo profile" has no owner');
 });
 
 test('a table row back in the contracts section fails', () => {

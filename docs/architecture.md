@@ -164,10 +164,13 @@ add-on's own artifacts are in the table under "The harness add-on" above.
 `node scripts/validate.mjs` fails when an artifact in its list has no owner or
 has two; when an Owns line names an artifact not in that list, sits anywhere
 but directly under its file's first heading, or is outside `skills/` and
-`harness/`; when a file or a section an Owns line names does not exist; when
-an owner in the list above does not exist; and when this heading is renamed
-or gone, or a table row comes back under it, since the list is read from
-under this heading.
+`harness/`; when its brackets take any form but `section "<heading>"`,
+`sections "<a>" and "<b>"` and `and <file>`, with that file's section after
+a comma; when a file or a section an Owns line names does not exist; when an
+owner in the list above does not exist, or is not inside the repository and
+outside `skills/` and `harness/`; when `docs/contracts/` comes back; and when
+this heading is renamed or gone, or a table row comes back under it, since
+the list is read from under this heading.
 
 ## Design rules
 
