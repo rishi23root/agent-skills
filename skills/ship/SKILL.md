@@ -32,13 +32,13 @@ rest of this section.
 **When.** On the finished diff, after the build's proof and before the review
 that gates the merge. A verdict covers only the diff it saw (`review`,
 "Recording the verdict"), so a docs edit after an approval voids it. A
-send-back fix that changes behaviour: run the pass again before the recheck.
+send-back fix that changes behaviour: run the pass again before the next review.
 
 **Who.** When the manager dispatches, a separate worker, on the cheapest
 model that fits (`../dispatch/allocation.md`). That worker is an author too,
-so the reviewer is from a provider that wrote none of the diff. Give the docs
-worker a provider other than the builder's only if a third can still run the
-review; with only two, it uses the builder's. A seat working alone in the top
+so at least one voice is from a provider that wrote none of the diff. Give
+the docs worker a provider other than the builder's only if a third can still
+be a voice; with only two, it uses the builder's. A seat working alone in the top
 session does the pass itself. A builder never starts it: its report says a
 docs pass is due before the review. The docs worker's brief points to this
 section and the finished diff.
@@ -86,7 +86,7 @@ needs it. A docs pass that is due runs first.
 
 - **The top session** (a skill the owner typed, the manager, or a thread
   that owns this PR, as `../principles/depth.md` says) starts it: read
-  `../review/SKILL.md` and start the reviewer and the voices it picks,
+  `../review/SKILL.md` and start the voices it picks, all at once,
   through `dispatch`, as subagents in this PR's own thread, never in a new
   thread. With no other provider to run, its "Who reviews" section says what
   follows. Can start no worker at all: report the review as due, as a worker
@@ -95,9 +95,9 @@ needs it. A docs pass that is due runs first.
   review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 
-A fix pushed after a send-back has no verdict on its head, so the recheck
-starts the same way, in the same thread (`review`, "The fix loop"). A
-`junior` worker stops here; a `junior` issue thread goes on to the gate.
+A fix pass leaves no verdict on its head, so the next review starts the same
+way, in the same thread (`review`, "The fix loop"). A `junior` worker stops
+here; a `junior` issue thread goes on to the gate.
 
 ## 3. The merge gate
 

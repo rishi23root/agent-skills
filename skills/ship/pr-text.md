@@ -117,21 +117,29 @@ findings block, and what happens next. A send-back names what blocks. A
 review that fell short of its `Voices:` or `Level:` line, or ran on the same
 provider as the author, says so here. Everything else is collapsed: `Level:`,
 `Voices:`, findings with their commands and output, `PASS` or `FAIL` for each
-project check, the attack lines, the suspicion count and earlier rounds. The
+project check, the attack lines, the suspicion count and earlier rounds' findings. The
 `Factory-Review:` line comes last, outside every block, as
-`../review/verdict.md` says.
+`../review/verdict.md` says. The round table stays open under the result:
+the record is edited in place, so it is what the owner reads.
 
 ````markdown
-**Approve** at <short commit>: no blocking findings, 1 minor.
+**Approve** at <short commit>, round 2 of 3: no blocking findings, 1 minor.
 **Next:** the owner may merge once the gate is met.
+
+| Voice | Round 1 | Round 2 |
+|---|---|---|
+| <provider> <model> | 6/10 send-back | 9/10 approve |
+| <provider> <model> | 8/10 approve | 9/10 approve |
+| <provider> <model> | no score, approve | 8/10 approve |
 
 <details>
 <summary>Review evidence</summary>
 
 Level: senior, author mid
-Voices: 1, ordinary change
+Voices: 3, ordinary change
 
-- [Minor] `file:line` - problem; case
+- 1 [Important] `file:line` - problem; case: fix, in <commit>
+- 2 [Minor] `file:line` - problem; case: decline, <reason from the code>
 - Suspicions: 0
 
 </details>

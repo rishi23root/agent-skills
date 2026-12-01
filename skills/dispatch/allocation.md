@@ -16,7 +16,7 @@ harness what runs today and place each model in a tier.
 | Work | Tier | Effort |
 |---|---|---|
 | Manager (`factory`, `senior` when dispatching) | frontier | high |
-| `10x`: framing, council voice, rescue | frontier | high |
+| `10x`: framing, rescue, a voice on a spec or decision council. A review voice takes a review row below | frontier | high |
 | `senior`: spec | frontier | high |
 | `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high. Delegated at risk `high`, it takes the heavy or case-sensitive row |
 | Heavy or case-sensitive work: an issue thread on it, or an issue thread's one heavy child ([SKILL.md](SKILL.md) section 4) | frontier, the strongest that runs. Never dropped a tier | high |

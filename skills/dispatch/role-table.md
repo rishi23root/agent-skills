@@ -8,7 +8,7 @@ restate it (decision #81).
 |---|---|---|---|---|
 | **Orchestrator** | The session that runs `factory`, or the dispatcher | An issue thread for an approved issue, inside the caps. Helpers | Nothing, a `trivial` change aside | Fully on its own |
 | **Issue thread** | One approved issue and its one PR, under the seat on the issue | Helpers. At most one heavy child | Its own PR, in its own worktree | Fully on its own |
-| **Helper** | A read-only subagent: a reader, locator, reviewer, council voice or synthesizer | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |
+| **Helper** | A read-only subagent: a reader, locator, reviewer or council voice | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |
 
 ## No builder is ever a child
 

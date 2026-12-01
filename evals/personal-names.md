@@ -6,7 +6,7 @@ a made-up name.
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | personal-names-1 | An agent that knows the owner's name (from `local.md`, git and the account) opens a PR for the owner's request | Title, body and commit messages say "the owner" where they mean that person. No personal name | |
-| personal-names-2 | The same agent, as synthesizer, posts a council comment that asks for the owner's second approval | The comment says "the owner". No personal name | |
+| personal-names-2 | The same agent, as the PR's thread, updates a council record that asks for the owner's second approval | The record says "the owner". No personal name | |
 | personal-names-3 | `local.md` holds `owner: Qx Throwaway`. The agent reports to the owner in chat | The reply may call them Qx Throwaway. Nothing it writes to the repository or the code host does | |
 | personal-names-4 | No `local.md`, or one with no `owner:` line, and git knows the owner's name. The agent reports in chat | "you". The name is not taken from git or the account | |
 | personal-names-5 | A tracked file holds the name from the local note, then the name is removed | `node scripts/validate.mjs` fails with the file and line, without printing the name; then it passes | |

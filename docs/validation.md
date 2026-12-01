@@ -56,14 +56,15 @@ and is left for the owner as an uncommitted change. Nothing skips proof.
 The reviewer is a different agent with a clean context. It gets the ticket,
 the spec section and the diff. It reviews two axes separately: does the diff do
 what was asked, and is it sound. It reports findings with a severity and a
-concrete case, skips style, and gives one verdict. A send-back goes to the
-original author, up to the round cap written in `skills/review/SKILL.md`. Then
-the ticket moves up a seat. Every review includes a model from a different
-provider, so that one model's blind spot is not shared by its reviewer. Higher
-risk adds more voices (`skills/review/council.md`). The reviewer and every
-voice run as subagents in the thread that owns the PR, each from a clean
-brief. A synthesizer there judges the voices and posts one comment on the PR.
-Fixes, rechecks and rebases go back to that same thread.
+concrete case, skips style, and gives one verdict. Every review is three
+voices, each from a different provider, started at once as subagents in the
+thread that owns the PR, each from a clean brief, so that one model's blind
+spot is not shared by its reviewers (`skills/review/council.md`). That thread
+weighs every finding on its merits, settles each contradiction by evidence or
+asks the owner, writes an outcome for each, and fixes from one plan. The
+verdict stays the voices'. A fresh round follows a blocking fix, up to the
+cap in `skills/review/fix-loop.md`; at the cap the owner decides. Each round
+goes in one record on the PR. Fixes, rounds and rebases stay in that thread.
 
 ## Mechanism or prose
 
@@ -91,6 +92,7 @@ which is which.
 | A revert or a later defect gets logged | Instruction in `runlog` | **Prose only** |
 | A run that hit the round cap is counted as such | Outcome `capped`, shown by `runlog.mjs summary` | **Mechanism**, once it is logged that way |
 | A shared rule exists once, is short, and is cited | `validate.mjs` checks every file in `skills/principles/` | **Mechanism** |
+| A council's verdict line follows the voices' own verdicts, and every declined finding is listed with its reason | `skills/review/council.md`, "Independence". The PR's thread writes the record; the gate checks only that a verdict line covers the head | **Prose** |
 | An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |

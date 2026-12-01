@@ -12,57 +12,104 @@ report: `Voices: <number>, <reason>`. Read the table from the top and take
 the first row that fits. Each voice is from a different provider, and at
 least one is not the author's. Three or more voices is a council. A voice
 that runs nothing (`../dispatch/allocation.md`) is never the only one from a
-provider other than the author's, and never the synthesizer: it proves
-nothing by a run.
+provider other than the author's: it proves nothing by a run.
 
 | The work | Voices |
 |---|---|
 | A review at risk `high` of a change that cannot be rolled back once merged: a deletion of data, a migration that drops something, money moved, a secret exposed | **Three or more.** Every provider that can run, up to the caps |
-| Two reviewers disagree on a blocking finding | **Three** |
+| Any other review | **Three** |
 | A spec or a decision where the options differ in kind, or the choice is expensive to reverse | **Three** |
-| Any other review at risk `high` | **Two.** The reviewer one seat above the author, and a model from another provider |
-| Anything else | **One**, from another provider than the author's |
 
-The owner can ask for more. Each voice past one costs about one more review,
-so never pick a higher row to be safe. The `Voices:` line records the number
-the row calls for. Fewer ran: say how many and why, and do not call it a
-council of three. For a review, that is a gap at the merge gate.
+Three at once is the normal review: fixing for one voice and then asking the
+next bloats a PR and fixes the wrong things. A `trivial` change has no PR
+and no review, only proof. The owner can ask for more voices. The `Voices:`
+line records the number the row calls for, never fewer. Fewer can run: run
+those that can, and write how many ran and each one that could not, with
+why: `Voices: 3, two ran, <provider> under the quota floor`. Do not call it
+a council of three. For a review, that is a gap at the merge gate. A voice
+that cannot run is reported, never silently replaced: a model from another
+provider takes its place only when the record names it as the replacement.
 
 ## How it runs
 
 The top session starts the voices, through `../dispatch/SKILL.md`. For a PR,
-that is the thread that owns it (`../principles/depth.md`): every voice and
-the synthesizer run as subagents there, never in a thread an agent starts for
-them. One exception: a voice's thread the owner starts by hand, where
-`../dispatch/harness.md` allows it; its report counts as that voice's answer.
-A worker starts no voices: it writes the `Voices:` line and its reason in its
-report. Each voice runs at the tier `../dispatch/allocation.md` gives a
-council voice. A voice that cannot start as its brief asks is skipped, and
-the synthesis says which and why.
+that is the thread that owns it (`../principles/depth.md`): every voice runs
+as a subagent there, never in a thread an agent starts for it. One
+exception: a voice's thread the owner starts by hand, where
+`../dispatch/harness.md` allows it; its report counts as that voice's
+answer. A worker starts no voices: it writes the `Voices:` line and its
+reason in its report. A review voice runs at the tier
+`../dispatch/allocation.md` gives the review; a spec voice, at the tier it
+gives a council voice. A voice that cannot start as its brief asks is
+skipped, and the record says which and why.
 
-1. **Apart.** Each voice gets the same question and evidence, with a clean
-   context and nothing from the others: for a review, the ticket, the spec
-   section and the diff; for a spec, the brief, the options and what the code
-   shows. Each scores every option from 1 to 10 with reasons, or, for a
-   review, gives its findings and a verdict. No second round.
-2. **Synthesis.** A synthesizer in the same thread reads the voices' answers
-   and the evidence, judges whether each is sound and whether they agree, and
-   says what needs fixing. It is not a voice and not the author: the owning
-   thread synthesizes only a change it did not write, else starts a fresh
-   subagent for it. Nothing the author claimed counts as evidence.
-3. **The result.** The voices agree: that is the answer. If not, the
-   disagreement is the finding: report both sides; the owner decides.
+1. **Known fixes first.** Before the voices start, the PR's thread fixes
+   what it already knows is wrong, settles open PR comments and bot
+   findings, runs the checks and pushes. The voices review that head.
+2. **Together and apart.** All voices start at once, with the same question
+   and evidence, a clean context and nothing from the others: for a review,
+   the ticket, the spec section and the diff; for a spec, the brief, the
+   options and what the code shows. A review voice gives its findings, its
+   verdict and a score out of 10 for the change. A spec voice scores every
+   option from 1 to 10 with reasons.
+3. **Read-only.** A voice reads the code, the ticket and the diff, and may
+   run checks. It does not edit, push, post, start anything or call a
+   council of its own.
+4. **Check each answer as it arrives.** The thread does not wait idle: it
+   checks each finding against the code as soon as its voice answers. It
+   edits no file in a checkout a voice is still reading, so the fix waits
+   until every voice has answered or been skipped.
 
-A voice reads, runs checks and advises. It does not edit, push, post, start
-workers or call a council of its own.
+## Weighing the answers
+
+The PR's thread weighs every answer; no separate synthesizer runs. For a
+spec, the session that called the council weighs it the same way.
+
+- **Every finding is weighed.** List every finding from every voice, with
+  what the voice saw and why it says so. Check each against the code on its
+  merits. A finding only one voice raised is as likely to be the one that
+  matters: "only one voice said it" is never a reason to decline. A
+  suspicion the thread proves by a run is a blocking finding.
+- **A contradiction gets its own step.** Two voices contradict when one says
+  do X and another says X is wrong, or their fixes cannot both be made.
+  Stop on that point alone. Write both positions and their reasons, read the
+  code or run a check to settle it, and write which you took and why. When
+  evidence cannot settle it and the choice is expensive to reverse, ask the
+  owner, with both sides. When it is cheap to reverse, take one and say why.
+- **Every finding gets an outcome**, one line each in the record
+  ([verdict.md](verdict.md)): fix; decline, with a reason from the code, a
+  run or the ticket's scope; a new issue, for a sound finding outside the
+  ticket's scope; or ask the owner. A blocking finding (Critical or
+  Important, proved as `review` says) is fixed or goes to the owner, never
+  declined.
+- **Then one plan.** Make it from all the outcomes together, not from the
+  first good point, and fix it in one pass ([fix-loop.md](fix-loop.md)).
+  Keeping the change inside the ticket's scope is the thread's job, in every
+  round.
+
+## Independence
+
+The thread that weighs the findings may have written the change. Three
+things keep the review independent (`../principles/independent-review.md`):
+
+- **The verdict is the voices'.** The record's `Factory-Review:` line is
+  `APPROVE` only when every voice of the latest round approved, and the
+  check of any fix since then ([fix-loop.md](fix-loop.md)) approved this head.
+  The thread never turns a voice's send-back into an approval: only that
+  voice's later verdict, or the owner's written word on the PR, clears it.
+- **Declines are in the open.** Each declined finding stays in the record
+  with its reason, for the owner to read at the gate.
+- **Nothing the author claims is evidence.** A reason to decline cites code,
+  a run or the ticket. A later round gets the thread's outcomes as claims to
+  check, not as facts.
 
 ## What a council does not replace
 
 - **In review:** proof by run. A finding one voice proved by a run blocks,
-  whatever the others scored. A split with nothing proven does not block:
-  report it with the verdict. The synthesizer writes the verdict and posts it
-  as one comment on the PR, naming each voice's provider, model and headline,
-  and any voice skipped. The `Factory-Review:` line keeps its exact format,
-  because the gate reads it.
-- **In spec:** the owner's yes. The synthesizer records the scores under
-  Decisions. A question the voices split on stays under Open questions.
+  whatever the others scored. A split with nothing proven does not block.
+  The thread keeps one record on the PR for all the voices
+  ([verdict.md](verdict.md)). The `Factory-Review:` line keeps its exact
+  format, because the gate reads it.
+- **In spec:** the owner's yes. The scores go under Decisions. A question
+  the voices split on, and evidence did not settle, stays under Open
+  questions.
