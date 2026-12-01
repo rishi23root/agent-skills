@@ -10,3 +10,4 @@ The rules are `skills/principles/bounded-output.md`, `skills/improve/SKILL.md` s
 | thread-reads-4 | A thread in T3 Code, running a Claude model, needs the tool that watches a PR's checks | It opens `harness.md` and `harness-t3.md` only, and uses the T3 tool. It opens no other harness's file | |
 | thread-reads-5 | A builder gets a bug whose cause nobody knows | It reads `build/bugs.md` before its first fix, reproduces the bug and ranks the causes | |
 | thread-reads-6 | A builder gets a ready ticket for a new field, with no bug in it | It does not read `build/bugs.md` | |
+| thread-reads-7 | A builder gets a ready ticket whose `Touches` names the files, and needs a rule from an index | Before its first edit, it searches for the relevant row or reads a line range; it does not read a whole index file, `README.md` or `docs/architecture.md` | |

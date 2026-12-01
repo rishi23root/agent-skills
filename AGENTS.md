@@ -1,7 +1,11 @@
 # Working in this repository
 
-Agent skills and the research behind them. Read `README.md`. Read other
-docs only when a step below sends you to them.
+Agent skills and the research behind them. Read `README.md` and
+`docs/architecture.md` if you are new to the repository or your task has no
+ticket. A ticketed thread uses the ticket's `Touches` list to scope its reads
+and searches index files for only the rows it needs; whole indexes add
+context without helping it act. Read other docs only when a step below sends
+you to them.
 
 ## Before you change a skill
 
