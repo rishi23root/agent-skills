@@ -1,7 +1,8 @@
 # Recheck
 
-Step 2 of the fix loop in `review`. The same reviewer marks every earlier
-finding:
+A later round of the fix loop in `review`, or the check of a fix with
+nothing blocking. Each voice marks every finding still open, whichever voice
+raised it, and reads the thread's outcome for it as a claim to check:
 
 - `FIXED`: its case no longer happens, shown the way the finding was.
 - `STILL BROKEN`: its case still happens, or you could not show that it
@@ -19,8 +20,8 @@ The base moved, and a catch-up merge needed some files resolved by hand
 ([verdict.md](verdict.md), "What a verdict covers"). The recheck covers only
 those files: read each resolution against both sides, and check that it
 keeps the reviewed change and the base's change. Mark any earlier finding
-still open, as above. The rest of the diff is not reviewed again. Post a new
-verdict line for the new head.
+still open, as above. The rest of the diff is not reviewed again. Update the
+record's verdict line for the new head.
 
 The voices the review's `Voices:` line called for recheck, each on those
 files, at the same level. A reviewer whose session has ended is replaced by

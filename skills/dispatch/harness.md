@@ -35,7 +35,7 @@ add-on's T3 page, "Antigravity at full access".
 - **A voice that cannot start** at its brief's mode is skipped, with the
   reason in the review. No agent opens a thread of its own to get a broader
   mode. The one exception is a thread the owner starts by hand (the harness
-  add-on's T3 page); the synthesizer reads its report and names it as a
+  add-on's T3 page); the PR's thread reads its report and names it as a
   voice.
 
 ## The command check in commands

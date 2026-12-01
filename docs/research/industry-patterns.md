@@ -46,7 +46,33 @@ skills share `leaving-pr-comments` as a formatter.
 
 **Fleet.** `council` starts three read-only delegates in parallel on models
 from different providers, and loops until they are satisfied. It uses T3
-Code's `delegate_task` after reading `orchestrator_capabilities`.
+Code's `delegate_task` after reading `orchestrator_capabilities`. Known fixes
+and open PR comments are dealt with first. The parent checks each answer as
+it arrives, edits nothing while a delegate reads the same checkout, asks for
+a score out of 10 per round, keeps the scores in a table in the PR
+description, reports a member that cannot run rather than substituting, and
+fights scope creep across rounds.
+
+**Where the council here differs** (decision #142, 2026-12-01). Both run
+three providers at once, read-only, and the parent plans from all the
+answers. Here:
+
+- **A cap.** Three rounds, then the owner decides. Theo's loops until every
+  delegate is satisfied.
+- **A verdict for a gate.** The `Factory-Review:` line follows the voices'
+  own verdicts, and a finding proved by a run blocks. Theo's parent fixes
+  what it agrees with, and nothing gates on the result.
+- **Every finding gets a written outcome.** Declines stay in the record with
+  their reasons, and a contradiction between voices is settled by evidence
+  or put to the owner. Theo's parent summarizes the useful findings.
+- **The record is one PR comment**, edited in place, not the PR description:
+  the gate script reads comments.
+- **A fix with nothing blocking** gets one voice's check of the fix diff,
+  not a fresh round of three.
+- **Models by tier and quota.** Each voice is at the review level's tier, on
+  a provider above the quota floor. A replacement may stand in when it is
+  named as one. Theo names the latest flagship of each provider.
+- **Every review, by rule.** Theo's runs when the user says "council".
 
 **Validation.** The merge gate is written as conditions that can each be
 checked on the latest commit: proof covers the whole diff, required checks are
@@ -138,7 +164,7 @@ Sources:
 |---|---|---|---|
 | Automatic or by name | Superpowers triggers automatically. Pocock makes side-effecting skills explicit. Theo uses trigger phrases | Everything by name | A measured audit here found most automatic triggering was noise |
 | Parallel builders | Pocock runs them in parallel worktrees. Superpowers forbids it | Allowed, behind a gate and caps, starting in pilot mode at one | Parallel work raised total tokens here, and review is the bottleneck |
-| Shape of review | Pocock: two axes, no verdict. Superpowers: one reviewer, hard gate. Theo: cross-provider council to agreement | Two axes, one verdict, hard gate. Another provider on every review, more voices with risk (until 2026-11-27: cross-provider only for high risk). Council by the table in `review/council.md` (until 2026-11-27: only through `10x`) | A verdict is needed to gate. A council on every PR costs too much |
+| Shape of review | Pocock: two axes, no verdict. Superpowers: one reviewer, hard gate. Theo: cross-provider council to agreement | Two axes, one verdict, hard gate. Three voices from three providers on every review, weighed by the PR's thread, the verdict the voices' own (until 2026-12-01: one voice by default, more with risk; until 2026-11-27: cross-provider only for high risk, and a council only through `10x`) | A verdict is needed to gate. Fixing for one voice and then asking the next bloated PRs and fixed the wrong things |
 | Enforcement | Mostly prose. Only Anthropic's docs push rules into hooks | Scripts for what can be checked, and an honest table of what is still prose | "Prose is not a mechanism" was this project's own finding |
 | How many skills | Pocock about 27. Theo 9. Superpowers about 15 | 14, of which 6 are typed | The owner wanted a small set of main skills |
 | Router | Pocock has `ask-matt`. Theo has none | `factory` routes and also manages | The owner wanted one command that manages everything |
@@ -155,6 +181,7 @@ Sources:
 | A merge gate of checkable conditions, and "leave it open" | Theo | `ship`, `harness/scripts/gate.mjs` |
 | Stop at the gate by default, merge only on a word | Theo (`full-stop`, `full-send`) | `ship` |
 | Council of three providers | Theo | `review/council.md` |
+| Known fixes before the voices, answers checked as they arrive, a score out of 10 per round | Theo | `review/council.md`, `review/verdict.md` |
 | Status codes for worker reports | Superpowers | `dispatch/report-format.md` |
 | A ledger in a file | Superpowers | `factory` |
 | A capped fix loop that escalates | Superpowers | `review` |

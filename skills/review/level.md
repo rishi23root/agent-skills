@@ -50,8 +50,8 @@ says. None that strong can run: say so in the verdict; gate condition 7 in
 
 ## Cases the table leaves out
 
-- **Risk `high`.** The level stays. [council.md](council.md) adds voices,
-  and every voice reviews at that level.
+- **Risk `high`.** The level stays, and every voice reviews at it.
+  [council.md](council.md) says how many voices.
 - **A `10x` author.** No seat is above it. Review at `10x` level, by an agent
   that wrote none of the change.
 - **More than one author.** A fix that moved up a seat, or a second builder:

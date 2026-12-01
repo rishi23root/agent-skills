@@ -142,7 +142,7 @@ worker, then answers.
 | A worker says "done" and it is not | Status codes, quoted evidence, independent review |
 | A worker reads the whole repository | The brief gives pointers and boundaries |
 | The orchestrator forgets state after a long run | The ledger, on the ticket or in a file |
-| A PR bounces forever | A round cap, then a stronger seat or model |
+| A PR bounces forever | A round cap, then the owner decides |
 | Fan-out burns a quota | Caps, the quota floor, the review limit |
 | A worker starts its own workers | Depth of two, stated in every worker brief |
 | Two builders fight over one port or database | `Runs on` on the ticket |
