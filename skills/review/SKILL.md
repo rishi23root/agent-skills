@@ -10,9 +10,8 @@ metadata:
 
 # review
 
-The reviewer is independent and starts clean
-(`../principles/independent-review.md`). Check every
-command and write first, at every mode (`../principles/command-check.md`).
+The reviewer is independent and starts clean (`../principles/independent-review.md`).
+Check every command and write first, at every mode (`../principles/command-check.md`).
 
 ## Typed by the owner, with no ticket
 
@@ -27,10 +26,10 @@ when there is one, else report it to the owner.
 
 Every voice reviews one seat above the author, at every risk: that seat
 catches what the author's seat misses. Write `Level: <level>, author <seat>`
-in your report. The level adds the questions the author's seat tends not to
-ask, and a higher level asks the lower levels' questions too. It raises what
-you look for, not what you must prove: "Proof by run" still decides what
-blocks.
+in your report. The two axes, project checks and attacks are the same at
+every level. The level adds the questions the author's seat tends not to ask,
+and a higher level asks the lower levels' questions too. It raises what you
+look for, not what you must prove: "Proof by run" still decides what blocks.
 
 | Level | Author | The author's seat tends to miss | So you also ask |
 |---|---|---|---|
@@ -43,10 +42,10 @@ load no seat's skill. A brief that says to load one is overruled: review at
 that level and say so in your report. A top-session seat reviewing the seat
 below it does the same.
 
-Whoever starts a reviewer takes the model floor, the cases this table leaves
-out and the brief's first lines from [level.md](level.md). At every risk, at
-least one voice is from another provider than the author's. Before you
-review, pick the matching row of [council.md](council.md) and write its
+Whoever starts a reviewer or checks the gate finds the model floor, the
+cases this table leaves out and the brief's first lines in [level.md](level.md).
+At least one voice is from another provider (`../principles/independent-review.md`).
+Before you review, pick the row of [council.md](council.md) and write its
 `Voices:` line; a council voice skips this. If no other provider clears the
 model floor above the quota floor (`../dispatch/helpers.md`), a fresh agent
 reviews on the strongest available model and reports "same provider". Gate
@@ -60,9 +59,9 @@ its line range, not the whole file; the rest adds context without helping
 (`../principles/bounded-output.md`). Bound other output.
 
 **Spec.** Does the diff do what the ticket asked?
-- Every acceptance check is met, with evidence
-  (`../principles/evidence.md`). Run each check yourself when
-  you can: the author's pasted output tells you what to run, not the result.
+- Every acceptance check is met, with evidence (`../principles/evidence.md`).
+  Run each check yourself when you can: the author's pasted output tells you
+  what to run, not the result.
 - A change a user can see has before and after screenshots in the report.
   Missing ones are an unmet check (`../principles/visual-proof.md`).
 - A claimed gain has before and after numbers, or the PR labels it reasoned.
@@ -93,9 +92,8 @@ would hit; one already in the base gets one line and does not block.
 
 ## Break it
 
-When a user can reach the change (a screen, a command, an API, an input
-file), also try to break it: work through every attack in
-[attacks.md](attacks.md), reporting each as it says.
+When a user can reach the change (a screen, a command, an API, an input file),
+also try to break it with every attack in [attacks.md](attacks.md).
 
 ## Findings
 
@@ -120,21 +118,18 @@ block. End the findings with a count of suspicions.
 
 ## Verdict
 
-Exactly one:
-
-- **Approve.** No Critical or Important findings. Minor notes are the
-  author's to act on or not.
-- **Send back.** At least one Critical or Important finding. List them.
-- **Comment.** Only for a review that does not gate a merge: an early look, a
-  decision, a spec voice. Never on a PR waiting at the gate, which accepts
-  only an approval.
+Exactly one. **Approve:** no Critical or Important findings; Minor notes are
+the author's to act on or not. **Send back:** at least one Critical or
+Important finding; list them. **Comment:** only for a review that does not
+gate a merge (an early look, a decision, a spec voice); never on a PR
+waiting at the gate, which accepts only an approval.
 
 ## Recording the verdict
 
-A reviewer returns its report as text ("Reviewing as a worker"). The PR's
-own thread puts each voice's report in the PR's one record as it came back,
-its verdict never rewritten. Whoever posts reads [verdict.md](verdict.md)
-first and posts as it says.
+A reviewer started by another session returns its report as text ("Reviewing
+as a worker"). The PR's own thread puts each voice's report in the PR's one
+record as it came back, its verdict never rewritten. Whoever posts reads
+[verdict.md](verdict.md) first and posts as it says.
 
 ## The fix loop
 
@@ -149,12 +144,13 @@ the PR's head commit, on the port and database the ticket names in
 `Runs on`; remove it when you finish.
 
 Your report puts the result first, in one or two lines: the verdict, a
-score out of 10, the commit and patch id reviewed, and how many findings
-block. Below it come `Level:`, `Voices:`, the findings with their commands
-and output, the axes still apart, one `PASS` or `FAIL` line per project
-check, the attack lines and the suspicion count. Keep those labels exact. It
-has no `Factory-Review:` line: the PR's thread sets the record's line from
-the voices' verdicts.
+score out of 10, how many findings block, and the commit reviewed with its
+patch id, the first field of `gh pr diff <PR> | git patch-id --stable`.
+Below it come `Level:`, `Voices:` if you wrote one, the findings with their
+commands and output, the axes still apart, one `PASS` or `FAIL` line per
+project check, the attack lines and the suspicion count. Keep those labels
+exact. It has no `Factory-Review:` line: the PR's thread sets the record's
+line from the voices' verdicts.
 
 ## Reviewing from a pack
 

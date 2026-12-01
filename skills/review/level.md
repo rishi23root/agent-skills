@@ -1,8 +1,8 @@
 # Review level
 
 "Who reviews" in `review` gives the level and its bar. This page is for
-whoever starts a reviewer: its model floor, the cases that table leaves out,
-and the lines its brief opens with.
+whoever starts a reviewer or checks gate condition 7 in `ship`: the model
+floor, the cases that table leaves out, and the lines a brief opens with.
 
 ## The model
 

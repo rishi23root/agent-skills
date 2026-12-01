@@ -27,8 +27,7 @@ patch id:
 Factory-Review: APPROVE <head commit> patch <patch id>
 ```
 
-The patch id is the first field of `gh pr diff <PR> | git patch-id --stable`.
-`SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
+`review` says how to get the patch id ("Reviewing as a worker"). `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
 the first such line in the newest comment that has one. So write it at the
 start of its own line, outside every `<details>` and code block, and start
 no other line of the comment with `Factory-Review:`. Every later verdict

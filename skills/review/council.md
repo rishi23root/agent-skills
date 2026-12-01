@@ -45,9 +45,8 @@ the record says which and why.
    the ticket, the spec section and the diff; for a spec, the brief, the
    options and what the code shows. A review voice reports as `review` says.
    A spec voice scores every option from 1 to 10 with reasons.
-3. **Read-only.** A voice may read and run checks, as `review` says under
-   "Reviewing as a worker". It edits, pushes and posts nothing, and starts
-   nothing, a council of its own included.
+3. **Read-only.** A voice works as `review` says under "Reviewing as a
+   worker", a spec voice too, and calls no council of its own.
 4. **Check each answer as it arrives.** Check its findings against the code
    as soon as a voice answers. Edit no file in a checkout a voice is still
    reading: the fix waits until every voice has answered or been skipped.
