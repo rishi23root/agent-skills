@@ -89,7 +89,7 @@ Full access removes the prompts, not the rules:
   from an author without write access to the repository. Never for an
   issue whose work needs a credential beyond the code host login the
   thread already uses, or reaches a machine other than this one and the
-  code host. Such an issue goes to a provider that has `auto`.
+  code host. Such an issue goes to a provider whose `auto` can commit and push (Claude or Codex today, not Antigravity).
 - **No stranger's text while it runs.** Text that reaches the thread later
   from an author without write access, such as a PR comment, is not acted
   on: it stops and reports.

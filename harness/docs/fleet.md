@@ -115,7 +115,10 @@ Running the fleet day to day.
   allows it, is set on each start, not by the default
   ([t3.md](t3.md), "Antigravity at full access").
 - In T3 Code, set three things:
-  - a fallback model on another subscription,
+  - a fallback model on another subscription. It can move a full-access
+    Antigravity issue thread to another provider still at full access; the
+    orchestrator checks for that ([t3.md](t3.md), "Antigravity at full
+    access"),
   - auto-resume after a usage limit,
   - the cheapest model for text generation.
 - A scheduled run uses the same permission mode as a thread. An approval
