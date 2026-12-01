@@ -253,3 +253,50 @@ test('a body and a verdict comment in the collapsed shape reach the pack whole',
   assert.ok(read(dir, 'pr.md').includes(body), 'pr.md holds the whole body, collapsed blocks too');
   assert.ok(read(dir, 'ticket.md').includes(comment), 'ticket.md holds the whole comment');
 });
+
+test('the pack goes inside the checkout it is built in, and the checkout stays clean', () => {
+  const f = fixture();
+  const dir = f.pack('7', '--check', 'node check.js').stdout.trim();
+  assert.equal(path.dirname(dir), fs.realpathSync(f.clone), 'at the top of the checkout, where a voice started there can read it');
+  assert.match(path.basename(dir), new RegExp(`^\\.review-pack-7-${f.b.slice(0, 10)}$`));
+  assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '', 'git shows nothing of the pack');
+  assert.match(read(dir, 'PACK.md'), /`skills\/` \| Not in this pack: it was built without --skills/);
+});
+
+// A skills folder like an install: each skill a link to its real folder.
+function skillsFolder(root) {
+  const real = path.join(root, 'real-skills');
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(real, file)), { recursive: true }); fs.writeFileSync(path.join(real, file), text); };
+  write('review/SKILL.md', 'Read [this](../principles/one.md).\n');
+  write('principles/one.md', 'See ../dispatch/harness.md.\n');
+  write('dispatch/harness.md', 'No links here.\n');
+  write('unrelated/SKILL.md', 'Nothing links to this skill.\n');
+  const install = path.join(root, 'install');
+  fs.mkdirSync(install);
+  for (const s of fs.readdirSync(real)) fs.symlinkSync(path.join(real, s), path.join(install, s));
+  return install;
+}
+
+test('--skills copies review and every skill its files link to, as files, and the index says to read them there', () => {
+  const f = fixture();
+  const install = skillsFolder(f.root);
+  const r = f.pack('7', '--skills', install);
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  for (const file of ['review/SKILL.md', 'principles/one.md', 'dispatch/harness.md']) {
+    const p = path.join(dir, 'skills', file);
+    assert.ok(fs.existsSync(p), `missing skills/${file}`);
+    assert.ok(!fs.lstatSync(path.dirname(p)).isSymbolicLink(), `skills/${file} is a copy, not a link out of the pack`);
+  }
+  assert.ok(!fs.existsSync(path.join(dir, 'skills', 'unrelated')), 'a skill nothing links to stays out');
+  assert.match(read(dir, 'PACK.md'), /`review\/`, `principles\/`, `dispatch\/`\. Read `skills\/review\/SKILL\.md` here, not in your install, and no file outside this pack\./);
+  assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '');
+});
+
+test('--skills naming a folder with no review skill is refused before anything is built', () => {
+  const f = fixture();
+  const r = f.pack('7', '--skills', f.root);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /has no review\/SKILL\.md/);
+  assert.deepEqual(fs.readdirSync(f.clone).filter((x) => x.startsWith('.review-pack')), []);
+});

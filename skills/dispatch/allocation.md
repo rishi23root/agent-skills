@@ -121,6 +121,10 @@ hint changes neither.
    checks. It stays a full candidate for work that runs none (reading files,
    locating code, research, docs and copy), and for work the owner watches.
    "A voice that runs nothing", below, adds review and design work to that list.
+   A provider that asks before each read outside its workspace is skipped
+   for unattended work that must read outside it. A review voice need not:
+   its pack sits in its workspace (`../review/council.md`, "Where a voice
+   reads").
    A provider the harness lists can still fail to run. Where the machine
    keeps a health record of what has run (when the `runlog` skill is
    installed next to this one, it says how to read it), skip a candidate the
@@ -154,8 +158,8 @@ hint changes neither.
 A provider that asks before each shell command is a normal choice, picked as
 "Fit within a tier" says, for three kinds of work. Today that is Antigravity
 in T3 on a machine where its mode list has no `auto`; where it has `auto`,
-it is a provider like any other. The harness add-on's page for it says how
-to start one.
+it is a provider like any other for work whose reads stay inside its
+workspace. The harness add-on's page for it says how to start one.
 
 - **A council voice on a PR** that reads a review pack and returns text
   (`../review/SKILL.md`, "Reviewing from a pack"). The pack must carry every
@@ -178,7 +182,8 @@ It is a way to put one more model family in a council. Five rules:
 - **Its starter checks it:** its claims against the pack or the files, and
   that the checkout, the pack's trees and the PR did not change.
 - **It asks a person to approve something:** stop it, clean up, record why on
-  the `Voices:` line or in your report, and take the next candidate.
+  the `Voices:` line or in your report, and take the next candidate
+  (`../review/council.md`, "Where a voice reads").
 
 ## Fit within a tier
 

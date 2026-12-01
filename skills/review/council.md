@@ -58,6 +58,29 @@ and why.
    edits no file in a checkout a voice is still reading, so the fix waits
    until every voice has answered or been skipped.
 
+## Where a voice reads
+
+Every voice reads only inside its own workspace, because a sandbox may not
+see a file outside it, or may ask a person before each such read. A voice
+that waits on a person stops the review, and nobody was told to answer it.
+
+- **The pack goes in the PR's checkout:** `.review-pack-<PR>-<head>/` at the
+  top of the checkout the PR's thread runs in, never a temporary folder. The
+  voices start in that checkout, so the pack is inside each one's workspace.
+  The harness review pack script writes it there and keeps it out of git.
+- **The pack carries the skills.** Build it with a copy of the installed
+  `review` skill and every skill its files link to. After the lines in
+  [level.md](level.md), the brief says: "Read `review` from the pack's
+  `skills/review/SKILL.md`, not your install. Read no file outside your
+  workspace."
+- **A voice that waits on a person is cancelled.** Look for a pending
+  approval soon after each voice starts and again if it runs long (the
+  harness page says how). One that has waited on an approval for 5 minutes,
+  or asks again after one was answered, is cancelled. Never answer it for
+  the voice, and never raise its mode. Start another provider's voice in its
+  place when one can run, and name it as the replacement; else the
+  `Voices:` line records the gap: `<provider> stalled on an approval`.
+
 ## Weighing the answers
 
 The PR's thread weighs every answer; no separate synthesizer runs. For a
