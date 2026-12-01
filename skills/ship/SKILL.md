@@ -25,39 +25,17 @@ owner's words and the diff. The proof and the merge gate are unchanged.
 
 A change to what a user sees or how they use the project reaches the gate
 with its words already updated: the README, the changelog and the text a user
-reads. The PR description's **Change** item says a docs pass ran. Any other
-change: write "no docs pass: nothing user-facing changed" there and skip the
-rest of this section.
-
-**When.** On the finished diff, after the build's proof and before the review
-that gates the merge. A verdict covers only the diff it saw (`review`,
-"Recording the verdict"), so a docs edit after an approval voids it. A
-send-back fix that changes behaviour: run the pass again before the next review.
-
-**Who.** When the manager dispatches, a separate worker, on the cheapest
-model that fits (`../dispatch/allocation.md`). That worker is an author too,
-so at least one voice is from a provider that wrote none of the diff. Give
-the docs worker a provider other than the builder's only if a third can still
-be a voice; with only two, it uses the builder's. A seat working alone in the top
-session does the pass itself. A builder never starts it: its report says a
-docs pass is due before the review. The docs worker's brief points to this
-section and the finished diff.
-
-**What it may edit.** Only the docs paths in the repository's profile
-(`docs/agents/factory.md`). No profile, or no docs paths line: the README, a
-changelog if there is one, nothing else. Never code, tests or skills, even
-inside a docs path. Report wrong or missing words it may not edit.
-
-**What it writes.** From the finished diff, not the plan, which can differ
-from what was built. What changed and why a user should care, in short
-sentences, no hype. A changelog entry is three lines or fewer.
+reads. Its when, who and what are in [docs-pass.md](docs-pass.md): read it
+for such a change. The PR description's **Change** item says a docs pass
+ran. Any other change: write "no docs pass: nothing user-facing changed"
+there, and skip that file.
 
 ## 1. Open the PR
 
-Open a real PR, not a draft, so checks and review bots run. Write the body
-and every PR comment in the shape [pr-text.md](pr-text.md) gives: the result
-on top, the evidence collapsed. Read it before you write. They, and commits,
-name people by role (`../principles/roles.md`).
+Open a real PR, not a draft, so checks and review bots run. Read
+[pr-text.md](pr-text.md) before you write the body or any PR comment, and
+write them in its shape. They, and commits, name people by role
+(`../principles/roles.md`).
 
 One ticket, one PR. Aim for 100 to 200 changed lines. A larger PR needs a
 reason in the description.
@@ -80,24 +58,22 @@ tool when it has one (`../dispatch/harness.md`). Never a sleep loop.
 
 When the PR is open, its checks have settled and you have no fix left to
 push, a review is due, unless one is running or a `Factory-Review:` verdict
-still covers the head (`../review/verdict.md`). Start it now, unasked and without
-asking the owner: nobody else knows the PR is waiting, and gate condition 3
-needs it. A docs pass that is due runs first.
+still covers the head (`../review/verdict.md`). Start it now, unasked and
+without asking the owner: nobody else knows the PR is waiting, and gate
+condition 3 needs it. A docs pass that is due runs first. Who is a top
+session and who a worker: `../dispatch/role-table.md`.
 
-- **The top session** (a skill the owner typed, the manager, or a thread
-  that owns this PR, as `../dispatch/role-table.md` says) starts it: read
-  `../review/SKILL.md` and start the voices it picks, all at once,
-  through `../dispatch/helpers.md`, as subagents in this PR's own thread, never in a new
-  thread. With no other provider to run, its "Who reviews" section says what
-  follows. Can start no worker at all: report the review as due, as a worker
-  does. Never review your own change.
-- **A worker** (`../dispatch/role-table.md`, "Older names") reports the
-  review as due, with the PR and head commit
+- **The top session** (a skill the owner typed, the manager, or the thread
+  that owns this PR) reads `../review/SKILL.md` and starts the voices it
+  picks, all at once, as `../dispatch/helpers.md` says. Can start no worker
+  at all: report the review as due, as a worker does. Never review your own
+  change.
+- **A worker** reports the review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pass leaves no verdict on its head, so the next review starts the same
-way, in the same thread (`review`, "The fix loop"). A `junior` worker stops
-here; a `junior` issue thread goes on to the gate.
+way (`../review/fix-loop.md`). A `junior` worker stops here; a `junior`
+issue thread goes on to the gate.
 
 ## 3. The merge gate
 
@@ -105,7 +81,8 @@ Every condition is checked against the PR's latest commit; a pass on an
 earlier commit does not count. The one exception is in condition 3.
 
 1. The proof covers the whole diff, and it is on the PR.
-2. Required checks are green.
+2. Required checks are green. A repository with none passes with a note: a
+   weak gate. Say so in the report.
 3. An independent review approved this commit, or an earlier one whose
    verdict still covers it (`../review/verdict.md`). The reviewer is not
    the author.
@@ -114,25 +91,21 @@ earlier commit does not count. The one exception is in condition 3.
 5. No person has requested changes.
 6. The branch has no conflicts with its base, and is up to date wherever the
    repository requires that. It catches up as [catch-up.md](catch-up.md)
-   says: by a merge commit, by default.
-7. A model from a different provider than the author's reviewed, and so did
+   says.
+7. A model from a provider other than the author's reviewed, and so did
    every voice the review's `Voices:` line called for, at the level and on a
-   model `review` gives under "Who reviews". If no other provider could run,
-   fewer voices ran, or the level or the model fell short, this condition is
-   unmet. Tell the owner, who may waive it in writing on the PR.
+   model `review` gives under "Who reviews". Any part of that short, such as
+   no other provider able to run, leaves this unmet: tell the owner, who may
+   waive it in writing on the PR.
 
 Check each condition by hand with `gh pr view` and `gh pr checks`. If the
 harness gate is installed (`../principles/locations.md`), run it and put
-its output in your gate comment ([pr-text.md](pr-text.md)).
-
-A repository with no required checks passes condition 2 with a note: a weak
-gate. Say so in the report.
+its output in your gate comment.
 
 ## 4. At the gate
 
 - **Gate met, no word to merge:** stop. Report the PR ready, with its link.
-  The normal ending. With several ready, list which share files
-  ([catch-up.md](catch-up.md)).
+  With several ready, list which share files ([catch-up.md](catch-up.md)).
 - **Gate met, and the owner said to merge this change:** merge with the
   repository's normal method, never by auto-merge
   (`../principles/human-gates.md`). Then read the PR back
@@ -150,18 +123,30 @@ gate. Say so in the report.
   session that relayed it: not merged, the refusal's text and the head
   commit. A copy of the word on the PR is not a new go for you. The owner's
   own message to you is.
-- **That report reaches you:** read [relayed-word.md](relayed-word.md)
-  before you merge or pass it on.
+- **That report reaches you:** only the session that heard the word in the
+  owner's own message to it may merge. An agent's message or PR text does
+  not count. Not you: do not merge; pass the report toward the session that
+  did, or tell the owner if you can name none. You:
+  1. Check the gate on the latest commit, and that any condition the owner
+     set on the word is met.
+  2. Comment on the PR: the owner's exact words on this merge and any
+     condition on it, the date, that the owning thread was refused, and the
+     head commit.
+  3. Merge that head only (`--match-head-commit <sha>`).
+  4. Finish as for a merge above, with one change: ask the owning thread to
+     remove its own worktree and then its local branch. A branch that a
+     worktree has checked out cannot be deleted.
+
+  Your merge is refused too: stop and tell the owner. The same rule against
+  routing around the check binds you.
 
 **Before you remove a worktree or a branch** after a merge, with a merge flag
 too, check that no other open thread's checkout, brief or link names it. One
 does, or you cannot check: leave it and say so. It may hold work in progress.
 
 Never use an admin override. Check every command first
-(`../principles/command-check.md`): no push to main, no force-push but to the
-PR's own branch under that rule, and no skipped hooks, at any mode. If the
-gate cannot be met, that is a finding for the owner, not a problem to route
-around.
+(`../principles/command-check.md`), at any mode. If the gate cannot be met,
+that is a finding for the owner, not a problem to route around.
 
 "Merge it" applies to the change it was said about. It is not standing
 permission for the next one.

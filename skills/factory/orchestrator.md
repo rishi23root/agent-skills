@@ -119,7 +119,7 @@ its own PR, with:
 - "Stop and report if the head, the checks or the verdict moved."
 
 The thread merges as `../ship/SKILL.md`, section 4, says. If its harness
-refuses a relayed word, `../ship/relayed-word.md` says who merges then.
+refuses a relayed word, the same section says who merges then.
 
 ## 6. After a merge
 
