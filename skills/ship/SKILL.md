@@ -91,15 +91,13 @@ needs it. A docs pass that is due runs first.
   thread. With no other provider to run, its "Who reviews" section says what
   follows. Can start no worker at all: report the review as due, as a worker
   does. Never review your own change.
-- **A worker**, a run that can start nothing (`../dispatch/role-table.md`,
-  "Older names"), reports the review as due, with the PR and head commit
-  (`../dispatch/report-format.md`). The top session starts it on reading that
-  report.
+- **A worker** (`../dispatch/role-table.md`, "Older names") reports the
+  review as due, with the PR and head commit
+  (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pushed after a send-back has no verdict on its head, so the recheck
 starts the same way, in the same thread (`review`, "The fix loop"). A
-`junior` worker stops at its report. A `junior` issue thread runs the loop
-and takes its PR to the gate (`../dispatch/role-table.md`).
+`junior` worker stops here; a `junior` issue thread goes on to the gate.
 
 ## 3. The merge gate
 
