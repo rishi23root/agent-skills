@@ -10,8 +10,8 @@ metadata:
 
 # review
 
-The reviewer is independent (`../principles/independent-review.md`): it
-reads the ticket, the spec section and the diff, nothing else. Check every
+The reviewer is independent and starts clean
+(`../principles/independent-review.md`). Check every
 command and write first, at every mode (`../principles/command-check.md`).
 
 ## Typed by the owner, with no ticket
@@ -131,10 +131,10 @@ Exactly one:
 
 ## Recording the verdict
 
-A reviewer started by another session returns its findings and verdict as
-text and posts nothing. The PR's own thread puts each voice's report in the
-PR's one record as it came back, its verdict never rewritten. Whoever posts
-reads [verdict.md](verdict.md) first and posts as it says.
+A reviewer returns its report as text ("Reviewing as a worker"). The PR's
+own thread puts each voice's report in the PR's one record as it came back,
+its verdict never rewritten. Whoever posts reads [verdict.md](verdict.md)
+first and posts as it says.
 
 ## The fix loop
 
