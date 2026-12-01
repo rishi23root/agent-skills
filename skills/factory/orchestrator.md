@@ -74,7 +74,8 @@ file owns is cited here, not repeated: read that file when the step comes.
   until that PR opens.
 - **A blocker that fails.** When a thread reports `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
-  names its issue, start none of them, and tell the owner.
+  names its issue, with no thread link (section 2), start none of them, and
+  tell the owner.
 - Report only what the tracker shows now. Before you say that something has
   or has not happened (a PR merged, a check passed, a thread stopped), read
   it again. What you read an hour ago may have moved.
