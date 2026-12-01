@@ -323,7 +323,7 @@ for (const body of ['Closes: #5', 'Fixes own/repo#5', 'Resolves https://example.
   });
 }
 
-for (const body of ['Closes other/repo#5', 'Closes https://example.com/other/repo/issues/5', 'Closes #5x']) {
+for (const body of ['Closes other/repo#5', 'Closes https://example.com/other/repo/issues/5', 'Closes https://elsewhere.example/Own/Repo/issues/5', 'Closes #5x']) {
   test(`"${body}" in the body is not this repository's ticket`, () => {
     const f = fixture({ closes: [], body });
     assert.match(read(f.pack('7').stdout.trim(), 'ticket.md'), /^No issue is linked/);
