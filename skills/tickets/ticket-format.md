@@ -29,14 +29,14 @@
 
 | Line | What goes wrong without it |
 |---|---|
-| Seat | The ticket goes to a model that is too weak or too expensive for it |
+| Seat | The ticket goes to a model too weak or too expensive for it |
 | Risk | A risky change gets a routine review |
-| Touches | Two builders edit the same file and one branch is thrown away |
-| Must not touch | A builder "tidies" a module that someone else depends on |
-| Seam to test | Tests are written against internals and break on the next refactor |
-| Runs on | Two builders start a server on one port, or migrate one local database. A worktree separates files, not ports or data |
+| Touches | Two builders edit one file and one branch is thrown away |
+| Must not touch | A builder "tidies" a module someone else depends on |
+| Seam to test | Tests hit internals and break on the next refactor |
+| Runs on | Two builders use one port or local database. A worktree separates files, not ports or data |
 | Blocked by | A ticket is built before the thing it needs exists |
-| Base | A stacked ticket is cut from the wrong branch and cannot be merged |
+| Base | A stacked ticket is cut from the wrong branch and cannot merge |
 
-`Touches` makes parallel work safe: any overlap with a ticket in flight
-makes the new ticket wait (the clone gate in `dispatch`).
+Any overlap in `Touches` with a ticket in flight makes the new ticket wait
+(the clone gate in `dispatch`).
