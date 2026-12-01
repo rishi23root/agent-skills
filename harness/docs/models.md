@@ -17,7 +17,7 @@ model run only after a run here confirms it.
 |---|---|---|---|
 | frontier | Anthropic | Claude Code | run (manager, builds, reviews), 2026-11-27 |
 | frontier | OpenAI | Codex | run (reviews, unattended), 2026-11-27 |
-| frontier | Google | Antigravity | run (a review voice that ran nothing), 2026-11-30 |
+| frontier | Google | Antigravity | run (a review voice that ran nothing), 2026-11-30; at `auto` from a pack in the PR's checkout, no approval prompt in 35 reads, 2026-12-01 |
 | frontier | Google | Cursor | offered, 2026-11-28 |
 | workhorse | Anthropic | Claude Code | run |
 | workhorse | OpenAI | Codex | run at medium effort (a recheck), 2026-11-28 |

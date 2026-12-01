@@ -225,7 +225,8 @@ for (const dir of DECISION_DIRS) {
 const CITED = '(?!\\d{4}-\\d\\d-\\d\\d)#?\\d+';
 const citedDecisions = new RegExp(`\\bdecisions?(?:\\s+|(?=#))(${CITED}(?:(?:,\\s*|[–/]|\\s+)(?:and\\s+|or\\s+|to\\s+)?${CITED})*)`, 'gi');
 const mdFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-  if (['.git', 'node_modules', 'templates'].includes(e.name)) return [];
+  // A review pack built in this checkout holds other commits' copies of it.
+  if (['.git', 'node_modules', 'templates'].includes(e.name) || e.name.startsWith('.review-pack-')) return [];
   const p = path.join(dir, e.name);
   return e.isDirectory() ? mdFiles(p) : e.name.endsWith('.md') ? [p] : [];
 });

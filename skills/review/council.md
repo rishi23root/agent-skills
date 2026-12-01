@@ -70,16 +70,17 @@ that waits on a person stops the review, and nobody was told to answer it.
   The harness review pack script writes it there and keeps it out of git.
 - **The pack carries the skills.** Build it with a copy of the installed
   `review` skill and every skill its files link to. After the lines in
-  [level.md](level.md), the brief says: "Read `review` from the pack's
-  `skills/review/SKILL.md`, not your install. Read no file outside your
-  workspace."
+  [level.md](level.md), the brief says: "Reviewing from a pack: in place of
+  the file named above, read `review` from the pack's
+  `skills/review/SKILL.md`; a `../<skill>/<file>` is relative to the pack's
+  `skills/`. Read no file outside your workspace."
 - **A voice that waits on a person is cancelled.** Look for a pending
-  approval soon after each voice starts and again if it runs long (the
-  harness page says how). One that has waited on an approval for 5 minutes,
-  or asks again after one was answered, is cancelled. Never answer it for
-  the voice, and never raise its mode. Start another provider's voice in its
-  place when one can run, and name it as the replacement; else the
-  `Voices:` line records the gap: `<provider> stalled on an approval`.
+  approval soon after each voice starts, then every 5 minutes while it runs
+  (the harness page says how). An approval still pending 5 minutes after
+  you first saw it cancels the voice. Never answer it for the voice, and
+  never raise its mode. Start another provider's voice in its place when one
+  can run, and name it as the replacement; else the `Voices:` line records
+  the gap: `<provider> stalled on an approval`.
 
 ## Weighing the answers
 

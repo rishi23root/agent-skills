@@ -34,7 +34,7 @@ fs.writeSync(1, hit[1]); process.exit(0);
 //   main:  A (check.js, value.txt = base) -> C (unrelated, after the branch)
 //   PR 7:  A -> B (value.txt = head, new.txt)
 // The pack's base must be A, the merge base, not C, the tip of main.
-function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT' } = {}) {
+function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT', closes = [{ number: 5 }] } = {}) {
   const root = tempDir('review-pack-test-');
   const env = { ...process.env, ...ENV };
   const g = (cwd, ...a) => sh('git', a, { cwd, env });
@@ -68,7 +68,7 @@ function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes 
   fs.writeFileSync(table, JSON.stringify({
     'pr view 7 ': JSON.stringify({
       number: 7, url: 'https://example.com/pr/7', state, title: 'Make the value head', body,
-      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: [{ number: 5 }],
+      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: closes,
     }),
     'pr diff 7': diff,
     'issue view 5 ': JSON.stringify({
@@ -300,3 +300,48 @@ test('--skills naming a folder with no review skill is refused before anything i
   assert.match(r.stderr, /has no review\/SKILL\.md/);
   assert.deepEqual(fs.readdirSync(f.clone).filter((x) => x.startsWith('.review-pack')), []);
 });
+
+test('an empty --skills is refused, not read as the current folder', () => {
+  const f = fixture();
+  const r = f.pack('7', '--skills', ' ');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--skills needs a folder/);
+});
+
+test('a PR into a branch that is not the default still gets its ticket, from "Closes #N" in its body', () => {
+  const f = fixture({ closes: [] });
+  const dir = f.pack('7').stdout.trim();
+  const ticket = read(dir, 'ticket.md');
+  assert.match(ticket, /TICKET-BODY-TEXT[\s\S]*TICKET-COMMENT-TEXT/);
+  assert.equal(ticket.match(/^# #5 /gm).length, 1);
+});
+
+test('an issue in both the closing list and the body is in the ticket once', () => {
+  const f = fixture();
+  const dir = f.pack('7').stdout.trim();
+  assert.equal(read(dir, 'ticket.md').match(/^# #5 /gm).length, 1);
+});
+
+test('a link to a file, not a skill folder, is not copied, and the build goes on', () => {
+  const f = fixture();
+  const install = skillsFolder(f.root);
+  fs.appendFileSync(path.join(f.root, 'real-skills', 'review', 'SKILL.md'), 'See ../notes/x.\n');
+  fs.writeFileSync(path.join(install, 'notes'), 'a file\n');
+  const r = f.pack('7', '--skills', install);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(path.join(r.stdout.trim(), 'skills', 'notes')));
+});
+
+for (const [what, broken] of [
+  ['a link to nothing inside a skill', (root, install) => fs.symlinkSync(path.join(root, 'gone'), path.join(root, 'real-skills', 'review', 'gone.md'))],
+  ['a linked skill that is a link to nothing', (root, install) => { fs.rmSync(path.join(install, 'dispatch')); fs.symlinkSync(path.join(root, 'gone'), path.join(install, 'dispatch')); }],
+]) {
+  test(`${what} stops the build with exit 2 and says how to remove the partial pack`, () => {
+    const f = fixture();
+    const install = skillsFolder(f.root);
+    broken(f.root, install);
+    const r = f.pack('7', '--skills', install);
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /could not copy the skills[\s\S]*Remove it: review-pack\.mjs --remove /);
+  });
+}

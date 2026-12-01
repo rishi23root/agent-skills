@@ -152,14 +152,14 @@ and the verdict, in the format above and in [verdict.md](verdict.md).
 
 ## Reviewing from a pack
 
-A reviewer in a sandbox may have no network, no code host and no way to
-start a process. Before starting one there, the PR's thread builds a review
-pack outside the sandbox and names its folder in the brief: with the harness
-review pack when installed (`../principles/locations.md`) and the profile's
-check commands, else by hand. It holds the diff, the PR body, the ticket and
-its comments, the patch id, worktrees of the head and of the base the diff
-was cut from, each check's output on both, and an index naming which is
-which. The thread removes it after.
+A reviewer in a sandbox may have no network, no code host, no way to start
+a process and no reads outside its workspace. Before starting one, the PR's
+thread builds a review pack in its own checkout ([council.md](council.md),
+"Where a voice reads") and names it in the brief: with the harness review
+pack when installed (`../principles/locations.md`) and the profile's check
+commands, else by hand. It holds the diff, the PR body, the ticket and its
+comments, the patch id, head and base worktrees, each check's output on
+both, the skills the review reads, and an index. The thread removes it after.
 
 From a pack, first check that its head and patch id are the ones your
 brief names: a verdict on any other is void. Run each check in the head
