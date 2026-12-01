@@ -19,7 +19,8 @@ is not a round.
 3. **A fix with nothing blocking.** When the pass fixed only Minor findings
    or suspicions, one voice from another provider than the author's checks
    the fix diff as [recheck.md](recheck.md) says, so a verdict covers the new
-   head. That check is not a round.
+   head. That check is not a round. A send-back the pass did not fix waits
+   for the owner's answer: no pass clears it otherwise.
 4. Cap: **three rounds**, the first review included. This is the only place
    the number is written. A round is one start of all the voices. The cap is
    hit when the last round still has a Critical or Important finding open.

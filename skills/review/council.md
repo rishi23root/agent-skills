@@ -79,8 +79,9 @@ spec, the session that called the council weighs it the same way.
 - **Every finding gets an outcome**, one line each in the record
   ([verdict.md](verdict.md)): fix; decline, with a reason from the code, a
   run or the ticket's scope; a new issue, for a sound finding outside the
-  ticket's scope; or ask the owner. A finding proved by a run blocks by
-  itself: fix it or ask the owner, never decline it.
+  ticket's scope; or ask the owner. A blocking finding (Critical or
+  Important, proved as `review` says) is fixed or goes to the owner, never
+  declined.
 - **Then one plan.** Make it from all the outcomes together, not from the
   first good point, and fix it in one pass ([fix-loop.md](fix-loop.md)).
   Keeping the change inside the ticket's scope is the thread's job, in every
@@ -92,7 +93,8 @@ The thread that weighs the findings may have written the change. Three
 things keep the review independent (`../principles/independent-review.md`):
 
 - **The verdict is the voices'.** The record's `Factory-Review:` line is
-  `APPROVE` only when every voice of the latest round approved this head.
+  `APPROVE` only when every voice of the latest round approved, and the
+  check of any fix since then ([fix-loop.md](fix-loop.md)) approved this head.
   The thread never turns a voice's send-back into an approval: only that
   voice's later verdict, or the owner's written word on the PR, clears it.
 - **Declines are in the open.** Each declined finding stays in the record

@@ -95,10 +95,9 @@ needs it. A docs pass that is due runs first.
   review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 
-A fix pass leaves no verdict on its head, so the next round, or the check of
-a fix with nothing blocking, starts the same way, in the same thread
-(`review`, "The fix loop"). A `junior` worker stops here; a `junior` issue
-thread goes on to the gate.
+A fix pass leaves no verdict on its head, so the next review starts the same
+way, in the same thread (`review`, "The fix loop"). A `junior` worker stops
+here; a `junior` issue thread goes on to the gate.
 
 ## 3. The merge gate
 
