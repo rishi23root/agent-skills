@@ -154,8 +154,8 @@ gate. Say so in the report.
   before you merge or pass it on.
 
 **Before you remove a worktree or a branch** after a merge, with a merge flag
-too, check that no other open thread's checkout or brief names it. One does,
-or you cannot check: leave it and say so. It may hold work in progress.
+too, check that no other open thread's checkout, brief or link names it. One
+does, or you cannot check: leave it and say so. It may hold work in progress.
 
 Never use an admin override. Check every command first
 (`../principles/command-check.md`): no push to main, no force-push but to the

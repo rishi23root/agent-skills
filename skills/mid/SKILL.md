@@ -45,9 +45,7 @@ You build none of them: the orchestrator starts a thread for each.
 
 ## Stop and escalate to `senior` when
 
-- Risk is `high`. Not for a run started from an issue: its Seat line
-  already allows for the risk (`../dispatch/issue-start.md`).
-- A ticket needs a design choice that crosses modules.
+- Risk is `high`, or a ticket needs a design choice that crosses modules.
 - The spec is silent or contradicts itself on something the feature needs.
 - A PR has reached the round cap in `../review/SKILL.md`.
 - You want more than one builder running at once. `senior` decides that.
