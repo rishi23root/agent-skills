@@ -47,13 +47,14 @@ the owner opened with `/<seat> #N` is not.
    issue.
 5. **The PR** says `Closes #N` in its body and stops at the merge gate.
    Then end with the final result ([report-format.md](report-format.md),
-   "An issue thread's final result"), once, as data where your starter
-   asked for it that way. A turn you end only to wait on your checks or a
-   reviewer gives none.
+   "An issue thread's final result"), as data where your starter asked for
+   it that way. Give it each time you stop: at the gate, blocked (point 6),
+   or with a question only the owner can answer (`needs the owner`). A turn
+   you end only to wait on your checks or a reviewer gives none.
 6. **Stuck**: comment `BLOCKED: <why>` on the issue with the evidence, set
    `needs-owner` in place of `in-progress`, write a handoff note
    (`../handoff/SKILL.md`), and report `BLOCKED`, ending with the final
-   result. Comment before you report: a starter that cannot wait on you
+   result as point 5 says. Comment before you report: a starter that cannot wait on you
    learns of the block only from the issue. The orchestrator may
    restart it from the note on a stronger tier, never the same brief on the
    same model ([SKILL.md](SKILL.md) section 7).

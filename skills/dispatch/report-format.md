@@ -53,8 +53,10 @@ Else they are the last lines of its report.
   report's status is `NEEDS_CONTEXT`.
 - `Second approval`: as `../principles/human-gates.md` says.
 
-The thread gives it once, at the end. A turn it ends only to wait on its
-checks, a reviewer or a helper carries no result.
+The thread gives it each time it stops: at the gate, blocked, or needing
+the owner. Resumed after an answer, it gives it again when it next stops. A
+turn it ends only to wait on its checks, a reviewer or a helper carries no
+result.
 
 ## Waiting for a thread's result
 

@@ -42,9 +42,12 @@ file owns is cited here, not repeated: read that file when the step comes.
 - A follow-up goes to the session that owns the PR
   (`../dispatch/SKILL.md`, section 3). A new thread only when none does.
 - **An issue that waits on another.** An approved issue B whose `Blocked
-  by` line names an open issue A waits for A to merge. Write on B that it
-  waits on A, with the links of A's thread and PR as they exist, so the
-  next session finds the link too. Section 6 starts B.
+  by` line names an open issue A waits for A to merge, unless B's `Base`
+  line names A's branch (`../dispatch/issue-start.md`, point 2). Write on B
+  that it waits on A, with A's number and the link of A's PR once there is
+  one, so the next session finds it too. Never write A's thread link on B:
+  a thread link on an issue marks it as taken, and B would never start.
+  Section 6 starts B.
 
 ## 3. While threads run
 
@@ -62,8 +65,10 @@ file owns is cited here, not repeated: read that file when the step comes.
   session, unreadable, or its wait fails. Wait on its PR instead, as
   `../dispatch/report-format.md` says: the PR watch is then the first
   signal, not the backup. Start it as soon as the thread's PR shows on the
-  issue. Before that, read the issue for the PR or a `BLOCKED:` comment at
-  each wake and before each report. Add to its brief's Stop line: comment
+  issue. Read the issue at each wake and before each report, before the PR
+  and after it: the thread comments `BLOCKED:` there, and a PR watch does
+  not wake on an issue comment. Where the thread is on this machine, try
+  its wait again at the next wake. Add to its brief's Stop line: comment
   `BLOCKED: <why>` on the issue first. When you start such a thread, tell
   the owner that its PR is your signal, and that nothing wakes you for it
   until that PR opens.
