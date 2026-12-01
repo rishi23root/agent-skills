@@ -64,9 +64,9 @@ file owns is cited here, not repeated: read that file when the step comes.
   thread's PR shows on the issue. Read the issue, with its PR, at each wake
   and before each report. Add to its brief's Stop line: comment `BLOCKED:
   <why>` on the issue first. When you start it, tell the owner that the PR
-  watch is your first signal, and that nothing will wake you if it stops
-  before it opens a PR: you see its `BLOCKED:` comment only when you next
-  read the issue.
+  watch is your first signal, and that nothing wakes you for the thread
+  until that watch starts: you see a `BLOCKED:` comment, or its PR, only
+  when you next read the issue.
 - **A blocker that fails.** When a thread reports `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
   names its issue, start none of them, and tell the owner.
