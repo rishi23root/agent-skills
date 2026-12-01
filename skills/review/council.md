@@ -11,7 +11,7 @@ Every review, and every spec the table below covers, writes one line in its
 report: `Voices: <number>, <reason>`. Read the table from the top and take
 the first row that fits. Each voice is from a different provider, and at
 least one is not the author's. Three or more voices is a council. A voice
-that runs nothing (`../dispatch/allocation.md`) is never the only one from a
+that runs nothing (`../dispatch/helpers.md`) is never the only one from a
 provider other than the author's: it proves nothing by a run.
 
 | The work | Voices |
@@ -32,12 +32,12 @@ provider takes its place only when the record names it as the replacement.
 
 ## How it runs
 
-The top session starts the voices, through `../dispatch/SKILL.md`. For a PR,
-that is the thread that owns it (`../principles/depth.md`): every voice runs
-as a subagent there, never in a thread an agent starts for it. A worker
-starts no voices: it writes the `Voices:` line and its reason in its
-report. A review voice runs at the tier `../dispatch/allocation.md` gives
-the review; a spec voice, at the tier it gives a council voice. A voice
+The top session starts the voices, through `../dispatch/helpers.md`. For a
+PR, that is the thread that owns it (`../dispatch/role-table.md`): every
+voice runs as a subagent there, never in a thread an agent starts for it. A
+worker starts no voices: it writes the `Voices:` line and its reason in its
+report. A review voice runs at the tier `../dispatch/helpers.md` gives the
+review; a spec voice, at the tier it gives a council voice. A voice
 that cannot start as its brief asks is skipped, and the record says which
 and why.
 

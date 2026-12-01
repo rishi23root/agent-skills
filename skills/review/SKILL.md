@@ -40,7 +40,7 @@ each level's bar and the cases the table leaves out. Write
 `Level: <level>, author <seat>` in your report.
 
 Each voice must meet the author's model floor and the review level's tier
-(`../dispatch/allocation.md`); this includes other-provider reviews.
+(`../dispatch/helpers.md`); this includes other-provider reviews.
 
 **Another provider, every time** (`../principles/independent-review.md`).
 Before you review, pick the matching row of [council.md](council.md) and

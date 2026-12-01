@@ -2,4 +2,4 @@
 
 **From, to:** read-only locators to the top session
 
-**Owned by:** `skills/dispatch/report-format.md`, "Locator replies"
+**Owned by:** `skills/dispatch/helpers.md`, "The helper brief"

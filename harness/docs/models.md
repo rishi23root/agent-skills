@@ -1,8 +1,8 @@
 # Models on this machine
 
-Part of the optional harness add-on. The tiers, the quota floor and current
-example models are in `skills/dispatch/allocation.md`, the only core file that
-names models. This page holds what one machine has shown, the model it uses
+Part of the optional harness add-on. The tiers and current example models
+are in `skills/dispatch/allocation.md`, the only core file that names models,
+and the quota floor is in `skills/dispatch/helpers.md`. This page holds what one machine has shown, the model it uses
 for heavy or case-sensitive delegation (`harness/docs/t3.md` names it too, in
 the fields a start takes), and how the run log ranks models once it has
 enough rows.
@@ -40,7 +40,7 @@ machine starts an issue thread on, and its peer. The tier and effort come from
 `skills/dispatch/allocation.md`. An issue thread starts on Antigravity, the
 owner's word of 2026-12-01 (#179), until the owner says otherwise. The script
 prints the first choice as `modelSelection` and the peer as `peerSelection`.
-The caller starts the peer when `allocation.md`, "Before choosing", skips the
+The caller starts the peer when `helpers.md`, "Choosing a model", skips the
 first choice (under the quota floor, or the health record rules it out for the
 work) or when it fails to start. The peer passes the same checks. A thread that
 stalls in Antigravity's sandbox: `t3.md`, "Antigravity at auto". Change a row
@@ -77,8 +77,8 @@ child task now. No quota shown: say so in the run row.
 ## Ranking by the run log
 
 The run log (`harness/skills/runlog/SKILL.md`) records task type, model,
-effort and outcome: the "measured outcomes" that "Fit within a tier" in
-`allocation.md` puts first.
+effort and outcome: the "measured outcomes" that step 4 of "Choosing a
+model" in `skills/dispatch/helpers.md` puts first.
 
 - When a task type has at least ten rows for a model, its success rate
   decides for that task type and adjusts the allocation table. Fewer rows is

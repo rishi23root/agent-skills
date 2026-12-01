@@ -85,9 +85,9 @@ asking the owner: nobody else knows the PR is waiting, and gate condition 3
 needs it. A docs pass that is due runs first.
 
 - **The top session** (a skill the owner typed, the manager, or a thread
-  that owns this PR, as `../principles/depth.md` says) starts it: read
+  that owns this PR, as `../dispatch/role-table.md` says) starts it: read
   `../review/SKILL.md` and start the voices it picks, all at once,
-  through `dispatch`, as subagents in this PR's own thread, never in a new
+  through `../dispatch/helpers.md`, as subagents in this PR's own thread, never in a new
   thread. With no other provider to run, its "Who reviews" section says what
   follows. Can start no worker at all: report the review as due, as a worker
   does. Never review your own change.

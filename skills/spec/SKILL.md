@@ -112,10 +112,10 @@ the ticket. The waiver is the record. Use it rarely.
 - **Use a council for a choice that is expensive to reverse.** When the
   options differ in kind, or you want to see how several providers' models
   trade them off, pick the row in `../review/council.md`. It says who starts
-  the voices, through `dispatch`, and where the scores go.
+  the voices, through `../dispatch/helpers.md`, and where the scores go.
 - Ask the owner open questions in one batch, each with its options and what
   each costs. Answer from the code what the code can answer; when that spreads
-  wide, follow "Locator fan-out" in `../dispatch/brief.md`.
+  wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
 - Challenge fuzzy terms. Two words for one thing: pick one and fix the
   glossary.
 - The same question survives two rounds: the gate is stuck. Escalate to

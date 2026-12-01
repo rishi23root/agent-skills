@@ -66,7 +66,7 @@ You build none of them: the orchestrator starts a thread for each.
 | Write the Interfaces and Seams on the parent ticket and take them through the spec gate, or record that the work is exempt | `../spec/SKILL.md` |
 | Slice the brief into tickets and mark them ready | `../tickets/SKILL.md` |
 | Build a ticket yourself | `../build/SKILL.md` |
-| Start a helper, such as a locator or a reviewer | `../dispatch/SKILL.md` |
+| Start a helper, such as a locator or a reviewer | `../dispatch/helpers.md` |
 | Review a junior PR | `../review/SKILL.md` |
 | Open, watch and bring a PR to the gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |

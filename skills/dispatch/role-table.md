@@ -1,8 +1,9 @@
 # Roles
 
 Who may start whom, what each role builds, and in which mode. This is the one
-table. Every other file that speaks about starting a run cites it and does not
-restate it (decision #81).
+table. Read it before you start any run: an issue thread, a helper, a heavy
+child or a seat. Every other file that speaks about starting a run cites it
+and does not restate it.
 
 | Role | What it is | May start | Builds | Mode |
 |---|---|---|---|---|
@@ -14,20 +15,22 @@ restate it (decision #81).
 
 Work that needs another PR becomes another issue. Whoever finds it files it,
 as `../tickets/SKILL.md`, "Work found on the way", says, and starts nothing
-for it. Two runs edit without being an issue thread, and only these two:
+for it. An issue thread that needs such work files the issue; a helper says
+so in its report. Two runs edit without being an issue thread, and only
+these two:
 
 - **The heavy child.** An issue thread's one heavy child builds a part of
   that thread's own PR, in its own worktree, under `10x`
   ([SKILL.md](SKILL.md) section 4). It starts helpers only, and never a
   second one. It opens no PR of its own.
 - **A harness with no threads**, where the "Own thread" row of your
-  harness's file ([harness.md](harness.md)) says not available. The issue runs as one
-  subagent of the orchestrator, in its own checkout. This is the one case
-  where a builder is a child. In all else it is the issue thread, but where
-  its harness lets a subagent start nothing, it reports its review as due
-  and the orchestrator starts the review. With no subagents either
-  ([harness-none.md](harness-none.md)), the orchestrator asks the owner to
-  open a session for the issue, and builds nothing itself.
+  harness's page ([harness.md](harness.md)) says not available. The issue
+  runs as one subagent of the orchestrator, in its own checkout. This is the
+  one case where a builder is a child. In all else it is the issue thread,
+  but where its harness lets a subagent start nothing, it reports its review
+  as due and the orchestrator starts the review. With no subagents either,
+  the orchestrator asks the owner to open a session for the issue, and
+  builds nothing itself.
 
 ## Who is which
 
@@ -59,28 +62,25 @@ for it. Two runs edit without being an issue thread, and only these two:
 The Mode column is the loosest mode a run may start in. A stricter mode is
 always allowed. Supervised is right when the owner is at the desk and
 nothing runs unattended. No run starts above its parent's mode, so a
-supervised orchestrator's threads and helpers are all supervised.
-
-No role and no thread runs with no limits, with no exception for any
-provider (decision #155). How to set a mode on each start:
-[harness.md](harness.md).
+supervised orchestrator's threads and helpers are all supervised. No role
+and no thread runs with no limits, with no exception for any provider
+(decision #155). How
+to set a mode on each start: [harness.md](harness.md).
 
 Read the provider's mode list from the harness before each start. Every
 provider whose list has `auto` takes this table's mode, with no exception
 for any provider. An issue thread that stops on a quota under the floor
-([allocation.md](allocation.md), step 3), fails to start, or stalls in its
-sandbox is restarted on another provider. Cancel the stopped thread
-first, even when it looks idle: a thread stopped on a quota can resume by
-itself, and two threads must never work one PR. The new thread takes that
-provider's mode from this table, never a broader one.
+([helpers.md](helpers.md), "Choosing a model", step 3), fails to start, or
+stalls in its sandbox is restarted on another provider. Cancel the stopped
+thread first, even when it looks idle: a thread stopped on a quota can
+resume by itself, and two threads must never work one PR. The new thread
+takes that provider's mode from this table, never a broader one.
 
 A helper takes a real read-only lock where its harness has one and it writes
 nothing. A T3 narrow mode pauses for a person; it is not a lock.
 
 ## Caps and limits
 
-- The caps count open issue threads and helpers ([SKILL.md](SKILL.md)
-  section 2).
-- A run whose brief says to start nothing starts nothing and reports.
-- An issue thread that needs work it may not start files an issue for it. A
-  helper says so in its report. Neither starts it.
+The caps count open issue threads ([SKILL.md](SKILL.md) section 2) and
+helpers ([helpers.md](helpers.md), "Caps"). A run whose brief says to start
+nothing starts nothing and reports.

@@ -2,4 +2,4 @@
 
 **From, to:** any agent to a seat, sender to receiver
 
-**Owned by:** `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/brief.md`, "Naming a skill"
+**Owned by:** `skills/principles/seat-calls.md`; the sender's side is `skills/dispatch/helpers.md`, "Naming a skill"

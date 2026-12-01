@@ -36,9 +36,9 @@ const UNCHECKED = [
   'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/SKILL.md section 1, point 1)',
   'the ticket has no open question the go-ahead did not answer (point 2)',
   'a review slot is free (point 4, and the review limits in section 2)',
-  'the helper cap and the machine\'s memory limit (section 2)',
+  'the helper cap and the machine\'s memory limit (skills/dispatch/helpers.md, "Caps")',
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
-  'the model can run now: quota floor and health (skills/dispatch/allocation.md, "Before choosing"). If it cannot, or it fails to start, check peerSelection the same way and start that',
+  'the model can run now: quota floor and health (skills/dispatch/helpers.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
 ];

@@ -66,7 +66,7 @@ built change included, and build it yourself.
   (`../principles/command-check.md`).
 - Start only what your role may start in the table in
   `../dispatch/role-table.md`: helpers (scouts, council members, design drafts)
-  through `../dispatch/SKILL.md`, inside its caps. Never a builder. Any agent
+  through `../dispatch/helpers.md`, inside its caps. Never a builder. Any agent
   may work under this seat in its own session
   (`../principles/seat-calls.md`), keeping its own limits.
 - If your brief says to start nothing, start nothing and report.
@@ -79,7 +79,7 @@ built change included, and build it yourself.
 |---|---|
 | You are given an issue number or link | `../dispatch/issue-start.md` |
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
-| Start scouts, council members or design drafts | `../dispatch/SKILL.md` |
+| Start scouts, council members or design drafts | `../dispatch/helpers.md` |
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Review as one voice of a council | `../review/SKILL.md` |
 | Hand back | `../handoff/SKILL.md` |
