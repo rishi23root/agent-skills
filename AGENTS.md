@@ -1,16 +1,22 @@
 # Working in this repository
 
-Agent skills and the research behind them. Read `README.md`. Read other
-docs only when a step below sends you to them.
+Agent skills and the research behind them. For a task without a ticket, read
+`README.md` and `docs/architecture.md` if you are new to the repository.
+Ticketed threads skip them, even on their first repository task. They use the
+ticket's `Touches` list to scope reads and search index files only for needed
+rows. For a rule in an index, doc or eval, search its heading and read only
+its line range; whole files add context without helping. Read full files only
+when a step below requires their contents. Read other docs only when a step
+below sends you to them.
 
 ## Before you change a skill
 
 1. Find the one file that owns the rule: the contracts, one file each in
    `docs/contracts/`. Change it there, nowhere else. A new contract is a new
-   file there, as `docs/contracts/README.md` says.
+   file there. Search `docs/contracts/README.md` for the naming rule.
 2. Read a decision only when you change the rule it records: the ones the
    owner file cites, in `docs/decisions/`. A change that makes a new decision
-   adds one file there, named as `docs/decisions/README.md` says.
+   adds one file there. Search `docs/decisions/README.md` for the filename rule.
 3. Keep the layer rule: a skill loads only skills in a layer below it.
    Dependencies are declared in each skill's `metadata` block:
    - `requires`: skills whose `SKILL.md` this one loads.
@@ -40,7 +46,8 @@ are frozen during the cleanup. Do not run `scripts/graph.mjs` or
 cleanup updates the scripts and regenerates both.
 
 If you changed behaviour, add or update a row in `evals/`: in the section file
-it belongs to, or in a new one, as `evals/README.md` says.
+it belongs to, or in a new one. Search `evals/README.md` for the section and
+row-format rules.
 
 To release, raise `version` in `.claude-plugin/plugin.json`. Installed plugin
 copies update only when it changes.

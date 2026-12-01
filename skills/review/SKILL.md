@@ -39,22 +39,22 @@ work under this procedure and load no seat's skill. [level.md](level.md) has
 each level's bar and the cases the table leaves out. Write
 `Level: <level>, author <seat>` in your report.
 
-Each voice's model is at least as strong as the author's, and on at least
-the tier `../dispatch/allocation.md` gives the level. That comes first: an
-other-provider model on a weaker tier does not count as the other-provider review.
+Each voice must meet the author's model floor and the review level's tier
+(`../dispatch/allocation.md`); this includes other-provider reviews.
 
 **Another provider, every time** (`../principles/independent-review.md`).
-Before you review, pick the row of [council.md](council.md) that fits and
-write the `Voices:` line in your report; that file says who starts the
-voices. A council voice skips this step. When no other provider can run above
-the quota floor (`../dispatch/allocation.md`) on a model that meets the rule
-above, a fresh agent on the strongest model available reviews, and the
-verdict says "same provider". Gate condition 7, in `ship`, says what follows.
+Before you review, pick the matching row of [council.md](council.md) and
+write its `Voices:` line; that file says who starts the voices. A council
+voice skips this. If no other provider clears both floors above the quota
+floor, a fresh agent reviews on the strongest available model and reports
+"same provider". Gate condition 7 in `ship` says what follows.
 
 ## Two axes
 
-Review both. Report them separately, never blended into one score. Read the
-diff in full; bound other output (`../principles/bounded-output.md`).
+Report spec and standards separately, with separate scores. Read the full diff.
+For a project rule in an index, doc or eval, search its heading and read only
+its line range, not the whole file; the rest adds context without helping
+(`../principles/bounded-output.md`). Bound other output.
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when
