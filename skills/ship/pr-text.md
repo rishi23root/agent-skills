@@ -113,12 +113,11 @@ Export one accented name and open the file.
 The result comes first, in one or two lines: the verdict, the commit, how many
 findings block, and what happens next. A send-back names what blocks. A
 review that fell short of its `Voices:` or `Level:` line, or ran on the same
-provider as the author, says so here. Everything else is collapsed: `Level:`,
-`Voices:`, findings with their commands and output, `PASS` or `FAIL` for each
-project check, the attack lines, the suspicion count and earlier rounds' findings. The
-`Factory-Review:` line comes last, outside every block, as
-`../review/verdict.md` says. The round table stays open under the result:
-the record is edited in place, so it is what the owner reads.
+provider as the author, says so here. The round table stays open under the
+result. Everything else is collapsed: `Level:`, `Voices:`, findings with
+their commands and output, `PASS` or `FAIL` for each project check, the
+attack lines, the suspicion count and earlier rounds' findings. The
+`Factory-Review:` line comes last, outside every block.
 
 ````markdown
 **Approve** at <short commit>, round 2 of 3: no blocking findings, 1 minor.
