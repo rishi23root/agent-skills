@@ -69,8 +69,9 @@ Read the provider's mode list from the harness before each start. Every
 provider whose list has `auto` takes this table's mode, with no exception
 for any provider. An issue thread that stops on a quota under the floor
 ([allocation.md](allocation.md), step 3), fails to start, or stalls in its
-sandbox is restarted on another provider. Cancel or settle the stopped
-thread first, so two threads never work one PR. The new thread takes that
+sandbox is restarted on another provider. Cancel the stopped thread
+first, even when it looks idle: a thread stopped on a quota can resume by
+itself, and two threads must never work one PR. The new thread takes that
 provider's mode from this table, never a broader one.
 
 A helper takes a real read-only lock where its harness has one and it writes
