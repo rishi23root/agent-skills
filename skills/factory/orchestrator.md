@@ -41,12 +41,35 @@ file owns is cited here, not repeated: read that file when the step comes.
   tracker as you write the brief, not from memory: they move.
 - A follow-up goes to the session that owns the PR
   (`../dispatch/SKILL.md`, section 3). A new thread only when none does.
+- **An issue that waits on another.** An approved issue B whose `Blocked
+  by` line names an open issue A waits for A to merge. Write on B that it
+  waits on A, with the links of A's thread and PR as they exist, so the
+  next session finds the link too. Section 6 starts B.
 
 ## 3. While threads run
 
-- Wait on events: the PR watch, or the wake when a thread finishes
-  (`../dispatch/SKILL.md`, section 6). Never a loop of status reads. Each
+- **Wait on each thread you started**, not on its PR, as
+  `../dispatch/report-format.md`, "Waiting for a thread's result", says. The
+  thread is the first signal, and its final result is the news. A thread on
+  a linked machine is waited on there. Never a loop of status reads. Each
   wake re-reads your whole context, and that context is large by now.
+- **The PR watch is the backup, from the gate to the merge.** Start it when
+  a thread's final result says it is at the gate. It catches what the
+  thread cannot see: a merge or a comment made on the code host, or a
+  conflict after the base moves. Do not use it to learn that a review
+  finished. A wake from it, like a thread's report, is never a merge word.
+- **A thread you cannot reach**, on a machine with no link to this session,
+  cannot be waited on, and its final result does not reach you. Its PR
+  watch is then the first signal, not the backup: start it as soon as the
+  thread's PR shows on the issue. Read the issue, with its PR, at each wake
+  and before each report. Add to its brief's Stop line: comment `BLOCKED:
+  <why>` on the issue first. When you start it, tell the owner that the PR
+  watch is your first signal, and that nothing will wake you if it stops
+  before it opens a PR: you see its `BLOCKED:` comment only when you next
+  read the issue.
+- **A blocker that fails.** When a thread reports `blocked`, or its PR is
+  closed unmerged, comment that on each open issue whose `Blocked by` line
+  names its issue, start none of them, and tell the owner.
 - Report only what the tracker shows now. Before you say that something has
   or has not happened (a PR merged, a check passed, a thread stopped), read
   it again. What you read an hour ago may have moved.
@@ -97,12 +120,17 @@ refuses a relayed word, `../ship/relayed-word.md` says who merges then.
 1. Read the state back from the tracker: the PR reads merged, its issue
    is closed, and no other issue was closed by it. Report what it shows,
    not what you expected.
-2. Tell the threads of open PRs that share a file with it, as section 3
+2. **Start what waited on it**, in this turn. Find each open issue whose
+   `Blocked by` line names the merged issue. One that is approved and has
+   no other open blocker: run "The go-ahead" in [SKILL.md](SKILL.md) for
+   it. The go-ahead it already has is enough: ask the owner nothing more.
+   The clone gate and the caps still apply, as that section says.
+3. Tell the threads of open PRs that share a file with it, as section 3
    says.
-3. Before you settle a thread, or remove a worktree or a branch, run the
+4. Before you settle a thread, or remove a worktree or a branch, run the
    check in `../ship/SKILL.md`, section 4, "Before you remove". It covers
    settling too.
-4. Then settle the merged issue's thread (`../dispatch/issue-start.md`,
+5. Then settle the merged issue's thread (`../dispatch/issue-start.md`,
    section 3).
 
 ## 7. Talking to the owner

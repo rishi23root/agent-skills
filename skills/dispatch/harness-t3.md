@@ -8,13 +8,13 @@ The rules for these rows are in [harness.md](harness.md).
 | Subagent in this session | `delegate_task` for another provider or a separate checkout. The native subagent tool for the same provider |
 | Separate checkout for a builder | `isolation: "worktree"` on `delegate_task` |
 | Own thread with its own PR (never for a review of a PR) | `t3_thread_launch` with a worktree `workspaceStrategy` |
-| Wait for a worker | A delegate, or a send that returns a `taskId`: follow the `next` it returns. Any other thread you launched or messaged may give no wake: before your turn ends, call `t3_thread_wait` with `untilDelegatedWorkSettled: true`. It returns when the run finishes or its time limit passes. Timed out: with a `next`, do as it says; without one, call it again until the run finishes. Repeating this wait is not polling; do not loop on status reads |
-| Watch a PR's checks | `watch_pull_request`, then end the turn |
+| Wait for a worker | A delegate, or a send that returns a `taskId`: follow the `next` it returns. Any other thread you launched or messaged may give no wake: before your turn ends, call `t3_thread_wait` with `untilDelegatedWorkSettled: true`. It returns when the run finishes or its time limit passes. Timed out: with a `next`, do as it says; without one, call it again until the run finishes. Repeating this wait is not polling; do not loop on status reads. To get an issue thread's final result as data, pass an `outputSchema` with its fields to `t3_thread_launch` or `t3_thread_send`, and add `untilOutput: true` to the wait, so a turn the thread ends early does not end it. The thread hands it back with `t3_submit_output`. Several threads: wait on each in turn with a short `timeoutMs`, act on the first that returns its result, and go on to the next on a timeout. These waits in turn are not polling |
+| Watch a PR's checks | `watch_pull_request`, then end the turn. The orchestrator's backup watch from the gate to the merge: with `until: "merged"` |
 | Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `t3_thread_send` to the owning thread. `t3_thread_launch` only when no open thread owns it |
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note |
 | A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings |
 | Stop a worker | `task_cancel` |
 | Settle an issue's thread after its PR merges | `t3_thread_organize` |
-| Another machine | Only an environment that is linked. Pass its environment id |
+| Another machine | Only an environment that is linked. Pass its environment id, to `t3_thread_wait` too. A thread on a machine that is not linked cannot be waited on |
 | Set a worker's permission mode on start | `runtimeMode` on `delegate_task` or `t3_thread_launch` |
 | A value only the owner has | `request_secret` |

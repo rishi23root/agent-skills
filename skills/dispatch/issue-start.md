@@ -29,7 +29,9 @@ the owner opened with `/<seat> #N` is not.
    that label's place. Say what is missing. Only the owner approves: never
    set that label on your own issue. Stop too while an issue on its
    `Blocked by` line is open, unless its `Base` line names that issue's
-   branch.
+   branch. Work that then needs that issue's thread to finish waits on it
+   as [report-format.md](report-format.md), "Waiting for a thread's
+   result", says.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
    tell you your link: post that a session under the seat took it, with
@@ -44,9 +46,15 @@ the owner opened with `/<seat> #N` is not.
    `fog`, with a plan for child issues) if it is one, else for a `small`
    issue.
 5. **The PR** says `Closes #N` in its body and stops at the merge gate.
+   Then end with the final result ([report-format.md](report-format.md),
+   "An issue thread's final result"), once, as data where your starter
+   asked for it that way. A turn you end only to wait on your checks or a
+   reviewer gives none.
 6. **Stuck**: comment `BLOCKED: <why>` on the issue with the evidence, set
    `needs-owner` in place of `in-progress`, write a handoff note
-   (`../handoff/SKILL.md`), and report `BLOCKED`. The orchestrator may
+   (`../handoff/SKILL.md`), and report `BLOCKED`, ending with the final
+   result. Comment before you report: a starter that cannot wait on you
+   learns of the block only from the issue. The orchestrator may
    restart it from the note on a stronger tier, never the same brief on the
    same model ([SKILL.md](SKILL.md) section 7).
 
