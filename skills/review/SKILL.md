@@ -45,14 +45,12 @@ below it does the same.
 Each voice runs on at least the tier `../dispatch/helpers.md` gives a review
 at its level, and at least the author's model, other providers included.
 Whoever starts a reviewer finds examples, the cases this table leaves out and
-the brief's first lines in [level.md](level.md).
-
-At least one voice is from another provider
-(`../principles/independent-review.md`). Before you review, pick the row of
-[council.md](council.md) and write its `Voices:` line; a council voice skips
-this. If no other provider clears the model floor above the quota floor, a
-fresh agent reviews on the strongest available model and reports "same
-provider". Gate condition 7 in `ship` says what follows.
+the brief's first lines in [level.md](level.md). At least one voice is from
+another provider (`../principles/independent-review.md`). Before you review,
+pick the row of [council.md](council.md) and write its `Voices:` line; a
+council voice skips this. If no other provider clears the model floor above
+the quota floor, a fresh agent reviews on the strongest available model and
+reports "same provider". Gate condition 7 in `ship` says what follows.
 
 ## Two axes
 
