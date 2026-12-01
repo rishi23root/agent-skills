@@ -61,10 +61,19 @@ checks, a reviewer or a helper carries no result.
 For any run that started or messaged a thread, or needs its result
 ([SKILL.md](SKILL.md), section 6):
 
-- **Wait on the thread, not its PR.** The thread is the first signal: one
-  that stops `BLOCKED` before it opens a PR shows on no PR. Where your
-  harness can, ask for the final result as data when you start or message
-  the thread.
+- **The thread first.** Check that you can read the thread from here: on
+  this machine, or on one linked to it. If you can, wait on the thread. It
+  is the first signal: one that stops `BLOCKED` before it opens a PR shows
+  on no PR. Where your harness can, ask for the final result as data when
+  you start or message the thread.
+- **Its PR as the fallback.** The thread is on a machine you cannot reach,
+  it cannot be read, or the wait on it fails for any other reason: wait on
+  its PR instead, on its checks, its verdict comment and its state. While a
+  PR exists to watch, do not stop and say that nothing will wake you. Only
+  with neither a readable thread nor a PR, say that, and read the issue for
+  a PR or a `BLOCKED:` comment each time you run.
+- **Say which signal you used** in your report: the thread, or the PR and
+  why.
 - **A return without the final result is not a result.** The thread ended
   a turn only to wait: wait again, and tell the owner nothing about it. A
   report with status `BLOCKED` or `NEEDS_CONTEXT` is a result: stop waiting
@@ -73,8 +82,9 @@ For any run that started or messaged a thread, or needs its result
   first, then wait again on the rest. Acting includes what you owe the
   owner on it: one slow thread does not hold back another's result.
 - **A thread whose result you need but did not start**, such as the one your
-  issue's `Blocked by` line names: wait on it the same way, or stop and say
-  that nothing will wake you.
+  issue's `Blocked by` line names: wait on it the same way, the thread
+  first and its PR as the fallback. Only with neither, stop and say that
+  nothing will wake you.
 - **No threads in your harness:** the subagent's report is the result, and
   carries the final result's lines. Invent no wait.
 

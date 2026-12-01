@@ -58,15 +58,15 @@ file owns is cited here, not repeated: read that file when the step comes.
   thread cannot see: a merge or a comment made on the code host, or a
   conflict after the base moves. Do not use it to learn that a review
   finished. A wake from it, like a thread's report, is never a merge word.
-- **A thread you cannot reach**, on a machine with no link to this session,
-  cannot be waited on, and its final result does not reach you. Its PR
-  watch is then the first signal, not the backup: start it as soon as the
-  thread's PR shows on the issue. Read the issue, with its PR, at each wake
-  and before each report. Add to its brief's Stop line: comment `BLOCKED:
-  <why>` on the issue first. When you start it, tell the owner that the PR
-  watch is your first signal, and that nothing wakes you for the thread
-  until that watch starts: you see a `BLOCKED:` comment, or its PR, only
-  when you next read the issue.
+- **A thread you cannot wait on**: on a machine with no link to this
+  session, unreadable, or its wait fails. Wait on its PR instead, as
+  `../dispatch/report-format.md` says: the PR watch is then the first
+  signal, not the backup. Start it as soon as the thread's PR shows on the
+  issue. Before that, read the issue for the PR or a `BLOCKED:` comment at
+  each wake and before each report. Add to its brief's Stop line: comment
+  `BLOCKED: <why>` on the issue first. When you start such a thread, tell
+  the owner that its PR is your signal, and that nothing wakes you for it
+  until that PR opens.
 - **A blocker that fails.** When a thread reports `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
   names its issue, start none of them, and tell the owner.
