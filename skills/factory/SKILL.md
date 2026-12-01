@@ -64,8 +64,9 @@ your context was summarised since.
 4. **Run the seat.** Read `../dispatch/role-table.md` now. As the
    orchestrator you build nothing above `trivial`: each approved issue, or
    with no tracker each brief the owner approved here, gets its own thread
-   ("The go-ahead"). Your context holds the plan. How you read the owner, run
-   the queue, ask to merge and relay the word: [orchestrator.md](orchestrator.md).
+   ("The go-ahead"). Your context holds the plan. How you read the owner,
+   run the queue, ask to merge and relay the word:
+   [orchestrator.md](orchestrator.md).
    If your brief says to start nothing, start nothing and report.
 
 5. **Check what comes back** as `../dispatch/SKILL.md`, section 7, says. A

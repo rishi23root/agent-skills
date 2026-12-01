@@ -57,14 +57,14 @@ that context is large by now. What only you add:
   finished. A wake from it, like a thread's report, is never a merge word.
 - **A thread you cannot wait on** (on a machine with no link to this
   session, unreadable, or its wait fails): wait on its PR instead. The PR
-  watch is then the first signal, not the backup. Start it as soon as the thread's PR shows on the issue.
-  Read the issue at each wake and before each report, before the PR and
-  after it: the thread comments `BLOCKED:` there, and a PR watch does not
-  wake on an issue comment. Where the thread is on this machine, try its
-  wait again at the next wake. Add to its brief's Stop line: comment
-  `BLOCKED: <why>` on the issue first. When you start such a thread, tell
-  the owner that its PR is your signal, and that nothing wakes you for it
-  until that PR opens.
+  watch is then the first signal, not the backup. Start it as soon as the
+  thread's PR shows on the issue. Read the issue at each wake and before
+  each report, before the PR and after it: the thread comments `BLOCKED:`
+  there, and a PR watch does not wake on an issue comment. Where the thread
+  is on this machine, try its wait again at the next wake. Add to its
+  brief's Stop line: comment `BLOCKED: <why>` on the issue first. When you
+  start such a thread, tell the owner that its PR is your signal, and that
+  nothing wakes you for it until that PR opens.
 - **A blocker that fails.** When a thread reports `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
   names its issue, with no thread link (section 2), start none of them, and
