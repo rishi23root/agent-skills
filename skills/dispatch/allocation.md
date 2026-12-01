@@ -21,7 +21,7 @@ harness what runs today and place each model in a tier.
 | `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high. Delegated at risk `high`, it takes the heavy or case-sensitive row |
 | Heavy or case-sensitive work: an issue thread on it, or an issue thread's one heavy child ([SKILL.md](SKILL.md) section 4) | frontier, the strongest that runs. Never dropped a tier | high |
 | `junior`: one ready ticket | workhorse | medium. Use fast for a purely mechanical ticket |
-| Read-only search, locating code, or a read sent out for a conclusion ("When a read goes to a helper") | fast | low |
+| Read-only search, locating code, or a read or long check output sent to a helper ("When a read goes to a helper", "When a thread hands work to a helper") | fast | low |
 | Titles, branch names and commit messages the harness writes with its own model | fast | low |
 | Review, risk normal | the tier of the seat whose level it reviews at (`review/level.md`), and at least the author's tier | medium |
 | Review, risk high | frontier | high |
@@ -61,6 +61,37 @@ every later reply. A helper pays a session start, and you pay for the brief
 and the reply. At about 2 KB the helper cost more than the read. At 10 KB it
 was under twice as cheap when nothing was re-read, and at 20 KB it was two and
 a half times as cheap.
+
+## When a thread hands work to a helper
+
+Beyond large reads above, a run that may start helpers ([role-table.md](role-table.md))
+hands three job types to read-only helpers, inside the helper caps
+(decision #144):
+
+1. **Long check, CI or eval output, verdict only.** When a check, CI or eval
+   run may produce long output, save or redirect it to a file and check its
+   size first. When the saved output is **over 20 KB** (reusing decision #89's
+   measured 20 KB file-read threshold until check output is measured directly)
+   and you need only pass or fail and the failing lines, send the log path to
+   a fast-tier subagent in your own session, never another provider and never
+   a thread. Brief: [brief.md](brief.md), "A long check output". Reply:
+   [report-format.md](report-format.md), "Reader replies".
+2. **Wide searches before a build.** For pre-build grounding across multiple
+   areas, follow [brief.md](brief.md), "Locator fan-out", on the fast tier.
+3. **A second opinion on a hard diagnosis.** After two different fix attempts
+   have failed the same check (`../principles/attack-the-premise.md`), you may
+   ask one read-only helper from another provider before a third try, on the
+   tier matching your seat (workhorse or frontier). PR and spec councils stay
+   in `../review/council.md`. Brief: [brief.md](brief.md), "A diagnosis second
+   opinion". Reply: [report-format.md](report-format.md), "Reader replies". A
+   provider that asks a person before each shell command runs no command
+   ("Before choosing", step 1, and "A voice that runs nothing").
+
+**Stays in place:** a short read (20 KB or under, such as a 2 KB file), a
+single edit, or anything you must follow, edit or judge yourself. Every helper
+is read-only and starts nothing ([role-table.md](role-table.md); edit refusal
+in [brief.md](brief.md)). When no helper can run (no subagents, no matching
+tier, caps full, or no second provider for diagnosis), do the work in place.
 
 ## Family hint
 

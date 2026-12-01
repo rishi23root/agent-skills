@@ -34,6 +34,11 @@ One ticket, one branch, one small change, proven.
    branch when there is no ticket. Never build on the default branch itself.
    Check every command and write first (`../principles/command-check.md`).
    Bound output; read in full what you judge (`../principles/bounded-output.md`).
+   When grounding spans three or more areas, or a saved check, CI, eval or text
+   read is over 20 KB and you need only a verdict or conclusion, send it to a
+   fast-tier helper (`../dispatch/allocation.md`, "When a read goes to a
+   helper" and "When a thread hands work to a helper"; `../dispatch/brief.md`,
+   "Locator fan-out").
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
@@ -94,7 +99,9 @@ Stop and report, with status `NEEDS_CONTEXT` or `BLOCKED`, when:
 - A needed fact is missing.
 - The work needs a file outside `Touches`.
 - The same check has failed three times after three different attempts. After
-  the second, test the belief first (`../principles/attack-the-premise.md`).
+  the second, test the belief first (`../principles/attack-the-premise.md`),
+  and you may ask one read-only voice from another provider before a third try
+  (`../dispatch/allocation.md`, "When a thread hands work to a helper").
 - You find the ticket or the spec is wrong.
 
 ## Report
