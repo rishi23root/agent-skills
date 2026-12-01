@@ -62,5 +62,5 @@ Reply `merge 12`.
 
 When fewer voices ran, the review line counts those that did, and the gap line
 names what is missing and why: "Gaps: two of three voices ran; the third
-provider was under the quota floor." That leaves the merge gate unmet, so the
-call is hold unless the owner waives it in writing on the PR.
+provider was under the quota floor." Make your call as the merge gate says
+(`../ship/SKILL.md`, section 3, condition 7).
