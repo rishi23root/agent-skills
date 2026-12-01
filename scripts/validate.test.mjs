@@ -11,7 +11,7 @@ import { ROOT } from './lib.mjs';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-citations-'));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
-fs.cpSync(ROOT, tmp, { recursive: true, filter: (from) => !['.git', 'node_modules', '.factory'].includes(path.basename(from)) });
+fs.cpSync(ROOT, tmp, { recursive: true, filter: (from) => !['.git', 'node_modules', '.factory'].includes(path.basename(from)) && !path.basename(from).startsWith('.review-pack-') });
 
 // Adds one file, runs the validator on the copy, and takes the file away.
 const validateWith = (file, text) => {
@@ -43,6 +43,15 @@ for (const [form, line, cited] of [
 ]) {
   test(`a decision cited with ${form} must exist`, () => fails(line, `docs/probe.md:1 cites decision ${cited},`));
 }
+
+test('a review pack built in the checkout is not checked: it holds other commits', () => {
+  const pack = '.review-pack-1-0000000000';
+  fs.mkdirSync(path.join(tmp, pack));
+  try {
+    const r = validateWith(`${pack}/probe.md`, 'See decision 37.\n');
+    assert.equal(r.status, 0, r.stderr);
+  } finally { fs.rmSync(path.join(tmp, pack), { recursive: true, force: true }); }
+});
 
 test('a date after "decision" is not a citation', () => {
   passes('The decision 2026-11-30 reversed it.');
