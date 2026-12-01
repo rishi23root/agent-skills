@@ -99,9 +99,9 @@ refuses a relayed word, `../ship/relayed-word.md` says who merges then.
    not what you expected.
 2. Tell the threads of open PRs that share a file with it, as section 3
    says.
-3. Before you settle a thread, or remove a worktree or a branch, check
-   that no other thread works in it: no open thread's brief, link or
-   checkout names it. Settling the wrong one removes work in progress.
+3. Before you settle a thread, or remove a worktree or a branch, run the
+   check in `../ship/SKILL.md`, section 4, "Before you remove". It covers
+   settling too.
 4. Then settle the merged issue's thread (`../dispatch/issue-start.md`,
    section 3).
 

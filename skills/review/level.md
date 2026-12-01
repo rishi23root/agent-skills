@@ -9,9 +9,9 @@ runs it, and the cases that table leaves out.
 A level is the experience and the bar you judge with. A seat is a contract:
 what it takes, starts and owns. A reviewer needs the first and must not have
 the second. A reviewer that loads `senior` reads that it holds the spec gate,
-starts workers and owns the merge gate; one that loads `10x` reads that it may
-call a council. Neither is a reviewer's job, and neither seat runs as a
-worker, which a reviewer usually is.
+starts helpers (`../dispatch/role-table.md`) and owns the merge gate; one
+that loads `10x` reads that it may call a council. Neither is a reviewer's
+job, and neither seat runs as a worker, which a reviewer usually is.
 
 So read `review` and this file, and no seat's `SKILL.md`. A brief that says
 to load a seat skill is overruled: review at that level under this procedure,
