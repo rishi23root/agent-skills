@@ -4,10 +4,10 @@ Agent skills and the research behind them. For a task without a ticket, read
 `README.md` and `docs/architecture.md` if you are new to the repository.
 Ticketed threads skip them, even on their first repository task. They use the
 ticket's `Touches` list to scope reads and search index files only for needed
-rows. For a rule in an index, doc or eval, read only the matching section;
-never read the whole file, even if the ticket says to use its rule. The rest
-adds context without helping. Read other docs only when a step below sends you
-to them.
+rows. For a rule in an index, doc or eval, search its heading and read only
+its line range; whole files add context without helping. Read full files only
+when a step below requires their contents. Read other docs only when a step
+below sends you to them.
 
 ## Before you change a skill
 
