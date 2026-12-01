@@ -18,66 +18,38 @@ builder who meets a hole fills it with a guess, and guesses compound.
 
 A spec starts from a brief. With no accepted brief, read
 `../improve/SKILL.md`, write the brief and show it. Go on only when the owner
-accepts it and the table below says this size needs a spec. `trivial` or
-`small`: say the brief is the spec, and stop.
+accepts it and the size needs a spec. `trivial` or `small`: the brief is the
+spec; say so and stop.
 
-## When a full spec is needed
+## What serves as the spec
 
-| Size | What serves as the spec |
-|---|---|
-| trivial, small | The agent brief is the spec. Skip this procedure. |
-| feature | The brief plus the Interfaces and Seams sections below, on the parent ticket. It goes through the gate. |
-| project | A full spec, as below. |
+A `feature`: the brief plus Interfaces and Seams sections on the parent
+ticket, through the gate. A `project`: a full spec, as below. It lives on the
+tracker as the parent issue when one is configured, else in
+`docs/specs/<short-name>.md`. One spec, one place; notes link to it.
 
-## Where it lives
+The spec opens with `**Status:** Draft | Accepted (by whom, date) |
+Superseded by <link>`, then these sections in order:
 
-On the tracker, when configured, as the parent issue; else in
-`docs/specs/<short-name>.md`. One spec, one place; notes elsewhere link to it.
-
-## Contents
-
-```markdown
-# <Name>
-**Status:** Draft | Accepted (by whom, date) | Superseded by <link>
-
-## Problem
-Who has it, what happens today, why it matters now.
-
-## Behaviour
-What is true when this ships, written as things a user or caller can observe.
-Use the glossary's words. A new term gets one definition here and is then added
-to the glossary.
-
-## Interfaces
-The public surfaces this adds or changes: commands, endpoints, function
-signatures, events, schema. Enough that two builders would produce parts that
-fit together.
-
-## Seams to test
-The highest boundary at which each behaviour can be checked, and the check.
-Tests go here, not inside the implementation.
-
-## Acceptance
-- [ ] Checks a stranger can run or observe.
-
-## Out of scope
-
-## Risks
-What could go wrong, what is hard to undo, and how it would be rolled back.
-
-## Open questions
-Must be empty for the spec to be Accepted.
-
-## Decisions
-One line each, with the reason. A decision that is expensive to reverse also
-gets an ADR.
-```
+- **Problem:** who has it, what happens today, why it matters now.
+- **Behaviour:** what is true when this ships, as things a user or caller can
+  observe, in the glossary's words. A new term gets one definition here, then
+  goes in the glossary.
+- **Interfaces:** the public surfaces this adds or changes (commands,
+  endpoints, signatures, events, schema), enough that two builders would
+  produce parts that fit.
+- **Seams to test:** the highest boundary at which each behaviour can be
+  checked, and the check.
+- **Acceptance:** checks a stranger can run or observe.
+- **Out of scope**, **Risks** (what could go wrong, what is hard to undo, how
+  it rolls back) and **Open questions** (empty for the spec to be Accepted).
+- **Decisions:** one line each, with the reason. A costly one also gets an ADR.
 
 ## The gate
 
 The gate holds at `feature` and `project` size. The seat that owns the work
-(`mid` for a `feature`, `senior` for a `project`) writes the spec, shows it to
-the owner and builds nothing until it is Accepted. A feature spans several
+(`mid` for a `feature`, `senior` for a `project`) writes the spec, shows it
+to the owner and builds nothing until it is Accepted. A feature spans several
 tickets, so a wrong contract costs several builds.
 
 **Exempt**, whatever the size, since nothing in them is built against a
@@ -88,36 +60,34 @@ contract:
 - A docs-only change: no code, no config, and no skill or agent-instruction
   file (a `SKILL.md`, its reference files, `AGENTS.md`, `CLAUDE.md`).
 
-The brief is enough; the run goes on without stopping. Write
-`Spec gate: exempt (<Dependabot | typo | docs-only>)` on the parent ticket,
-or on the PR when there is no ticket. That line is the record, as a waiver is.
+The run goes on without stopping. Write
+`Spec gate: exempt (<Dependabot | typo | docs-only>)` on the parent ticket, or
+on the PR when there is no ticket. That line is the record.
 
 A spec is **Accepted** when all of these hold. For a `feature`, the brief's
 sections serve where the spec has none.
 
-1. Open questions is empty. Questions were answered by the owner or by
-   evidence, not by the writer picking a default.
-2. Every behaviour has a seam and a check. For a `feature`, every line of
-   the brief's Desired behaviour.
+1. Open questions is empty. The owner or evidence answered each one; the
+   writer did not pick a default.
+2. Every behaviour has a seam and a check. For a `feature`, every line of the
+   brief's Desired behaviour.
 3. The interfaces are specific enough to slice into tickets.
 4. Out of scope names the obvious temptations.
 5. The owner said yes. Record who and when in the Status line. A `feature`
-   adds that line to the parent ticket, in the form under Contents.
+   adds that line to the parent ticket, in the form above.
 
-**Waiver.** For a tiny local fix, `senior` may write "Spec waived: <reason>" on
-the ticket. The waiver is the record. Use it rarely.
+**Waiver.** For a tiny local fix, `senior` may write "Spec waived: <reason>"
+on the ticket. The waiver is the record. Use it rarely.
 
 ## Getting to Accepted
 
-- **Use a council for a choice that is expensive to reverse.** When the
-  options differ in kind, or you want to see how several providers' models
-  trade them off, pick the row in `../review/council.md`. It says who starts
-  the voices, through `../dispatch/helpers.md`, and where the scores go.
-- Ask the owner open questions in one batch, each with its options and what
-  each costs. Answer from the code what the code can answer; when that spreads
+- For a choice that is expensive to reverse, or where the options differ in
+  kind, use a council: pick the row in `../review/council.md`. It says who
+  starts the voices, through `../dispatch/helpers.md`, and where scores go.
+- Ask the owner open questions in one batch, each with its options and their
+  costs. Answer from the code what the code can answer; when that spreads
   wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
-- Challenge fuzzy terms. Two words for one thing: pick one and fix the
-  glossary.
+- Two words for one thing: pick one and fix the glossary.
 - The same question survives two rounds: the gate is stuck. Escalate to
   `10x`.
 
