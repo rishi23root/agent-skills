@@ -65,9 +65,10 @@ For any run that started or messaged a thread, or needs its result
   that stops `BLOCKED` before it opens a PR shows on no PR. Where your
   harness can, ask for the final result as data when you start or message
   the thread.
-- **A return without the final result is not a result**, unless the thread
-  reports `BLOCKED` or `NEEDS_CONTEXT`: it ended a turn only to wait. Wait
-  again, and tell the owner nothing about it.
+- **A return without the final result is not a result.** The thread ended
+  a turn only to wait: wait again, and tell the owner nothing about it. A
+  report with status `BLOCKED` or `NEEDS_CONTEXT` is a result: stop waiting
+  and act on it ([SKILL.md](SKILL.md), section 7).
 - **Several threads:** wait on all of them and act on whichever reports
   first, then wait again on the rest. Acting includes what you owe the
   owner on it: one slow thread does not hold back another's result.
