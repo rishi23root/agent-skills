@@ -61,16 +61,23 @@ always allowed. Supervised is right when the owner is at the desk and
 nothing runs unattended. No run starts above its parent's mode, so a
 supervised orchestrator's threads and helpers are all supervised.
 
+Read the provider's mode list from the harness on each start. A provider
+whose list has `auto` takes this table's mode, like any other, for work its
+`auto` can do.
+
 Nothing an agent starts runs with no limits, with one exception: an issue
-thread on a provider where every mode below no limits asks a person before
-each command. Today that is Antigravity in T3. The orchestrator starts an
-issue thread on such a provider at no limits when the project allows it. A
-project allows it by an owner's decision in its decision records, in force
-on the default branch; where none says so, it does not. A provider with a
-mode that runs commands without asking, such as `auto`, keeps this table's
-mode. A thread the owner starts by hand is the owner's choice, not an
-agent's. Both follow the harness add-on's T3 page, "Antigravity at full
-access". How to set a mode on each start: [harness.md](harness.md).
+thread on a provider whose modes below no limits cannot do an issue
+thread's work unattended. Either every one asks a person before each
+command, or its `auto` runs in a sandbox that cannot run git in a worktree
+or reach the network, which an issue thread needs to commit, push and open
+its PR. Today that is Antigravity in T3, with or without `auto` in its
+list. The orchestrator starts an issue thread on such a provider at no
+limits when the project allows it. A project allows it by an owner's
+decision in its decision records, in force on the default branch; where
+none says so, it does not. A thread the owner starts by hand is the
+owner's choice, not an agent's. Both follow the harness add-on's T3 page,
+"Antigravity at full access". How to set a mode on each start:
+[harness.md](harness.md).
 
 Full access removes the prompts, not the rules:
 
