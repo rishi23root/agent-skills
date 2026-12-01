@@ -56,14 +56,15 @@ and is left for the owner as an uncommitted change. Nothing skips proof.
 The reviewer is a different agent with a clean context. It gets the ticket,
 the spec section and the diff. It reviews two axes separately: does the diff do
 what was asked, and is it sound. It reports findings with a severity and a
-concrete case, skips style, and gives one verdict. A send-back goes to the
-original author, up to the round cap written in `skills/review/SKILL.md`. Then
-the ticket moves up a seat. Every review includes a model from a different
-provider, so that one model's blind spot is not shared by its reviewer. Higher
-risk adds more voices (`skills/review/council.md`). The reviewer and every
-voice run as subagents in the thread that owns the PR, each from a clean
-brief. A synthesizer there judges the voices and posts one comment on the PR.
-Fixes, rechecks and rebases go back to that same thread.
+concrete case, skips style, and gives one verdict. Every review is three
+voices, each from a different provider, started at once as subagents in the
+thread that owns the PR, each from a clean brief, so that one model's blind
+spot is not shared by its reviewers (`skills/review/council.md`). That thread
+weighs every finding on its merits, settles each contradiction by evidence or
+asks the owner, writes an outcome for each, and fixes from one plan. The
+verdict stays the voices'. A fresh round follows a blocking fix, up to the
+cap in `skills/review/fix-loop.md`; at the cap the owner decides. Each round
+goes in one record on the PR. Fixes, rounds and rebases stay in that thread.
 
 ## Mechanism or prose
 

@@ -1,7 +1,8 @@
 # Recheck
 
-Step 2 of the fix loop in `review`. The same reviewer marks every earlier
-finding:
+A later round of the fix loop in `review`, or the check of a fix with
+nothing blocking. Each voice marks every finding still open, whichever voice
+raised it, and reads the thread's outcome for it as a claim to check:
 
 - `FIXED`: its case no longer happens, shown the way the finding was.
 - `STILL BROKEN`: its case still happens, or you could not show that it

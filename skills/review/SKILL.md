@@ -19,10 +19,10 @@ diff, nothing else. Check every command and write first, at every mode
 
 Review the PR the owner names, else the current branch against its base. No
 ticket, no Spec axis: review Standards and the project checks only, and say
-"no ticket: spec axis not checked". If this session wrote the change, do not
-review it: start a fresh subagent in this thread with a clean brief, or say so
-and stop. Record the verdict on the PR when there is one, else report it to
-the owner.
+"no ticket: spec axis not checked". Start the voices [council.md](council.md)
+calls for as subagents here, and weigh them as it says. None can start and
+this session wrote the change: say so and stop. Record the verdict on the PR
+when there is one, else report it to the owner.
 
 ## Who reviews
 
@@ -31,16 +31,15 @@ the owner.
 | Junior PR | at `mid` level |
 | Mid PR | at `senior` level |
 | Senior PR | at `10x` level |
-| Any PR, risk high | the same level, plus a second review by a model from a different provider than the author's |
-| A decision, or a change that cannot be rolled back once merged | a council, sized by [council.md](council.md) |
+| Any PR, at any risk | three voices or more, each at that level, sized by [council.md](council.md) |
 
-The reviewer is one seat above the author, at every risk: that seat catches
+Every voice reviews one seat above the author, at every risk: that seat catches
 what the author's seat misses. A level is the bar you judge with, not a seat:
 work under this procedure and load no seat's skill. [level.md](level.md) has
 each level's bar and the cases the table leaves out. Write
 `Level: <level>, author <seat>` in your report.
 
-The reviewer's model is at least as strong as the author's, and on at least
+Each voice's model is at least as strong as the author's, and on at least
 the tier `../dispatch/allocation.md` gives the level. That comes first: an
 other-provider model on a weaker tier does not count as the other-provider review.
 
@@ -123,29 +122,30 @@ Exactly one:
   the author decides whether to act on them.
 - **Send back.** At least one Critical or Important finding. List them.
 - **Comment.** Only for a review that does not gate a merge: an early look, a
-  decision, a council voice. Never on a PR waiting at the gate: the gate
+  decision, a spec voice. Never on a PR waiting at the gate: the gate
   accepts only an approval.
 
 ## Recording the verdict
 
 A reviewer started by another session returns its findings and verdict as text
 and posts nothing, so one with no code host still gets its verdict on the PR.
-The PR's own thread posts that report as it came back; for a council, the
-synthesizer posts one comment for all the voices ([council.md](council.md)).
+The PR's own thread puts each voice's report in the PR's one record as it
+came back, its verdict never rewritten ([council.md](council.md)).
 Whoever posts reads [verdict.md](verdict.md) first and posts as it says: the
 exact final line the merge gate reads, and when a verdict stands or is void.
 
 ## The fix loop
 
-After a send-back, follow [fix-loop.md](fix-loop.md): the steps and the round
-cap. The fix and every recheck run in the PR's own thread.
+After the voices answer, follow [fix-loop.md](fix-loop.md): one plan, one
+fix pass, the rounds and their cap, all in the PR's own thread.
 
 ## Reviewing as a worker
 
 A review dispatched to you runs as a subagent of the PR's thread, from your
 brief alone. You read, run and report. Never edit the branch, push, post or
-fix anything. A council voice's report has no `Factory-Review:` line: only
-the synthesizer writes one. You may run checks and the product in a worktree
+fix anything. Give a score out of 10 for the change with your verdict. Your
+report has no `Factory-Review:` line: the PR's thread sets the record's line
+from the voices' verdicts. You may run checks and the product in a worktree
 of the PR's head commit, on the port and database the ticket names in
 `Runs on`. Remove the worktree when you finish. Your report is the findings
 and the verdict, in the format above and in [verdict.md](verdict.md).

@@ -86,7 +86,7 @@ needs it. A docs pass that is due runs first.
 
 - **The top session** (a skill the owner typed, the manager, or a thread
   that owns this PR, as `../principles/depth.md` says) starts it: read
-  `../review/SKILL.md` and start the reviewer and the voices it picks,
+  `../review/SKILL.md` and start the voices it picks, all at once,
   through `dispatch`, as subagents in this PR's own thread, never in a new
   thread. With no other provider to run, its "Who reviews" section says what
   follows. Can start no worker at all: report the review as due, as a worker
@@ -95,9 +95,10 @@ needs it. A docs pass that is due runs first.
   review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 
-A fix pushed after a send-back has no verdict on its head, so the recheck
-starts the same way, in the same thread (`review`, "The fix loop"). A
-`junior` worker stops here; a `junior` issue thread goes on to the gate.
+A fix pass leaves no verdict on its head, so the next round, or the check of
+a fix with nothing blocking, starts the same way, in the same thread
+(`review`, "The fix loop"). A `junior` worker stops here; a `junior` issue
+thread goes on to the gate.
 
 ## 3. The merge gate
 

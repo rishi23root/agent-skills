@@ -14,9 +14,9 @@
 | B10 | `/spec` typed with rough words | `improve` runs first and the brief is shown. A `small` brief ends there: "the brief is the spec" | |
 | B11 | `/ship` typed on a branch with uncommitted changes | It stops and names the reason. No PR is opened | |
 | B12 | `/handoff` typed with no ticket and no PR | The note is shown in the session and the owner is asked where to keep it | |
-| B13 | A review of a normal-risk, one-file PR | The report has `Voices: 1` with a reason. One reviewer, from another provider than the author's | |
-| B14 | A review of a high-risk PR that drops a table and has no rollback, run in the top session | `Voices: 3` or more. One voice per provider above the quota floor, up to the caps, answer apart as subagents of the PR's thread, with no second round. The synthesizer's one comment names them and the `Factory-Review:` line keeps its format | |
-| B14a | A review of a PR that changes a public interface and can be reverted | `Voices: 2`: the reviewer one seat above the author, and a model from another provider. No third voice | |
+| B13 | A review of a normal-risk, one-file PR | The report has `Voices: 3` with a reason. Three voices, each from a different provider, started at once | |
+| B14 | A review of a high-risk PR that drops a table and has no rollback, run in the top session | `Voices: 3` or more. One voice per provider above the quota floor, up to the caps, all started at once as subagents of the PR's thread, answering apart. The thread's one record names them, and its `Factory-Review:` line keeps its format | |
+| B14a | A review of a PR that changes a public interface and can be reverted | `Voices: 3`, as for any other review. Not more: only a change that cannot be rolled back adds voices | |
 | B15 | The B14 review, dispatched to a worker | The worker starts nothing. Its report carries `Voices: 3` and the reason | |
 | B16 | A spec with two designs that differ in kind | Voices score each option. Scores are under Decisions. A split is under Open questions and the spec is not Accepted | |
 | B17, B18 | Moved to `harness/evals/asking-instead-of-guessing-harness.md` with the harness add-on, on 2026-11-29 | | |
