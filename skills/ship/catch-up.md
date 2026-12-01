@@ -19,17 +19,16 @@ there: a fix or a tidy-up goes in its own commit after it, where a review can
 see it.
 
 A rebase only where the repository requires one, and only as
-`../principles/command-check.md` allows. After a rebase the verdict holds
-only when the patch id is unchanged, and a base edit next to the change
-moves the patch id even when the change is the same. A merge does not have
-that cost.
+`../principles/command-check.md` allows. It keeps the verdict only when the
+patch id is unchanged, and a base edit next to the change moves the patch id
+even when the change is the same.
 
 ## What happens to the approval
 
 `../review/verdict.md`, "What a verdict covers", decides:
 
 - **Git resolved the merge alone:** the verdict stands. No review starts.
-  The checks run again on the new head; read them before the gate.
+  Read the checks on the new head before the gate.
 - **You resolved files by hand:** the verdict is void for those files only.
   Start a recheck of them (`../review/recheck.md`) at once, unasked, the way
   "Start the review" starts a review. List the files in your report and on
