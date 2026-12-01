@@ -39,9 +39,8 @@ work under this procedure and load no seat's skill. [level.md](level.md) has
 each level's bar and the cases the table leaves out. Write
 `Level: <level>, author <seat>` in your report.
 
-Each voice's model is at least as strong as the author's, and on at least
-the tier `../dispatch/allocation.md` gives the level. That comes first: an
-other-provider model on a weaker tier does not count as the other-provider review.
+Each voice's model must meet the review-level tier (`../dispatch/allocation.md`)
+and be at least as strong as the author; a weaker other-provider model does not count.
 
 **Another provider, every time** (`../principles/independent-review.md`).
 Before you review, pick the row of [council.md](council.md) that fits and
@@ -53,8 +52,9 @@ verdict says "same provider". Gate condition 7, in `ship`, says what follows.
 
 ## Two axes
 
-Review spec and standards separately. Read the full diff and bound other output.
-Search indexes or read needed ranges; do not read a whole index, document or eval file, since that adds context without helping you judge (`../principles/bounded-output.md`).
+Review spec and standards separately; do not blend scores. Read the diff in
+full and bound other output. To find a rule, search an index or read a range;
+avoid whole indexes, docs or evals; they add context without helping to judge (`../principles/bounded-output.md`).
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence. Run each check yourself when
