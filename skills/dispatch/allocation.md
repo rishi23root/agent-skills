@@ -118,8 +118,7 @@ hint changes neither.
    task now with no blocking error. Logged out or disabled: not a candidate.
    A provider that asks a person to approve each shell command is skipped
    only for unattended work that runs commands: building, reviewing, running
-   checks. An issue thread the project allows at full access is the
-   exception ([role-table.md](role-table.md), "Modes"). It stays a full candidate for work that runs none (reading files,
+   checks. It stays a full candidate for work that runs none (reading files,
    locating code, research, docs and copy), and for work the owner watches.
    "A voice that runs nothing", below, adds review and design work to that list.
    A provider the harness lists can still fail to run. Where the machine
@@ -154,8 +153,8 @@ hint changes neither.
 
 A provider that asks before each shell command is a normal choice, picked as
 "Fit within a tier" says, for three kinds of work. Today that is Antigravity
-in T3 where its mode list has no `auto`; where it has `auto`, the voice runs
-at `auto` like any other provider. The harness add-on's page for it says how
+in T3 on a machine where its mode list has no `auto`; where it has `auto`,
+it is a provider like any other. The harness add-on's page for it says how
 to start one.
 
 - **A council voice on a PR** that reads a review pack and returns text

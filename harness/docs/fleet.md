@@ -111,14 +111,8 @@ Running the fleet day to day.
   costs nothing while not running.
 - New T3 Code threads start with full access. Lower that default on day one.
   [dispatch](../../skills/dispatch/SKILL.md) sets the mode each role runs in.
-  The one standing exception, an Antigravity issue thread where the project
-  allows it, is set on each start, not by the default
-  ([t3.md](t3.md), "Antigravity at full access").
 - In T3 Code, set three things:
-  - a fallback model on another subscription. It can move a full-access
-    Antigravity issue thread to another provider still at full access; the
-    orchestrator checks for that ([t3.md](t3.md), "Antigravity at full
-    access"),
+  - a fallback model on another subscription,
   - auto-resume after a usage limit,
   - the cheapest model for text generation.
 - A scheduled run uses the same permission mode as a thread. An approval
