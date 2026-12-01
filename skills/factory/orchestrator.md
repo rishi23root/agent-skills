@@ -1,5 +1,7 @@
 # Running the queue
 
+**Owns:** Merge relay (section "5. Relaying the merge word")
+
 For `factory`, when you are the orchestrator and hold issues, threads and
 PRs at once (decision #113). You build nothing. A rule another file owns is
 cited here, not repeated: read that file when the step comes.

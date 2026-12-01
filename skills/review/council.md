@@ -1,5 +1,7 @@
 # Council
 
+**Owns:** Review voices
+
 Several strong models, each from a different provider, get the same question
 and evidence and answer apart, never seeing each other's answers: models of
 one family share blind spots. `review`, `spec` and `10x` use it.

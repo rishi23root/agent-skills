@@ -14,12 +14,12 @@ metadata:
 ---
 
 # dispatch
+**Owns:** Worker brief
 
-Starting an issue thread: whether it may start, where, on which model, what
-it is told and what it sends back. Who may start whom is
-[role-table.md](role-table.md); starting a helper
-is [helpers.md](helpers.md), which you read too. Any agent may still use a
-seat (`../principles/seat-calls.md`).
+Starting an issue thread: whether it may start, where, on which model, what it is
+told and what it sends back. Who may start whom is [role-table.md](role-table.md);
+starting a helper is [helpers.md](helpers.md), which you read too. Any agent may
+still use a seat (`../principles/seat-calls.md`).
 
 ## 1. The clone gate
 

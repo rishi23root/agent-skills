@@ -8,7 +8,7 @@
 
 ## Where things are
 
-- **Spec:** `docs/architecture.md` (layers, design rules) and `docs/contracts/` (one file per contract)
+- **Spec:** `docs/architecture.md` (layers, design rules) and the `**Owns:**` line in each owner file (`grep -rn '^\*\*Owns:' skills harness`; the rest are listed in its section "The contracts between stages")
 - **Glossary:** none
 - **Decision records:** `docs/decisions/`, one file per decision, named as its `README.md` says; harness-only ones in `harness/docs/decisions/`
 - **Notes outside the repo:** none

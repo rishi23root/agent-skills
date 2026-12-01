@@ -10,6 +10,8 @@ metadata:
 
 # review
 
+**Owns:** Findings and verdict; Reviewer's level (section "Who reviews", and level.md); Review pack (sections "Reviewing from a pack" and "Recording the verdict", and council.md, section "Where a voice reads")
+
 The reviewer is independent and starts clean (`../principles/independent-review.md`).
 Check every command and write first, at every mode (`../principles/command-check.md`).
 

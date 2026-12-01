@@ -1,5 +1,7 @@
 # Brief format
 
+**Owns:** Agent brief
+
 One artifact, two readers: the first section is for the person who asked, the
 rest for the agent who builds.
 
