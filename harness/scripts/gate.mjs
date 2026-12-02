@@ -83,8 +83,8 @@ function judge(last, { head, getBase, patchNow }) {
 }
 
 // The record's tables of voices, as skills/review/verdict.md shapes them: every
-// table headed `Voice` outside a fenced code block and a `<details>` block (an
-// unclosed block runs to the end), one row per voice, then one column per
+// table headed `Voice` outside a fenced code block, a `<details>` block and an
+// HTML comment (an unclosed block runs to the end), one row per voice, then one column per
 // round, oldest first; a provider or model column is not a round. Each table is
 // judged alone and each row alone: a row's verdict is the last cell that says
 // the voice gave one (a cell that says it did not run, and why, gave none,
@@ -95,20 +95,40 @@ function judge(last, { head, getBase, patchNow }) {
 const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
-// The lines of a record with every line inside or on the edge of a block blank.
+// A line without its inline code spans, as CommonMark reads them: a run of n
+// backticks closes at the next run of exactly n; one with no such run is text.
+function withoutCode(line) {
+  let out = '', i = 0;
+  while (i < line.length) {
+    if (line[i] !== '`') { out += line[i++]; continue; }
+    let j = i;
+    while (line[j] === '`') j++;
+    const close = new RegExp(`(?<!\`)\`{${j - i}}(?!\`)`).exec(line.slice(j));
+    if (close) { out += ' '; i = j + close.index + (j - i); } else { out += line.slice(i, j); i = j; }
+  }
+  return out;
+}
+// The lines of a record with every line inside or on the edge of a block blank:
+// a fenced block, a <details> block, an HTML comment. A line that holds a whole
+// <details> element is a line of text with its tags removed, as in a table cell.
 function outsideBlocks(body) {
-  let fence = null, depth = 0; // the open fence's marker; how many <details> are open
+  let fence = null, depth = 0, comment = false; // the open fence's marker; open <details>; inside a comment
   return body.split(/\r?\n/).map((line) => {
     if (fence) {
       if (new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null;
       return '';
     }
+    if (comment) { comment = !line.includes('-->'); return ''; }
     const open = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = open[1]; return ''; }
-    const tags = [...line.replace(/`[^`]*`/g, '').matchAll(/<(\/?)details\b[^>]*>/gi)];
-    const inside = depth > 0 || tags.length > 0;
-    for (const [, close] of tags) depth = Math.max(0, depth + (close ? -1 : 1));
-    return inside ? '' : line;
+    const text = withoutCode(line).replace(/<!--.*?-->/g, ' ');
+    if (text.includes('<!--')) { comment = true; return ''; }
+    const tags = /<(\/?)details(?=[\s/>])[^>]*>/gi;
+    const found = [...text.matchAll(tags)];
+    const start = depth;
+    for (const [, close] of found) depth = Math.max(0, depth + (close ? -1 : 1));
+    if (start === 0 && depth === 0 && found.length) return line.replace(tags, ''); // a whole element on one line
+    return start > 0 || found.length ? '' : line;
   });
 }
 function notApproving(body) {

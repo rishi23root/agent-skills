@@ -466,6 +466,39 @@ test('a Voice table inside a <details> or fenced block is a quotation, not the r
   assert.match(none.out, /no table of voices/);
 });
 
+test('a mention of a block tag in code, a comment or a table cell opens and closes nothing', () => {
+  const r = repo();
+  const send = table('| Voice | Round 1 |', '| Codex | 6/10 send-back |');
+  const ok = table('| Voice | Round 1 |', '| Codex | 9/10 approve |');
+  // Outside a block: the send-back table after the mention is the record's own.
+  for (const mention of [
+    'Quotes go in ``<details>``.',
+    'Quotes go in ````<details>````.',
+    'Fixed `` ``` `` and `<details>`.',
+    'A <details-menu> element.',
+    'A comment <!-- <details> --> here.',
+    '<!--\n<details>\n-->',
+  ]) {
+    const g = record(r, `${ok}\n\n${mention}\n\n${send}`);
+    assert.equal(g.status, 1, mention + g.out);
+    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, mention);
+  }
+  // Inside a block: the closing tag in a mention does not end it.
+  for (const mention of ['Checks ``</details>``.', 'Checked `` ``` `` and `</details>`.', '<!-- </details> -->', 'See </details-menu>.']) {
+    const g = record(r, `${ok}\n\n<details>\n\n${mention}\n\n${send}\n\n</details>`);
+    assert.equal(g.status, 0, mention + g.out);
+  }
+  // A table row that holds a whole <details> element is still a row.
+  for (const rows of [
+    ['| Claude | 9/10 approve |', '| Codex (<details><summary>log</summary>ok</details>) | 6/10 send-back |'],
+    ['| Claude | 9/10 approve |', '| Gemini (<details><summary>log</summary>ok</details>) | 9/10 approve |', '| Codex | 6/10 send-back |'],
+  ]) {
+    const g = record(r, table('| Voice | Round 1 |', ...rows));
+    assert.equal(g.status, 1, rows.join('\n') + g.out);
+    assert.match(g.out, /FAIL {2}3\..*Codex.*: "6\/10 send-back"/);
+  }
+});
+
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
   const r = repo();
   const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };
