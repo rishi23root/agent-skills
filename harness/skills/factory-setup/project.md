@@ -112,10 +112,11 @@ administrators exempt the owner's own token can merge past a red check.
 
 ### Tracker labels
 
-A ticket moves through seven states, each a label: the table in
-`skills/tickets/SKILL.md`, "States". The profile may rename them in its
-"Used here" column. Fill that in first, so the script checks the names this
-project uses. A cell empty or `not set` means the default name.
+A ticket moves through seven states and an open PR through its stages, each a
+label: the tables in `skills/tickets/SKILL.md`, "States" and "PR labels". The
+profile may rename them in its "Used here" column. Fill that in first, so the
+script checks the names this project uses. A cell empty or `not set` means the
+default name.
 
 - On a yes, run the create commands from the table. They add labels. Never
   rename or delete a label that is already there.

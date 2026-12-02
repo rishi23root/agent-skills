@@ -62,16 +62,23 @@ file outside it, or may ask a person before each such read, and a voice that
 waits on a person stops the review.
 
 - **The pack.** Before a voice that may run in a sandbox starts, the PR's
-  thread builds a review pack and names it in the brief: with the harness
-  review pack script when installed (`../principles/locations.md`) and the
-  profile's check commands, else by hand. It goes in
+  thread builds a review pack and names it in the brief. When the scripts
+  are installed, it runs the harness add-on's `review-pack.mjs`, found as
+  `../principles/locations.md` says: `node <script> <PR> --check
+  '<command>' [--issue <n>] --skills <folder>`, one `--check` per check
+  command in the profile; for a PR that closes no issue, one `--issue` per
+  issue it delivers; and the skills folder that holds `review/`. Else it
+  builds the pack by hand, with everything the script would put in. It goes in
   `.review-pack-<PR>-<head>/` at the top of the checkout the thread runs in,
   never a temporary folder, and stays out of git. The voices start in that
   checkout, so the pack is inside each one's workspace. It holds the diff,
-  the PR body, the ticket and its comments, the patch id, head and base
-  worktrees, each check's output on both, an index, and a copy of the
-  installed `review` skill with every skill its files link to. The thread
-  removes it after.
+  the PR body, the ticket's body and each of its comments, the patch id,
+  head and base worktrees, each check's output on both, an index, and a copy
+  of the installed `review` skill with every skill its files link to. A pack
+  built by hand holds each of these too: a view of the ticket's comments
+  alone leaves out its body, and a voice with no check output cannot tell a
+  check ran. The thread removes the pack after: `node <script> --remove
+  <pack>` for one the script built.
 - **The brief** says, after the lines in [level.md](level.md): "Reviewing
   from a pack: in place of the file named above, read `review` from the
   pack's `skills/review/SKILL.md`; a `../<skill>/<file>` is relative to the

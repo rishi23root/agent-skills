@@ -29,8 +29,12 @@
 | `in-progress` | `in-progress` |
 | `ready-for-human` | `ready-for-human` |
 | `wontfix` | `wontfix` |
+| `under-review` | `under-review` |
+| `changes-asked` | `changes-asked` |
+| `at-gate` | `at-gate` |
 
-The states and who may set each are in `skills/tickets/SKILL.md`, "States".
+What each means and who may set it: `skills/tickets/SKILL.md`, "States" for
+issues and "PR labels" for PRs.
 
 ## Commands
 

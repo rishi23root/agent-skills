@@ -11,7 +11,7 @@ and does not restate it.
 |---|---|---|---|---|
 | **Orchestrator** | The session that runs `factory`, or the dispatcher | An issue thread for an approved issue, inside the caps. Helpers | Nothing, a `trivial` change and a run's opening commit and merges aside | Fully on its own |
 | **Issue thread** | One approved issue, or one group of them, and its one PR, under the seat on the issue | Helpers. At most one heavy child | Its own PR, in its own worktree | Fully on its own |
-| **Helper** | A read-only subagent: a reader, locator, reviewer or council voice | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |
+| **Helper** | A read-only subagent: a reader, locator, reviewer, council voice or an orchestrator's waiting helper | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |
 
 ## No builder is ever a child
 

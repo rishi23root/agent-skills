@@ -36,7 +36,9 @@ flowchart LR
   B -->|ready check| C[Ready ticket]
   C -->|proof| D[Branch with evidence]
   D -->|independent review| E[Approved commit]
-  E -->|merge gate| F[Merged, on the owner's word]
+  E -->|merge gate| F[Gate met]
+  F -->|"on the owner's word"| G[Merged]
+  F -.->|"child PR of a run (skills/ship/integration-branch.md)"| H["Merged into the run's integration branch"]
 ```
 
 | Check | Question | Fails when |
@@ -92,7 +94,7 @@ which is which.
 | A revert or a later defect gets logged | Instruction in `runlog` | **Prose only** |
 | A run that hit the round cap is counted as such | Outcome `capped`, shown by `runlog.mjs summary` | **Mechanism**, once it is logged that way |
 | A shared rule exists once, is short, and is cited | `validate.mjs` checks every file in `skills/principles/` | **Mechanism** |
-| A council's verdict line follows the voices' own verdicts, and every declined finding is listed with its reason | `skills/review/council.md`, "Independence". The PR's thread writes the record; the gate checks only that a verdict line covers the head | **Prose** |
+| A council's verdict line follows the voices' own verdicts, and every declined finding is listed with its reason | `skills/review/council.md`, "Independence". The PR's thread writes the record; the gate checks that a verdict line covers the head and, under `APPROVE`, that each row of every `Voice` table outside a block ends in an approval (`skills/review/verdict.md`) | **Prose** |
 | An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
@@ -108,7 +110,7 @@ which is which.
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
-| Merge only on the owner's word | Instruction in `ship` | **Prose only** |
+| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/ship/integration-branch.md`) | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
 | No role and no thread runs at full access (decision #155) | `skills/dispatch/role-table.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 

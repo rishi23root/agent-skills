@@ -192,6 +192,7 @@ test('a folder or a glob overlaps what it holds, and a neighbour does not', () =
   refused(two('`src/auth/**`', '`src/auth/login.mjs`'), /#12/);
   refused(two('`src/*.mjs`', '`src/a.mjs`'), /#12/);
   refused(two('`src`', '`src/*/login.mjs`'), /#12/);
+  refused(two('`src/pi\u00f1a/*.mjs`', '`src/pin\u0303a/x.mjs`'), /#12/); // a glob and a path, NFC against NFD
   allowed(two('`src/auth.mjs`', '`src/auth/`'));
   allowed(two('`src/a.mjs`', '`src/a.test.mjs`'));
 });
@@ -217,6 +218,7 @@ test('`**/` matches no folder too, and sets, leading slashes and any letter are 
   refused(two('`src/{a,b}.mjs`', '`src/b.mjs`'), /overlaps #12/);
   refused(two('`/src/a.mjs`', '`src/a.mjs`'), /overlaps #12/);
   refused(two('`src/piña.mjs`, `docs/x.md`', '`src/piña.mjs`, `docs/y.md`'), /overlaps #12/);
+  refused(two('`src/pi\u00f1a.mjs`', '`src/pin\u0303a.mjs`'), /overlaps #12/);
   refused(two('`My Docs/a.md`, `docs/x.md`', '`docs/y.md`'), /cannot read a Touches path/);
   refused(two('`docs/x.md`', '`My Docs/a.md`'), /cannot check overlap with #12/);
   refused(two('`My File.md`, `docs/x.md`', '`docs/y.md`'), /cannot read a Touches path/);
@@ -469,4 +471,17 @@ test('anything but one issue number or link is a usage error', () => {
   for (const args of [[], ['--json'], ['7', '8'], ['seven']]) assert.equal(launch({}, args).status, 2);
   assert.equal(launch({}, ['#7']).status, 0);
   assert.equal(launch({}, [`${REPO}/issues/7`]).status, 0);
+});
+
+test('a glob with many `**/` parts is answered at once, and one too long to match counts as an overlap', () => {
+  const two = (mine, theirs) => ({ issues: [ready(body({ touches: mine })), busy(12, theirs)] });
+  const deep = 'a/' + '**/'.repeat(30) + 'x.mjs';
+  allowed(two(`\`${deep}\``, '`a/' + 'b/'.repeat(30) + 'y.mjs`'));
+  refused(two(`\`${deep}\``, '`a/' + 'b/'.repeat(30) + 'x.mjs`'), /overlaps #12/);
+  for (const huge of ['a/' + '['.repeat(200_000) + 'x.mjs', 'a' + '/'.repeat(200_000) + 'x.mjs']) {
+    const t0 = Date.now();
+    refused(two('`' + huge + '`', '`docs/y.md`'), /overlaps #12/);
+    assert.ok(Date.now() - t0 < 3000, 'a huge path is answered at once');
+  }
+  refused(two('`a/' + 'b'.repeat(400_000) + '/**/x.mjs`', '`docs/y.md`'), /overlaps #12/);
 });

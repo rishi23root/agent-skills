@@ -311,13 +311,36 @@ function pathsIn(line) {
 }
 
 // A set or a choice in a glob is read as "anything here".
-const trim = (p) => p.replace(/\[[^\]]*\]|\{[^}]*\}|\?/g, '*').replace(/(\/\*\*?)?\/*$/, '');
-// `**/` also stands for no folder at all.
-const regex = (glob) => new RegExp('^' + glob.split(/(\*\*\/|\*\*|\*)/).map((s) => (
-  s === '**/' ? '(?:.*/)?' : s === '**' ? '.*' : s === '*' ? '[^/]*' : s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '(/.*)?$');
+const trim = (p) => p.normalize('NFC').replace(/\[[^\]]*\]|\{[^}]*\}|\?/g, '*').replace(/(\/\*\*?)?\/*$/, '');
+// Matches a path against a glob in time bounded by their lengths, with no
+// backtracking: a regex built from many `**/` parts runs for ever. The path
+// may carry more below it (a folder holds what is in it). `**/` also stands
+// for no folder at all.
+function globMatches(glob, path) {
+  const n = path.length;
+  let at = Array.from({ length: n + 1 }, (_, j) => j === 0);
+  for (const t of glob.split(/(\*\*\/|\*\*|\*)/)) {
+    if (!t) continue;
+    const next = new Array(n + 1).fill(false);
+    if (t === '*' || t === '**') {
+      for (let k = 0; k <= n; k++) next[k] = at[k] || (k > 0 && next[k - 1] && (t === '**' || path[k - 1] !== '/'));
+    } else if (t === '**/') {
+      let seen = false;
+      for (let k = 0; k <= n; k++) { next[k] = at[k] || (seen && k > 0 && path[k - 1] === '/'); seen ||= at[k]; }
+    } else {
+      for (let j = 0; j + t.length <= n; j++) if (at[j] && path.startsWith(t, j)) next[j + t.length] = true;
+    }
+    at = next;
+  }
+  return at.some((ok, j) => ok && (j === n || path[j] === '/'));
+}
+// Longer than any real path. Past it, an answer is not worked out: it is "overlap".
+const MAX_PATH = 2048;
 // Two entries overlap when one names, holds or matches the other. Two globs
 // overlap when their fixed starts do: a wait too many is the safe mistake.
 function overlaps(a, b) {
+  // Checked before trim(), whose own patterns are slow on a huge path.
+  if (a.length > MAX_PATH || b.length > MAX_PATH) return true;
   const [x, y] = [trim(a), trim(b)];
   if (x === y || x.startsWith(y + '/') || y.startsWith(x + '/')) return true;
   const [gx, gy] = [x.includes('*'), y.includes('*')];
@@ -327,7 +350,7 @@ function overlaps(a, b) {
   }
   if (gx || gy) {
     const [glob, other] = gx ? [x, y] : [y, x];
-    return regex(glob).test(other) || glob.split('*')[0].startsWith(other + '/');
+    return globMatches(glob, other) || glob.split('*')[0].startsWith(other + '/');
   }
   return false;
 }

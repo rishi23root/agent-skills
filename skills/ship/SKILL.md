@@ -67,7 +67,8 @@ push, a review is due, unless one is running or a `Factory-Review:` verdict
 still covers the head (`../review/verdict.md`). Start it now, unasked and
 without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 needs it. A docs pass that is due runs first. Who is a top
-session and who a worker: `../dispatch/role-table.md`.
+session and who a worker: `../dispatch/role-table.md`. Whoever starts it
+labels an issue thread's PR `under-review` (`tickets`, "PR labels").
 
 - **The top session** (a skill the owner typed, the manager, or the thread
   that owns this PR) reads `../review/SKILL.md` and starts the voices it
@@ -84,7 +85,8 @@ issue thread goes on to the gate.
 ## 3. The merge gate
 
 Every condition is checked against the PR's latest commit; a pass on an
-earlier commit does not count. The one exception is in condition 3.
+earlier commit does not count. The one exception is in condition 3. A label
+meets no condition, and a push takes `at-gate` off (`tickets`, "PR labels").
 
 1. The proof covers the whole diff, and it is on the PR.
 2. Required checks are green. A repository with none passes with a note: a

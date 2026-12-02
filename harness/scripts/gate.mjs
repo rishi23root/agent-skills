@@ -82,6 +82,93 @@ function judge(last, { head, getBase, patchNow }) {
   return { ok: false, detail: `${was}: ${s.why}, and ${pid}` };
 }
 
+// The record's tables of voices, as skills/review/verdict.md shapes them: every
+// table headed `Voice` outside a fenced code block, a `<details>` block and an
+// HTML comment (an unclosed block runs to the end), one row per voice, then one column per
+// round, oldest first; a provider or model column is not a round. Each table is
+// judged alone and each row alone: a row's verdict is the last cell that says
+// the voice gave one (a cell that says it did not run, and why, gave none,
+// unless a score or a send-back is in it too), and only a score and `approve`
+// make an approval. Nothing carries from one row or table to another.
+// Returns each row whose verdict is no approval, or null when it reads no
+// verdict.
+const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
+const APPROVED = /^approved?$/i;
+const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
+// What a line holds, read left to right as CommonMark does: a code span (a run
+// of n backticks closes at the next run of exactly n; with none it is text), an
+// HTML comment, and <details> tags. Returns each tag as true for a closing one,
+// and whether a comment is still open at the end of the line.
+const DETAILS = /^<(\/?)details(?=[\s/>])[^>]*>/i;
+function scan(line, inComment) {
+  const tags = [];
+  for (let i = 0; i < line.length;) {
+    if (inComment) {
+      const end = line.indexOf('-->', i);
+      if (end < 0) return { tags, inComment };
+      inComment = false;
+      i = end + 3;
+    } else if (line[i] === '`') {
+      let j = i;
+      while (line[j] === '`') j++;
+      const close = new RegExp(`(?<!\`)\`{${j - i}}(?!\`)`).exec(line.slice(j));
+      i = close ? j + close.index + (j - i) : j;
+    } else if (line.startsWith('<!--', i)) {
+      const empty = /^<!---?>/.exec(line.slice(i)); // `<!-->` and `<!--->` are whole comments
+      inComment = !empty;
+      i += empty ? empty[0].length : 4;
+    } else {
+      const tag = DETAILS.exec(line.slice(i));
+      if (tag) tags.push(Boolean(tag[1]));
+      i += tag ? tag[0].length : 1;
+    }
+  }
+  return { tags, inComment };
+}
+// The lines of a record with every line inside or on the edge of a block blank:
+// a fenced block, a <details> block, an HTML comment. A line that holds a whole
+// <details> element is a line of text with its tags removed, as in a table cell.
+function outsideBlocks(body) {
+  let fence = null, depth = 0, comment = false; // the open fence's marker; open <details>; inside a comment
+  return body.split(/\r?\n/).map((line) => {
+    if (fence) {
+      if (new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null;
+      return '';
+    }
+    const open = !comment && line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = open[1]; return ''; }
+    const was = { depth, comment };
+    const found = scan(line, comment);
+    comment = found.inComment;
+    for (const close of found.tags) depth = Math.max(0, depth + (close ? -1 : 1));
+    const inside = was.comment || was.depth > 0 || found.tags.length > 0 || comment;
+    if (!inside) return line;
+    return !was.comment && was.depth === 0 && depth === 0 && !comment ? line.replace(/<\/?details(?=[\s/>])[^>]*>/gi, '') : '';
+  });
+}
+function notApproving(body) {
+  const rows = outsideBlocks(body);
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/[*_`]/g, '').trim());
+  const failed = [];
+  let read = 0;
+  for (let top = 0; top < rows.length; top++) {
+    if (!(rows[top].includes('|') && /^voices?\b/i.test(cells(rows[top])[0]) && /^[\s|:]*-[\s|:-]*$/.test(rows[top + 1] || ''))) continue;
+    const head = cells(rows[top]);
+    let end = top + 2;
+    for (; end < rows.length; end++) {
+      const l = rows[end];
+      if (/^\s*(?:$|[<>#]|```|~~~|[-+*] |\d+[.)] )/.test(l)) break; // where GitHub ends a table
+      const row = cells(l);
+      const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
+      if (!said) continue;
+      read++;
+      if (!APPROVED.test(said.replace(SCORE, ''))) failed.push(`${row[0]}: "${said}"`);
+    }
+    top = end;
+  }
+  return read ? failed : null;
+}
+
 function local([base, head, line]) {
   const b = commit(base || ''), h = commit(head || '');
   if (!b || !h || !line) { console.error("usage: gate.mjs --local <base> <head> '<Factory-Review line>'"); return 2; }
@@ -133,14 +220,18 @@ if (Array.isArray(required) && required.length) {
 // `judge` says when an older verdict still covers the head: an unchanged
 // patch id (`gh pr diff | git patch-id --stable`), or only catch-up merges
 // git resolved alone since the reviewed commit. Checks are still read on the
-// new head by condition 2.
+// new head by condition 2. `notApproving` compares an APPROVE line with the
+// table of voices above it.
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const approval = (d.reviews || []).find((r) => r.state === 'APPROVED' && r.author?.login !== author && r.commit?.oid === head);
 const verdicts = (d.comments || [])
   .filter((c) => TRUSTED.includes(c.authorAssociation))
-  .map((c) => (c.body || '').match(VERDICT))
-  .filter(Boolean);
-const last = verdicts[verdicts.length - 1];
+  .map((c) => ({ body: c.body || '', line: (c.body || '').match(VERDICT) }))
+  .filter((c) => c.line);
+const { body: record = '', line: last } = verdicts[verdicts.length - 1] || {};
+// An APPROVE line over a voice that did not approve is a false record, and no
+// other approval hides it (docs/decisions/gh-209.md).
+const against = last?.[1] === 'APPROVE' ? notApproving(record) : [];
 // The commits must be here to redo the merges. `judge` asks only when the
 // patch id did not settle it; they are fetched by name when missing.
 const getBase = () => {
@@ -154,8 +245,10 @@ const getBase = () => {
 const patchNow = () => { const r = gh('pr', 'diff', pr); return r.status === 0 ? patchId(r.stdout) : ''; };
 const j = approval ? null : judge(last, { head, getBase, patchNow });
 const SAME = 'from an account with write access. GitHub cannot show that the reviewer was a different agent from the author';
-check(3, 'independent approval of this commit', approval ? true : j.ok,
-  approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}` : j.detail);
+const noTable = against ? '' : '. Its comment has no table of voices this script can read';
+check(3, 'independent approval of this commit', against?.length ? false : approval ? true : j.ok,
+  against?.length ? `the line says APPROVE, but the table of voices does not: ${against.join('; ')}. See skills/review/verdict.md`
+    : approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}${noTable}` : j.detail);
 
 // 5. No person has requested changes.
 const blocking = (d.latestReviews || []).filter((r) => r.state === 'CHANGES_REQUESTED');
