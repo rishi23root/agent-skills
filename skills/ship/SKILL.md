@@ -38,7 +38,8 @@ Open a real PR, not a draft, so checks and review bots run, against the
 ticket's `Base`. A run's final PR alone starts as a draft. Read
 [pr-text.md](pr-text.md) before you write the body or any PR comment, and
 write them in its shape. They, and commits, name people by role
-(`../principles/roles.md`).
+(`../principles/roles.md`). A change a user can see also carries its
+screenshots (`../principles/visual-proof.md`).
 
 One ticket, or a group of them, is one PR. A request that needs two or more
 PRs goes through an integration branch. When each applies, and how its

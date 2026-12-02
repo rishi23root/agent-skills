@@ -77,7 +77,7 @@ read before `gh` is signed in).
 | Section | Settles | A yes writes to | Detail |
 |---|---|---|---|
 | Machine | Node, git, the git identity | nothing: the owner sets the identity | [machine.md](machine.md) |
-| GitHub | `gh` signed in, its token scopes, write access to the repository | nothing: the owner signs in | [machine.md](machine.md) |
+| GitHub | `gh` signed in, its token scopes, write access to the repository, whether screenshots can be attached | nothing: the owner signs in | [machine.md](machine.md) |
 | Skills | each agent on this machine can load the skills | that agent's plugins, or the project's skills folders | [machine.md](machine.md) |
 | Locations | the scripts are where the skills look for them; the owner's name for chat | `local.md`, through the installer | [machine.md](machine.md) |
 | Providers | which providers can run, who manages, builds and reviews, and that a second provider can review | the Families line of the profile | [fleet.md](fleet.md) |
