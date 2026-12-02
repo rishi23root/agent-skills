@@ -55,9 +55,10 @@ the comment headed `Voice`:
 - A cell holds a score and one word, and nothing else: `9/10 approve`,
   `no score, approve`, `6/10 send-back`. With any other word the script does
   not count it as an approval.
-- A cell with no verdict is empty, or starts with `not run`, `not asked`,
-  `did not start`, `skipped` or `cancelled`, then why. The voice's earlier
-  verdict then stands.
+- A cell with no verdict is empty, or is `not run`, `not asked`, `did not
+  start`, `skipped` or `cancelled`, alone or with why after a colon or in
+  brackets. It holds no score and no verdict. The voice's earlier verdict
+  then stands.
 
 A send-back the owner's written word cleared keeps its word, so the script
 still fails there: the gate comment quotes the owner's words beside that

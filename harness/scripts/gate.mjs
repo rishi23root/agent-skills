@@ -85,23 +85,25 @@ function judge(last, { head, getBase, patchNow }) {
 // The record's table of voices, as skills/review/verdict.md shapes it: the
 // first table headed `Voice`, one row per voice, then one column per round,
 // oldest first; a provider or model column is not a round. A voice's verdict
-// is the last cell that says it gave one. Only a score and `approve` make an
-// approval: any other word fails, so a send-back under any name does too.
+// is the last cell that says it gave one: a cell that says the voice did not
+// run, and why, gave none, unless a score or a send-back is in it too. Only a
+// score and `approve` make an approval: anything else fails, so a send-back
+// under any name does too.
 // Returns each row whose verdict is no approval, or null when it reads no
 // verdict.
-const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)\b)/i;
+const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|changes)))/i;
 const APPROVED = /^approved?$/i;
-const SCORE = /\b(?:no score|spec|standards|and)\b|[^\p{L}]/giu;
+const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
 function notApproving(body) {
   const rows = body.split(/\r?\n/);
   const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/[*_`]/g, '').trim());
-  const top = rows.findIndex((l, i) => l.includes('|') && /^voices?$/i.test(cells(l)[0]) && /^[\s|:-]*-[\s|:-]*$/.test(rows[i + 1] || ''));
+  const top = rows.findIndex((l, i) => l.includes('|') && /^voices?\b/i.test(cells(l)[0]) && /^[\s|:]*-[\s|:-]*$/.test(rows[i + 1] || ''));
   if (top < 0) return null;
   const head = cells(rows[top]);
   const against = [];
   let read = 0;
   for (const l of rows.slice(top + 2)) {
-    if (!l.includes('|')) break;
+    if (!l.trim()) break;
     const row = cells(l);
     const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
     if (said) read++;
