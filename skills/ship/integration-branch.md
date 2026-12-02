@@ -42,8 +42,8 @@ Plan the PRs before the first issue starts.
      anyway.
    - No issue's `Must not touch` names what another needs, and the PR stays a
      size one reviewer can judge whole ([SKILL.md](SKILL.md), section 1).
-   - Each is approved on its own, has no thread link, and has no open blocker
-     outside the group.
+   - Each is approved on its own, has no thread link and no open PR, and has no
+     open blocker outside the group.
 
    Any doubt: no group. Sharing a feature, a label or an area is not enough:
    that is case 2.
@@ -113,6 +113,9 @@ Merge only when all of this is true, read just before the merge:
 - The PR's base is this run's integration branch, its final PR is still open,
   and no final ask is out (rule 9). Else it is not a child merge: the owner's
   word is needed.
+- The branch is still not protected, and nothing deploys, publishes or
+  migrates from it once this child, its own files included, is in it. Else
+  stop and tell the owner.
 - Every condition of the merge gate ([SKILL.md](SKILL.md), section 3) holds
   on the PR's current head, with condition 7 as rule 5 says. Check it
   yourself and read each voice's own verdict: a thread's report or record is
@@ -142,18 +145,12 @@ the work that fixes or reverts it (rule 6).
 
 ## 5. Voices on a child
 
-`../review/council.md` holds the rows.
+`../review/council.md` holds the rows, with what each voice must be.
 
-- **A child PR: two or three voices.** Start three. Two are enough when both
-  approved, from two providers, each at the level and on a model `review`
-  asks for, and at least one is from a provider other than the author's and
-  able to run checks. The record may then read
-  `Voices: 2, child of an integration run`, so gate condition 7 asks for those
-  two and needs no waiver. The final PR's table says how many ran. Fewer than
-  two: the child is stuck (rule 7).
-- **A follow-up, or a catch-up resolved by hand, inside a run: one voice**, at
-  the level and on a model `review` asks for, from a provider other than the
-  author's.
+- **A child PR** gets two or three voices. With the two that table allows, gate
+  condition 7 asks for those two and needs no waiver. The final PR's table
+  says how many ran. Fewer than two: the child is stuck (rule 7).
+- **A follow-up, or a catch-up resolved by hand, inside a run** gets one.
 - **A change of the table's first row** (it cannot be rolled back once
   merged) needs every voice of that row, always.
 
@@ -183,8 +180,9 @@ with the default branch, a finding on the final PR, a revert.
 4. Its PR is a child PR with one voice (rule 5). At its merge, close the issue
    again.
 
-A revert leaves its issue open, as `needs-owner` and left out; a revert of a
-group does that for every member. When two children conflict, the issue of the
+A merged revert gets its `MERGED: <PR link>` comment like any child, but
+leaves its issue open, as `needs-owner` and left out; a revert of a group does
+that for every member. When two children conflict, the issue of the
 one merged later takes the follow-up.
 
 **The default branch moves.** Merge it into the integration branch only when
@@ -268,8 +266,8 @@ that, work goes on, and a new ask is made on the new head.
 PR, pinned to the head asked about. No standing grant, plan or earlier word
 covers it.
 
-**After the merge.** Before its branch is deleted, close each left-out child
-PR. A left-out issue that comes back later starts a new PR cut from the
+**After the merge.** Before its branch is deleted (so before the merge, on a
+host that deletes it by itself), close each left-out child PR. A left-out issue that comes back later starts a new PR cut from the
 default branch, with a new review and its own gate. Then read back every
 issue. Reopen any left-out or reverted one that a commit message closed, as
 `needs-owner`. Post the analysis (rule 11).

@@ -45,7 +45,7 @@ const UNCHECKED = [
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
   'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',
   'an approval label set again on a reopened issue links a go-ahead that still holds (skills/tickets/SKILL.md, "States")',
-  'each issue on the One PR with line is open, approved, unlinked, and held by no open blocker outside the group; not for a follow-up (skills/ship/integration-branch.md, rule 1)',
+  'each issue on the One PR with line is open, approved, unlinked, with no open PR of its own, and held by no open blocker outside the group; not for a follow-up (skills/ship/integration-branch.md, rule 1)',
 ];
 
 class Unreadable extends Error {}
@@ -368,16 +368,18 @@ function linked(body, comments) {
   return held;
 }
 
-// The newest FOLLOW-UP: comment after the newest MERGED: one
-// (skills/ship/integration-branch.md, rule 6).
-function followUpIn(comments) {
-  const said = (comments || []).filter((c) => TRUSTED.includes(c.authorAssociation));
+// The newest FOLLOW-UP: comment after the newest MERGED: one, both written
+// since this run's final PR was opened (skills/ship/integration-branch.md, rule 6).
+function followUpIn(comments, opened) {
+  const said = (comments || []).filter((c) => TRUSTED.includes(c.authorAssociation) && c.createdAt > opened);
   const merged = said.findLastIndex((c) => /^\s*MERGED:/.test(c.body || ''));
   return merged < 0 ? undefined : said.slice(merged + 1).findLast((c) => /^\s*FOLLOW-UP:/.test(c.body || ''));
 }
 
-// A final PR says on a line of its body which branch its run delivers.
-const runOf = (pr) => (pr.isCrossRepository === false ? (pr.body || '').match(/^\*\*Integration run:\*\*\s*`?([^\s`]*)/m)?.[1] : undefined);
+// A run's final PR goes from its integration branch, in this repository, into
+// the default branch, and names that branch on a line of its body.
+const isFinal = (pr, main) => pr.isCrossRepository === false && pr.baseRefName === main
+  && (pr.body || '').match(/^\*\*Integration run:\*\*[ \t]*`?([^\s`]+)/m)?.[1] === pr.headRefName;
 
 function closes(pr, n, repoUrl) {
   if ((pr.closingIssuesReferences || []).some((r) => r.number === n && (!r.url || r.url.startsWith(repoUrl + '/')))) return true;
@@ -394,7 +396,7 @@ function decide(arg) {
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
   const { labels, fleet } = profile(top.status === 0 ? top.stdout.trim() : process.cwd());
   const open = all(['issue', 'list', '--state', 'open', '--json', 'number,labels']);
-  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,baseRefName,isCrossRepository,closingIssuesReferences,files,changedFiles']);
+  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,baseRefName,isCrossRepository,createdAt,closingIssuesReferences,files,changedFiles']);
   const page = rendered(issue.number);
   if (page.number !== issue.number) die(`the code host's rendering of #${issue.number} could not be read`);
 
@@ -442,7 +444,8 @@ function decide(arg) {
       }
     }
     // A follow-up is work of a run: Base is the branch of its open final PR.
-    const task = prs.some((p) => p.headRefName === base && p.baseRefName === main && runOf(p) === base) && followUpIn(issue.comments);
+    const run = prs.find((p) => p.headRefName === base && isFinal(p, main));
+    const task = run && followUpIn(issue.comments, run.createdAt);
     if (task) {
       if (new RegExp(`^${issue.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#issuecomment-\\d+$`).test(task.url || '')) followUp = task.url;
       else refuse('the link of its FOLLOW-UP: comment could not be read');
@@ -460,7 +463,7 @@ function decide(arg) {
       const pr = prs.find((p) => p.number === n);
       if (pr && !(pr.headRefName === base && pr.isCrossRepository === false)) refuse(`blocked by PR #${n}, which is still open, and Base is not its branch`);
       if (n === issue.number || !open.some((i) => i.number === n)) continue;
-      if (base && !prs.some((p) => closes(p, n, repo.url) && p.headRefName === base)) {
+      if (base && !prs.some((p) => closes(p, n, repo.url) && p.headRefName === base && p.isCrossRepository === false)) {
         refuse(`blocked by #${n}, which is still open, and Base does not name the branch of its open PR`);
       }
     }
@@ -490,7 +493,7 @@ function decide(arg) {
   }
 
   // A run's issues change in its final PR, so an outside issue waits for it.
-  for (const p of prs.filter((p) => runOf(p) !== undefined && p.headRefName !== base)) {
+  for (const p of prs.filter((p) => isFinal(p, main) && p.headRefName !== base)) {
     if ((p.files || []).length < (p.changedFiles || 0)) refuse(`cannot check overlap with the final PR ${p.url}: the file list of ${p.url} is cut short`);
     const hit = touches.filter((t) => (p.files || []).some((f) => overlaps(t, f.path)));
     if (hit.length) refuse(`Touches overlaps the final PR ${p.url}, which is open, and Base is not its branch: ${hit.join(', ')}`);

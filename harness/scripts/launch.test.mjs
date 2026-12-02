@@ -304,15 +304,17 @@ test('an open blocker holds the issue unless Base names its branch, as issue-sta
   assert.equal(allowed({ issues: [stacked, blocker], prs: [pr('factory/five')] }).baseRef, 'origin/factory/five');
   refused({ issues: [stacked, blocker] }, /blocked by #5.*Base does not name/);
   refused({ issues: [stacked, blocker], prs: [pr('factory/other')] }, /blocked by #5.*Base does not name/);
+  // A fork's PR of the same name does not stand in for it.
+  refused({ issues: [stacked, blocker], prs: [{ ...pr('factory/five'), isCrossRepository: true }, { ...pr('factory/five'), number: 21, body: 'other' }] }, /blocked by #5.*Base does not name/);
   // A Base off the default branch does not excuse a line with no number.
   refused({ issues: [ready(body({ blockedBy: 'the label work', base: '`factory/five`' }))] }, /names no issue number/);
 });
 
 // ---- an integration branch (skills/ship/integration-branch.md) ----
 const RUN = 'feature/run';
-const final = (extra = {}) => ({ number: 50, url: `${REPO}/pull/50`, body: `Needs second approval: no\n\n**Integration run:** \`${RUN}\`\n`, headRefName: RUN, baseRefName: 'main', isCrossRepository: false, files: [], changedFiles: 0, ...extra });
+const final = (extra = {}) => ({ number: 50, url: `${REPO}/pull/50`, body: `Needs second approval: no\n\n**Integration run:** \`${RUN}\`\n`, headRefName: RUN, baseRefName: 'main', isCrossRepository: false, createdAt: '2026-12-01T10:00:00Z', files: [], changedFiles: 0, ...extra });
 const inRun = (extra, fields) => ready(body({ base: `\`${RUN}\``, ...fields }), extra);
-const note = (text, n, authorAssociation = 'OWNER') => ({ body: text, authorAssociation, url: `${REPO}/issues/7#issuecomment-${n}` });
+const note = (text, n, authorAssociation = 'OWNER') => ({ body: text, authorAssociation, createdAt: '2026-12-01T11:00:00Z', url: `${REPO}/issues/7#issuecomment-${n}` });
 const MERGED = note(`MERGED: ${REPO}/pull/40`, 1);
 const FOLLOW = note(`FOLLOW-UP: ${SECRET} the check is red`, 2);
 
@@ -327,6 +329,8 @@ test('a named Base that is not the head of an open PR of this repository is refu
   refused({ issues: [inRun()] }, /Base feature\/run is not the head of an open PR/);
   refused({ issues: [inRun()], prs: [final({ isCrossRepository: true })] }, /Base feature\/run is not the head of an open PR/);
   refused({ issues: [inRun()], prs: [final({ headRefName: 'feature/other' })] }, /Base feature\/run is not the head of an open PR/);
+  // The default branch by its own name needs no PR.
+  assert.equal(allowed({ issues: [ready(body({ base: '`main`' }))] }).baseRef, 'origin/main');
 });
 
 test('an open PR on the Blocked by line holds the issue, as an open issue does', () => {
@@ -368,6 +372,10 @@ test('a FOLLOW-UP: comment that does not count leaves the message as it was', ()
   says([MERGED, FOLLOW], [final({ body: 'Closes #5' })]);
   says([MERGED, FOLLOW], [final({ body: '**Integration run:** feature/other' })]);
   says([MERGED, FOLLOW], [final({ baseRefName: 'release' })]);
+  // Said in an earlier run, before this run's final PR was opened.
+  const early = (c) => ({ ...c, createdAt: '2026-11-30T11:00:00Z' });
+  says([early(MERGED), early(FOLLOW)]);
+  says([early(MERGED), FOLLOW]);
   const onMain = (comments) => allowed({ issues: [ready(undefined, { comments })], prs: [final()] }).message;
   assert.equal(onMain([MERGED, FOLLOW]), onMain([]));
 });
@@ -386,6 +394,10 @@ test('Touches that overlap an open final PR wait, unless Base is its branch', ()
   // A PR with no run line is not a final PR, and neither is a fork's.
   allowed({ prs: [final({ ...files, body: 'An ordinary PR' })] });
   allowed({ prs: [final({ ...files, isCrossRepository: true })] });
+  // Nor a PR that quotes the outline, has an empty line, goes elsewhere, or is a child.
+  for (const extra of [{ body: '```\n**Integration run:** <branch>\n```' }, { body: '**Integration run:**\n**Orchestrator:** s' }, { baseRefName: 'release' }, { headRefName: 'fix/30', baseRefName: RUN }]) {
+    allowed({ prs: [final({ ...files, ...extra })] });
+  }
   refused({ prs: [final({ ...files, changedFiles: 101 })] }, /file list of .*pull\/50 is cut short/);
 });
 

@@ -14,7 +14,7 @@ metadata:
 
 Takes a proven branch to a PR ready at the merge gate, and by default stops
 there. Merging is a separate act that needs the owner's word for this
-change.
+change, a child PR of an integration run aside (section 4).
 
 ## Typed by the owner, with no ticket
 

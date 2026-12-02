@@ -19,7 +19,7 @@ the author's: it proves nothing by a run.
 |---|---|
 | A review at risk `high` of a change that cannot be rolled back once merged: a deletion of data, a migration that drops something, money moved, a secret exposed | **Three or more.** Every provider that can run, up to the caps |
 | A follow-up, or a catch-up resolved by hand, inside an integration run (`ship`) | **One**, from a provider other than the author's |
-| Any other child PR of such a run | **Two or three.** Three start; two that both approved are enough when at least one is from a provider other than the author's and can run checks. The line may then read `Voices: 2, child of an integration run`. Fewer than two: the PR is stuck |
+| Any other child PR of such a run | **Two or three.** Three are started. When the third did not run, two are enough if both approved, they are from two providers, and at least one is from a provider other than the author's and able to run checks. The line then reads `Voices: 2, child of an integration run` |
 | Any other review | **Three** |
 | A spec or a decision where the options differ in kind, or the choice is expensive to reverse | **Three** |
 
