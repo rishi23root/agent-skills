@@ -10,4 +10,7 @@ exists:
 Neither exists: the scripts are not installed. Carry on without them and say
 so in your report.
 
+The harness add-on's scripts are in the repository too: in `scripts` inside
+its `harness` folder. The step that runs one names the file.
+
 **Applies when:** a step runs a factory script.
