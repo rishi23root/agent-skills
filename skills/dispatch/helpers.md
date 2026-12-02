@@ -132,11 +132,12 @@ failed or broke its brief.
    or start another. The helper's word is never a result. Act on what the
    thread shows ([SKILL.md](SKILL.md), sections 6 and 7).
 3. **Then start a fresh one** on the threads whose wait would not return at
-   once. Two are left out, or helpers would return over and over: a thread
-   with a pending request, until it is answered or the thread is restarted
-   ([harness.md](harness.md), "Modes"), and an idle one that has not given
-   its final result, unless its wait holds until that result. Wait on that
-   one's PR ([SKILL.md](SKILL.md), section 6). None left: start none.
+   once. Two are left out, or helpers would return over and over. One has a
+   pending request: an approval is never yours to give, so tell the owner, or
+   restart the thread on another provider ([harness.md](harness.md),
+   "Modes"). The other is idle with no final result, unless its wait holds
+   until that result: wait on its PR ([SKILL.md](SKILL.md), section 6). None
+   left: start none.
 4. **Woken by something else** while it runs: let it run. The threads to wait
    on changed: stop it and start a fresh one.
 5. **Say so in your report** when a turn ends on a waiting helper: one that
