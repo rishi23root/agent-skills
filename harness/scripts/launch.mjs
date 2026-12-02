@@ -311,7 +311,7 @@ function pathsIn(line) {
 }
 
 // A set or a choice in a glob is read as "anything here".
-const trim = (p) => p.replace(/\[[^\]]*\]|\{[^}]*\}|\?/g, '*').replace(/(\/\*\*?)?\/*$/, '');
+const trim = (p) => p.normalize('NFC').replace(/\[[^\]]*\]|\{[^}]*\}|\?/g, '*').replace(/(\/\*\*?)?\/*$/, '');
 // `**/` also stands for no folder at all.
 const regex = (glob) => new RegExp('^' + glob.split(/(\*\*\/|\*\*|\*)/).map((s) => (
   s === '**/' ? '(?:.*/)?' : s === '**' ? '.*' : s === '*' ? '[^/]*' : s.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '(/.*)?$');

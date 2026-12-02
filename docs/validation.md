@@ -37,6 +37,7 @@ flowchart LR
   C -->|proof| D[Branch with evidence]
   D -->|independent review| E[Approved commit]
   E -->|merge gate| F[Merged, on the owner's word]
+  E -.->|child PR of a run, see skills/ship/integration-branch.md| G[Merged into the run's integration branch]
 ```
 
 | Check | Question | Fails when |
@@ -108,7 +109,7 @@ which is which.
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
-| Merge only on the owner's word | Instruction in `ship` | **Prose only** |
+| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/ship/integration-branch.md`) | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
 | No role and no thread runs at full access (decision #155) | `skills/dispatch/role-table.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 
