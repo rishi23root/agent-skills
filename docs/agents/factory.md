@@ -47,8 +47,8 @@ The states and who may set each are in `skills/tickets/SKILL.md`, "States".
 | Build | `node scripts/validate.mjs --write` (writes `docs/skill-graph.md` to read; it is ignored by git, never commit it) |
 
 The commands come from `AGENTS.md` and `.github/workflows/validate.yml`.
-Do not run `scripts/graph.mjs` or `scripts/site.mjs`: the graph and site pages
-are frozen until the graph PR at the end of the cleanup.
+`AGENTS.md`, "After you change a skill", says when to run `scripts/graph.mjs`
+and `scripts/site.mjs`, which write the graph and site pages.
 
 ## Rules for this repository
 
