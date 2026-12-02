@@ -471,3 +471,16 @@ test('anything but one issue number or link is a usage error', () => {
   assert.equal(launch({}, ['#7']).status, 0);
   assert.equal(launch({}, [`${REPO}/issues/7`]).status, 0);
 });
+
+test('a glob with many `**/` parts is answered at once, and one too long to match counts as an overlap', () => {
+  const two = (mine, theirs) => ({ issues: [ready(body({ touches: mine })), busy(12, theirs)] });
+  const deep = 'a/' + '**/'.repeat(30) + 'x.mjs';
+  allowed(two(`\`${deep}\``, '`a/' + 'b/'.repeat(30) + 'y.mjs`'));
+  refused(two(`\`${deep}\``, '`a/' + 'b/'.repeat(30) + 'x.mjs`'), /overlaps #12/);
+  for (const huge of ['a/' + '['.repeat(200_000) + 'x.mjs', 'a' + '/'.repeat(200_000) + 'x.mjs']) {
+    const t0 = Date.now();
+    refused(two('`' + huge + '`', '`docs/y.md`'), /overlaps #12/);
+    assert.ok(Date.now() - t0 < 3000, 'a huge path is answered at once');
+  }
+  refused(two('`a/' + 'b'.repeat(400_000) + '/**/x.mjs`', '`docs/y.md`'), /overlaps #12/);
+});

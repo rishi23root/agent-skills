@@ -5,7 +5,7 @@
 // "Where a voice reads". Run it in the PR's repository,
 // outside any sandbox. Needs git and the GitHub CLI (`gh`).
 //
-//   node harness/scripts/review-pack.mjs <PR number or URL> [--check '<command>']... [--skills <dir>] [--out <dir>] [--remote <name>]
+//   node harness/scripts/review-pack.mjs <PR number or URL> [--check '<command>']... [--issue <n>]... [--skills <dir>] [--out <dir>] [--remote <name>]
 //   node harness/scripts/review-pack.mjs --remove <pack dir>
 //
 // Prints the pack's path, and nothing else, on standard output. The pack goes
@@ -13,6 +13,9 @@
 // voice started in that checkout reads it inside its own workspace: a sandbox
 // may not see a temporary folder, and may ask a person before each read
 // outside its workspace. The folder ignores itself, so git never shows it.
+// Each --issue <n> adds that issue's text and comments to ticket.md, beside the
+// issues the PR closes: a final PR of an integration run closes none, and the
+// reviewer then has the request and every issue's text to check against.
 // --skills names the skills folder the review is read from, such as the one
 // holding the installed `review/`; the pack copies `review/` and every skill
 // its files link to, so a voice needs no file outside the pack. Each --check
@@ -43,11 +46,12 @@ const patchId = (diff) => (run('git', ['patch-id', '--stable'], { input: diff })
 
 // ---- arguments ---------------------------------------------------------------
 const argv = process.argv.slice(2);
-const opt = { checks: [], remote: 'origin' };
+const opt = { checks: [], issues: [], remote: 'origin' };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const value = () => (i + 1 < argv.length ? argv[++i] : fail(`${a} needs a value`));
   if (a === '--check') opt.checks.push(value().trim() || fail('--check needs a command, not an empty one'));
+  else if (a === '--issue') { const v = value().trim().replace(/^#/, ''); opt.issues.push(/^[1-9]\d{0,9}$/.test(v) ? Number(v) : fail(`--issue needs an issue number, not '${v}'`)); }
   else if (a === '--out') opt.out = path.resolve(value());
   else if (a === '--skills') opt.skills = path.resolve(value().trim() || fail('--skills needs a folder, not an empty one'));
   else if (a === '--remote') opt.remote = value();
@@ -58,7 +62,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 
 if (opt.remove) { remove(opt.remove); process.exit(0); }
-if (!opt.pr) fail("usage: review-pack.mjs <PR> [--check '<command>']... [--skills <dir>] [--out <dir>] [--remote <name>]\n       review-pack.mjs --remove <pack dir>");
+if (!opt.pr) fail("usage: review-pack.mjs <PR> [--check '<command>']... [--issue <n>]... [--skills <dir>] [--out <dir>] [--remote <name>]\n       review-pack.mjs --remove <pack dir>");
 if (opt.skills && !fs.existsSync(path.join(opt.skills, 'review', 'SKILL.md'))) fail(`${opt.skills} has no review/SKILL.md; give the folder that holds the installed review skill`);
 
 // ---- remove --------------------------------------------------------------------
@@ -140,6 +144,7 @@ for (const [, own, named, namedN, linked, linkedN] of (pr.body || '').matchAll(C
   else if (named && repo && named.toLowerCase() === repo) closing.add(Number(namedN));
   else if (linked && repo && linked.toLowerCase() === `${host}/${repo}`) closing.add(Number(linkedN));
 }
+for (const n of opt.issues) closing.add(n);
 const tickets = [...closing].map((number) => {
   const r = run('gh', ['issue', 'view', String(number), '--json', 'number,url,title,body,comments']);
   let t;
@@ -221,7 +226,7 @@ ${pr.url}
 | \`diff.patch\` | The PR's diff as the code host shows it. |
 | \`patch-id\` | ${id}. A local diff of \`base/\` to \`head/\` gives ${localId === id ? 'the same patch id' : `${localId ? `a different one, ${localId}` : 'an empty diff'}: trust \`diff.patch\` and say so in the review`}. |
 | \`pr.md\` | The PR's title and description. |
-| \`ticket.md\` | The issues the PR closes, with their comments. |
+| \`ticket.md\` | The issues the PR closes and any given with --issue, with their comments. |
 | \`checks/\` | Check output, below. |
 | \`skills/\` | ${copied.length ? `A copy of the installed skills the review reads, from ${opt.skills}: ${copied.map((n) => `\`${n}/\``).join(', ')}. Read \`skills/review/SKILL.md\` here, not in your install, and no file outside this pack.` : 'Not in this pack: it was built without --skills. A reviewer reads the review skill from its install.'} |
 

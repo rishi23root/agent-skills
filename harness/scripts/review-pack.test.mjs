@@ -71,6 +71,7 @@ function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes 
       headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: closes,
     }),
     'pr diff 7': diff,
+    'issue view 8 ': JSON.stringify({ number: 8, url: 'https://example.com/issue/8', title: 'Second issue', body: 'ISSUE-EIGHT-BODY', comments: [] }),
     'issue view 5 ': JSON.stringify({
       number: 5, url: 'https://example.com/issue/5', title: 'Value should be head', body: 'TICKET-BODY-TEXT',
       comments: [{ author: { login: 'owner' }, createdAt: '2026-11-30T00:00:00Z', body: comment }],
@@ -359,3 +360,23 @@ for (const [what, broken] of [
     assert.match(r.stderr, /could not copy the skills[\s\S]*Remove it: review-pack\.mjs --remove /);
   });
 }
+
+test('--issue puts an issue the PR does not close in the ticket, so a final PR has a spec to check', () => {
+  const f = fixture({ closes: [], body: 'Final PR of a run.' });
+  const dir = f.pack('7', '--issue', '5', '--issue', '#8', '--issue', '5').stdout.trim();
+  const ticket = read(dir, 'ticket.md');
+  assert.match(ticket, /TICKET-BODY-TEXT[\s\S]*TICKET-COMMENT-TEXT/);
+  assert.match(ticket, /ISSUE-EIGHT-BODY/);
+  assert.equal(ticket.match(/^# #5 /gm).length, 1);
+  assert.doesNotMatch(ticket, /no spec axis/);
+  assert.match(read(dir, 'PACK.md'), /`ticket.md` \| The issues the PR closes and any given with --issue/);
+});
+
+test('--issue with something that is not an issue number is refused before anything is built', () => {
+  const f = fixture();
+  for (const v of ['x', '0', '5; rm', '']) {
+    const r = f.pack('7', '--issue', v);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /--issue needs an issue number/);
+  }
+});
