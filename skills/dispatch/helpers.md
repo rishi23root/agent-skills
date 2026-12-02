@@ -158,9 +158,12 @@ since this voice runs none: a pack with none is not for this voice. What it
 can count for is in `../review/council.md`. Today that is Antigravity in T3
 where its mode list has no `auto`; with `auto`, it is like any other
 provider for work whose reads stay inside its workspace. Before you start
-one, or skip it for work that runs no command, read the row "Place work that runs no
-command" on your harness page ([harness.md](harness.md); in T3,
-[harness-t3.md](harness-t3.md)): it gives the mode and what to tell the owner.
+one, or skip it for work that runs no command, read the row "Place work that
+runs no command" on your harness page ([harness.md](harness.md); in T3,
+[harness-t3.md](harness-t3.md)): it gives the mode and what to tell the
+owner. To start one and check it, read the harness add-on's page for that
+provider: it gives the brief's opening lines, the checks before the start
+and what to look at after it.
 
 - **No fork, no stranger's text.** Never give it a fork PR, or text from an
   author without write access, such as a ticket comment in a pack. Check the
