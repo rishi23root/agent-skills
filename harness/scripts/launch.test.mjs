@@ -217,6 +217,7 @@ test('`**/` matches no folder too, and sets, leading slashes and any letter are 
   refused(two('`src/{a,b}.mjs`', '`src/b.mjs`'), /overlaps #12/);
   refused(two('`/src/a.mjs`', '`src/a.mjs`'), /overlaps #12/);
   refused(two('`src/piña.mjs`, `docs/x.md`', '`src/piña.mjs`, `docs/y.md`'), /overlaps #12/);
+  refused(two('`src/pi\u00f1a.mjs`', '`src/pin\u0303a.mjs`'), /overlaps #12/);
   refused(two('`My Docs/a.md`, `docs/x.md`', '`docs/y.md`'), /cannot read a Touches path/);
   refused(two('`docs/x.md`', '`My Docs/a.md`'), /cannot check overlap with #12/);
   refused(two('`My File.md`, `docs/x.md`', '`docs/y.md`'), /cannot read a Touches path/);
