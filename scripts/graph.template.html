@@ -655,9 +655,7 @@ function item(n, extra) {
 }
 function group(title, list) {
   if (!list.length) return '';
-  return '<h3>' + esc(title) + ' (' + list.length + ')</h3><ul>' + list.map(function (n) {
-    return item(n, '');
-  }).join('') + '</ul>';
+  return '<h3>' + esc(title) + ' (' + list.length + ')</h3><ul>' + list.map(function (n) { return item(n); }).join('') + '</ul>';
 }
 function overview() {
   var h = '<h2>Who calls whom</h2><p>A small set of agent skills that work like a software team. You give a task in plain words and get back a reviewed pull request that waits for your word to merge.</p>';

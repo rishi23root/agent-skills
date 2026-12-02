@@ -21,6 +21,7 @@ const edge = (from, to, type) => edges.push({ from, to, type });
 // Every skill and the edges declared in its metadata.
 const core = loadSkills().filter((s) => !s.missing);
 const addon = loadSkills(HARNESS_SKILLS).filter((s) => !s.missing);
+const addonNames = new Set(addon.map((s) => s.name));
 for (const s of [...core, ...addon]) {
   const dir = path.dirname(s.file);
   const refs = fs.readdirSync(dir)
@@ -34,7 +35,8 @@ for (const s of [...core, ...addon]) {
   for (const r of s.requires) edge(s.name, r, 'LOADS');
   for (const r of s.reads) edge(s.name, r, 'READS_FILE_FROM');
   for (const r of s.escalates) edge(s.name, r, 'ESCALATES_TO');
-  for (const r of s.optional) edge(s.name, r, 'CAN_USE');
+  // A checkout may lack the add-on; an edge to a missing node would break the page.
+  for (const r of s.optional) if (addonNames.has(r)) edge(s.name, r, 'CAN_USE');
 }
 // The walkthrough runs in the view of the core skills, so it may name only those.
 const skillNames = new Set(core.map((s) => s.name));
