@@ -32,6 +32,9 @@ scarce tier reads.
   model when that is stronger. A **top-tier voice** is on the frontier tier,
   from a provider other than the author's. The row sets the tier, at any
   risk; the level stays what `review` says.
+- Choose the top-tier voice's provider first, and keep it for that voice: a
+  check never takes the last provider left for it, so with few providers a
+  check takes the author's.
 - The checks start first, at once. The top-tier voice starts only when every
   check cleared the head: it approved, and scored at the bar where
   [fix-loop.md](fix-loop.md) sets one. Nothing is fixed in between. It reads

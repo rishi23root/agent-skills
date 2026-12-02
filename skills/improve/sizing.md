@@ -27,9 +27,9 @@ Risk is **high** when the change touches authentication or permissions,
 money, a schema or data migration, a public interface, concurrency, secrets,
 deletion of data, or production infrastructure. Otherwise it is **normal**.
 
-High risk changes three things:
+High risk changes two things. The seat is not one: risk raises the review, not
+the builder (`dispatch`).
 
-1. The seat moves up one (`junior` to `mid`, `mid` to `senior`).
-2. A second voice reviews. The reviewer's level stays one seat above the
+1. A second voice reviews. The reviewer's level stays one seat above the
    author, whatever the risk (`review`, "Who reviews").
-3. The owner sees the brief before any build starts.
+2. The owner sees the brief before any build starts.
