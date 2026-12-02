@@ -3,8 +3,8 @@
 **Owns:** Merge ask; Owner reply
 
 For every reply `factory` sends the owner, on any project.
-Keep it short, as `../principles/terse-output.md` says, but write whole
-sentences in plain words: the owner finds clipped lines dry.
+Keep it short, as `../principles/terse-output.md` says, in whole sentences
+and plain words: the owner finds clipped lines dry.
 
 **In every reply, link every PR and issue number**, each time you write it:
 `[#12](<its URL on the tracker>)`. A bare number makes the owner go and look

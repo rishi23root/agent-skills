@@ -3,8 +3,8 @@
 For `ship` and for `review`'s comments. A reader must be able to stop above
 the first `<details>` and know what happened and what is asked of them. The
 full evidence sits below, collapsed: nothing is dropped, and the proof
-required is the same. Write it all under `../principles/terse-output.md`,
-but keep each line of the top part a whole sentence, so it reads alone.
+required is the same. Write it all under `../principles/terse-output.md`.
+Each line of the top part is a whole sentence, so it reads alone.
 
 ## The top part
 
