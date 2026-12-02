@@ -1,6 +1,6 @@
 # The shape of PR text
 
-The rule is `../skills/ship/pr-text.md` (decisions #112 and #124).
+The rule is `../skills/ship/pr-text.md`.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

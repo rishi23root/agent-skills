@@ -105,8 +105,7 @@ and shows it in the run's summary.
 | [docs/decisions/](docs/decisions/README.md) | Why each rule is the way it is: one file per decision |
 | [Skill graph](https://rishi23root.github.io/agent-skills/skill-graph.html) | Which skill loads which. The table form is `docs/skill-graph.md`, built by `node scripts/validate.mjs --write` and not committed |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
-| [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
-| [docs/research/findings.md](docs/research/findings.md) | What was tried and measured here, and the rule each finding produced |
+| [docs/research/notes.md](docs/research/notes.md) | What was tried and measured here, and what Matt Pocock, Theo Browne and others publish, with what was taken from each |
 | [evals/](evals/README.md) | The cases the skills must get right: one file per section |
 
 ## Install
@@ -205,7 +204,7 @@ as files beside the core.
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
 | `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
-| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps, and the harness decisions |
+| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:

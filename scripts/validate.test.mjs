@@ -55,13 +55,28 @@ test('a review pack built in the checkout is not checked: it holds other commits
 
 test('a date after "decision" is not a citation', () => {
   passes('The decision 2026-11-30 reversed it.');
-  passes('See decision 1, 2026-11-30.');
+  passes('See decision #113, 2026-11-30.');
 });
 
 test('a closed number whose file was removed is not used again', () => {
-  const r = validateWith('docs/decisions/6.md', '# Decision 6\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n');
-  assert.equal(r.status, 1, `passed:\n${r.stdout}`);
-  assert.ok(r.stderr.includes('docs/decisions/6.md: plain numbers are closed'), r.stderr);
+  for (const n of [1, 6, 35, 38, 39]) {
+    const r = validateWith(`docs/decisions/${n}.md`, `# Decision ${n}\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n`);
+    assert.equal(r.status, 1, `passed:\n${r.stdout}`);
+    assert.ok(r.stderr.includes(`docs/decisions/${n}.md: plain numbers are closed`), r.stderr);
+  }
+});
+
+test('a deleted record keeps its number: a new file under it fails', () => {
+  for (const n of [81, 101, 152]) {
+    const r = validateWith(`docs/decisions/gh-${n}.md`, `# Decision #${n}\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n`);
+    assert.equal(r.status, 1, `passed:\n${r.stdout}`);
+    assert.ok(r.stderr.includes(`docs/decisions/gh-${n}.md: gh-${n} is a deleted record`), r.stderr);
+  }
+});
+
+test('a decision file for a number never closed still passes', () => {
+  const r = validateWith('docs/decisions/gh-9999.md', '# Decision #9999\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n');
+  assert.equal(r.status, 0, r.stderr);
 });
 
 test('a row cited as "scenario:" must exist', () => {

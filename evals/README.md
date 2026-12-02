@@ -13,7 +13,7 @@ rules.
 The rows have not been run as written. The Result column is empty on
 purpose.
 
-This layout is decision #98, and `gh-164` merged the lettered sections into
+`gh-164` merged the lettered sections into
 the files below. To find the file that owns another format, read "The
 contracts between stages" in [../docs/architecture.md](../docs/architecture.md);
 each owner file has an `**Owns:**` line.

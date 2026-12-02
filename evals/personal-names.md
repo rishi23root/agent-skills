@@ -1,6 +1,6 @@
 # Personal names
 
-The rule is `../skills/principles/roles.md` (decision #90). "Qx Throwaway" is
+The rule is `../skills/principles/roles.md`. "Qx Throwaway" is
 a made-up name.
 
 | # | Input | Must produce | Result |

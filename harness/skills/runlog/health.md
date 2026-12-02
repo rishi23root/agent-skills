@@ -1,7 +1,6 @@
 # Provider health
 
-Whether a provider and model can run on this machine, derived from the log
-(decision #97). Read it before you choose what to start:
+Whether a provider and model can run on this machine, derived from the log. Read it before you choose what to start:
 
 ```
 node <repo>/harness/scripts/runlog.mjs health [--provider <name> [--model <id>]]

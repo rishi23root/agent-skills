@@ -179,9 +179,9 @@ the list is read from under this heading.
 2. **Everything is called by name.** No skill is triggered by a guess from
    its description. Ten skills (the manager, the seats and the typed
    procedures) are listed to the model so an agent can call one by name
-   (decision 35), at about 285 tokens a session. The rest are read by path
+   (the `MODEL_INVOKED` list in `scripts/validate.mjs`), at about 285 tokens a session. The rest are read by path
    only and cost nothing until read. The first rule came from a measured
-   audit, in `research/findings.md`.
+   audit, in `research/notes.md`.
 3. **Few doors.** Ten typed skills: the manager, four seats and five
    procedures that make sense as a single step. The other four are reached
    through them.

@@ -29,7 +29,7 @@ flowchart TD
 ```
 
 Who may start what, and which run builds, is the role table in
-`skills/dispatch/role-table.md` (decision #81, `docs/decisions/gh-81.md`). This
+`skills/dispatch/role-table.md`. This
 page does not restate it.
 
 ## Subagent or own thread
