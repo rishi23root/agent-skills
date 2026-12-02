@@ -21,12 +21,16 @@ GitHub renders Markdown inside a block only with a blank line after
 
 ### Read at a glance
 
-The top part is read in one look, so each line stays small.
+The top part is read in one look, so each line stays small. This section is
+about the PR body's top part and its tables, and verdict and gate comments
+follow their own sections below.
 
-- A top line holds one fact, in at most 30 words. Count them. A line that
-  runs over keeps its fact and moves the rest to a block.
+- A top line holds one fact per subject, in at most 30 words. Count them. A
+  line the outline requires (Risk with its ask, Checks, Status) keeps its
+  outline. A line that runs over keeps its fact and moves the rest to a block.
 - A list on top names at most six PRs or issues. A longer list becomes a
-  count ("9 small PRs"), and the list goes in a block.
+  count ("9 small PRs"), and the list goes in a block. The `Needs second
+  approval:` line is exempt, because the owner's reply must name each one.
 - The Risk line holds the risk and the ask only. Rounds, voices and scores go
   in the Proof line (the Checks line of a final PR) as one clause, or in a block.
 - A table in a block has cells of at most 20 words, one fact each. The long
