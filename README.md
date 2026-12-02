@@ -58,7 +58,7 @@ flowchart LR
 |---|---|---|---|
 | 0 Manager | `factory` | yes | Runs the whole loop and owns the ledger |
 | 1 Seats | `junior` | yes | One ready ticket, one small PR |
-| | `mid` | yes | Owns a feature: tickets, build, junior review |
+| | `mid` | yes | Owns a feature's spec and tickets; builds small issues that need judgment; reviews junior PRs |
 | | `senior` | yes | Spec gate, fan-out, mid review, merge gate |
 | | `10x` | yes | Unblocks: fog, design forks, council, rescue |
 | 2 Procedures | `improve` | yes | The front door. Rough words in, agent brief out. Stops |

@@ -82,9 +82,9 @@ function judge(last, { head, getBase, patchNow }) {
   return { ok: false, detail: `${was}: ${s.why}, and ${pid}` };
 }
 
-// The record's table of voices, as skills/review/verdict.md shapes it: the
-// first table headed `Voice`, one row per voice, then one column per round,
-// oldest first; a provider or model column is not a round. A voice's verdict
+// The record's tables of voices, as skills/review/verdict.md shapes them: every
+// table headed `Voice` (a final PR has one per stage), one row per voice, then
+// one column per round, oldest first; a provider or model column is not a round. A voice's verdict
 // is the last cell that says it gave one: a cell that says the voice did not
 // run, and why, gave none, unless a score or a send-back is in it too. Only a
 // score and `approve` make an approval: anything else fails, so a send-back
@@ -97,19 +97,27 @@ const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-
 function notApproving(body) {
   const rows = body.split(/\r?\n/);
   const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/[*_`]/g, '').trim());
-  const top = rows.findIndex((l, i) => l.includes('|') && /^voices?\b/i.test(cells(l)[0]) && /^[\s|:]*-[\s|:-]*$/.test(rows[i + 1] || ''));
-  if (top < 0) return null;
-  const head = cells(rows[top]);
-  const against = [];
+  const latest = new Map(); // a voice's verdict, the last table that has one wins
   let read = 0;
-  for (const l of rows.slice(top + 2)) {
-    if (/^\s*(?:$|[<>#]|```|~~~|[-+*] |\d+[.)] )/.test(l)) break; // where GitHub ends a table
-    const row = cells(l);
-    const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
-    if (said) read++;
-    if (said && !APPROVED.test(said.replace(SCORE, ''))) against.push(`${row[0]}: "${said}"`);
+  for (let top = 0; top < rows.length; top++) {
+    if (!(rows[top].includes('|') && /^voices?\b/i.test(cells(rows[top])[0]) && /^[\s|:]*-[\s|:-]*$/.test(rows[top + 1] || ''))) continue;
+    const head = cells(rows[top]);
+    let end = top + 2;
+    const seen = new Map();
+    for (; end < rows.length; end++) {
+      const l = rows[end];
+      if (/^\s*(?:$|[<>#]|```|~~~|[-+*] |\d+[.)] )/.test(l)) break; // where GitHub ends a table
+      const row = cells(l);
+      const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
+      if (!said) continue;
+      read++;
+      const n = seen.get(row[0]) || 0; // two rows of one name in one table stay two voices
+      seen.set(row[0], n + 1);
+      latest.set(n ? `${row[0]}\0${n}` : row[0], APPROVED.test(said.replace(SCORE, '')) ? null : `${row[0]}: "${said}"`);
+    }
+    top = end;
   }
-  return read ? against : null;
+  return read ? [...latest.values()].filter(Boolean) : null;
 }
 
 function local([base, head, line]) {
