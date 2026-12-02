@@ -1,7 +1,9 @@
 # The fix loop
 
 Every step runs in the thread that owns the PR: the plan, the fix, each round
-and any catch-up with a moved base go back there, never to a new thread. A
+and any catch-up with a moved base go back there, never to a new thread. One
+exception: a fix to an integration run's final PR is a follow-up in a thread
+of its own, as `ship` says. A
 catch-up merge with files resolved by hand gets a recheck of those files
 only, even with no send-back open ([recheck.md](recheck.md)). That recheck
 is not a round.

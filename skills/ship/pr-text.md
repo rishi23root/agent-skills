@@ -45,7 +45,9 @@ this PR is meant to close, and none when there is no such issue. An extra
 one: reword the body and read the list again. It may not show what a commit
 message will close, so read those too before a merge.
 
-Then these blocks, collapsed, in this order:
+A run's final PR has its own outline:
+[integration-branch.md](integration-branch.md), rule 10. Any other PR has
+these blocks, collapsed, in this order:
 
 1. **Problem.** Broken or missing behaviour, plus the ticket link.
 2. **Change.** Behaviour diff as tight bullets, and file notes. Note whether a

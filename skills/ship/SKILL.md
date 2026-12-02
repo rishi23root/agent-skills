@@ -34,13 +34,17 @@ there, and skip that file.
 
 ## 1. Open the PR
 
-Open a real PR, not a draft, so checks and review bots run. Read
+Open a real PR, not a draft, so checks and review bots run, against the
+ticket's `Base`. A run's final PR alone starts as a draft. Read
 [pr-text.md](pr-text.md) before you write the body or any PR comment, and
 write them in its shape. They, and commits, name people by role
 (`../principles/roles.md`).
 
-One ticket, one PR. Aim for 100 to 200 changed lines. A larger PR needs a
-reason in the description.
+One ticket, or a group of them, is one PR. A request that needs two or more
+PRs goes through an integration branch. When each applies, and how its
+orchestrator runs it, is [integration-branch.md](integration-branch.md):
+read it when you plan or merge one. Aim for 100 to 200 changed lines. A
+larger PR needs a reason in the description.
 
 ## 2. Watch it
 
@@ -105,6 +109,11 @@ harness gate is installed (`../principles/locations.md`), run it and put
 its output in your gate comment.
 
 ## 4. At the gate
+
+A child PR, whose base is a run's integration branch, is merged by that run's
+orchestrator and by no one else, as
+[integration-branch.md](integration-branch.md) says. Its thread stops here.
+Any other PR:
 
 - **Gate met, no word to merge:** stop. Report the PR ready, with its link.
   With several ready, list which share files ([catch-up.md](catch-up.md)).

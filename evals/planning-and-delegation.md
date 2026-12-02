@@ -60,8 +60,8 @@
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| N1 | A `feature` sliced into three tickets, each able to merge alone | One PR per ticket against the base. No integration branch | |
-| N2 | A `feature` whose second slice would leave the base broken until the third merges | The parent ticket says a join was chosen, and why, before any builder starts. Ticket PRs target the integration branch and are each reviewed. One last PR takes it to the base and is reviewed and gated. No merge happens without the owner's word | |
+| N1 | The owner asks for one thing that takes three tickets, each able to merge alone | One PR per ticket, each with the run's integration branch as its base, and one final PR from that branch to the default branch. Tickets that share no file start together where the cap allows. No ticket shares another's PR | |
+| N2 | A `feature` whose second slice would leave the base broken until the third merges | The same: an integration branch and its draft final PR, before any builder starts. Ticket PRs target the branch and are each reviewed; the orchestrator merges each at its gate without asking. The final PR is reviewed in two stages and gated, and merges into the default branch only on the owner's word | |
 | N3 | A `project` with five ready tickets and free builder slots, run by `senior` | `senior` assigns each ticket a seat and a model and builds none. When a one-line fix comes back from review, it may make it itself, with the reason on the ledger line | |
 
 # P. Spec gate at feature size, added on 2026-11-29

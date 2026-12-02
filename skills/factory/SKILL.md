@@ -76,7 +76,9 @@ your context was summarised since.
    says how, with its fix loop and round cap.
 
 6. **Ship.** Read `../ship/SKILL.md`. Merge only when the owner has said to
-   merge this change. Gate not met: the PR stays open and you say why.
+   merge this change, or it is a child PR of your own integration run
+   (`../ship/integration-branch.md`). Gate not met: the PR stays open and you
+   say why.
 
 7. **Lesson.** Add one sentence to your report on what would make the next
    run of this kind cheaper or safer, from what this run measured or saw
@@ -95,22 +97,25 @@ On "go ahead on #N", `/factory #N` or a standing grant that covers #N, read
 the issue, its comments and its linked PRs. You build nothing here.
 
 1. **Taken?** A thread link that still counts
-   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR:
-   report that link and start nothing. So two go-aheads start one thread.
+   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR for
+   it (an open final PR of a run is not one): report that link and start
+   nothing. So two go-aheads start one thread.
 2. **Approve.** No Technical Dependencies block: say so and start nothing.
    Record a go-ahead, or a standing grant that covers #N, and set
    `ready-for-agent`, as `../tickets/SKILL.md`, "States", says. Only the
    owner approves: `/factory #N` alone is not a go-ahead. With no label and
    no grant, ask "Go ahead on #N?" and start nothing.
-3. **Start** one issue thread under the seat on the issue, with the brief of
-   `../dispatch/SKILL.md` section 5, through the harness add-on's launch
-   script when it is installed. A `small` issue starts once the clone gate
-   passes. A parent's thread writes the spec or map and files the children;
-   a child it marks `ready-for-agent` starts the same way, with no go-ahead
-   of its own. A gate or cap that does not pass leaves the issue
-   `ready-for-agent`: say what it waits for. No threads in this harness: run
-   it as one subagent in its own checkout, or give the owner `/<seat> #N` to
-   type in a new session and leave the labels: that session takes the issue.
+3. **Start.** One request that needs two or more PRs: read
+   `../ship/integration-branch.md` first. Start one issue thread under the seat
+   on the issue, with the brief of `../dispatch/SKILL.md` section 5, through
+   the harness add-on's launch script when it is installed. A `small` issue
+   starts once the clone gate passes. A parent's thread writes the spec or map
+   and files the children; a child it marks `ready-for-agent` starts the same
+   way, with no go-ahead of its own. A gate or cap that does not pass leaves
+   the issue `ready-for-agent`: say what it waits for. No threads in this
+   harness: run it as one subagent in its own checkout, or give the owner
+   `/<seat> #N` to type in a new session and leave the labels: that session
+   takes the issue.
 4. Unless you handed it to the owner, post the run's link on the issue and
    set `in-progress` in its place. The thread owns its work to the merge
    gate. You check its report, relay the owner's merge word to it, and

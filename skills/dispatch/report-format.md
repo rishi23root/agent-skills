@@ -45,7 +45,7 @@ Else they are the last lines of its report.
 **PR:** <URL> | none   **Head:** <full commit the verdict covers> | none
 **Verdict:** <the review's verdict on that head> | none
 **Second approval:** needed | not needed
-**Waits for:** <one line: the owner's merge word, an answer, a blocker>
+**Waits for:** <one line: the owner's merge word, the orchestrator's merge into <branch>, an answer, a blocker>
 ```
 
 - `at the gate`: a verdict covers the head and the checks are green

@@ -250,7 +250,7 @@ for (const file of mdFiles(ROOT)) {
 // whose text is the format (decision #164). A new artifact adds its name here.
 const ARTIFACTS = [
   'Agent brief', 'Calling a seat or naming a skill in a brief', 'Decision record', 'Eval scenario',
-  'Findings and verdict', 'Handoff note', 'Starting from an issue number',
+  'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
   'Merge gate', 'Merge relay', 'Owner reply', 'Project check', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'When a review starts, and who starts it', 'Review voices', 'Roles',

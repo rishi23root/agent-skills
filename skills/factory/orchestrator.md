@@ -33,6 +33,10 @@ cited here, not repeated: read that file when the step comes.
 
 - The caps and the clone gate are `../dispatch/SKILL.md`, sections 1 and 2.
   Use those numbers; do not set your own.
+- **A request that needs two or more PRs** goes through an integration
+  branch: read `../ship/integration-branch.md` before its first issue starts.
+  It says how many PRs, when issues may share one, which to start together,
+  and which PRs you merge yourself.
 - Order ready issues by their `Blocked by` lines first, then by `Touches`:
   two issues that touch one file run one after the other.
 - Each brief's Boundaries line names the files the thread must not touch
@@ -80,6 +84,10 @@ that context is large by now. What only you add:
 
 ## 4. Asking the owner to merge
 
+A child PR of your run has no ask: you merge it
+(`../ship/integration-branch.md`, rule 4). Any other PR, the run's final PR
+included:
+
 Offer a PR for merge only when all of these hold now:
 
 1. A review verdict covers its current head, and you checked the gate on
@@ -117,11 +125,14 @@ refuses a relayed word, the same section says who merges then.
 
 ## 6. After a merge
 
+After a child merge, the steps are `../ship/integration-branch.md`, rule 4.
+After a merge into the default branch:
+
 1. Read the state back from the tracker: the PR reads merged, its issue
    is closed, and no other issue was closed by it. Report what it shows,
    not what you expected.
 2. **Start what waited on it**, in this turn. Each open issue whose `Blocked
-   by` line names the merged issue, is approved and has no other open
+   by` line names the merged issue or PR, is approved and has no other open
    blocker gets "The go-ahead" in [SKILL.md](SKILL.md), under its clone gate
    and caps. The go-ahead it already has is enough: ask the owner nothing
    more.

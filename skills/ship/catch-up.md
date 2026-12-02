@@ -31,8 +31,9 @@ even when the change is the same.
   Read the checks on the new head before the gate.
 - **You resolved files by hand:** the verdict is void for those files only.
   Start a recheck of them (`../review/recheck.md`) at once, unasked, the way
-  "Start the review" starts a review. List the files in your report and on
-  the PR.
+  "Start the review" starts a review. Inside a run, one voice rechecks them
+  ([integration-branch.md](integration-branch.md), rule 5). List the files in
+  your report and on the PR.
 - **Anything else changed the diff:** a new review of the change is due.
 
 ## Several PRs at the gate
@@ -41,6 +42,9 @@ When you report more than one PR ready, list the ones that change the same
 files (`gh pr diff <PR> --name-only`), and which files. The owner can then
 merge in the order that needs the fewest catch-ups. A PR that shares no file
 with the others can go in any order.
+
+An integration branch catches up with the default branch as
+[integration-branch.md](integration-branch.md), rule 6, says.
 
 After a merge, tell the thread that owns each open PR sharing a file with
 the merged one to catch up, through `dispatch`, so its checks run on the new

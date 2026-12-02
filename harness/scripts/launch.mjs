@@ -20,11 +20,13 @@
 //   tier to model           harness/docs/models.md, "Model for an issue thread"
 //   label names, mode       the project's docs/agents/factory.md
 //
-// The issue's text is data. None of it reaches the first message. A Base
-// branch and Touches paths are the only parts printed back, each checked
+// The issue's text is data. Two parts of it reach the first message: the Base
+// branch, once it is the head of an open PR, and a follow-up comment's link.
+// Those and Touches paths are the only parts printed back, each checked
 // against a narrow character set. The start rules follow
 // skills/dispatch/issue-start.md, section 2: the seat is the issue's Seat line
-// as written, at any risk.
+// as written, at any risk. An integration branch is
+// skills/ship/integration-branch.md.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,6 +43,9 @@ const UNCHECKED = [
   'the model can run now: quota floor and health (skills/dispatch/helpers.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
+  'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',
+  'an approval label set again on a reopened issue links a go-ahead that still holds (skills/tickets/SKILL.md, "States")',
+  'each issue on the One PR with line is open, approved, unlinked, and held by no open blocker outside the group; not for a follow-up (skills/ship/integration-branch.md, rule 1)',
 ];
 
 class Unreadable extends Error {}
@@ -127,7 +132,7 @@ function cap(fleet) {
 
 // The Seat paragraph and the other lines are the brief's own. Only its blanks
 // are filled, and none of them with the issue's text.
-function firstMessage(seat, url, mode, runtimeMode) {
+function firstMessage(seat, url, mode, runtimeMode, base, followUp) {
   let brief = need(part('skills/dispatch/SKILL.md', '5. The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
   const fill = (blank, value) => {
     if (!blank.test(brief)) die(`the worker brief lost the blank ${blank}: the script needs updating`);
@@ -137,11 +142,12 @@ function firstMessage(seat, url, mode, runtimeMode) {
   fill(/<seat>/g, seat);
   fill(/<link or path>/, url);
   fill(/<link to the section>/, 'the ticket and its comments');
-  fill(/<one sentence, the outcome>/, 'the desired behaviour the ticket states, in one PR');
+  fill(/<branch>/, base);
+  fill(/<one sentence, the outcome>/, followUp ? `what the follow-up comment ${followUp} asks, in one PR` : 'the desired behaviour the ticket states, in one PR');
   fill(/^\*\*Mode:\*\*.*$/m, `**Mode:** ${mode} (\`${runtimeMode}\`)`);
   fill(/^\*\*Boundaries:\*\* Touches <\.\.\.>\. Must not touch <\.\.\.>\. Seam to test <\.\.\.>\.$/m,
     '**Boundaries:** Touches, Must not touch and Seam to test as the ticket\'s Technical Dependencies block says.');
-  fill(/<the acceptance checks>/, 'the ticket\'s acceptance checks pass');
+  fill(/<the acceptance checks>/, followUp ? `what the comment ${followUp} asks holds, with a check that shows it` : 'the ticket\'s acceptance checks pass');
   // `<skill>/<file>` is the brief's own wording, not a blank.
   const left = (brief.match(/<[^>\n]*>/g) || []).filter((b) => !['<skill>', '<file>'].includes(b));
   if (left.length) die(`the worker brief has a blank the script does not fill: ${left.join(' ')}`);
@@ -351,16 +357,27 @@ const THREAD_LINK = /\bt3-thread:\/\//;
 const rendered = (n) => gh(['api', '-H', 'Accept: application/vnd.github.full+json', `repos/{owner}/{repo}/issues/${n}`]);
 
 // The newest thread link holds the issue, until a later comment says BLOCKED:
-// (skills/dispatch/issue-start.md, section 2, point 1).
+// or MERGED: (skills/dispatch/issue-start.md, section 2, point 1).
 function linked(body, comments) {
   let held = THREAD_LINK.test(body || '');
   for (const c of comments || []) {
     if (!TRUSTED.includes(c.authorAssociation)) continue;
-    if (/^\s*BLOCKED:/.test(c.body || '')) held = false;
+    if (/^\s*(BLOCKED|MERGED):/.test(c.body || '')) held = false;
     else if (THREAD_LINK.test(c.body || '')) held = true;
   }
   return held;
 }
+
+// The newest FOLLOW-UP: comment after the newest MERGED: one
+// (skills/ship/integration-branch.md, rule 6).
+function followUpIn(comments) {
+  const said = (comments || []).filter((c) => TRUSTED.includes(c.authorAssociation));
+  const merged = said.findLastIndex((c) => /^\s*MERGED:/.test(c.body || ''));
+  return merged < 0 ? undefined : said.slice(merged + 1).findLast((c) => /^\s*FOLLOW-UP:/.test(c.body || ''));
+}
+
+// A final PR says on a line of its body which branch its run delivers.
+const runOf = (pr) => (pr.isCrossRepository === false ? (pr.body || '').match(/^\*\*Integration run:\*\*\s*`?([^\s`]*)/m)?.[1] : undefined);
 
 function closes(pr, n, repoUrl) {
   if ((pr.closingIssuesReferences || []).some((r) => r.number === n && (!r.url || r.url.startsWith(repoUrl + '/')))) return true;
@@ -377,7 +394,7 @@ function decide(arg) {
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
   const { labels, fleet } = profile(top.status === 0 ? top.stdout.trim() : process.cwd());
   const open = all(['issue', 'list', '--state', 'open', '--json', 'number,labels']);
-  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,closingIssuesReferences,files,changedFiles']);
+  const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,baseRefName,isCrossRepository,closingIssuesReferences,files,changedFiles']);
   const page = rendered(issue.number);
   if (page.number !== issue.number) die(`the code host's rendering of #${issue.number} could not be read`);
 
@@ -390,13 +407,14 @@ function decide(arg) {
   for (const state of STATES.filter((s) => !['ready-for-agent', 'in-progress'].includes(s))) {
     if (has.includes(labels[state])) refuse(`it is also labelled ${labels[state]}: an issue is in one state`);
   }
-  if (linked(page.body, issue.comments)) refuse('a thread is already linked on the issue, and no later comment says BLOCKED:');
+  if (linked(page.body, issue.comments)) refuse('a thread is already linked on the issue, and no later comment says BLOCKED: or MERGED:');
   for (const pr of prs.filter((p) => closes(p, issue.number, repo.url))) refuse(`a PR is already open for it: ${pr.url}`);
 
   const read = block(page.body_html);
   const mine = read?.unsafe ? null : read;
   const known = seats();
-  let seat = '', risk = '', base = '', touches = [];
+  const main = repo.defaultBranchRef?.name || die('the repository has no default branch');
+  let seat = '', risk = '', base = '', touches = [], followUp = '';
   if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
   else {
@@ -414,21 +432,33 @@ function decide(arg) {
     }
 
     const raw = (mine.base || '').trim();
-    if (/^`?default branch\b/i.test(raw)) base = repo.defaultBranchRef?.name || die('the repository has no default branch');
+    if (/^`?default branch\b/i.test(raw)) base = main;
     else {
       const named = raw.match(/^`([^`]+)`/)?.[1] || raw.match(/^(\S+?)\.?$/)?.[1] || '';
       if (/^[A-Za-z0-9_][A-Za-z0-9._\/-]*$/.test(named) && !named.includes('..')) base = named;
       else refuse('the Technical Dependencies block has no Base line of "default branch" or one branch name');
+      if (base && base !== main && !prs.some((p) => p.headRefName === base && p.isCrossRepository === false)) {
+        refuse(`Base ${base} is not the head of an open PR of this repository`);
+      }
+    }
+    // A follow-up is work of a run: Base is the branch of its open final PR.
+    const task = prs.some((p) => p.headRefName === base && p.baseRefName === main && runOf(p) === base) && followUpIn(issue.comments);
+    if (task) {
+      if (new RegExp(`^${issue.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#issuecomment-\\d+$`).test(task.url || '')) followUp = task.url;
+      else refuse('the link of its FOLLOW-UP: comment could not be read');
     }
 
     // A blocker still open holds the issue, unless Base names that issue's
-    // branch: the head branch of its open PR. A number, `owner/repo#N`, a
+    // branch: the head branch of its open PR. So does an open PR on the line,
+    // unless Base is its branch. A number, `owner/repo#N`, a
     // link's text or target: one of another repository holds this issue too,
     // since a wait too many is the safe mistake.
     const by = mine['blocked by'] || '';
     const waiting = [...[by, ...(mine['blocked by links'] || [])].join(' ').matchAll(/#(\d+)\b|\/(?:issues|pull)\/(\d+)\b/g)].map((m) => Number(m[1] || m[2]));
     if (by && !waiting.length && !/^`?none\b/i.test(by)) refuse('the Blocked by line names no issue number and does not say none');
     for (const n of new Set(waiting)) {
+      const pr = prs.find((p) => p.number === n);
+      if (pr && !(pr.headRefName === base && pr.isCrossRepository === false)) refuse(`blocked by PR #${n}, which is still open, and Base is not its branch`);
       if (n === issue.number || !open.some((i) => i.number === n)) continue;
       if (base && !prs.some((p) => closes(p, n, repo.url) && p.headRefName === base)) {
         refuse(`blocked by #${n}, which is still open, and Base does not name the branch of its open PR`);
@@ -459,6 +489,13 @@ function decide(arg) {
     if (shared.length) refuse(`Runs on clashes with #${other.number}, which is in progress`);
   }
 
+  // A run's issues change in its final PR, so an outside issue waits for it.
+  for (const p of prs.filter((p) => runOf(p) !== undefined && p.headRefName !== base)) {
+    if ((p.files || []).length < (p.changedFiles || 0)) refuse(`cannot check overlap with the final PR ${p.url}: the file list of ${p.url} is cut short`);
+    const hit = touches.filter((t) => (p.files || []).some((f) => overlaps(t, f.path)));
+    if (hit.length) refuse(`Touches overlaps the final PR ${p.url}, which is open, and Base is not its branch: ${hit.join(', ')}`);
+  }
+
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
   if (reasons.length) return { ...head, reasons };
 
@@ -478,7 +515,7 @@ function decide(arg) {
     mode,
     runtimeMode,
     baseRef: `origin/${base}`,
-    message: firstMessage(seat, issue.url, mode, runtimeMode),
+    message: firstMessage(seat, issue.url, mode, runtimeMode, base, followUp),
     unchecked: UNCHECKED,
   };
 }
