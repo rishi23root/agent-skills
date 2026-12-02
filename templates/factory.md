@@ -33,6 +33,9 @@
 | `in-progress` | |
 | `ready-for-human` | |
 | `wontfix` | |
+| `under-review` | |
+| `changes-asked` | |
+| `at-gate` | |
 
 ## Commands
 
