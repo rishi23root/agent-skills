@@ -138,14 +138,14 @@ attack lines, the suspicion count and earlier rounds' findings. The
 `Factory-Review:` line comes last, outside every block.
 
 ````markdown
-**Approve** at <short commit>, round 2 of 3: no blocking findings, 1 minor.
+**Approve** at <short commit>, round 2 of 4: no blocking findings, 1 minor.
 **Next:** the owner may merge once the gate is met.
 
 | Voice | Round 1 | Round 2 |
 |---|---|---|
 | <provider> <model> | 6/10 send-back | 9/10 approve |
 | <provider> <model> | 8/10 approve | 9/10 approve |
-| <provider> <model> | no score, approve | 8/10 approve |
+| <provider> <model> | not run | 9/10 approve |
 
 <details>
 <summary>Review evidence</summary>

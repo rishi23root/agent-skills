@@ -79,14 +79,14 @@ Choose provider, model and effort in one pass: the tier from
 [allocation.md](allocation.md), then [helpers.md](helpers.md), "Choosing a
 model".
 
-**Heavy or case-sensitive work is the exception.** Heavy is wide, long or
-deep: a rescue, a wide change, a hard design choice. Case-sensitive is where
-a small slip is costly or hard to undo: risk `high`, or a rule a gate or
-another skill reads. It goes to the strongest model that can run, at effort
-high (not maximum). Never drop a tier for it: wait, or ask the owner. As an
-issue thread, it keeps the seat on its issue. As an issue thread's one heavy
-child, it builds a part of that thread's PR under the owner's `10x` skill,
-briefed as [allocation.md](allocation.md), "The heavy child", says.
+**Heavy or case-sensitive work is the exception.** Heavy is wide, long or deep:
+a rescue, a wide change, a hard design choice. Case-sensitive is a change that
+cannot be rolled back once merged (`review`'s first voices row). Risk `high`
+alone is neither. Such work goes to the strongest model that can run, at effort
+high (not maximum). Never drop a tier for it: wait, or ask the owner. As an issue
+thread, it keeps the seat on its issue. As an issue thread's one heavy child,
+it builds a part of that thread's PR under the owner's `10x` skill, briefed as
+[allocation.md](allocation.md), "The heavy child", says.
 
 A model no run on this machine has confirmed, a failed start aside, gets the
 smoke test in `../principles/smoke-test.md` before its first ticket.

@@ -73,9 +73,9 @@ labels an issue thread's PR `under-review` (`tickets`, "PR labels").
 
 - **The top session** (a skill the owner typed, the manager, or the thread
   that owns this PR) reads `../review/SKILL.md` and starts the voices it
-  picks, all at once, as `../dispatch/helpers.md` says. Can start no worker
-  at all: report the review as due, as a worker does. Never review your own
-  change.
+  picks, in the order `../review/council.md` gives, as
+  `../dispatch/helpers.md` says. Can start no worker at all: report the
+  review as due, as a worker does. Never review your own change.
 - **A worker** reports the review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 

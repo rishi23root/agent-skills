@@ -58,8 +58,8 @@ the owner opened with `/<seat> #N` is not.
 4. **Build** under the seat on the issue's Seat line. When it names a seat
    other than the one typed, load that one as `../principles/seat-calls.md`
    says. Do not run `improve` or `factory`, and do not size it again: the
-   issue's block holds the scope, seat and risk. The Seat line already
-   allows for the risk, so risk `high` alone does not move you up. Any
+   issue's block holds the scope, seat and risk. Risk raises the review, not
+   the seat, so risk `high` alone does not move you up. Any
    other "Stop and escalate" line of the seat means point 6. Then follow
    that seat's "Done means": for a parent issue (`feature`, `project` or
    `fog`, with a plan for child issues) if it is one, else for a `small`

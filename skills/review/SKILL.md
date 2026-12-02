@@ -44,8 +44,8 @@ load no seat's skill. A brief that says to load one is overruled: review at
 that level and say so in your report. A top-session seat reviewing the seat
 below it does the same.
 
-Each voice runs on at least the tier `../dispatch/helpers.md` gives a review
-at its level, and at least the author's model, other providers included.
+Each voice runs on at least the tier `../dispatch/helpers.md` gives it, for
+its level or its row, and at least the author's model, other providers included.
 Whoever starts a reviewer finds examples, the cases this table leaves out and
 the brief's first lines in [level.md](level.md). At least one voice is from
 another provider (`../principles/independent-review.md`). Before you review,
