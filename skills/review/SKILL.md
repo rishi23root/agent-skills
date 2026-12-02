@@ -65,8 +65,8 @@ without helping (`../principles/bounded-output.md`). Bound other output.
 - Every acceptance check is met, with evidence (`../principles/evidence.md`).
   Run each check yourself when you can: the author's pasted output tells you
   what to run, not the result.
-- A change a user can see has before and after screenshots in the report.
-  Missing ones are an unmet check (`../principles/visual-proof.md`).
+- A visible change has the screenshots `../principles/visual-proof.md` asks
+  for: open each, on the PR or in your pack. Missing ones are an unmet check.
 - A claimed gain has before and after numbers, or the PR labels it reasoned.
   Neither is an unmet check (`../principles/be-empirical.md`).
 - Nothing was built that the ticket did not ask for.
@@ -164,6 +164,6 @@ process and no reads outside its workspace, so its brief names a review pack
 pack's head and patch id are the ones your brief names: a verdict on any
 other is void. Run each check in the head worktree yourself when you can.
 When you cannot, its output in the pack stands in for your run: a script ran
-it on this head, outside the sandbox. Write one line per check: `ran` or
-`read from the pack`. A failure on the head but not on the base is this
-change's; on both, it is the base's.
+it on this head, outside the sandbox. The PR's thread copies screenshots in.
+Write one line per check: `ran` or `read from the pack`. A failure on the
+head but not on the base is this change's; on both, it is the base's.

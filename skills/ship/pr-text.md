@@ -70,8 +70,7 @@ these blocks, collapsed, in this order:
 2. **Change.** Behaviour diff as tight bullets, and file notes. Note whether a
    docs pass ran.
 3. **Proof.** Commands and quoted output (fail then pass for bugs). For UI,
-   a note that screenshots were shown in chat
-   (`../principles/visual-proof.md`).
+   what `../principles/visual-proof.md` asks for.
 4. **Merge danger.** Breakage risk and rollback ("None" only after checking).
 5. **Try before merging.** Manual checks for the owner. After a send-back,
    add what changed since the last round and what is risky in that change.

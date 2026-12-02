@@ -58,6 +58,7 @@ sign-in ends with a token that you must never see.
 | Scope `repo` | Run the `gh auth refresh` line from the table. Without it no PR can be opened, commented on or merged, and branch protection cannot be read |
 | Scope `workflow` | Optional. Needed only to push a PR that edits a CI workflow file |
 | Scopes `unknown` | The token is a fine-grained one, which lists no scopes. Go by the Repository line and the Guards lines. If a later step is refused, the token lacks that permission: say which |
+| Screenshots attached | Optional. Without it, visual proof is reported `not run` (`../principles/visual-proof.md`). The Found cell has the `gh` version, the access and the token type; give the fix for the one that falls short. Upgrading `gh` is the owner's act. `unknown`: the owner says whether an attached image uploads here |
 | Repository | The account needs write access. With read access only, the owner asks for access or works in a fork they own |
 
 After the owner says they signed in, run the script again and take the

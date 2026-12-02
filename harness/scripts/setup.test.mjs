@@ -78,7 +78,7 @@ function world({ answers = {}, identity = true, files = {}, fresh = false, env: 
   if (!fresh) for (const d of ['.claude', '.codex']) fs.mkdirSync(path.join(home, d));
   for (const cmd of ['gh', 'claude', 'codex', 'cursor-agent']) fs.writeFileSync(path.join(bin, cmd), STUB, { mode: 0o755 });
   const table = {
-    'gh --version': say('gh version 2.50.0 (2024-05-01)'),
+    'gh --version': say('gh version 2.106.0 (2026-11-25)'),
     'gh api user': say({ login: 'octo', id: 42, name: 'Octo Cat' }),
     'gh auth status': status("'repo', 'workflow'"),
     'gh repo view *': repoView(),
@@ -164,6 +164,37 @@ test('scopes are read from the account that answered, not from another host or a
   const { rows } = world({ answers: { 'gh auth status': two } }).rows();
   const r = find(rows, 'Token scope `repo`');
   assert.deepEqual([r.state, r.found], ['missing', 'gist']);
+});
+
+test('attaching images: the line is ok, and shows the gh version, write access and token type', () => {
+  const r = find(world().rows().rows, '--attach');
+  assert.deepEqual([r.state, r.need, r.found], ['ok', 'optional', 'gh 2.106.0, write access, token type gho_']);
+});
+
+test('attaching images: gh below 2.99.0 is missing with the upgrade, 2.99.0 is ok, and neither fails the script', () => {
+  const at = (v) => { const { code, rows } = world({ answers: { 'gh --version': say(`gh version ${v} (2026-08-01)`) } }).rows(); return [code, find(rows, '--attach')]; };
+  for (const old of ['2.98.9', '2.9.0', '1.99.0']) {
+    const [code, r] = at(old);
+    assert.deepEqual([code, r.state], [0, 'missing'], old);
+    assert.match(r.found, new RegExp(`gh ${old.replaceAll('.', '\\.')}`));
+    assert.match(r.fix, /2\.99\.0 or later/);
+  }
+  assert.equal(at('2.99.0')[1].state, 'ok');
+  assert.equal(at('3.0.0')[1].state, 'ok');
+});
+
+test('attaching images: read-only access is missing, and a token is judged by its type', () => {
+  const read = find(world({ answers: { 'gh repo view *': repoView({ viewerPermission: 'READ' }) } }).rows().rows, '--attach');
+  assert.equal(read.state, 'missing');
+  assert.match(read.fix, /write access/);
+  const token = (t, v = '2.106.0') => find(world({ answers: {
+    'gh --version': say(`gh version ${v} (2026-11-25)`),
+    'gh auth status': say(`github.com\n  ✓ Logged in to github.com account octo (GH_TOKEN)\n  - Active account: true\n  - Token: ${t}****\n`),
+  } }).rows().rows, '--attach').state;
+  assert.deepEqual(['ghp_', 'github_pat_', 'ghu_', 'ghs_', ''].map((t) => token(t)), ['ok', 'ok', 'ok', 'unknown', 'unknown']);
+  assert.equal(token('ghu_', '2.103.1'), 'missing', 'an app token needs gh 2.103.2');
+  assert.equal(token('ghu_', '2.103.2'), 'ok');
+  assert.equal(find(world({ answers: { 'gh api user': null } }).rows().rows, '--attach').state, 'unknown');
 });
 
 test('a token that lists no scopes is unknown, not missing', () => {
