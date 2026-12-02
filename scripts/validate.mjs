@@ -267,11 +267,24 @@ const own = (name, where) => {
   else owners.get(key).push(where);
 };
 const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
-const FENCE = /^\s*(```|~~~)/;
+// A fence closes only on the same character, at least as long as the opening
+// one, with nothing after it: a shorter or other fence inside is text.
+// fenceTracker().next(line) is true for a fence line and for a line inside one.
+const fenceTracker = () => {
+  let open = null;
+  return {
+    next(line) {
+      const m = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+      if (!open) return m ? ((open = { ch: m[1][0], len: m[1].length }), true) : false;
+      if (m && m[1][0] === open.ch && m[1].length >= open.len && !m[2].trim()) open = null;
+      return true;
+    },
+  };
+};
 // A "#" line inside a code fence is not a heading.
 const headingsOf = (file) => {
-  let inFence = false;
-  return lf(file).filter((l) => (FENCE.test(l) ? (inFence = !inFence, false) : !inFence && /^#+ /.test(l))).map((l) => l.replace(/^#+ /, '').trim());
+  const fence = fenceTracker();
+  return lf(file).filter((l) => !fence.next(l) && /^#+ /.test(l)).map((l) => l.replace(/^#+ /, '').trim());
 };
 // An item is a name, then in brackets the sections that own it. A file named
 // in the brackets holds a part too, and each heading after it is one of its
@@ -316,10 +329,9 @@ for (const file of mdFiles(ROOT)) {
 const arch = fs.existsSync(path.join(ROOT, ARCH)) ? lf(path.join(ROOT, ARCH)) : [];
 let inContracts = false;
 let hasContracts = false;
-let fence = false;
+const fence = fenceTracker();
 arch.forEach((line, i) => {
-  if (FENCE.test(line)) fence = !fence;
-  if (fence) return;
+  if (fence.next(line)) return;
   if (/^## /.test(line)) {
     inContracts = line.trimEnd() === CONTRACTS_HEADING;
     hasContracts ||= inContracts;
@@ -332,7 +344,7 @@ arch.forEach((line, i) => {
     // An owner here is a file or folder inside the repository and outside the
     // skill folders, whose owners are Owns lines, so one grep finds them.
     const p = path.posix.normalize(m[2]);
-    if (path.isAbsolute(m[2]) || p === '.' || p === './' || p.startsWith('../') || /^(skills|harness)(\/|$)/.test(p)) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, must be a path inside the repository and outside skills/ and harness/`);
+    if (path.isAbsolute(m[2]) || p === '.' || p === './' || p === '..' || p.startsWith('../') || /^(skills|harness)(\/|$)/.test(p)) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, must be a path inside the repository and outside skills/ and harness/`);
     else if (!fs.existsSync(path.join(ROOT, m[2]))) errors.push(`${ARCH}:${i + 1}: the owner of "${m[1].trim()}", ${m[2]}, does not exist`);
   }
 });

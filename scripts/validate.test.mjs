@@ -158,6 +158,11 @@ test('a file or a section an Owns line names must exist', () => {
     failsWith(validateChange(SHIP, (t) => t.replace('## Start the review\n', `${fence}\n## Start the review\n${fence}\n`)),
       'names section "Start the review", which skills/ship/SKILL.md has no heading for');
   }
+  // A fence nested in a longer or other fence is text, not the end of it.
+  for (const [outer, inner] of [['````', '```'], ['~~~~', '~~~'], ['```', '~~~']]) {
+    failsWith(validateChange(SHIP, (t) => t.replace('## Start the review\n', `${outer}\n${inner}\n## Start the review\n${outer}\n`)),
+      'names section "Start the review", which skills/ship/SKILL.md has no heading for');
+  }
 });
 
 test('the brackets of an Owns item take only the given forms, so nothing in them goes unchecked', () => {
@@ -199,12 +204,15 @@ test('an owner in the architecture list must exist, and be listed once', () => {
   failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`', '- Repo profile, in templates/factory.md')),
     'a list item here must be "- <artifact>: `<owner file>`"');
   // The repository root, a path outside it, and the skill folders, whose owners are Owns lines.
-  for (const to of ['.', '../x.md', '/etc/hosts', 'skills/spec/SKILL.md', 'harness']) {
+  for (const to of ['.', '..', '../x.md', '/etc/hosts', 'skills/spec/SKILL.md', 'harness']) {
     failsWith(validateChange(ARCH, (t) => t.replace('`templates/factory.md`', `\`${to}\``)),
       `: the owner of "Repo profile", ${to}, must be a path inside the repository and outside skills/ and harness/`);
   }
   // A list item in a code fence is not an owner.
   failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`\n', '~~~\n- Repo profile: `templates/factory.md`\n~~~\n')),
+    'artifact "Repo profile" has no owner');
+  // Nor one in a fence with another fence inside it.
+  failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`\n', '````\n```\n- Repo profile: `templates/factory.md`\n````\n')),
     'artifact "Repo profile" has no owner');
 });
 
