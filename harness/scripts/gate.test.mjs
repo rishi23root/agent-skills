@@ -340,6 +340,10 @@ test('a record whose voices all approve passes', () => {
     // PRs #219, #220 and #221: a provider column, a skipped voice, a cleared send-back.
     table('| Voice | Provider, model | Round 1 |', '| 1 | Codex, gpt-6-luna | 9/10, approve |', '| 2 | Cursor, grok-4.7 | skipped (failed to start) |'),
     table('| Voice | Round 1 | Check 1 | Check 2 |', '| Codex | 7/10 send-back | 9/10 approve | 10/10 approve |', '| Claude | 7/10 approve | not asked | not run again: the diff did not change |', '| Antigravity | 8/10 approve | not re-run (its notes were fixed) | — |'),
+    // A reason may speak of changes, and a block may follow with no blank line.
+    table('| Voice | Round 1 | Round 2 |', '| Claude | 9/10 approve | not run: no changes since round 1 |', '| Codex | 8/10 approve | skipped (only doc changes) |'),
+    table('| Voice | Round 1 |', '| Codex | 9/10 approve |', '<details>', '| Check | Result |', '|---|---|', '| lint | fail |', '</details>'),
+    table('| Voice | Round 1 |', '| Codex | 9/10 approve |', '### Checks', '- `gh pr diff 7 | git patch-id`'),
     // A voice asked again, in its own column, and the score's other forms.
     table('| Voice | Round 1 | Asked again |', '| Codex | 7/10 send-back | no score, APPROVE |', '| Claude | spec 9/10, standards 9.5/10: **Approve** | not asked |'),
   ]) {
@@ -378,6 +382,7 @@ test('a verdict that is not an approval fails an APPROVE line, and is named', ()
     voice('skipped the tests; send back'),
     voice('8/10 approve', 'cancelled, then answered 6/10 send-back'),
     voice('8/10 approve', 'not run: it requested changes'),
+    voice('8/10 approve', 'not run: changes asked for'),
     voice('~~9/10 approve~~'),
     voice('9/10 approve?'),
     voice('9/10 approve ❌'),

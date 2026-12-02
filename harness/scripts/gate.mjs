@@ -91,7 +91,7 @@ function judge(last, { head, getBase, patchNow }) {
 // under any name does too.
 // Returns each row whose verdict is no approval, or null when it reads no
 // verdict.
-const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|changes)))/i;
+const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
 function notApproving(body) {
@@ -103,7 +103,7 @@ function notApproving(body) {
   const against = [];
   let read = 0;
   for (const l of rows.slice(top + 2)) {
-    if (!l.trim()) break;
+    if (/^\s*(?:$|[<>#]|```|~~~|[-+*] |\d+[.)] )/.test(l)) break; // where GitHub ends a table
     const row = cells(l);
     const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
     if (said) read++;
