@@ -17,4 +17,5 @@ The rules for these rows are in [harness.md](harness.md).
 | Settle an issue's thread after its PR merges | `t3_thread_organize` |
 | Another machine | Only an environment that is linked. Pass its environment id, to `t3_thread_wait` too. A thread on a machine that is not linked cannot be waited on: watch its PR instead |
 | Set a worker's permission mode on start | `runtimeMode` on `delegate_task` or `t3_thread_launch` |
+| Place work that runs no command (a docs lookup, a spec or review voice on a pack) on a provider that asks before each command, such as Antigravity with no `auto` in its list | `delegate_task` with `runtimeMode: "auto-accept-edits"` set by hand, never full access, and a brief that forbids commands and edits ("A voice that runs nothing" in [helpers.md](helpers.md)). Work that runs commands goes to the next candidate at `auto`. Tell the owner the missing `auto` is theirs to fix on that machine: you never change the machine setting or raise your own mode |
 | A value only the owner has | `request_secret` |

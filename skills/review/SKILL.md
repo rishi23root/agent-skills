@@ -57,9 +57,9 @@ reports "same provider". Gate condition 7 in `ship` says what follows.
 ## Two axes
 
 Report spec and standards separately, with separate scores. Read the full diff.
-For a project rule in an index, doc or eval, search its heading and read only
-its line range, not the whole file; the rest adds context without helping
-(`../principles/bounded-output.md`). Bound other output.
+For a project rule in an index, doc or eval, search its heading or row and
+read that section in full, not the rest of the file; the rest adds context
+without helping (`../principles/bounded-output.md`). Bound other output.
 
 **Spec.** Does the diff do what the ticket asked?
 - Every acceptance check is met, with evidence (`../principles/evidence.md`).
