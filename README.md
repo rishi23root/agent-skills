@@ -204,7 +204,7 @@ as files beside the core.
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
 | `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
-| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps, and the harness decisions |
+| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:

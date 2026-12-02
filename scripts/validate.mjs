@@ -196,11 +196,9 @@ for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) 
 }
 
 // ---- decisions: one file each, every cited one exists -----------------------
-// The format is docs/decisions/README.md. Numbers up to LAST_NUMBERED are
-// closed; a new decision is gh-<issue or PR>.md, cited as "decision #<n>".
-const LAST_NUMBERED = 38;
-const NEVER_USED = [37, 6, 15, 19, 23, 24]; // closed too: 37 was never used on main, and the files of the others were removed
-// Every other plain number up to LAST_NUMBERED is closed as well, so a deleted record of 1 to 38 cannot return.
+// The format is docs/decisions/README.md. Every plain number is closed: the
+// old table's 1 to 38 are all deleted or never used (37). A decision is
+// gh-<issue or PR>.md, cited as "decision #<n>".
 // A deleted record keeps its number: a new file under it would give one number two meanings.
 const CLOSED_GH = [81, 82, 83, 86, 87, 88, 89, 90, 92, 93, 97, 98, 101, 106, 109, 110, 112, 118, 124, 129, 137, 142, 143, 144, 152];
 const DECISION_DIRS = ['docs/decisions'];
@@ -212,7 +210,7 @@ for (const dir of DECISION_DIRS) {
     const where = `${dir}/${f}`;
     const m = f.match(/^(?:([1-9]\d*)|gh-([1-9]\d*))\.md$/);
     if (!m || !fs.statSync(path.join(abs, f)).isFile()) { errors.push(`${where}: only README.md and decision files, named <number>.md or gh-<issue or PR>.md, belong here`); continue; }
-    if (m[1] && (Number(m[1]) > LAST_NUMBERED || NEVER_USED.includes(Number(m[1])))) errors.push(`${where}: plain numbers are closed; name a new decision gh-<issue or PR>.md`);
+    if (m[1]) errors.push(`${where}: plain numbers are closed; name a new decision gh-<issue or PR>.md`);
     if (m[2] && CLOSED_GH.includes(Number(m[2]))) errors.push(`${where}: gh-${m[2]} is a deleted record; its number is closed, so name a new decision gh-<issue or PR>.md`);
     const did = m[1] || '#' + m[2];
     if (decisions.has(did)) errors.push(`${where}: decision ${did} is also ${decisions.get(did)}`);

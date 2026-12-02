@@ -59,9 +59,11 @@ test('a date after "decision" is not a citation', () => {
 });
 
 test('a closed number whose file was removed is not used again', () => {
-  const r = validateWith('docs/decisions/6.md', '# Decision 6\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n');
-  assert.equal(r.status, 1, `passed:\n${r.stdout}`);
-  assert.ok(r.stderr.includes('docs/decisions/6.md: plain numbers are closed'), r.stderr);
+  for (const n of [1, 6, 35, 38, 39]) {
+    const r = validateWith(`docs/decisions/${n}.md`, `# Decision ${n}\n\nA rule (2026-12-02)\n\n**Why:** a reason\n\n**What would change it:** n/a\n`);
+    assert.equal(r.status, 1, `passed:\n${r.stdout}`);
+    assert.ok(r.stderr.includes(`docs/decisions/${n}.md: plain numbers are closed`), r.stderr);
+  }
 });
 
 test('a deleted record keeps its number: a new file under it fails', () => {
