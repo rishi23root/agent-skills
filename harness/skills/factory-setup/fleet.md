@@ -27,7 +27,9 @@ this section comes before anything is built.
    a reviewer from another provider, and you would have to waive it in
    writing on each PR. Then give the way out: sign in to a second provider.
    The line is `missing`. Do not soften it, and do not offer the same
-   provider as its own reviewer.
+   provider as its own reviewer, not even when the owner says "that one for
+   all of it". Say that no reviewer can be written yet, and step 7 writes
+   `reviewers none`.
 5. **Offer to prove it** with the smoke test in `../principles/smoke-test.md`,
    for the builders' and reviewers' providers, the reviewer's first, each in
    its role's mode. The manager's needs none: it is this session. Say first
@@ -56,7 +58,8 @@ this section comes before anything is built.
      `ok`, and say why.
 7. **Write the choice on a yes**, to the Families line in the Fleet section
    of the project's profile: `manager <provider>, builders <provider>,
-   reviewers <provider>`. Providers, not models. Change that one line only.
+   reviewers <provider>`. Providers, not models. Only the builder's provider
+   can run: write `reviewers none`, never its name. Change that one line only.
    `allocation.md` reads it before its own hint.
 
 ## Harness settings
