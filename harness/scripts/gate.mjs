@@ -82,6 +82,34 @@ function judge(last, { head, getBase, patchNow }) {
   return { ok: false, detail: `${was}: ${s.why}, and ${pid}` };
 }
 
+// The record's table of voices, as skills/review/verdict.md shapes it: the
+// first table headed `Voice`, one row per voice, then one column per round,
+// oldest first; a provider or model column is not a round. A voice's verdict
+// is the last cell that says it gave one. Only a score and `approve` make an
+// approval: any other word fails, so a send-back under any name does too.
+// Returns each row whose verdict is no approval, or null when it reads no
+// verdict.
+const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)\b)/i;
+const APPROVED = /^approved?$/i;
+const SCORE = /\b(?:no score|spec|standards|and)\b|[^\p{L}]/giu;
+function notApproving(body) {
+  const rows = body.split(/\r?\n/);
+  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/[*_`]/g, '').trim());
+  const top = rows.findIndex((l, i) => l.includes('|') && /^voices?$/i.test(cells(l)[0]) && /^[\s|:-]*-[\s|:-]*$/.test(rows[i + 1] || ''));
+  if (top < 0) return null;
+  const head = cells(rows[top]);
+  const against = [];
+  let read = 0;
+  for (const l of rows.slice(top + 2)) {
+    if (!l.includes('|')) break;
+    const row = cells(l);
+    const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
+    if (said) read++;
+    if (said && !APPROVED.test(said.replace(SCORE, ''))) against.push(`${row[0]}: "${said}"`);
+  }
+  return read ? against : null;
+}
+
 function local([base, head, line]) {
   const b = commit(base || ''), h = commit(head || '');
   if (!b || !h || !line) { console.error("usage: gate.mjs --local <base> <head> '<Factory-Review line>'"); return 2; }
@@ -133,14 +161,18 @@ if (Array.isArray(required) && required.length) {
 // `judge` says when an older verdict still covers the head: an unchanged
 // patch id (`gh pr diff | git patch-id --stable`), or only catch-up merges
 // git resolved alone since the reviewed commit. Checks are still read on the
-// new head by condition 2.
+// new head by condition 2. `notApproving` compares an APPROVE line with the
+// table of voices above it.
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const approval = (d.reviews || []).find((r) => r.state === 'APPROVED' && r.author?.login !== author && r.commit?.oid === head);
 const verdicts = (d.comments || [])
   .filter((c) => TRUSTED.includes(c.authorAssociation))
-  .map((c) => (c.body || '').match(VERDICT))
-  .filter(Boolean);
-const last = verdicts[verdicts.length - 1];
+  .map((c) => ({ body: c.body || '', line: (c.body || '').match(VERDICT) }))
+  .filter((c) => c.line);
+const { body: record = '', line: last } = verdicts[verdicts.length - 1] || {};
+// An APPROVE line over a voice that did not approve is a false record, and no
+// other approval hides it (docs/decisions/gh-209.md).
+const against = last?.[1] === 'APPROVE' ? notApproving(record) : [];
 // The commits must be here to redo the merges. `judge` asks only when the
 // patch id did not settle it; they are fetched by name when missing.
 const getBase = () => {
@@ -154,8 +186,10 @@ const getBase = () => {
 const patchNow = () => { const r = gh('pr', 'diff', pr); return r.status === 0 ? patchId(r.stdout) : ''; };
 const j = approval ? null : judge(last, { head, getBase, patchNow });
 const SAME = 'from an account with write access. GitHub cannot show that the reviewer was a different agent from the author';
-check(3, 'independent approval of this commit', approval ? true : j.ok,
-  approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}` : j.detail);
+const noTable = against ? '' : '. Its comment has no table of voices this script can read';
+check(3, 'independent approval of this commit', against?.length ? false : approval ? true : j.ok,
+  against?.length ? `the line says APPROVE, but the table of voices does not: ${against.join('; ')}. See skills/review/verdict.md`
+    : approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}${noTable}` : j.detail);
 
 // 5. No person has requested changes.
 const blocking = (d.latestReviews || []).filter((r) => r.state === 'CHANGES_REQUESTED');

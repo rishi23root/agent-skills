@@ -313,3 +313,81 @@ test('the PR form reads a verdict from a comment in the collapsed shape', () => 
   assert.equal(g.status, 1, g.out);
   assert.match(g.out, /FAIL {2}3\..*last verdict is SEND-BACK/);
 });
+
+// The record's table of voices. A verdict under an APPROVE line that is not an
+// approval fails condition 3 (docs/decisions/gh-209.md). `record` is the
+// gate's answer to a PR whose one comment is this table and an APPROVE line.
+function record(r, table, { kind = 'APPROVE', view = {} } = {}) {
+  const env = stubGh(r, r.reviewed);
+  const file = path.join(env.PATH.split(path.delimiter)[0], 'view.json');
+  const body = `**Approve.**\n\n${table}\n\n<details>\n<summary>Voice 1</summary>\n\n| Check | Result |\n|---|---|\n| a | fail |\n\n</details>\n\n${r.approve.replace('APPROVE', kind)}`;
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), comments: [{ authorAssociation: 'OWNER', body }], ...view }));
+  return gate(r, ['7'], env);
+}
+const table = (head, ...rows) => [head, head.replace(/[^|]+/g, '---'), ...rows].join('\n');
+
+test('a record whose voices all approve passes', () => {
+  const r = repo();
+  for (const t of [
+    // PR #222: a check of the fix by one voice.
+    table('| Voice | Round 1 (87c8b26) | Check of the fix (5afea18), not a round |',
+      '| Codex, gpt-6-luna at high | 8/10 approve | 8/10 approve |',
+      '| Antigravity, gemini-4-neon at high | 9/10 approve | not run |',
+      '| Claude, Opus 5.5, fresh session | 8/10 approve | not run |'),
+    // PR #218, stage 2.
+    table('| Voice | Stage 2 |', '| Codex, gpt-6-luna at high | 8/10 approve |',
+      '| Antigravity, gemini-4-neon at high | 9/10 approve |', '| Claude, Opus 5.5 at high | 9/10 approve |'),
+    // PRs #219, #220 and #221: a provider column, a skipped voice, a cleared send-back.
+    table('| Voice | Provider, model | Round 1 |', '| 1 | Codex, gpt-6-luna | 9/10, approve |', '| 2 | Cursor, grok-4.7 | skipped (failed to start) |'),
+    table('| Voice | Round 1 | Check 1 | Check 2 |', '| Codex | 7/10 send-back | 9/10 approve | 10/10 approve |', '| Claude | 7/10 approve | not asked | |'),
+    // A voice asked again, in its own column, and the score's other forms.
+    table('| Voice | Round 1 | Asked again |', '| Codex | 7/10 send-back | no score, APPROVE |', '| Claude | spec 9/10, standards 9.5/10: **Approve** | not asked |'),
+  ]) {
+    for (const body of [t, t.replaceAll('\n', '\r\n')]) {
+      const g = record(r, body);
+      assert.equal(g.status, 0, t + g.out);
+      assert.match(g.out, /PASS {2}3\..*verdict comment for this commit/);
+      assert.doesNotMatch(g.out, /no table of voices/);
+    }
+  }
+  for (const t of ['No table here.', table('| Voice | Model |', '| Codex | gpt |')]) {
+    const g = record(r, t);
+    assert.equal(g.status, 0, g.out);
+    assert.match(g.out, /PASS {2}3\..*no table of voices/);
+  }
+});
+
+test('a verdict that is not an approval fails an APPROVE line, and is named', () => {
+  const r = repo();
+  const voice = (...cells) => table(`| Voice | ${cells.map((_, i) => `Round ${i + 1}`).join(' | ')} |`, '| Claude | 9/10 approve |', `| Codex | ${cells.join(' | ')} |`);
+  for (const t of [
+    voice('6/10 send-back, 1 blocking', '7/10, 0 blocking'), // PR #202, as first written
+    voice('7/10 request changes, 0 blocking'),
+    voice('7/10 approve with fixes'),
+    voice('not approved'),
+    voice('9/10'),
+    voice('8/10 approve, 修正'),
+    voice('8/10 comment'),
+    voice('7/10 send-back; asked again: 9/10 approve'), // two words in one cell
+    voice('9/10 approve', '7/10 send-back'),
+    voice('7/10 send-back', 'not run'), // no later verdict clears it
+    table('| **Voice** | Model | Round 1 |', '| Codex | gpt \\| high | 7/10 send-back |'),
+    'Voice | Round 1\n--- | :---:\nCodex | 7/10 send-back',
+  ]) {
+    const g = record(r, t);
+    assert.equal(g.status, 1, t + g.out);
+    assert.match(g.out, /FAIL {2}3\..*Codex: "/, t);
+    assert.doesNotMatch(g.out, /Claude: "/);
+  }
+});
+
+test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
+  const r = repo();
+  const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };
+  const t = table('| Voice | Round 1 |', '| Codex | 7/10 send-back |');
+  let g = record(r, t, { view });
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /FAIL {2}3\..*Codex: "7\/10 send-back"/);
+  g = record(r, t, { view, kind: 'SEND-BACK' });
+  assert.equal(g.status, 0, g.out);
+});
