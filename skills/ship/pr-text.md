@@ -21,9 +21,9 @@ GitHub renders Markdown inside a block only with a blank line after
 
 ### Read at a glance
 
-The top part is read in one look, so each line stays small. This rule is
-about the PR body's top part and its tables. Verdict and gate comments follow
-their own sections below.
+The top part is read in one look, so each line stays small. This section is
+about the PR body's top part and its tables, and verdict and gate comments
+follow their own sections below.
 
 - A top line holds one fact per subject, in at most 30 words. Count them. A
   line the outline requires (Risk with its ask, Checks, Status) keeps its
