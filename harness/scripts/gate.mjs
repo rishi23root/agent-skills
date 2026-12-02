@@ -95,18 +95,35 @@ function judge(last, { head, getBase, patchNow }) {
 const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
-// A line without its inline code spans, as CommonMark reads them: a run of n
-// backticks closes at the next run of exactly n; one with no such run is text.
-function withoutCode(line) {
-  let out = '', i = 0;
-  while (i < line.length) {
-    if (line[i] !== '`') { out += line[i++]; continue; }
-    let j = i;
-    while (line[j] === '`') j++;
-    const close = new RegExp(`(?<!\`)\`{${j - i}}(?!\`)`).exec(line.slice(j));
-    if (close) { out += ' '; i = j + close.index + (j - i); } else { out += line.slice(i, j); i = j; }
+// What a line holds, read left to right as CommonMark does: a code span (a run
+// of n backticks closes at the next run of exactly n; with none it is text), an
+// HTML comment, and <details> tags. Returns each tag as true for a closing one,
+// and whether a comment is still open at the end of the line.
+const DETAILS = /^<(\/?)details(?=[\s/>])[^>]*>/i;
+function scan(line, inComment) {
+  const tags = [];
+  for (let i = 0; i < line.length;) {
+    if (inComment) {
+      const end = line.indexOf('-->', i);
+      if (end < 0) return { tags, inComment };
+      inComment = false;
+      i = end + 3;
+    } else if (line[i] === '`') {
+      let j = i;
+      while (line[j] === '`') j++;
+      const close = new RegExp(`(?<!\`)\`{${j - i}}(?!\`)`).exec(line.slice(j));
+      i = close ? j + close.index + (j - i) : j;
+    } else if (line.startsWith('<!--', i)) {
+      const empty = /^<!---?>/.exec(line.slice(i)); // `<!-->` and `<!--->` are whole comments
+      inComment = !empty;
+      i += empty ? empty[0].length : 4;
+    } else {
+      const tag = DETAILS.exec(line.slice(i));
+      if (tag) tags.push(Boolean(tag[1]));
+      i += tag ? tag[0].length : 1;
+    }
   }
-  return out;
+  return { tags, inComment };
 }
 // The lines of a record with every line inside or on the edge of a block blank:
 // a fenced block, a <details> block, an HTML comment. A line that holds a whole
@@ -118,17 +135,15 @@ function outsideBlocks(body) {
       if (new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null;
       return '';
     }
-    if (comment) { comment = !line.includes('-->'); return ''; }
-    const open = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    const open = !comment && line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = open[1]; return ''; }
-    const text = withoutCode(line).replace(/<!--.*?-->/g, ' ');
-    if (text.includes('<!--')) { comment = true; return ''; }
-    const tags = /<(\/?)details(?=[\s/>])[^>]*>/gi;
-    const found = [...text.matchAll(tags)];
-    const start = depth;
-    for (const [, close] of found) depth = Math.max(0, depth + (close ? -1 : 1));
-    if (start === 0 && depth === 0 && found.length) return line.replace(tags, ''); // a whole element on one line
-    return start > 0 || found.length ? '' : line;
+    const was = { depth, comment };
+    const found = scan(line, comment);
+    comment = found.inComment;
+    for (const close of found.tags) depth = Math.max(0, depth + (close ? -1 : 1));
+    const inside = was.comment || was.depth > 0 || found.tags.length > 0 || comment;
+    if (!inside) return line;
+    return !was.comment && was.depth === 0 && depth === 0 && !comment ? line.replace(/<\/?details(?=[\s/>])[^>]*>/gi, '') : '';
   });
 }
 function notApproving(body) {

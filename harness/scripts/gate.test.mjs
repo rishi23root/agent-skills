@@ -478,15 +478,27 @@ test('a mention of a block tag in code, a comment or a table cell opens and clos
     'A <details-menu> element.',
     'A comment <!-- <details> --> here.',
     '<!--\n<details>\n-->',
+    // Where a comment, a code span and a tag meet on one line.
+    '</details> <!-- start\nend -->',
+    '<!--\nmulti-line\n--> </details>',
+    '<!--\nfirst\n--> <!--\n<details>\n-->',
+    '<!-- note ` --> and `code`',
+    '<!-->',
+    '<!--->',
   ]) {
     const g = record(r, `${ok}\n\n${mention}\n\n${send}`);
     assert.equal(g.status, 1, mention + g.out);
     assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, mention);
   }
   // Inside a block: the closing tag in a mention does not end it.
-  for (const mention of ['Checks ``</details>``.', 'Checked `` ``` `` and `</details>`.', '<!-- </details> -->', 'See </details-menu>.']) {
+  for (const mention of ['<details> <!-- start\nend -->', '<!--\nmulti-line\n--> <details>', 'Checks ``</details>``.', 'Checked `` ``` `` and `</details>`.', '<!-- </details> -->', 'See </details-menu>.']) {
     const g = record(r, `${ok}\n\n<details>\n\n${mention}\n\n${send}\n\n</details>`);
     assert.equal(g.status, 0, mention + g.out);
+  }
+  // A comment that opens or closes on a line with a tag does not change what the tag does.
+  for (const open of ['<details> <!-- start\nend -->', '<!--\nmulti-line\n--> <details>']) {
+    const g = record(r, `${ok}\n\n${open}\n\n${send}\n\n</details>`);
+    assert.equal(g.status, 0, open + g.out);
   }
   // A table row that holds a whole <details> element is still a row.
   for (const rows of [
