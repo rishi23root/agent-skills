@@ -22,10 +22,17 @@ harness what runs today and place each model in a tier.
 | Manager (`factory`, `senior` when dispatching) | frontier | high |
 | `10x`: framing, rescue. A voice on a spec, a decision or a review takes its row in [helpers.md](helpers.md) | frontier | high |
 | `senior`: spec | frontier | high |
-| `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high. Delegated at risk `high`, it takes the heavy or case-sensitive row |
+| `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high |
 | Heavy or case-sensitive work: an issue thread on it, or an issue thread's one heavy child ([SKILL.md](SKILL.md) section 4) | frontier, the strongest that runs. Never dropped a tier | high |
 | `junior`: one ready ticket | workhorse | medium. Use fast for a purely mechanical ticket |
 | Titles, branch names and commit messages the harness writes with its own model | fast | low |
+
+**Risk raises the review, not the builder.** The builder's tier comes from
+its seat alone, also at risk `high` and on a rule another skill reads: a
+frontier voice reads every PR before any merge (`../review/council.md`). The
+frontier tier builds only the heavy or case-sensitive row, and a rescue: the
+fix after two rounds of review sent the PR back
+(`../review/fix-loop.md`, point 1).
 
 Never run the strongest model at maximum effort by default: it costs far
 more and is reported to do worse.

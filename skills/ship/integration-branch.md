@@ -147,9 +147,9 @@ the work that fixes or reverts it (rule 6).
 
 `../review/council.md` holds the rows, with what each voice must be.
 
-- **A child PR** gets two or three voices. With the two that table allows, gate
-  condition 7 asks for those two and needs no waiver. The final PR's table
-  says how many ran. Fewer than two: the child is stuck (rule 7).
+- **A child PR** gets two, the ladder: one mid-size check, then one top-tier
+  voice from a provider other than the author's. The final PR's table says
+  how many ran. Fewer than two: the child is stuck (rule 7).
 - **A follow-up, or a catch-up resolved by hand, inside a run** gets one.
 - **A change of the table's first row** (it cannot be rolled back once
   merged) needs every voice of that row, always.
@@ -229,30 +229,33 @@ instead: a follow-up reverts it.
 ## 9. The final PR
 
 It is ready when every issue is merged or left out and git merges it into the
-default branch with no conflict. You start two review stages. The review pack
-holds the request and the text of every issue, since the PR has no closing
-keyword.
+default branch with no conflict. You start three review stages, each of three
+fresh top-tier voices with a clean context. The review pack holds the request
+and the text of every issue, since the PR has no closing keyword.
 
-- **Stage 1, the parts together.** A normal review of the whole diff, with
-  the three voices `review` calls. Its spec axis is the request and the
-  issues, and its `Touches` the merged issues' together. Its level is what
-  `review` says for more than one author (`../review/level.md`), and at least
-  one voice is from a provider that built none of it. It looks hardest at
-  what two children break together. Findings become follow-ups, until it
-  approves. Its record says `Factory-Review: COMMENT`, so nothing reads the
-  PR as approved yet.
-- **Stage 2, the result on the final head.** After stage 1 approved and the
-  default branch is merged in clean: a second normal review, with three fresh
-  voices and a clean context, on that head. Besides the diff they run every
-  issue's acceptance checks and the request's, and say whether the branch
-  does what the owner asked. Findings become follow-ups, and stage 2 runs
+- **Stage 1, the parts together.** A normal review of the whole diff. Its
+  spec axis is the request and the issues, and its `Touches` the merged
+  issues' together. Its level is what `review` says for more than one author
+  (`../review/level.md`), and at least one voice is from a provider that
+  built none of it. It looks hardest at what two children break together.
+  Findings become follow-ups, until it clears. Its record says
+  `Factory-Review: COMMENT`, so nothing reads the PR as approved yet.
+- **Stage 2, the result.** After stage 1 cleared: besides the diff, the
+  voices run every issue's acceptance checks and the request's, and say
+  whether the branch does what the owner asked. Findings become follow-ups,
+  until it clears. Its record says `COMMENT` too.
+- **Stage 3, the final head.** After stage 2 cleared and the default branch
+  is merged in clean: a normal review of the whole diff on that head, with
+  its checks run again. It looks hardest at what the fixes since stage 1
+  changed, and at the rollback. Findings become follow-ups, and stage 3 runs
   again on the new head. Only its record says `Factory-Review: APPROVE`, and
-  that covers the head for gate conditions 3 and 7. It runs even when stage 1
-  asked for no change.
+  that covers the head for gate conditions 3 and 7. It runs even when the
+  stages before it asked for no change.
 
-Each stage has the fix loop's own cap (`../review/fix-loop.md`). At the cap,
-tell the owner, as for any PR. A voice that cannot run in a stage is a gap
-for the owner under gate condition 7.
+Each stage is a round of the fix loop, and so is each repeat of one. They
+share its bar and its one cap (`../review/fix-loop.md`): at the cap, tell the
+owner, as for any PR. A voice that cannot run in a stage is a gap for the
+owner under gate condition 7.
 
 **The ask.** Mark the draft ready before you check the gate, so checks and
 bots run on it. It then stands at the merge gate like any PR. Before the ask,
@@ -308,8 +311,9 @@ Needs second approval: <each child that does, and why> | none
 ## 11. Run analysis
 
 After the final merge, post one comment on the final PR: agents started by
-role and provider, models, time per PR, tokens by role, and what was not
-measured. Write a number the harness cannot give as unknown.
+role and provider, models, time per PR, tokens by role, rounds per PR, the
+findings a mid-size check missed and a top-tier voice caught, and what was
+not measured. Write a number the harness cannot give as unknown.
 
 ## 12. What the owner hears
 
