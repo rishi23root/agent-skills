@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks every skill against the repo's rules and builds the skill graph from
 // skill metadata: docs/skill-graph.md. The graph is not committed: it is in
-// .gitignore, so two skill PRs never meet in it (decision #101). The core is
+// .gitignore, so two skill PRs never meet in it. The core is
 // skills/.
 // The optional harness add-on is harness/skills/: a harness skill may read
 // core skills, and no core skill may reference the harness. It also checks
@@ -182,7 +182,7 @@ if (fs.existsSync(pdir)) {
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
 // "<path>/" for it to fill in, or writes where a skill sits under a home folder
-// (skills/dispatch/brief.md, "Naming a skill").
+// (skills/dispatch/helpers.md, "Naming a skill").
 const SENDER_PATH = /<[^<>]*path[^<>]*>\/|~\/\S*skills\/[a-z0-9-]+\/SKILL\.md/i;
 const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
   const p = path.join(dir, e.name);
@@ -198,10 +198,12 @@ for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) 
 // ---- decisions: one file each, every cited one exists -----------------------
 // The format is docs/decisions/README.md. Numbers up to LAST_NUMBERED are
 // closed; a new decision is gh-<issue or PR>.md, cited as "decision #<n>".
-// The core and harness folders share one set of names.
 const LAST_NUMBERED = 38;
 const NEVER_USED = [37, 6, 15, 19, 23, 24]; // closed too: 37 was never used on main, and the files of the others were removed
-const DECISION_DIRS = ['docs/decisions', 'harness/docs/decisions'];
+// Every other plain number up to LAST_NUMBERED is closed as well, so a deleted record of 1 to 38 cannot return.
+// A deleted record keeps its number: a new file under it would give one number two meanings.
+const CLOSED_GH = [81, 82, 83, 86, 87, 88, 89, 90, 92, 93, 97, 98, 101, 106, 109, 110, 112, 118, 124, 129, 137, 142, 143, 144, 152];
+const DECISION_DIRS = ['docs/decisions'];
 const decisions = new Map();
 for (const dir of DECISION_DIRS) {
   const abs = path.join(ROOT, dir);
@@ -211,6 +213,7 @@ for (const dir of DECISION_DIRS) {
     const m = f.match(/^(?:([1-9]\d*)|gh-([1-9]\d*))\.md$/);
     if (!m || !fs.statSync(path.join(abs, f)).isFile()) { errors.push(`${where}: only README.md and decision files, named <number>.md or gh-<issue or PR>.md, belong here`); continue; }
     if (m[1] && (Number(m[1]) > LAST_NUMBERED || NEVER_USED.includes(Number(m[1])))) errors.push(`${where}: plain numbers are closed; name a new decision gh-<issue or PR>.md`);
+    if (m[2] && CLOSED_GH.includes(Number(m[2]))) errors.push(`${where}: gh-${m[2]} is a deleted record; its number is closed, so name a new decision gh-<issue or PR>.md`);
     const did = m[1] || '#' + m[2];
     if (decisions.has(did)) errors.push(`${where}: decision ${did} is also ${decisions.get(did)}`);
     else decisions.set(did, where);
@@ -350,7 +353,7 @@ for (const [key, name] of known) {
 const EVAL_DIRS = ['evals', 'harness/evals'];
 // AB is PR #95's harness section, opened before this rule: the last letter.
 const EVAL_LETTERS = 'A B C D E F G H I J K L M N O P Q R S T U V W X Z AA AB'.split(' ');
-const EVAL_NOT_SECTIONS = ['README.md', 'run-record.md'];
+const EVAL_NOT_SECTIONS = ['README.md'];
 const LETTER_ID = /^([A-Z]{1,2})\d+[a-z]?$/;
 // A bare token that names something else, not a row: the T3 Code harness.
 // Its row is cited with the cue, as "scenario T3".

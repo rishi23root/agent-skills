@@ -1,6 +1,6 @@
 # Replies to the owner, added on 2026-11-30
 
-The rule is `skills/factory/owner-reply.md` (decision #129). Each Result was graded by the author's session from one fresh helper's reply, not by a judge from another provider as the README's blind tests ask.
+The rule is `skills/factory/owner-reply.md`. Each Result was graded by the author's session from one fresh helper's reply, not by a judge from another provider as the README's blind tests ask.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

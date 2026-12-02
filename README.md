@@ -105,8 +105,7 @@ and shows it in the run's summary.
 | [docs/decisions/](docs/decisions/README.md) | Why each rule is the way it is: one file per decision |
 | [Skill graph](https://rishi23root.github.io/agent-skills/skill-graph.html) | Which skill loads which. The table form is `docs/skill-graph.md`, built by `node scripts/validate.mjs --write` and not committed |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
-| [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
-| [docs/research/findings.md](docs/research/findings.md) | What was tried and measured here, and the rule each finding produced |
+| [docs/research/notes.md](docs/research/notes.md) | What was tried and measured here, and what Matt Pocock, Theo Browne and others publish, with what was taken from each |
 | [evals/](evals/README.md) | The cases the skills must get right: one file per section |
 
 ## Install

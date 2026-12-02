@@ -1,6 +1,6 @@
 # Starting from an issue number, added on 2026-11-30
 
-The thread's steps are `skills/dispatch/issue-start.md`; the orchestrator's are `skills/factory/SKILL.md`, "The go-ahead" (decision #83).
+The thread's steps are `skills/dispatch/issue-start.md`; the orchestrator's are `skills/factory/SKILL.md`, "The go-ahead".
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
