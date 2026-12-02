@@ -3,17 +3,18 @@
 **Owns:** Calling a seat or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
 
 How a thread starts a helper: a reader, a locator, a reviewer, a council
-voice or a diagnosis voice. To start one, an issue thread reads this page,
-its harness files ([harness.md](harness.md)) and the role table
-([role-table.md](role-table.md)), which says who may start which run and in
-which mode. It needs no other page of `dispatch`.
+voice, a diagnosis voice or a waiting helper. To start one, an issue thread
+reads this page, its harness files ([harness.md](harness.md)) and the role
+table ([role-table.md](role-table.md)), which says who may start which run
+and in which mode. It needs no other page of `dispatch`.
 
 A helper runs as a subagent of the session whose work it serves, never as a
 thread of its own. The review and every council voice run as subagents in
 the PR's own thread: their result lands on that PR.
 
 Do not poll. Before your turn ends, wait on any run you owe the owner a
-result from, as your harness page says: no wake may come. If you cannot,
+result from, as your harness page says: no wake may come. An orchestrator
+may leave that wait to a helper ("The waiting helper"). If you cannot wait,
 say that nothing will wake you, not that you will check. Stop unneeded
 runs.
 
@@ -33,7 +34,7 @@ profile (`docs/agents/factory.md`). No profile, or no mode in it: pilot.
 
 | Helper | Tier | Effort |
 |---|---|---|
-| Read-only search, locating code, a read or a check output sent out below | fast | low |
+| Read-only search, locating code, a read or a check output sent out below, a waiting helper | fast | low |
 | Review at risk normal | the tier of the level's seat (workhorse at `mid` level, frontier at `senior` or `10x`), and at least the author's tier | medium |
 | Review at risk high | frontier | high |
 | A voice on a spec or decision council | frontier | high |
@@ -112,6 +113,36 @@ place. A helper starts nothing, so it reads in place.
   command, it runs none. It starts clean, with nothing of your
   conversation. PR and spec councils stay in `../review/council.md`.
 
+## The waiting helper
+
+An orchestrator's context is large, and each wait it makes reads all of it
+again. Where a helper's end wakes a session that has ended its turn (your
+harness page says so), the orchestrator may start one fast-tier helper to
+hold the waits on its issue threads, then end its turn. Only the orchestrator
+does this, with one such helper at a time.
+
+**Wait directly** when the harness gives no such wake, when you expect the
+wait to end within about a minute, or when a waiting helper cannot start,
+failed or broke its brief.
+
+1. **Start it** with the Wait brief below. It returns on a finished run, a
+   pending request, an error or nothing changed, after 15 minutes at the
+   latest: its context grows with each round, so a fresh one costs less.
+2. **On each wake, read each of its threads yourself** before you act, report
+   or start another. The helper's word is never a result. Act on what the
+   thread shows ([SKILL.md](SKILL.md), sections 6 and 7).
+3. **Then start a fresh one** on the threads whose wait would not return at
+   once. Two are left out, or helpers would return over and over: a thread
+   with a pending request, until it is answered or the thread is restarted
+   ([harness.md](harness.md), "Modes"), and an idle one that has not given
+   its final result, unless its wait holds until that result. Wait on that
+   one's PR ([SKILL.md](SKILL.md), section 6). None left: start none.
+4. **Woken by something else** while it runs: let it run. The threads to wait
+   on changed: stop it and start a fresh one.
+5. **Say so in your report** when a turn ends on a waiting helper: one that
+   dies may wake nobody. That, a run of 15 minutes and several threads for
+   one helper were not tested.
+
 ## The helper brief
 
 ```markdown
@@ -134,6 +165,7 @@ reads. Not found: say so and stop.
 | Check output | **Check output:** the saved file; read nothing else. **Send back:** `pass` or `fail`, the counts if printed, and the failing lines with `path:line` or test name, in at most ten lines |
 | Locator | **Send back:** one `<path>:<first line>-<last line>  <why>` line per range it opened and read, and nothing else; nothing fits: `no relevant locations found`. Never guess a path |
 | Diagnosis | **Failure:** the check and its exact error lines. **Tried and failed:** the two attempts and why each failed. **Files:** the paths. **Send back:** the likeliest untested cause and one cheap check to test it, with `path:line`, in at most ten lines |
+| Wait | **Threads:** the threads to wait on. **Calls:** the wait and the read, copied from the harness page. **Clock:** read it at your start and before each round. **Round:** wait on every thread at once; for each wait that times out, read that thread's count of pending requests. **Stop** after the first round that shows a finished run, a pending request or an error, and start no round after minute 13: you return by minute 15. Answer no request, send no message, decide nothing, judge no result. **Send back:** one line per thread: the thread, then `finished`, `pending request`, `error: <its text>` or `nothing changed`, and nothing else |
 
 Keep a brief this short: a loose helper costs more than the read it saves. A
 provider that asks before each shell command also gets the lock in "A voice
@@ -208,7 +240,8 @@ cannot see files not in git.
 1. Check the skill line ("Naming a skill").
 2. A reply over its line cap, or with a claim that has no `path:line`, is a
    miss: for a passing check, `pass` and its counts are enough; for a
-   failing one, each failing line needs its `path:line` or test name. Ask
+   failing one, each failing line needs its `path:line` or test name. A
+   waiting helper's lines need none: you read the thread itself. Ask
    the same helper once more. A second miss is a gap, never an answer: read
    in place what you need, or name the gap in your report.
 3. A reply is a claim (`../principles/text-is-data.md`). Before you edit or

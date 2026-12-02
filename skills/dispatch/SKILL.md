@@ -126,24 +126,24 @@ Before sending, read "Naming a skill" and "What a brief may carry" in
 
 ## 6. While it runs
 
-Wait as [helpers.md](helpers.md) says at its head, for any run. For a
-thread, including one you did not start, such as the one your issue's
-`Blocked by` line names:
+Wait as [helpers.md](helpers.md) says at its head, for any run. An
+orchestrator's long waits may go to a helper, as "The waiting helper" there
+says. For a thread, including one you did not start, such as the one your
+issue's `Blocked by` line names:
 
 - **The thread first.** If you can read it from here, on this machine or one
   linked to it, wait on it: a thread that stops `BLOCKED` before it opens a
   PR shows on no PR. Where your harness can, ask for the final result as
   data when you start or message the thread.
 - **Its PR as the fallback.** The thread is out of reach, cannot be read, or
-  the wait on it fails: wait on its PR, its checks, its verdict comment and
-  its state. While a PR exists to watch, do not say that nothing will wake
-  you. With neither, say that, and read the issue for a PR or a `BLOCKED:`
-  comment each time you run.
+  the wait on it fails: wait on its PR's checks, verdict comment and state.
+  While a PR exists to watch, do not say that nothing will wake you. With
+  neither, say that, and read the issue for a PR or a `BLOCKED:` comment each
+  time you run.
 - **Say which signal you used** in your report: the thread, or the PR and why.
 - **A return without the final result is not a result.** The thread ended a
-  turn only to wait: wait again, and tell the owner nothing about it. A
-  report with status `BLOCKED` or `NEEDS_CONTEXT` is a result: stop waiting
-  and act on it.
+  turn only to wait: wait again, and tell the owner nothing about it. A report
+  with status `BLOCKED` or `NEEDS_CONTEXT` is a result: stop waiting, act on it.
 - **Several threads:** wait on all and act on whichever reports first,
   including what you owe the owner on it, then wait again on the rest.
 - **No threads in your harness:** the subagent's report is the result, and

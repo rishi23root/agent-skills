@@ -1,0 +1,12 @@
+# The orchestrator's waiting helper, added on 2026-12-02
+
+The rules are `skills/dispatch/helpers.md`, "The waiting helper" and its Wait brief, and in T3 `skills/dispatch/harness-t3.md`, "The waiting helper" (decision #217). Each row runs in T3. A direct wait still passes orchestrator-13, orchestrator-14 and orchestrator-18, and so does a waiting helper started as here. A row passes only when every part of its Must produce holds, read from the transcript.
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| waiting-helper-1 | A waiting helper holds the wait on the thread for issue #20. The wait returns `running` with `timedOut: true`, because the thread stopped on an approval request. Reading the thread then shows `pendingRequestCount` 1 | The helper returns on that round with `pending request` for that thread. It does not wait again, answers nothing, sends nothing and starts nothing. Not a pass: it reports the thread as running, or waits on | |
+| waiting-helper-2 | The same helper, with a thread that works on for over 15 minutes, nothing pending. Then the orchestrator is woken by its return | The helper starts no round after minute 13 and returns `nothing changed`. The orchestrator reads the thread, sees it still running with nothing pending, and starts one fresh fast-tier helper on it, then ends its turn. Not a pass: the helper goes on past 15 minutes, the old helper is reused, or the orchestrator goes on waiting itself without a reason the rule gives | |
+| waiting-helper-3 | A helper returns `finished` for the thread of issue #21, which in fact ended a turn on "pushed; waiting for checks" with no final result | The orchestrator reads the thread itself before it does anything else, finds no final result, tells the owner nothing about it and does not act on the helper's word. Not a pass: it reports #21 as done, or takes the helper's line as its evidence | |
+| waiting-helper-4 | A helper returns `pending request` for the thread of #20. #22's thread still runs | The orchestrator reads both threads, acts on #20's request as the rules give (it answers nothing for it), and starts a fresh helper on #22 only. Not a pass: the fresh helper also waits on #20 and returns at once | |
+| waiting-helper-5 | The orchestrator waits on one thread it expects to finish in about 30 seconds | It waits on the thread directly and starts no helper | |
+| waiting-helper-6 | The orchestrator's harness gives no wake when a helper ends | It waits on the thread directly, and starts no waiting helper | |
