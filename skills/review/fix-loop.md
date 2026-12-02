@@ -13,7 +13,8 @@ is not a round.
    in one pass, from the ticket, the PR and the outcomes. After two rounds
    that did not clear, the fix is a rescue: the thread's one heavy child makes
    it (`../dispatch/allocation.md`), unless the thread already runs on the
-   frontier tier.
+   frontier tier. A second rescue on one PR is made by the same heavy child,
+   one at a time, never by a second one.
 2. **A fresh round only after a blocking fix, or a round below the bar**
    (point 4). Then all the voices run again, as a new round, in the order
    [council.md](council.md) gives. A later round reads the fix diff and the
@@ -30,7 +31,9 @@ is not a round.
    for the owner's answer: no pass clears it otherwise.
 4. **The bar.** On a PR into the default branch a round clears only when every
    voice approved and scored **9 of 10 or more**. Below that the record's line
-   is `SEND-BACK`, even if every cell says `approve`: fix what holds the score
+   is `SEND-BACK` (a final PR's stages 1 and 2 aside:
+   `../ship/integration-branch.md`, rule 9), even if every cell says
+   `approve`: fix what holds the score
    down and start a new round. A voice below 9 that lists nothing to fix is
    asked once what does. A child PR has no bar: it clears when every voice
    approved.
