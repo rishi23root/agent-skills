@@ -406,6 +406,9 @@ test('every table headed Voice is read: a send-back in a later stage fails an AP
   assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
   const ok = record(r, [stage(1, '| Codex | 9/10 approve |'), '', stage(2, '| Codex | 9/10 approve |')].join('\n'));
   assert.equal(ok.status, 0, ok.out);
+  // A voice's later table is its latest verdict: its approval after a send-back clears it.
+  const later = record(r, [stage(1, '| Codex | 6/10 send-back |'), '', stage(2, '| Codex | 9/10 approve |')].join('\n'));
+  assert.equal(later.status, 0, later.out);
 });
 
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
