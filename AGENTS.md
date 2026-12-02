@@ -42,10 +42,14 @@ also writes `docs/skill-graph.md` for you to read. That file is not in git:
 do not commit it. CI builds it on every push and shows it in the run's
 summary.
 
-The graph page (`docs/skill-graph.html`) and the site page (`docs/index.html`)
-are frozen during the cleanup. Do not run `scripts/graph.mjs` or
-`scripts/site.mjs`, or edit either page. One graph PR at the end of the
-cleanup updates the scripts and regenerates both.
+If you changed a skill's frontmatter, or added, renamed or removed a file in
+its folder, or changed `scripts/graph.template.html`, also run
+`node scripts/graph.mjs`. It regenerates `docs/skill-graph.html`.
+
+If you changed a skill's frontmatter, the install section of `README.md` or
+`scripts/site.template.html`, also run `node scripts/site.mjs`. It regenerates
+`docs/index.html`. Commit both pages: the site publishes them from `main`, and
+CI does not check them. With `--check` each script fails if its page is stale.
 
 If you changed behaviour, add or update a row in `evals/`: in the section file
 it belongs to, or in a new one. Search `evals/README.md` for the section and

@@ -180,8 +180,8 @@ Your own rules for a reviewer to apply to every diff go in the project's
 | Script | What it does |
 |---|---|
 | `scripts/validate.mjs` | Checks every skill against the rules and fails on a broken graph. With `--write`, also writes `docs/skill-graph.md` to read; it is not committed. Runs in CI |
-| `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main`. Frozen during the cleanup: do not run it |
-| `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
+| `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main` |
+| `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html` |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
 
 The harness add-on's six scripts are under

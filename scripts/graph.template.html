@@ -75,8 +75,7 @@
     /* The colour of each kind of circle, in light. The first four are the first page's. */
     --manager: #F79767; --manager-e: #D9743F; --front: #57C7E3; --front-e: #2FA3C2;
     --seat: #6DCE9E; --seat-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
-    --extra: #FFC454; --extra-e: #D99E27; --source: #DA7194; --source-e: #B84D72;
-    --ticket: #B4BAC5; --ticket-e: #8A92A1;
+    --addon: #FFC454; --addon-e: #D99E27;
     /* Text on a circle or a pill. The fills are mid tones in both themes, so it is dark in both. */
     --ink: #151a23;
     --disc-shadow: rgba(0, 0, 0, .22);
@@ -92,25 +91,21 @@
       --disc-shadow: rgba(0, 0, 0, .55); --ink: #0e1218;
       --manager: #E58250; --manager-e: #FFB592; --front: #3FB2D0; --front-e: #94E0F4;
       --seat: #54BA88; --seat-e: #A3E8C4; --procedure: #B877AE; --procedure-e: #E4B9DD;
-      --extra: #EBAE38; --extra-e: #FFDC94; --source: #C95C81; --source-e: #F0A3BC;
-      --ticket: #9AA1AE; --ticket-e: #D3D8E0;
+      --addon: #EBAE38; --addon-e: #FFDC94;
     }
   }
   :root[data-theme="dark"] {
     --disc-shadow: rgba(0, 0, 0, .55); --ink: #0e1218;
     --manager: #E58250; --manager-e: #FFB592; --front: #3FB2D0; --front-e: #94E0F4;
     --seat: #54BA88; --seat-e: #A3E8C4; --procedure: #B877AE; --procedure-e: #E4B9DD;
-    --extra: #EBAE38; --extra-e: #FFDC94; --source: #C95C81; --source-e: #F0A3BC;
-    --ticket: #9AA1AE; --ticket-e: #D3D8E0;
+    --addon: #EBAE38; --addon-e: #FFDC94;
   }
   /* Each kind hands its two colours to whatever draws it: a circle, a dot, a pill. */
   .k-manager { --c: var(--manager); --ce: var(--manager-e); }
   .k-front { --c: var(--front); --ce: var(--front-e); }
   .k-seat { --c: var(--seat); --ce: var(--seat-e); }
   .k-procedure { --c: var(--procedure); --ce: var(--procedure-e); }
-  .k-extra { --c: var(--extra); --ce: var(--extra-e); }
-  .k-source { --c: var(--source); --ce: var(--source-e); }
-  .k-ticket { --c: var(--ticket); --ce: var(--ticket-e); }
+  .k-addon { --c: var(--addon); --ce: var(--addon-e); }
 
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -313,7 +308,7 @@
   <h1 class="sr">Skill graph</h1>
   <div class="site-seg" id="views" role="group" aria-label="What to show"></div>
   <button type="button" class="btn" id="walk-open">Follow one task</button>
-  <input type="search" id="q" placeholder="Search skills, extras, tickets" aria-label="Search">
+  <input type="search" id="q" placeholder="Search skills" aria-label="Search">
 </div>
 <div id="stage">
   <section class="walk" id="walk" aria-labelledby="walk-t" hidden>
@@ -324,7 +319,7 @@
   </section>
   <p class="sr" id="walk-say" aria-live="polite"></p>
   <div class="canvas">
-    <svg id="svg" class="nolabels" role="img" aria-label="Graph of skills, extras, provider repos and plan tickets">
+    <svg id="svg" class="nolabels" role="img" aria-label="Graph of the skills and the links between them">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z"/></marker>
         <marker id="arrow-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z"/></marker>
@@ -350,7 +345,7 @@
 
 <!-- Follow one task: the steps of the walkthrough. A {name} is a skill the step
      lights in the graph. `node scripts/graph.mjs` reads this block and fails
-     when a name is not a skill, so a renamed skill cannot leave a dead step. -->
+     when a name is not a core skill, so a renamed skill cannot leave a dead step. -->
 <script type="application/json" id="walk-steps">
 [
   { "title": "You type a task",
@@ -362,7 +357,7 @@
   { "title": "Someone else reviews it",
     "text": "{review} checks the change, and the reviewer is never the author. A problem goes back to {mid} to be fixed, for a capped number of rounds." },
   { "title": "It waits for your word",
-    "text": "{ship} opens the pull request and brings it to the merge gate, where it waits until you say merge. {runlog} records the run, and {factory} reports back to you." }
+    "text": "{ship} opens the pull request and brings it to the merge gate, where it waits until you say merge. {factory} reports back to you." }
 ]
 </script>
 
@@ -374,21 +369,16 @@ var KINDS = {
   front:     { label: 'Front door',    r: 34 },
   seat:      { label: 'Seat',          r: 32 },
   procedure: { label: 'Procedure',     r: 30 },
-  extra:     { label: 'Extra',         r: 25 },
-  source:    { label: 'Provider repo', r: 34 },
-  ticket:    { label: 'Plan ticket',   r: 19 }
+  addon:     { label: 'Harness add-on', r: 30 }
 };
 var ROWS = ['Manager', 'Seats', 'Procedures'];
 var REL = {
   LOADS:           { out: 'Loads',               inn: 'Loaded by' },
   READS_FILE_FROM: { out: 'Reads a file from',   inn: 'Has a file read by' },
   ESCALATES_TO:    { out: 'Escalates to',        inn: 'Receives escalations from' },
-  CAN_USE:         { out: 'Can use (optional extra)', inn: 'Available to' },
-  FROM:            { out: 'Comes from',          inn: 'Provides' },
-  ASSIGNED_TO:     { out: 'Assigned to',         inn: 'Plan tickets assigned here' },
-  TOUCHES:         { out: 'Changes',             inn: 'Plan tickets that change this' }
+  CAN_USE:         { out: 'Reads when installed', inn: 'Read, when installed, by' }
 };
-var EDGE_CLASS = { CAN_USE: ' dashed soft', ESCALATES_TO: ' dashed', FROM: ' soft', TOUCHES: ' soft', ASSIGNED_TO: ' soft' };
+var EDGE_CLASS = { CAN_USE: ' dashed soft', ESCALATES_TO: ' dashed' };
 var NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs, parent) {
   var e = document.createElementNS(NS, name);
@@ -414,14 +404,12 @@ function wrap(label, max) {
   return lines.map(function (l) { return l.length > max ? l.slice(0, max - 1) + '…' : l; });
 }
 function rowY(layer) { return (layer - 1) * 200; }
-// Where a node drifts to: skills in the middle, extras on the right, the plan on the left.
-function homeX(n) { return n.kind === 'extra' || n.kind === 'source' ? 720 : n.kind === 'ticket' ? -600 : 0; }
 
 var svg = document.getElementById('svg'), view = document.getElementById('view');
 var byId = {}, shown = {}, selected = null, hover = null, query = '', bandX0 = null;
 var nodes = D.nodes.map(function (n, i) {
   var k = KINDS[n.kind], a = i * 2.39996, rad = 34 * Math.sqrt(i + 1);
-  n.r = k.r; n.x = homeX(n) + Math.cos(a) * rad; n.y = n.layer != null ? rowY(n.layer) : Math.sin(a) * rad;
+  n.r = k.r; n.x = Math.cos(a) * rad; n.y = rowY(n.layer);
   n.vx = 0; n.vy = 0; n.deg = 0; n.out = []; n.inn = [];
   byId[n.id] = n;
   return n;
@@ -434,7 +422,7 @@ var edges = D.edges.map(function (e) {
 
 edges.forEach(function (e) {
   e.cls = 'edge' + (EDGE_CLASS[e.type] || '');
-  e.soft = e.type === 'CAN_USE' || e.type === 'ASSIGNED_TO' || e.type === 'TOUCHES';
+  e.soft = e.type === 'CAN_USE';
   e.g = el('g', { 'class': e.cls }, document.getElementById('edges'));
   e.line = el('line', { 'marker-end': 'url(#arrow)' }, e.g);
   e.text = el('text', { dy: -2.5 }, e.g);
@@ -450,7 +438,7 @@ nodes.forEach(function (n) {
   lines.forEach(function (l, i) {
     el('text', { y: (i - (lines.length - 1) / 2) * 11 + 3.3 }, n.g).textContent = l;
   });
-  el('title', {}, n.g).textContent = n.label + (n.title ? ': ' + n.title : '');
+  el('title', {}, n.g).textContent = n.label;
   n.g.addEventListener('pointerenter', function () { if (!drag) { hover = n; refresh(); } });
   n.g.addEventListener('pointerleave', function () { if (hover === n) { hover = null; refresh(); } });
 });
@@ -458,7 +446,7 @@ nodes.forEach(function (n) {
 function visible(n) { return shown[n.kind]; }
 function edgeVisible(e) { return visible(e.s) && visible(e.t); }
 
-// A small force layout: nodes repel, edges pull, each group drifts to its home.
+// A small force layout: nodes repel, edges pull, and all drift to the middle.
 // Skills are held on the row of their layer, so the page reads top to bottom.
 var alpha = 1, raf = 0;
 function tick() {
@@ -472,7 +460,7 @@ function tick() {
       if (d < min) f += (min - d) / d * 0.5;
       a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f;
     }
-    a.vx -= (a.x - homeX(a)) * (a.layer != null ? 0.035 : 0.07) * alpha; a.vy -= a.y * (a.layer != null ? 0.03 : 0.075) * alpha;
+    a.vx -= a.x * 0.035 * alpha; a.vy -= a.y * 0.03 * alpha;
   }
   edges.forEach(function (e) {
     if (!edgeVisible(e)) return;
@@ -485,12 +473,12 @@ function tick() {
     n.vx *= 0.6; n.vy *= 0.6;
     if (n.held) { n.vx = n.vy = 0; return; }
     n.x += n.vx; n.y += n.vy;
-    if (n.layer != null) n.y += (rowY(n.layer) - n.y) * 0.22;
+    n.y += (rowY(n.layer) - n.y) * 0.22;
   });
   alpha += (0 - alpha) * 0.02;
 }
 function drawBands() {
-  var g = document.getElementById('bands'), skills = nodes.filter(function (n) { return n.layer != null && visible(n); });
+  var g = document.getElementById('bands'), skills = nodes.filter(visible);
   while (g.firstChild) g.removeChild(g.firstChild);
   bandX0 = null;
   if (!skills.length) return;
@@ -650,7 +638,7 @@ function refresh() {
     focus.inn.forEach(function (e) { near[e.s.id] = true; });
   }
   nodes.forEach(function (n) {
-    var hit = !query || (n.label + ' ' + (n.title || '') + ' ' + (n.desc || '')).toLowerCase().indexOf(query) >= 0;
+    var hit = !query || (n.label + ' ' + (n.desc || '')).toLowerCase().indexOf(query) >= 0;
     n.dim = focus ? !near[n.id] : lit ? !lit[n.id] : !hit;
     n.g.setAttribute('class', n.cls + (visible(n) ? '' : ' hidden') + (n.dim ? ' dim' : '') + (n === selected ? ' sel' : ''));
   });
@@ -663,12 +651,12 @@ function refresh() {
 }
 function item(n, extra) {
   return '<li class="link" data-id="' + esc(n.id) + '"><i class="k-' + n.kind + '"></i><span>' +
-    esc(n.kind === 'ticket' ? n.label + ' ' + n.title : n.label) + (extra ? ' <small>' + esc(extra) + '</small>' : '') + '</span></li>';
+    esc(n.label) + (extra ? ' <small>' + esc(extra) + '</small>' : '') + '</span></li>';
 }
 function group(title, list) {
   if (!list.length) return '';
   return '<h3>' + esc(title) + ' (' + list.length + ')</h3><ul>' + list.map(function (n) {
-    return item(n, n.kind === 'extra' ? n.source : '');
+    return item(n, '');
   }).join('') + '</ul>';
 }
 function overview() {
@@ -677,28 +665,18 @@ function overview() {
     '<li>You type <b>/factory</b> and a task. It is the manager.</li>' +
     '<li><b>improve</b> turns the task into a clear brief and decides how big it is.</li>' +
     '<li>A <b>seat</b> (junior, mid, senior or 10x) does the work. It loads a procedure only when a step needs it.</li>' +
-    '<li><b>review</b> checks the change, never by its author. <b>ship</b> takes it to the merge gate and <b>runlog</b> records the run.</li></ol>';
-  h += '<p class="muted">Press <b>Follow one task</b> to walk through these steps in the graph. Hover a circle to see its links, or click it for details. A ringed circle is a skill you can type yourself. The buttons at the top add the third-party extras and the plan.</p>';
-  h += '<h3>Start here</h3><ul>' + nodes.filter(function (n) { return n.typed; }).map(function (n) { return item(n, '/' + n.label); }).join('') + '</ul>';
-  h += group('Provider repos', nodes.filter(function (n) { return n.kind === 'source'; }));
-  if (D.plan) {
-    h += '<h3>Plan</h3><p><a href="' + esc(D.plan.url) + '" target="_blank" rel="noopener">' + esc(D.plan.title) + '</a></p>';
-    D.plan.phases.forEach(function (p) {
-      if (!p.tickets.length) return;
-      h += '<h3>' + esc(p.name) + '</h3><ul>' + p.tickets.map(function (id) { return item(byId[id]); }).join('') + '</ul>';
-    });
-  }
+    '<li><b>review</b> checks the change, never by its author. <b>ship</b> takes it to the merge gate.</li></ol>';
+  h += '<p class="muted">Press <b>Follow one task</b> to walk through these steps in the graph. Hover a circle to see its links, or click it for details. A ringed circle is a skill you can type yourself. The second button at the top adds the skills of the optional harness add-on.</p>';
+  h += '<h3>Start here</h3><ul>' + nodes.filter(function (n) { return n.typed && n.kind !== 'addon'; }).map(function (n) { return item(n, '/' + n.label); }).join('') + '</ul>';
   return h + '<p class="muted foot">' + nodes.length + ' nodes and ' + edges.length +
     ' links, generated from the repository. <a href="' + esc(D.repo) + '" target="_blank" rel="noopener">View on GitHub</a></p>';
 }
 function detail(n) {
   var k = KINDS[n.kind];
   var h = '<p><span class="tag k-' + n.kind + '">' + esc(k.label) + '</span>' +
-    (n.typed ? ' <span class="muted">you type /' + esc(n.label) + '</span>' : '') +
-    (n.phase ? ' <span class="muted">' + esc(n.phase) + '</span>' : '') + '</p>';
-  h += '<h2>' + esc(n.kind === 'ticket' ? n.label + ': ' + n.title : n.label) + '</h2>';
+    (n.typed ? ' <span class="muted">you type /' + esc(n.label) + '</span>' : '') + '</p>';
+  h += '<h2>' + esc(n.label) + '</h2>';
   h += '<p>' + esc(n.desc || '') + '</p>';
-  if (n.touches) h += '<p class="muted">Touches: ' + esc(n.touches) + '</p>';
   if (n.refs && n.refs.length) h += '<p class="muted">Reference files: ' + esc(n.refs.join(', ')) + '</p>';
   h += '<div class="actions"><a class="btn" href="' + esc(n.url) + '" target="_blank" rel="noopener">Open on GitHub</a>' +
     '<button type="button" class="btn" id="back">Back to overview</button></div>';
@@ -731,10 +709,8 @@ panel.addEventListener('click', function (ev) {
 // Views are presets over the legend's on and off switches.
 var CORE = ['manager', 'front', 'seat', 'procedure'];
 var VIEWS = {
-  core:   { label: 'Core skills', kinds: CORE },
-  extras: { label: '+ Extras', kinds: CORE.concat(['extra', 'source']) },
-  plan:   { label: '+ Plan', kinds: CORE.concat(['ticket']) },
-  all:    { label: 'Everything', kinds: Object.keys(KINDS) }
+  core: { label: 'Core skills', kinds: CORE },
+  all:  { label: '+ Harness add-on', kinds: Object.keys(KINDS) }
 };
 var chips = {}, viewButtons = {}, currentView = '';
 function sync(view) {
