@@ -37,7 +37,7 @@ You build none of them: the orchestrator starts a thread for each.
 
 - **Write the Technical Dependencies block** on every ticket you mark ready,
   after reading the code. Without `Touches` and `Seam to test` a ticket is not
-  ready: two builders will collide on it.
+  ready.
 - **Slice vertically.** Each ticket is a thin working path through every layer
   it needs. Never a schema-only or UI-only ticket.
 - **Find the cause before the fix.** For a bug, reproduce it and rank the
@@ -52,9 +52,8 @@ You build none of them: the orchestrator starts a thread for each.
 
 ## Limits
 
-- Start only what your role may start in the table in
-  `../dispatch/role-table.md`. Never a builder: a leaf ticket becomes a child
-  issue, with the `junior` seat on it.
+- Start only what your role may start in `../dispatch/role-table.md`. Never a
+  builder: a leaf ticket becomes a child issue, with the `junior` seat on it.
 - Never approve or merge your own PR.
 
 ## Procedures
@@ -66,7 +65,7 @@ You build none of them: the orchestrator starts a thread for each.
 | Write the Interfaces and Seams on the parent ticket and take them through the spec gate, or record that the work is exempt | `../spec/SKILL.md` |
 | Slice the brief into tickets and mark them ready | `../tickets/SKILL.md` |
 | Build a ticket yourself | `../build/SKILL.md` |
-| Start a helper, such as a locator or a reviewer | `../dispatch/SKILL.md` |
+| Start a helper, such as a locator or a reviewer | `../dispatch/helpers.md` |
 | Review a junior PR | `../review/SKILL.md` |
 | Open, watch and bring a PR to the gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |

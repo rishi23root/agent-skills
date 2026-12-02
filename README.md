@@ -101,12 +101,11 @@ and shows it in the run's summary.
 | Document | What it answers |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | The layers, the tree and its subtrees, the rules, and where the contracts are |
-| [docs/contracts/](docs/contracts/README.md) | One file per contract: which file owns each format and rule |
+| [The contracts between stages](docs/architecture.md#the-contracts-between-stages) | How to find the file that owns each format and rule: its `**Owns:**` line |
 | [docs/decisions/](docs/decisions/README.md) | Why each rule is the way it is: one file per decision |
 | [Skill graph](https://rishi23root.github.io/agent-skills/skill-graph.html) | Which skill loads which. The table form is `docs/skill-graph.md`, built by `node scripts/validate.mjs --write` and not committed |
 | [docs/validation.md](docs/validation.md) | How review, proof and the merge gate work, and which parts are enforced by code |
-| [docs/research/industry-patterns.md](docs/research/industry-patterns.md) | What Matt Pocock, Theo Browne and others publish, and what was taken from each |
-| [docs/research/findings.md](docs/research/findings.md) | What was tried and measured here, and the rule each finding produced |
+| [docs/research/notes.md](docs/research/notes.md) | What was tried and measured here, and what Matt Pocock, Theo Browne and others publish, with what was taken from each |
 | [evals/](evals/README.md) | The cases the skills must get right: one file per section |
 
 ## Install
@@ -181,8 +180,8 @@ Your own rules for a reviewer to apply to every diff go in the project's
 | Script | What it does |
 |---|---|
 | `scripts/validate.mjs` | Checks every skill against the rules and fails on a broken graph. With `--write`, also writes `docs/skill-graph.md` to read; it is not committed. Runs in CI |
-| `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main`. Frozen during the cleanup: do not run it |
-| `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html`. Frozen during the cleanup: do not run it |
+| `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main` |
+| `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html` |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
 
 The harness add-on's six scripts are under
@@ -205,7 +204,7 @@ as files beside the core.
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
 | `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
-| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps, and the harness decisions |
+| `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:
@@ -219,17 +218,17 @@ leave them out.
 |---|---|
 | Fewer always-loaded skills cut context cost (25 live to 7, 4,539 to 2,039 description chars) | Measured, see findings |
 | One thread per ticket raises total tokens | Reasoned, not yet measured |
-| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, see `evals/run-record.md` |
+| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, by hand. The record of that run was deleted in `gh-164` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |
 | The run log, install and gate scripts work (the run log and gate are in the harness add-on) | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR. Its approval check (patch id and catch-up merges) passes tests on fixture repositories |
 | A reviewer from another provider catches more | Reported by others. Not measured here |
-| Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/verification.md` |
-| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/be-empirical.md` |
-| A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/setup.md` |
-| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/core-without-harness.md` |
+| Proof-by-run, project checks and the reflect loop change outcomes | **Not yet tested.** Scenarios F1 to F14 in `evals/proof-and-gates.md` |
+| A claimed gain carries before and after numbers (`be-empirical.md`) | **Not yet tested.** Scenarios Z1 to Z4 in `evals/proof-and-gates.md` |
+| A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/harness-sections.md` |
+| The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/planning-and-delegation.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |
-| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/sizing-and-routing.md` |
+| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/planning-and-delegation.md` |
 
 ## Credits
 

@@ -10,6 +10,8 @@ metadata:
 
 # handoff
 
+**Owns:** Handoff note
+
 A long session gets slower, costlier, and worse at remembering its own
 decisions. A handoff ends it on purpose: write what the next session needs,
 then stop. The next session starts clean and reads only the note.
@@ -27,8 +29,7 @@ then stop. The next session starts clean and reads only the note.
 ## Typed by the owner, with no ticket
 
 Write the note for this session's work. Put it on the branch's PR when there
-is one. Otherwise ask the owner where to keep it before you stop: a note left
-only in the chat is lost.
+is one. Otherwise ask the owner where to keep it before you stop: a note left only in the chat is lost.
 
 ## Where the note goes
 
@@ -51,29 +52,27 @@ it on the work branch, so it travels with the branch.
 **Next action:** the first thing the next session should do, and which seat does it.
 ```
 
-When the trigger is a usage limit, write the note before reaching the limit,
-not after. **State** names each half-done piece by file and line; **Next
-action** gives the next three commands. A thread moved to another provider
-carries a summary, not the old model's reasoning, so the note must stand alone.
+On a usage limit, write the note before reaching the limit. **State** names
+each half-done piece by file and line; **Next action** gives the next three
+commands. A thread moved to another provider carries a summary, not the old
+model's reasoning, so the note must stand alone.
 
 ## Rules
 
 - Write under `../principles/terse-output.md`. Keep commit SHAs, paths and
   commands exact.
-- Write what a stranger needs: they have the repository and this note, nothing
-  else.
+- Write what a stranger needs: they have the repository and this note,
+  nothing else. Never paste the conversation.
 - Record decisions with their reasons. A decision without a reason gets made
   again, differently.
-- Commit or stash work in flight and name the commit. Uncommitted changes in a
-  worktree are what a handoff most often loses. Check every command and write
-  first (`../principles/command-check.md`): commit only in a worktree, never
-  in the main checkout.
-- Fast facts are pointers, never values. Status, head SHA, assignee, price
-  and merge state change between sessions: name where to fetch each (the
-  command, the PR or the page); a value carried forward is stale by the time
-  someone acts on it. A SHA of a commit you made is fixed and stays; "the
-  branch head is" a SHA does not.
-- Never paste the conversation. The note is shorter than what it replaces.
+- Commit or stash work in flight and name the commit: uncommitted changes in
+  a worktree are what a handoff most often loses. Check every command and
+  write first (`../principles/command-check.md`): commit only in a worktree,
+  never in the main checkout.
+- Fast facts are pointers, never values. Status, head SHA, assignee, price and
+  merge state change between sessions: name where to fetch each, because a
+  carried value is stale by the time someone acts on it. A SHA of a commit
+  you made is fixed and stays; "the branch head is" a SHA does not.
 - After writing the note, stop. No "one more thing".
 
 ## Picking up

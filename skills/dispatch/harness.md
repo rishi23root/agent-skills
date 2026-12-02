@@ -1,44 +1,50 @@
 # Harness adapters
 
-Same procedure everywhere; only tool names differ. Read the file for the
-harness you run in, and no other harness's file:
+Same procedure everywhere; only tool names differ. In T3 Code, whichever
+agent runs inside it, read [harness-t3.md](harness-t3.md) for them. In any
+other harness, read your column of the table below. A tool your page names
+that your session does not have: take the "None" column for that need. Do
+not switch provider or tool family without telling the owner. The T3 page
+and this table hold the same needs in the same order: a new or changed need
+goes into both.
 
-| You run in | Read |
-|---|---|
-| T3 Code, whichever agent runs inside it | [harness-t3.md](harness-t3.md) |
-| Claude Code | [harness-claude-code.md](harness-claude-code.md) |
-| Codex | [harness-codex.md](harness-codex.md) |
-| A harness with no orchestration tools, or any other | [harness-none.md](harness-none.md) |
+| Need | Claude Code | Codex | None: no orchestration tools, or any other harness |
+|---|---|---|---|
+| What can run, and options | The Agent tool's listed agent types and models | `spawn_agent` options | Nothing to query |
+| Subagent in this session | Agent tool | `spawn_agent`, then wait | Do read-only work in this session. A build: ask the owner to open a session ([role-table.md](role-table.md)) |
+| Separate checkout for a builder | `isolation: "worktree"` on the Agent tool | A git worktree | A git worktree you create |
+| Own thread with its own PR (never for a review of a PR) | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
+| Wait for a worker | The tool returns when the agent finishes | Wait call | n/a |
+| Watch a PR's checks | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
+| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
+| Resume with a clean context | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
+| A usage limit is reached | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
+| Stop a worker | Stop the agent | Cancel | n/a |
+| Settle an issue's thread after its PR merges | Nothing to settle: the session ends | Nothing to settle | n/a |
+| Another machine | Not available | Not available | Not available |
+| Set a worker's permission mode on start | `permissionMode` in the agent definition, or `--permission-mode` on its own session | `--sandbox` and `--ask-for-approval` | n/a |
+| A value only the owner has | The owner runs the command in their own terminal | The owner runs the command in their own terminal | The owner runs the command in their own terminal |
 
-A tool your file names that your session does not have: read
-[harness-none.md](harness-none.md) for that need. Do not switch provider or
-tool family without telling the owner. The four files hold the same needs in
-the same order: a new or changed need goes into all four.
+## Modes
 
-A missing mode falls back to the next stricter one, never a looser one. If
-that mode stops to ask and nobody can answer, or a command fails because
-the mode's sandbox blocks it (no git in a worktree, no network), report the
-stall. Never raise your own mode to get past it. An issue thread is then
-restarted on another provider, as [role-table.md](role-table.md), "Modes",
-says; a helper or voice is skipped for the next candidate
-([allocation.md](allocation.md), step 5). No run
-starts above its parent's mode ([role-table.md](role-table.md)), and no run
-starts at full access.
-
-## Notes
+Start each run in the mode the role table gives it: the brief's Mode line
+only tells the run, and the harness holds it. A missing mode falls back to
+the next stricter one, never a looser one. If that mode stops to ask and
+nobody can answer, or a command fails because the mode's sandbox blocks it
+(no git in a worktree, no network), report the stall. Never raise your own
+mode to get past it. An issue thread is then restarted on another provider,
+as [role-table.md](role-table.md), "Modes", says; a helper or voice is
+skipped for the next candidate ([helpers.md](helpers.md), "Choosing a
+model", step 5). No run starts at full access. A voice that cannot start at its brief's mode is skipped, with
+the reason in the review; no agent opens a thread of its own to get a
+broader mode.
 
 - **Builders always get a separate checkout.** Two in one working tree
-  overwrite each other.
-- **Helpers** (search, review, research) at or below their parent's mode
-  need no worktree.
+  overwrite each other. Helpers at or below their parent's mode need no
+  worktree.
 - **New top-level threads** only for an approved issue, started by the
-  orchestrator ([role-table.md](role-table.md)), or when the owner asks for one.
-  "Parallel" and "delegate" alone do not mean a new thread. A review,
-  recheck or council voice never does: it runs as a subagent in the PR's own
-  thread, through the "Subagent in this session" row.
-- **A voice that cannot start** at its brief's mode is skipped, with the
-  reason in the review. No agent opens a thread of its own to get a broader
-  mode.
+  orchestrator ([role-table.md](role-table.md)), or when the owner asks for
+  one. "Parallel" and "delegate" alone do not mean a new thread.
 
 ## The command check in commands
 
@@ -46,10 +52,8 @@ The rule is [command-check.md](../principles/command-check.md), at every
 mode and in every harness. Where the code host already locks main (branch
 protection that blocks force-pushes and deletion), the check covers what the
 host cannot see: PR branches, local git config and the machine. Main is
-the default branch, whatever its name.
-
-The lines below are examples, not a list. Judge a command nobody listed by
-what it changes.
+the default branch, whatever its name. The lines below are examples, not a
+list. Judge a command nobody listed by what it changes.
 
 - **Fails:** a push to main; a rebase of a branch another open PR is based
   on; a force-push that drops a commit you did not make; `git config` that
@@ -70,7 +74,7 @@ in config is the owner's step.
 
 The main checkout takes only these uncommitted writes: a `trivial` edit
 (`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
-cursor at `.factory/dispatcher-cursor.md`, and the profile at
+cursor at `.factory/dispatcher-cursor.md`, the profile at
 `docs/agents/factory.md` until the owner commits it, and the project skills
 folders and `local.md` that the setup's project install writes on the
 owner's yes. Nothing is committed, pushed or branch-switched there.

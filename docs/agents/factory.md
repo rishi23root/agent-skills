@@ -8,9 +8,9 @@
 
 ## Where things are
 
-- **Spec:** `docs/architecture.md` (layers, design rules) and `docs/contracts/` (one file per contract)
+- **Spec:** `docs/architecture.md` (layers, design rules) and the `**Owns:**` line in each owner file (`grep -rn '^\*\*Owns:' skills harness`; the rest are listed in its section "The contracts between stages")
 - **Glossary:** none
-- **Decision records:** `docs/decisions/`, one file per decision, named as its `README.md` says; harness-only ones in `harness/docs/decisions/`
+- **Decision records:** `docs/decisions/`, one file per decision, named as its `README.md` says
 - **Notes outside the repo:** none
 - **Docs paths:** `README.md`, `docs/architecture.md`, `docs/validation.md`, `harness/docs/fleet.md`
 - **Checks folder:** none
@@ -47,8 +47,8 @@ The states and who may set each are in `skills/tickets/SKILL.md`, "States".
 | Build | `node scripts/validate.mjs --write` (writes `docs/skill-graph.md` to read; it is ignored by git, never commit it) |
 
 The commands come from `AGENTS.md` and `.github/workflows/validate.yml`.
-Do not run `scripts/graph.mjs` or `scripts/site.mjs`: the graph and site pages
-are frozen until the graph PR at the end of the cleanup.
+`AGENTS.md`, "After you change a skill", says when to run `scripts/graph.mjs`
+and `scripts/site.mjs`, which write the graph and site pages.
 
 ## Rules for this repository
 
@@ -60,7 +60,7 @@ are frozen until the graph PR at the end of the cleanup.
 ## Fleet
 
 - **Mode:** steady
-- **Families:** manager Claude, builders Claude, reviewers from another provider than the builder's, chosen as `skills/dispatch/allocation.md` says. The families are peers
+- **Families:** manager Claude, builders on Antigravity for now (the owner's word, 2026-12-01; models and the peer per tier: `harness/docs/models.md`, "Model for an issue thread"), reviewers from another provider than the builder's, chosen as `skills/dispatch/allocation.md` says. The families are peers
 - **Machines that may run workers:** the owner's machine
 - **Ports and local databases:** none
 - **Council models**, if a council is used: not set

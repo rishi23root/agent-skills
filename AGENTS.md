@@ -11,9 +11,11 @@ below sends you to them.
 
 ## Before you change a skill
 
-1. Find the one file that owns the rule: the contracts, one file each in
-   `docs/contracts/`. Change it there, nowhere else. A new contract is a new
-   file there. Search `docs/contracts/README.md` for the naming rule.
+1. Find the one file that owns the rule: its `**Owns:**` line names the
+   artifact. `grep -rn '^\*\*Owns:' skills harness` lists them; owners
+   outside those folders are listed in `docs/architecture.md`, "The contracts
+   between stages". Change it there, nowhere else. A new artifact is a new
+   Owns line. Search that section for how to add one.
 2. Read a decision only when you change the rule it records: the ones the
    owner file cites, in `docs/decisions/`. A change that makes a new decision
    adds one file there. Search `docs/decisions/README.md` for the filename rule.
@@ -38,12 +40,16 @@ node scripts/validate.mjs --write
 It checks names, layers, links and sizes, and fails on a broken graph. It
 also writes `docs/skill-graph.md` for you to read. That file is not in git:
 do not commit it. CI builds it on every push and shows it in the run's
-summary (decision #101).
+summary.
 
-The graph page (`docs/skill-graph.html`) and the site page (`docs/index.html`)
-are frozen during the cleanup. Do not run `scripts/graph.mjs` or
-`scripts/site.mjs`, or edit either page. One graph PR at the end of the
-cleanup updates the scripts and regenerates both.
+If you changed a skill's frontmatter, or added, renamed or removed a file in
+its folder, or changed `scripts/graph.template.html`, also run
+`node scripts/graph.mjs`. It regenerates `docs/skill-graph.html`.
+
+If you changed a skill's frontmatter, the install section of `README.md` or
+`scripts/site.template.html`, also run `node scripts/site.mjs`. It regenerates
+`docs/index.html`. Commit both pages: the site publishes them from `main`, and
+CI does not check them. With `--check` each script fails if its page is stale.
 
 If you changed behaviour, add or update a row in `evals/`: in the section file
 it belongs to, or in a new one. Search `evals/README.md` for the section and

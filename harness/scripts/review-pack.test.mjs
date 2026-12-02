@@ -34,7 +34,7 @@ fs.writeSync(1, hit[1]); process.exit(0);
 //   main:  A (check.js, value.txt = base) -> C (unrelated, after the branch)
 //   PR 7:  A -> B (value.txt = head, new.txt)
 // The pack's base must be A, the merge base, not C, the tip of main.
-function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT' } = {}) {
+function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT', closes = [{ number: 5 }] } = {}) {
   const root = tempDir('review-pack-test-');
   const env = { ...process.env, ...ENV };
   const g = (cwd, ...a) => sh('git', a, { cwd, env });
@@ -67,8 +67,8 @@ function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes 
   const table = path.join(root, 'table.json');
   fs.writeFileSync(table, JSON.stringify({
     'pr view 7 ': JSON.stringify({
-      number: 7, url: 'https://example.com/pr/7', state, title: 'Make the value head', body,
-      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: [{ number: 5 }],
+      number: 7, url: 'https://example.com/Own/Repo/pull/7', state, title: 'Make the value head', body,
+      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: closes,
     }),
     'pr diff 7': diff,
     'issue view 5 ': JSON.stringify({
@@ -253,3 +253,109 @@ test('a body and a verdict comment in the collapsed shape reach the pack whole',
   assert.ok(read(dir, 'pr.md').includes(body), 'pr.md holds the whole body, collapsed blocks too');
   assert.ok(read(dir, 'ticket.md').includes(comment), 'ticket.md holds the whole comment');
 });
+
+test('the pack goes inside the checkout it is built in, and the checkout stays clean', () => {
+  const f = fixture();
+  const dir = f.pack('7', '--check', 'node check.js').stdout.trim();
+  assert.equal(path.dirname(dir), fs.realpathSync(f.clone), 'at the top of the checkout, where a voice started there can read it');
+  assert.match(path.basename(dir), new RegExp(`^\\.review-pack-7-${f.b.slice(0, 10)}$`));
+  assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '', 'git shows nothing of the pack');
+  assert.match(read(dir, 'PACK.md'), /`skills\/` \| Not in this pack: it was built without --skills/);
+});
+
+// A skills folder like an install: each skill a link to its real folder.
+function skillsFolder(root) {
+  const real = path.join(root, 'real-skills');
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(real, file)), { recursive: true }); fs.writeFileSync(path.join(real, file), text); };
+  write('review/SKILL.md', 'Read [this](../principles/one.md).\n');
+  write('principles/one.md', 'See ../dispatch/harness.md.\n');
+  write('dispatch/harness.md', 'No links here.\n');
+  write('unrelated/SKILL.md', 'Nothing links to this skill.\n');
+  const install = path.join(root, 'install');
+  fs.mkdirSync(install);
+  for (const s of fs.readdirSync(real)) fs.symlinkSync(path.join(real, s), path.join(install, s));
+  return install;
+}
+
+test('--skills copies review and every skill its files link to, as files, and the index says to read them there', () => {
+  const f = fixture();
+  const install = skillsFolder(f.root);
+  const r = f.pack('7', '--skills', install);
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  for (const file of ['review/SKILL.md', 'principles/one.md', 'dispatch/harness.md']) {
+    const p = path.join(dir, 'skills', file);
+    assert.ok(fs.existsSync(p), `missing skills/${file}`);
+    assert.ok(!fs.lstatSync(path.dirname(p)).isSymbolicLink(), `skills/${file} is a copy, not a link out of the pack`);
+  }
+  assert.ok(!fs.existsSync(path.join(dir, 'skills', 'unrelated')), 'a skill nothing links to stays out');
+  assert.match(read(dir, 'PACK.md'), /`review\/`, `principles\/`, `dispatch\/`\. Read `skills\/review\/SKILL\.md` here, not in your install, and no file outside this pack\./);
+  assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '');
+});
+
+test('--skills naming a folder with no review skill is refused before anything is built', () => {
+  const f = fixture();
+  const r = f.pack('7', '--skills', f.root);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /has no review\/SKILL\.md/);
+  assert.deepEqual(fs.readdirSync(f.clone).filter((x) => x.startsWith('.review-pack')), []);
+});
+
+test('an empty --skills is refused, not read as the current folder', () => {
+  const f = fixture();
+  const r = f.pack('7', '--skills', ' ');
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--skills needs a folder/);
+});
+
+test('a PR into a branch that is not the default still gets its ticket, from "Closes #N" in its body', () => {
+  const f = fixture({ closes: [] });
+  const dir = f.pack('7').stdout.trim();
+  const ticket = read(dir, 'ticket.md');
+  assert.match(ticket, /TICKET-BODY-TEXT[\s\S]*TICKET-COMMENT-TEXT/);
+  assert.equal(ticket.match(/^# #5 /gm).length, 1);
+});
+
+for (const body of ['Closes: #5', 'Fixes own/repo#5', 'Resolves https://example.com/Own/Repo/issues/5']) {
+  test(`the ticket is read from "${body}" in the body`, () => {
+    const f = fixture({ closes: [], body });
+    assert.match(read(f.pack('7').stdout.trim(), 'ticket.md'), /TICKET-BODY-TEXT/);
+  });
+}
+
+for (const body of ['Closes other/repo#5', 'Closes https://example.com/other/repo/issues/5', 'Closes https://elsewhere.example/Own/Repo/issues/5', 'Closes #5x']) {
+  test(`"${body}" in the body is not this repository's ticket`, () => {
+    const f = fixture({ closes: [], body });
+    assert.match(read(f.pack('7').stdout.trim(), 'ticket.md'), /^No issue is linked/);
+  });
+}
+
+test('an issue in both the closing list and the body is in the ticket once', () => {
+  const f = fixture();
+  const dir = f.pack('7').stdout.trim();
+  assert.equal(read(dir, 'ticket.md').match(/^# #5 /gm).length, 1);
+});
+
+test('a link to a file, not a skill folder, is not copied, and the build goes on', () => {
+  const f = fixture();
+  const install = skillsFolder(f.root);
+  fs.appendFileSync(path.join(f.root, 'real-skills', 'review', 'SKILL.md'), 'See ../notes/x.\n');
+  fs.writeFileSync(path.join(install, 'notes'), 'a file\n');
+  const r = f.pack('7', '--skills', install);
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(path.join(r.stdout.trim(), 'skills', 'notes')));
+});
+
+for (const [what, broken] of [
+  ['a link to nothing inside a skill', (root, install) => fs.symlinkSync(path.join(root, 'gone'), path.join(root, 'real-skills', 'review', 'gone.md'))],
+  ['a linked skill that is a link to nothing', (root, install) => { fs.rmSync(path.join(install, 'dispatch')); fs.symlinkSync(path.join(root, 'gone'), path.join(install, 'dispatch')); }],
+]) {
+  test(`${what} stops the build with exit 2 and says how to remove the partial pack`, () => {
+    const f = fixture();
+    const install = skillsFolder(f.root);
+    broken(f.root, install);
+    const r = f.pack('7', '--skills', install);
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /could not copy the skills[\s\S]*Remove it: review-pack\.mjs --remove /);
+  });
+}

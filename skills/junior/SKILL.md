@@ -31,10 +31,9 @@ missing: `../build/SKILL.md`.
 
 A PR is open, its checks are green, and its review is started, as
 `../ship/SKILL.md`, "Start the review", says. Started is not approved. Then
-run the review's fix loop on your PR until it is at the merge gate, with the
-owner told: as an issue thread you own it, and no seat above takes it over
-(`../dispatch/role-table.md`). Your report shows the commands you ran,
-with output. You neither approve nor merge the PR.
+run the review's fix loop on your PR yourself until it is at the merge gate,
+with the owner told. Your report shows the commands you ran, with output. You
+neither approve nor merge the PR.
 
 ## Stop and escalate to `mid` when
 
@@ -47,12 +46,11 @@ with output. You neither approve nor merge the PR.
 
 ## Limits
 
-- Start only what your role may start in the table in
-  `../dispatch/role-table.md`: as an issue thread, helpers, such as a locator and
-  the reviewer `ship` calls for. Never a builder, a thread or a copy of
-  yourself.
+- Start only what your role may start in `../dispatch/role-table.md`: as an
+  issue thread, helpers, such as a locator and the reviewer `ship` calls for.
+  Never a builder, a thread or a copy of yourself.
 - Never widen the ticket. A problem outside it: file an issue for it, start
-  nothing for it (`../dispatch/role-table.md`), and note it in your report.
+  nothing for it, and note it in your report.
 
 ## Procedures
 

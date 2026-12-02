@@ -1,9 +1,11 @@
 # Starting from an issue
 
+**Owns:** Starting from an issue number
+
 What an issue thread does when a seat is given an issue number or link:
 `/<seat> #N`, or a brief whose Ticket line is an issue. The issue is the
-brief (decision #83). Who may start whom is [role-table.md](role-table.md):
-read it when you first start a helper, not before.
+brief. Who may start whom is [role-table.md](role-table.md): read it when you
+first start a helper, not before.
 
 ## 1. Read it
 
@@ -30,8 +32,7 @@ the owner opened with `/<seat> #N` is not.
    set that label on your own issue. Stop too while an issue on its
    `Blocked by` line is open, unless its `Base` line names that issue's
    branch. Work that then needs that issue's thread to finish waits on it
-   as [report-format.md](report-format.md), "Waiting for a thread's
-   result", says.
+   as [SKILL.md](SKILL.md) section 6 says.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
    tell you your link: post that a session under the seat took it, with
@@ -47,17 +48,13 @@ the owner opened with `/<seat> #N` is not.
    issue.
 5. **The PR** says `Closes #N` in its body and stops at the merge gate.
    Then end with the final result ([report-format.md](report-format.md),
-   "An issue thread's final result"), as data where your starter asked for
-   it that way. Give it each time you stop: at the gate, blocked (point 6),
-   or with a question only the owner can answer (`needs the owner`). A turn
-   you end only to wait on your checks or a reviewer gives none.
+   "An issue thread's final result"), each time you stop.
 6. **Stuck**: comment `BLOCKED: <why>` on the issue with the evidence, set
    `needs-owner` in place of `in-progress`, write a handoff note
    (`../handoff/SKILL.md`), and report `BLOCKED`, ending with the final
-   result as point 5 says. Comment before you report: a starter that cannot wait on you
-   learns of the block only from the issue. The orchestrator may
-   restart it from the note on a stronger tier, never the same brief on the
-   same model ([SKILL.md](SKILL.md) section 7).
+   result. Comment before you report: a starter that cannot wait on you
+   learns of the block only from the issue. The orchestrator may restart it
+   from the note on a stronger tier, never the same brief on the same model.
 
 ## 3. After the merge
 

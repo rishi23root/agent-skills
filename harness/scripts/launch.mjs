@@ -36,9 +36,9 @@ const UNCHECKED = [
   'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/SKILL.md section 1, point 1)',
   'the ticket has no open question the go-ahead did not answer (point 2)',
   'a review slot is free (point 4, and the review limits in section 2)',
-  'the helper cap and the machine\'s memory limit (section 2)',
+  'the helper cap and the machine\'s memory limit (skills/dispatch/helpers.md, "Caps")',
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
-  'the model can run now: quota floor and health (skills/dispatch/allocation.md, "Before choosing")',
+  'the model can run now: quota floor and health (skills/dispatch/helpers.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
 ];
@@ -98,9 +98,10 @@ function tierFor(seat, risk) {
 function modelFor(tier) {
   const table = part('harness/docs/models.md', 'Model for an issue thread');
   const r = row(table, (c) => plain(c) === tier, `a model for the ${tier} tier in harness/docs/models.md`);
-  const [, providerInstanceId, model, effortOption] = r.map(plain);
-  if (!providerInstanceId || !model || !effortOption) die(`the ${tier} row of harness/docs/models.md is not complete`);
-  return { providerInstanceId, model, effortOption };
+  const [, ...found] = r.map(plain);
+  if (found.length !== 6 || !found.every(Boolean)) die(`the ${tier} row of harness/docs/models.md is not complete`);
+  const [instanceId, model, effortOption, peerId, peerModel, peerEffortOption] = found;
+  return { first: { instanceId, model, effortOption }, peer: { instanceId: peerId, model: peerModel, effortOption: peerEffortOption } };
 }
 
 function threadMode() {
@@ -463,7 +464,8 @@ function decide(arg) {
 
   // The Seat line already allows for the risk; risk high only picks the heavy row.
   const { tier, effort } = tierFor(seat, risk);
-  const { providerInstanceId, model, effortOption } = modelFor(tier);
+  const { first, peer } = modelFor(tier);
+  const selection = ({ instanceId, model, effortOption }) => ({ instanceId, model, options: [{ id: effortOption, value: effort }] });
   const { mode, runtimeMode } = threadMode();
   return {
     ...head,
@@ -471,7 +473,8 @@ function decide(arg) {
     risk,
     tier,
     effort,
-    modelSelection: { instanceId: providerInstanceId, model, options: [{ id: effortOption, value: effort }] },
+    modelSelection: selection(first),
+    peerSelection: selection(peer),
     mode,
     runtimeMode,
     baseRef: `origin/${base}`,

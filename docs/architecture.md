@@ -137,10 +137,40 @@ sequenceDiagram
 ## The contracts between stages
 
 Each stage hands the next a fixed artifact. Each format has exactly one
-owner. The contracts are in [contracts/](contracts/README.md), one file each:
-the artifact, who hands it to whom, and the file that owns it. List the folder
-or search it to find an owner. One file each, so two open PRs that add or
-change different contracts never meet.
+owner: the file that holds its rule. To change a rule, find its owner and
+change the rule there. The owner says so on one line directly under its first
+heading: `**Owns:** <artifact>`, or `**Owns:** <artifact> (section
+"<heading>")` when a section of it is the owner. One line may name several
+artifacts, split by semicolons. Where a second file holds part of the rule,
+the brackets name that file too, with its section if only a section is the
+part. This layout is decision #164.
+
+```sh
+grep -rn '^\*\*Owns:' skills harness        # every owner in the skills, and what it owns
+grep -rni '^\*\*Owns:.*merge gate' skills   # find one by any word of its name
+```
+
+Owners outside `skills/` and `harness/` are listed here, one item each:
+
+- Decision record: `docs/decisions/README.md`
+- Eval scenario: `evals/README.md`
+- Project check: `templates/checks/`, which each project copies to its own `checks/` folder
+- Repo profile: `templates/factory.md`
+
+A new artifact is an Owns line in its owner file, or an item in this list,
+and its name in the list of artifacts in `scripts/validate.mjs`. The harness
+add-on's own artifacts are in the table under "The harness add-on" above.
+
+`node scripts/validate.mjs` fails when an artifact in its list has no owner or
+has two; when an Owns line names an artifact not in that list, sits anywhere
+but directly under its file's first heading, or is outside `skills/` and
+`harness/`; when its brackets take any form but `section "<heading>"`,
+`sections "<a>" and "<b>"` and `and <file>`, with that file's section after
+a comma; when a file or a section an Owns line names does not exist; when an
+owner in the list above does not exist, or is not inside the repository and
+outside `skills/` and `harness/`; when `docs/contracts/` comes back; and when
+this heading is renamed or gone, or a table row comes back under it, since
+the list is read from under this heading.
 
 ## Design rules
 
@@ -149,9 +179,9 @@ change different contracts never meet.
 2. **Everything is called by name.** No skill is triggered by a guess from
    its description. Ten skills (the manager, the seats and the typed
    procedures) are listed to the model so an agent can call one by name
-   (decision 35), at about 285 tokens a session. The rest are read by path
+   (the `MODEL_INVOKED` list in `scripts/validate.mjs`), at about 285 tokens a session. The rest are read by path
    only and cost nothing until read. The first rule came from a measured
-   audit, in `research/findings.md`.
+   audit, in `research/notes.md`.
 3. **Few doors.** Ten typed skills: the manager, four seats and five
    procedures that make sense as a single step. The other four are reached
    through them.
@@ -173,8 +203,7 @@ change different contracts never meet.
 Each decision is one file in [decisions/](decisions/README.md): what was
 decided, why, and what would change it. Read one when you change the rule it
 records, not before. A new decision is named by the issue or PR that made it,
-so two open PRs never compete for the next number. Decisions that concern only
-the harness add-on are in `harness/docs/decisions/`.
+so two open PRs never compete for the next number.
 
 ## Open questions
 

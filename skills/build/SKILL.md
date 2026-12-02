@@ -37,11 +37,10 @@ One ticket, one branch, one small change, proven.
    only its line range, not the whole file; the rest adds context without
    helping (`../principles/bounded-output.md`). Bound other output.
    Read other files in full when you must follow, edit or judge.
-   When grounding spans three or more areas, or a saved check, CI, eval or text
-   read is over 20 KB and you need only a verdict or conclusion, send it to a
-   fast-tier helper (`../dispatch/allocation.md`, "When a read goes to a
-   helper" and "When a thread hands work to a helper"; `../dispatch/brief.md`,
-   "Locator fan-out").
+   When grounding spans several areas, or you need only a verdict or
+   conclusion from a check, CI or eval output or a long text, read
+   `../dispatch/helpers.md`, "When work goes to a helper", first: it says what
+   goes to a helper.
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
@@ -69,9 +68,9 @@ module's tests, the type check and the linter. Run the whole suite when the
 change touches shared code. Use the commands in the repo profile
 (`docs/agents/factory.md`) when it exists.
 
-You must have seen the output. Report each check as passed, failed or not
-run, as `../principles/evidence.md` defines them. A claimed gain reports its
-number before and after.
+You must have seen the output. Report each check as
+`../principles/evidence.md` says. A claimed gain reports its number before and
+after.
 
 For a change a user can see, run the product and look at it. A passing unit
 test with everything mocked is not proof that the feature works. Take the
@@ -90,8 +89,7 @@ repository requires a rebase. Such a rewrite never drops a commit you did not ma
 rebase from the fetched head of your branch, so every commit on it is in
 what you push. A lease on that head is a second guard, not the means. It
 never touches a branch another open PR is based on: merge into that one
-instead. Never push to or rewrite main
-(`../principles/command-check.md`).
+instead.
 
 A self-check is not a review. The review comes from someone else.
 
@@ -104,7 +102,7 @@ Stop and report, with status `NEEDS_CONTEXT` or `BLOCKED`, when:
 - The same check has failed three times after three different attempts. After
   the second, test the belief first (`../principles/attack-the-premise.md`),
   and you may ask one read-only voice from another provider before a third try
-  (`../dispatch/allocation.md`, "When a thread hands work to a helper").
+  (`../dispatch/helpers.md`, "When work goes to a helper").
 - You find the ticket or the spec is wrong.
 
 ## Report

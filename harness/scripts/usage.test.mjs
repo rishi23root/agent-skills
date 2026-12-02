@@ -82,6 +82,18 @@ test('--row takes one record, not a folder of several', () => {
   assert.equal(r.stdout, '');
 });
 
+test('--help gives the detail the runlog skill sends an agent to, and reads no record', () => {
+  const r = usage('--help');
+  assert.equal(r.status, 0, r.stderr);
+  for (const text of ['~/.claude/projects/', 'subagents/', 'cache reads', 'wall clock', 'firstWorker stays empty',
+    'never in tokens or minutes', 'numbers so far', 'close takes the same flags', '--command <name>', '--until <time>', 'Unknown is not zero']) {
+    assert.ok(r.stdout.includes(text), `help says ${text}`);
+  }
+  const skill = fs.readFileSync(path.join(HERE, '..', 'skills', 'runlog', 'SKILL.md'), 'utf8');
+  assert.match(skill, /usage\.mjs <the run's record> --row/);
+  assert.match(skill, /`--help`/, 'the skill sends the agent to the help');
+});
+
 test('it prints no message text', () => {
   const f = write(dir(), 'one.jsonl', SESSION);
   for (const r of [usage(f), usage(f, '--row'), usage(f, '--command', 'factory')]) assert.doesNotMatch(r.stdout + r.stderr, new RegExp(SECRET));

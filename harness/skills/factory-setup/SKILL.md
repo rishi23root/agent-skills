@@ -19,10 +19,8 @@ check, ask and show, and write only what the owner agreed to.
 
 Always typed. It takes no ticket, writes no brief and builds nothing. The
 project is the one the owner names, else the current repository. Two fit or
-none: ask which, and stop.
-
-Safe to type again after a new agent is installed or a project changes. A
-line already `ok` is left alone.
+none: ask which, and stop. Safe to type again after a new agent is installed
+or a project changes. A line already `ok` is left alone.
 
 ## Rules for every section
 
@@ -43,10 +41,10 @@ line already `ok` is left alone.
 - **Twice changes nothing.** Check before every write. A value already there
   is not written again.
 - **No secret in any file.** A token, a password or a signing secret never
-  goes in a file, an issue, a PR, a command you show or your report. You
-  never ask the owner to paste one into the conversation. When a step needs
-  one, use the harness's private prompt (`../dispatch/harness.md`, "A value
-  only the owner has").
+  goes in a file, an issue, a PR, a command you show or your report. Never
+  ask the owner to paste one into the conversation. When a step needs one,
+  use the harness's private prompt (`../dispatch/harness.md`, "A value only
+  the owner has").
 - **What you cannot check is `unknown`.** Give the exact steps. When the
   owner says they did them, that line's Found cell reads "confirmed by the
   owner". Never turn a guess into `ok`.
@@ -107,8 +105,8 @@ For each section:
 ## The table at the end
 
 After the last write, run the script once more with the same options and
-show its table whole, as printed. Never retype it from memory: the table is
-the script's, and a line you typed is a claim, not a check.
+show its table whole, as printed. Never retype it from memory: a line you
+typed is a claim, not a check.
 
 Change a line only for something the script cannot see, and only to what the
 harness reported, the owner confirmed or a run you saw showed, in this run.

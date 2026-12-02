@@ -1,11 +1,10 @@
 # The shape of PR text
 
-For `ship` and for `review`'s comments (decision #112). A reader must be able
-to stop above the first `<details>` and know what happened and what is asked
-of them. Nothing is dropped: the full evidence sits below, collapsed. This
-changes where text is shown, not what proof is required. Write it all under
-`../principles/terse-output.md`, but keep each line of the top part a whole
-sentence, so it reads alone.
+For `ship` and for `review`'s comments. A reader must be able to stop above
+the first `<details>` and know what happened and what is asked of them. The
+full evidence sits below, collapsed: nothing is dropped, and the proof
+required is the same. Write it all under `../principles/terse-output.md`,
+but keep each line of the top part a whole sentence, so it reads alone.
 
 ## The top part
 
@@ -33,13 +32,12 @@ On top, in this order:
    they do not fit, join passing checks on one line. A check that failed or
    did not run keeps its own line.
 
-**Closing keywords** (decision #124). GitHub reads `close`, `fix` or
-`resolve`, in any of their forms, before an issue number or link as an order
-to close that issue. It does so mid-sentence and in a collapsed table, and a
-"not" in front does not stop it. So write one only before an issue this PR
-closes. For any other issue, put other words between: "PR #12, still open,
-is for issue #9". Commit messages follow the same rule, because a merged one
-closes issues too.
+**Closing keywords.** GitHub reads `close`, `fix` or `resolve`, in any of
+their forms, before an issue number or link as an order to close that issue,
+even mid-sentence, in a collapsed table or after a "not". So write one only
+before an issue this PR closes. For any other issue, put other words
+between: "PR #12, still open, is for issue #9". Commit messages follow the
+same rule, because a merged one closes issues too.
 
 Check after you open the PR, after each body edit and again just before a
 merge: `gh pr view <PR> --json closingIssuesReferences` lists only the issues
@@ -115,12 +113,11 @@ Export one accented name and open the file.
 The result comes first, in one or two lines: the verdict, the commit, how many
 findings block, and what happens next. A send-back names what blocks. A
 review that fell short of its `Voices:` or `Level:` line, or ran on the same
-provider as the author, says so here. Everything else is collapsed: `Level:`,
-`Voices:`, findings with their commands and output, `PASS` or `FAIL` for each
-project check, the attack lines, the suspicion count and earlier rounds' findings. The
-`Factory-Review:` line comes last, outside every block, as
-`../review/verdict.md` says. The round table stays open under the result:
-the record is edited in place, so it is what the owner reads.
+provider as the author, says so here. The round table stays open under the
+result. Everything else is collapsed: `Level:`, `Voices:`, findings with
+their commands and output, `PASS` or `FAIL` for each project check, the
+attack lines, the suspicion count and earlier rounds' findings. The
+`Factory-Review:` line comes last, outside every block.
 
 ````markdown
 **Approve** at <short commit>, round 2 of 3: no blocking findings, 1 minor.

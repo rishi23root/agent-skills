@@ -1,14 +1,15 @@
 # Brief format
 
+**Owns:** Agent brief
+
 One artifact, two readers: the first section is for the person who asked, the
 rest for the agent who builds.
 
 ```markdown
 ## What I understood
 
-- Up to five short lines. No stack names, file names or type names.
-- Each one is something the requester can accept or reject.
-- Nothing they did not ask for.
+- Up to five short lines the requester can accept or reject. No stack, file
+  or type names. Nothing they did not ask for.
 
 ## Agent brief
 
@@ -54,8 +55,7 @@ Seat and stage this should go to, from the sizing table.
 - Pointers are not `Touches`. Someone who read the code sets `Touches` later:
   on the ticket for `feature` and above, or as scope lines added to this
   brief for `small`.
-- Anything that needs a missing fact to be checkable is an open question,
-  not an acceptance check.
-- A recommended answer is not an assumption. Nothing is built on it until the
-  owner says yes.
+- A check that needs a missing fact is an open question, not an acceptance
+  check. A recommended answer is not an assumption: nothing is built on it
+  until the owner says yes.
 - A builder gets this brief, never the raw transcript.

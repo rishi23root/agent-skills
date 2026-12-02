@@ -18,7 +18,42 @@ import { parseArgs } from '../../scripts/lib.mjs';
 // The tool calls that start a worker, with any MCP server prefix removed.
 const WORKER_TOOLS = ['Agent', 'Task', 'delegate_task'];
 const die = (m) => { console.error(m); process.exit(1); };
+// The detail the runlog skill sends an agent to, in "Tokens and time".
+const HELP = `usage: usage.mjs <record or folder>... [--command <name>] [--until <time>] [--row]
+
+Token and time numbers for the run log, read from session records. Never
+estimate one of them.
+
+The record is the run's own: each worker, native subagent or thread has a
+*.jsonl file. Claude Code keeps them under ~/.claude/projects/, in one folder
+per working directory, and a native subagent's file is in its parent
+session's subagents/ folder.
+
+--row <record>  prints one record's numbers as flags for runlog.mjs add.
+                close takes the same flags when the ticket has exactly one
+                row to close and the outcome is not a post-merge one; they
+                replace that row's numbers.
+(no --row)      prints a table, one session per line, and over several
+                sessions their medians. A folder is read with its subfolders.
+--command <name> keeps the sessions that began with that slash command.
+--until <time>  keeps the sessions that started before that time (ISO, UTC).
+
+What each number counts:
+- tokens: all input, cache reads and writes included, plus output. Most of it
+  is cache reads, so compare it only with another tokens.
+- minutes: wall clock from the record's start to its last reply, waiting
+  included.
+- firstTurn, firstWorker, endContext: context sizes, the input of the first
+  reply, of the reply that started the first worker, and of the last reply.
+  firstWorker stays empty when no worker started.
+- A forked session's record begins with copies of its parent's replies. They
+  count in replies and the context sizes, never in tokens or minutes.
+- A record still being written gives the numbers so far. A manager's own row
+  counts its session up to then, not its workers' records.
+- Only Claude Code records can be read. For another provider it says unknown
+  and prints no flags: leave the fields empty. Unknown is not zero.`;
 const a = parseArgs(process.argv.slice(2));
+if (a.help !== undefined) { console.log(HELP); process.exit(0); }
 // parseArgs reads the word after --row as its value. It is a path.
 if (typeof a.row === 'string') { a._.push(a.row); a.row = true; }
 for (const k of Object.keys(a)) if (!['_', 'row', 'command', 'until'].includes(k)) die(`unknown flag --${k}`);
