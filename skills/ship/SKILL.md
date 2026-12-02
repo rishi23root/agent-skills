@@ -68,7 +68,7 @@ still covers the head (`../review/verdict.md`). Start it now, unasked and
 without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 needs it. A docs pass that is due runs first. Who is a top
 session and who a worker: `../dispatch/role-table.md`. Whoever starts it
-labels the PR `under-review` (`tickets`, "PR labels").
+labels an issue thread's PR `under-review` (`tickets`, "PR labels").
 
 - **The top session** (a skill the owner typed, the manager, or the thread
   that owns this PR) reads `../review/SKILL.md` and starts the voices it
