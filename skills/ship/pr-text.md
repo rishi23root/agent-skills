@@ -19,6 +19,19 @@ sentence of warning about risk or an irreversible step all stay on top.
 GitHub renders Markdown inside a block only with a blank line after
 `</summary>` and one before `</details>`.
 
+### Read at a glance
+
+The top part is read in one look, so each line stays small.
+
+- A top line holds one fact, in at most 30 words. Count them. A line that
+  runs over keeps its fact and moves the rest to a block.
+- A list on top names at most six PRs or issues. A longer list becomes a
+  count ("9 small PRs"), and the list goes in a block.
+- The Risk line holds the risk and the ask only. Rounds, voices and scores go
+  in the Proof line (the Checks line of a final PR) as one clause, or in a block.
+- A table in a block has cells of at most 20 words, one fact each. The long
+  notes of a row go in a bullet list in the next block, so nothing is dropped.
+
 ## The PR body
 
 On top, in this order:

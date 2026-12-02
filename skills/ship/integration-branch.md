@@ -281,12 +281,15 @@ it `needs-owner` and nothing else.
 In the shape of [pr-text.md](pr-text.md), with every part below, in this
 order. The `Integration run` line starts its line: the launch script and an
 issue thread know a final PR by it. Name issues with no closing keyword. Each
-`<details>` follows pr-text.md's blank-line rule.
+`<details>` follows pr-text.md's blank-line rule. Each top line follows "Read
+at a glance" in pr-text.md. Update `Status:` at each change of state, so
+a merged run never reads "draft".
 
 ```markdown
 Needs second approval: <each child that does, and why> | none
 **Integration run:** <branch>
 **Orchestrator:** <the session that runs it>
+**Status:** <draft | ready for the owner's word | merged>, <N> small PRs, <N> issues done
 **What:** <what the run delivers against the request>
 **Risk:** <level, what can break> **You:** <what the owner must approve>
 **Checks:** <each check on this head, with its result>
