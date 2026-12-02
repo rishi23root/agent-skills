@@ -226,7 +226,7 @@ ${pr.url}
 | \`diff.patch\` | The PR's diff as the code host shows it. |
 | \`patch-id\` | ${id}. A local diff of \`base/\` to \`head/\` gives ${localId === id ? 'the same patch id' : `${localId ? `a different one, ${localId}` : 'an empty diff'}: trust \`diff.patch\` and say so in the review`}. |
 | \`pr.md\` | The PR's title and description. |
-| \`ticket.md\` | The issues the PR closes, with their comments. |
+| \`ticket.md\` | The issues the PR closes and any given with --issue, with their comments. |
 | \`checks/\` | Check output, below. |
 | \`skills/\` | ${copied.length ? `A copy of the installed skills the review reads, from ${opt.skills}: ${copied.map((n) => `\`${n}/\``).join(', ')}. Read \`skills/review/SKILL.md\` here, not in your install, and no file outside this pack.` : 'Not in this pack: it was built without --skills. A reviewer reads the review skill from its install.'} |
 

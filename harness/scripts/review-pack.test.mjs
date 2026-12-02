@@ -369,6 +369,7 @@ test('--issue puts an issue the PR does not close in the ticket, so a final PR h
   assert.match(ticket, /ISSUE-EIGHT-BODY/);
   assert.equal(ticket.match(/^# #5 /gm).length, 1);
   assert.doesNotMatch(ticket, /no spec axis/);
+  assert.match(read(dir, 'PACK.md'), /`ticket.md` \| The issues the PR closes and any given with --issue/);
 });
 
 test('--issue with something that is not an issue number is refused before anything is built', () => {

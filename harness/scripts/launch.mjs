@@ -339,8 +339,9 @@ const MAX_PATH = 2048;
 // Two entries overlap when one names, holds or matches the other. Two globs
 // overlap when their fixed starts do: a wait too many is the safe mistake.
 function overlaps(a, b) {
+  // Checked before trim(), whose own patterns are slow on a huge path.
+  if (a.length > MAX_PATH || b.length > MAX_PATH) return true;
   const [x, y] = [trim(a), trim(b)];
-  if (x.length > MAX_PATH || y.length > MAX_PATH) return true;
   if (x === y || x.startsWith(y + '/') || y.startsWith(x + '/')) return true;
   const [gx, gy] = [x.includes('*'), y.includes('*')];
   if (gx && gy) {
