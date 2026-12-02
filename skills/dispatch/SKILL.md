@@ -32,10 +32,10 @@ Before starting any issue thread, all five must hold. Else the issue waits.
      spec-gate exemption is written on the parent.
    - `small`: the issue or brief has its scope lines.
 2. The ticket has no open question.
-3. Nothing else is working on it or in its way: no thread link on the ticket,
-   no open PR for it, and its `Touches` and `Runs on` (port, local database)
-   overlap no ticket being built. A `Runs on` clash clears with its own port
-   or database name. A `Touches` clash cannot: the ticket waits.
+3. Nothing else is working on it or in its way: no thread link that counts
+   ([issue-start.md](issue-start.md)), no open PR for it, and its `Touches` and
+   `Runs on` (port, local database) overlap no ticket being built. A `Runs on`
+   clash clears with its own port or name. A `Touches` clash cannot: it waits.
 4. A review slot is free.
 5. The run stays inside the caps. Helpers need only this point.
 
@@ -67,11 +67,11 @@ child, or the no-threads case, edits as a subagent.
 
 A thread that owns a ticket owns its PR, and that PR's work only. It works
 in a worktree cut from the ticket's `Base`, pushes its own branch, opens the
-PR, watches the checks, and stops at the merge gate. Post its link on the
-ticket as soon as it starts, so no later pass starts it again. A follow-up
-on work an open session owns goes to that session: a question or update
-about its PR, a fix, a re-review or a rebase, or a group of ticket PRs it
-leads. Start a new session only when none owns that PR or group.
+PR against that base, watches the checks, and stops at the merge gate. Post
+its link on the ticket as soon as it starts, so no later pass starts it again.
+Follow-up work an open session owns goes to that session: a question or
+update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs
+it leads. Start a new session only when none owns that PR or group.
 
 ## 4. Model and effort
 
@@ -104,7 +104,7 @@ folder your harness reads, not in your checkout's source. A prefix such as
 work from memory. Begin your first reply, and your report, with one line: the
 skill you loaded and its folder, your home folder written `~`. A
 `../<skill>/<file>` below is relative to that folder.
-**Ticket:** <link or path>   **Spec:** <link to the section>
+**Ticket:** <link or path>   **Spec:** <link to the section>   **Base:** <branch>
 **Objective:** <one sentence, the outcome>
 **Mode:** <the Mode column of [role-table.md](role-table.md) for this role>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.

@@ -36,7 +36,9 @@ block. **A status update or a merge ask** takes this shape:
   since your last ask.
 - **Last line:** when something waits for approval, the exact reply that
   approves: `merge 12`, or `go ahead on #14`. A merge reply holds PR numbers
-  only. Several PRs ready: one reply for all, `merge 12, 15`, and say whether
+  only, and names each second approval a final PR needs: `merge 200, second
+  approval 186` (`../ship/integration-branch.md`, rule 8). Several PRs ready:
+  one reply for all, `merge 12, 15`, and say whether
   their order matters.
 
 ## Example

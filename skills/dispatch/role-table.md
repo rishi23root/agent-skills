@@ -9,8 +9,8 @@ and does not restate it.
 
 | Role | What it is | May start | Builds | Mode |
 |---|---|---|---|---|
-| **Orchestrator** | The session that runs `factory`, or the dispatcher | An issue thread for an approved issue, inside the caps. Helpers | Nothing, a `trivial` change aside | Fully on its own |
-| **Issue thread** | One approved issue and its one PR, under the seat on the issue | Helpers. At most one heavy child | Its own PR, in its own worktree | Fully on its own |
+| **Orchestrator** | The session that runs `factory`, or the dispatcher | An issue thread for an approved issue, inside the caps. Helpers | Nothing, a `trivial` change and a run's opening commit and merges aside | Fully on its own |
+| **Issue thread** | One approved issue, or one group of them, and its one PR, under the seat on the issue | Helpers. At most one heavy child | Its own PR, in its own worktree | Fully on its own |
 | **Helper** | A read-only subagent: a reader, locator, reviewer or council voice | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |
 
 ## No builder is ever a child
@@ -45,6 +45,10 @@ these two:
   skill its first message names. It loads the seat on the issue.
 - **A session the owner opens** with `factory` is the orchestrator. Under a
   seat, it is the issue thread for its task.
+- **A run** is an orchestrator's delivery of one request that needs several
+  PRs, on an integration branch (`ship` owns it). The dispatcher never runs
+  one. In one, the orchestrator's own commits are the branch's empty opening
+  commit and its merges.
 - **Older names.** "Manager" in other files means the orchestrator. A "top
   session" includes an issue thread: it starts its own review and answers to
   the owner. "Worker" means a run that can start nothing: a helper, or an
