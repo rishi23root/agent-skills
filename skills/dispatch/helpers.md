@@ -127,8 +127,8 @@ helper slot ("Caps"); with none free, the orchestrator waits directly.
 wait to end within about a minute, or when a waiting helper cannot start,
 failed or broke its brief.
 
-1. **Start it** with the Wait brief below, on a provider that asks a person
-   before no command: it reads a clock. It returns on a finished run, a
+1. **Start it** with the Wait brief below. It reads a clock with a command,
+   so never use a provider that asks a person before commands. It returns on a finished run, a
    pending request, an error or nothing changed, after 15 minutes at the
    latest: its context grows with each round, so a fresh one costs less.
 2. **On each wake, read yourself every thread you owe a result on**, the ones
