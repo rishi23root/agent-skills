@@ -1,12 +1,14 @@
 # Visual proof
 
-A change a user can see is proven by still screenshots, never a recording.
-Take **before** shots before your first edit, light and dark when themed, and
-matching **after** shots at the same viewport and state. Show them inline in
-the chat report.
+A change a user can see needs still screenshots: **before** your first edit
+and matching **after**, same view, light and dark if themed. No recordings;
+text never passes.
 
-Never commit them or put them on GitHub. The PR's proof stays text and says
-they were shown in chat. Text steps alone never pass. Cannot capture: report
-`not run` with the exact reason.
+Show them in chat and attach them:
+`gh pr comment --attach '<file>#<alt text>'`; Proof says so. Any still may go
+on any PR, issue or comment. Never commit one.
+First look at each: no client name, private detail, credential, usage figure
+or personal data; public repo: synthetic data only. Cannot capture or attach:
+`not run`, exact reason.
 
-**Applies when:** a UI or website change a user can see.
+**Applies when:** a visible UI change, or any image upload.

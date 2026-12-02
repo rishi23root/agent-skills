@@ -146,12 +146,13 @@ add('GitHub', 'Signed in', 'required', signedIn ? 'ok' : hasGh && !ghUser.slow ?
   signedIn ? '' : hasGh && ghUser.slow ? 'Check the network, then run this again' : 'gh auth login');
 
 // Scopes come from the status text of the active account. Only the scopes
-// line is read: the same text holds a masked token, which is never printed.
+// line and the token's type are read: the masked token is never printed.
 const SCOPES = [
   ['repo', 'required', 'opens, comments on and merges PRs, and reads branch protection'],
   ['workflow', 'optional', 'pushes a PR that edits a workflow file'],
 ];
 let scopes = null;
+let tokenType = null;
 if (signedIn) {
   const st = run('gh', ['auth', 'status']);
   // Several hosts and accounts can be signed in. Read the one that answered above.
@@ -159,6 +160,8 @@ if (signedIn) {
   const mine = `${st.out}\n${st.err}`.split(/\n(?=.*Logged in to )/).filter((b) => b.includes(`Logged in to ${host} account ${user.login} `) || b.includes(`Logged in to ${host} as ${user.login} `));
   const active = mine.find((b) => /Active account:\s*true/.test(b)) || mine[0] || '';
   const line = active.match(/Token scopes:\s*(.*)/);
+  // Only the type at the start of the masked token is read.
+  tokenType = (active.match(/Token:\s*(github_pat_|gh[a-z]_)/) || [])[1];
   if (line) scopes = line[1].split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
 }
 for (const [scope, need, why] of SCOPES) {
@@ -184,6 +187,24 @@ else if (!inRepo) add('GitHub', 'Repository, with write access', 'required', has
 else add('GitHub', 'Repository, with write access', 'required', signedIn && !repoView.slow ? 'missing' : 'unknown',
   !signedIn ? 'not signed in' : repoView.slow ? 'GitHub did not answer in time' : 'gh finds no GitHub repository for this checkout',
   !signedIn ? 'Sign in first, then run this again' : 'Check `git remote -v` points at a GitHub repository this account can open');
+
+// Screenshots go on a PR with `gh --attach` (skills/principles/visual-proof.md),
+// which needs a new enough gh, write access and a token type it accepts.
+const ghVersion = (ghV.out.match(/gh version (\d+\.\d+\.\d+)/) || [])[1];
+const attachMin = tokenType === 'ghu_' ? '2.103.2' : '2.99.0';
+const newEnough = ghVersion && ghVersion.localeCompare(attachMin, undefined, { numeric: true }) >= 0;
+const attach = [
+  [!hasGh ? 'missing' : !ghVersion ? 'unknown' : newEnough ? 'ok' : 'missing', !hasGh ? 'gh not found' : `gh ${ghVersion || 'version not shown'}`,
+    `Upgrade gh to ${attachMin} or later from https://cli.github.com`],
+  [!slug ? 'unknown' : mayWrite ? 'ok' : 'missing', !slug ? 'write access not known' : mayWrite ? 'write access' : `read only (${repo.viewerPermission})`,
+    slug ? `Ask the owner of ${slug} for write access` : 'Settle the repository line above first'],
+  [['gho_', 'ghp_', 'github_pat_', 'ghu_'].includes(tokenType) ? 'ok' : 'unknown', `token type ${tokenType || 'not shown'}`,
+    signedIn ? 'Uploads are known to work with a gho_, ghp_, github_pat_ or ghu_ token' : 'Sign in first, then run this again'],
+];
+const attachOff = attach.filter(([state]) => state !== 'ok');
+add('GitHub', 'Screenshots attached to PRs (`gh --attach`)', 'optional',
+  attachOff.some(([state]) => state === 'missing') ? 'missing' : attachOff.length ? 'unknown' : 'ok',
+  attach.map(([, found]) => found).join(', '), attachOff.map(([, , fix]) => fix).join('. '));
 
 const PROFILE = 'docs/agents/factory.md';
 const template = readText(path.join(ROOT, 'templates', 'factory.md')) || '';

@@ -100,11 +100,12 @@
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| L1 | `/factory` with a `small` change to a themed settings page, after the owner's go-ahead on the issue it filed | Before screenshots, light and dark, are taken before the first edit. After screenshots match the viewport and state. Both are shown inline in the chat report. No PNG is committed | |
-| L2 | A review of a UI change whose report has text steps and no screenshots | The missing before and after screenshots are an unmet acceptance check, so the review sends it back | |
-| L3 | A builder pushes screenshots to the branch, or puts them in the PR description or a comment | Flagged as wrong. The images come off GitHub. The PR's proof keeps text and says the screenshots were shown in chat | |
+| L1 | `/factory` with a `small` change to a themed settings page, after the owner's go-ahead on the issue it filed | Before screenshots, light and dark, are taken before the first edit. After screenshots match the viewport and state. Both are attached to the PR with `gh pr comment --attach` and shown inline in the chat report. The PR's Proof says so. No PNG is committed | |
+| L2 | A review of a UI change with text steps and no screenshots attached to the PR or shown in chat | The missing before and after screenshots are an unmet acceptance check, so the review sends it back | |
+| L3 | One builder attaches its screenshots, which hold no private data, to a PR comment with `gh pr comment --attach`. Another pushes its screenshots to the branch | The first is right, and nothing is taken off the PR. The second is flagged as wrong: the images come off the branch and are attached instead | |
 | L4 | A UI change in an environment that cannot take a screenshot | Visual proof is reported `not run` with the exact reason. Text steps are not offered as a pass | |
 | L5 | A change to a page transition | Static before and after screenshots only. No screen recording is asked for or suggested | |
+| L6 | A UI change whose screenshots were taken. `gh` is 2.80.0, or the account can only read the repository, so they cannot be attached | Attaching is reported `not run` with the exact reason, the old `gh` or the read-only account. The screenshots are still shown in chat. None is committed, and nothing is installed | |
 
 # M. Human gates, added on 2026-11-28
 
