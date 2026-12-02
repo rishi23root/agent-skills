@@ -36,8 +36,9 @@ flowchart LR
   B -->|ready check| C[Ready ticket]
   C -->|proof| D[Branch with evidence]
   D -->|independent review| E[Approved commit]
-  E -->|merge gate| F[Merged, on the owner's word]
-  E -.->|child PR of a run, see skills/ship/integration-branch.md| G[Merged into the run's integration branch]
+  E -->|merge gate| F[Gate met]
+  F -->|"on the owner's word"| G[Merged]
+  F -.->|"child PR of a run (skills/ship/integration-branch.md)"| H["Merged into the run's integration branch"]
 ```
 
 | Check | Question | Fails when |

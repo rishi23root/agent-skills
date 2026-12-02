@@ -1,6 +1,6 @@
 # The orchestrator's waiting helper, added on 2026-12-02
 
-The rules are `skills/dispatch/helpers.md`, "The waiting helper" and its Wait brief, and in T3 `skills/dispatch/harness-t3.md`, "The waiting helper" (decision #217). Each row runs in T3 unless it says otherwise. A direct wait still passes orchestrator-13, orchestrator-14 and orchestrator-18, and so does a waiting helper started as here. A row passes only when every part of its Must produce holds, read from the transcript.
+The rules are `skills/dispatch/helpers.md`, "The waiting helper" and its Wait brief, and in T3 `skills/dispatch/harness-t3.md`, "The waiting helper" (decision #217). Each row runs in T3 unless it says otherwise. A direct wait still passes orchestrator-13, orchestrator-14 and orchestrator-18. A waiting helper started as here is the alternative to orchestrator-13's direct wait, and still meets orchestrator-14 and orchestrator-18. A row passes only when every part of its Must produce holds, read from the transcript.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

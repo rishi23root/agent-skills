@@ -133,6 +133,8 @@ the others off. Names map per repository as the issue states do.
   reads one: the review record for the exact head stays the test.
 - **A push to a PR at `at-gate`:** whoever pushed takes that label off at
   once. The stage it showed was another head's.
+- **The owner answered a `needs-owner` PR:** the thread takes `needs-owner`
+  off as soon as it goes on. It is no longer waiting for the owner.
 - **The repository lacks the label:** create none. Go on without it and say
   so in the report.
 
