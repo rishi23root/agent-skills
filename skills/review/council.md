@@ -66,7 +66,7 @@ waits on a person stops the review.
   are installed, it runs the harness add-on's `review-pack.mjs`, found as
   `../principles/locations.md` says: `node <script> <PR> --check
   '<command>' --skills <folder>`, one `--check` per check command in the
-  profile, and the folder the thread read `review` from. Else it builds the
+  profile, and the skills folder that holds `review/`. Else it builds the
   pack by hand, with everything the script would put in. It goes in
   `.review-pack-<PR>-<head>/` at the top of the checkout the thread runs in,
   never a temporary folder, and stays out of git. The voices start in that

@@ -142,8 +142,9 @@ failed or broke its brief.
    restart the thread on another provider ([harness.md](harness.md),
    "Modes"). The other is idle with no final result, and its wait does not
    hold until that result: ask the thread, by message, for its final result
-   as data, and its wait holds. None left to wait on: start none, and say that
-   nothing will wake you.
+   as data, and its wait holds. None left to wait on: start none, and, unless
+   a PR watch runs, say that nothing will wake you ([SKILL.md](SKILL.md),
+   section 6).
 4. **Woken by something else** while it runs: let it run. The threads to wait
    on changed: stop it and start a fresh one.
 5. **Say so in your report** when a turn ends on a waiting helper: one that

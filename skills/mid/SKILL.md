@@ -1,6 +1,6 @@
 ---
 name: mid
-description: Mid seat. Owns a feature, slices tickets, builds, reviews junior PRs.
+description: Mid seat. Owns a feature's spec and tickets, builds only small issues needing judgment, reviews junior PRs.
 metadata:
   layer: "1"
   role: seat
