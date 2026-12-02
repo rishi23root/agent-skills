@@ -46,8 +46,8 @@ answer changes its row, in a next column headed `Asked again`; the first
 answer stays. Asking again is not a round.
 
 The gate script fails condition 3 when the line says `APPROVE` and a voice's
-latest verdict in this table is not an approval. It reads the first table of
-the comment headed `Voice`:
+latest verdict in any table is not an approval. It reads every table of the
+comment headed `Voice`:
 
 - One row per voice, in one table, outside every block. After `Voice`, and a
   `Provider` or `Model` column if there is one, each column is a round, a
@@ -55,10 +55,15 @@ the comment headed `Voice`:
 - A cell holds a score and one word, and nothing else: `9/10 approve`,
   `no score, approve`, `6/10 send-back`. With any other word the script does
   not count it as an approval.
+- A final PR's stages and rounds are columns of the one table. The script
+  reads every `Voice` table and fails on any, so a second table does not hide
+  a send-back.
 - A cell with no verdict is empty, or is `not run`, `not asked`, `did not
   start`, `skipped` or `cancelled`, alone or with why after a colon or in
   brackets. It holds no score and no verdict. The voice's earlier verdict
-  then stands.
+  then stands. A replacement does not clear a send-back: only that voice's
+  later approval or the owner's written word does (`council.md`,
+  "Independence").
 
 A send-back the owner's written word cleared keeps its word, so the script
 still fails there: the gate comment quotes the owner's words beside that

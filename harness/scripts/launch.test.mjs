@@ -192,6 +192,7 @@ test('a folder or a glob overlaps what it holds, and a neighbour does not', () =
   refused(two('`src/auth/**`', '`src/auth/login.mjs`'), /#12/);
   refused(two('`src/*.mjs`', '`src/a.mjs`'), /#12/);
   refused(two('`src`', '`src/*/login.mjs`'), /#12/);
+  refused(two('`src/pi\u00f1a/*.mjs`', '`src/pin\u0303a/x.mjs`'), /#12/); // a glob and a path, NFC against NFD
   allowed(two('`src/auth.mjs`', '`src/auth/`'));
   allowed(two('`src/a.mjs`', '`src/a.test.mjs`'));
 });
