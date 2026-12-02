@@ -23,6 +23,7 @@ goes into both.
 | Settle an issue's thread after its PR merges | Nothing to settle: the session ends | Nothing to settle | n/a |
 | Another machine | Not available | Not available | Not available |
 | Set a worker's permission mode on start | `permissionMode` in the agent definition, or `--permission-mode` on its own session | `--sandbox` and `--ask-for-approval` | n/a |
+| Place work that runs no command on a provider that asks before each command | n/a | n/a | n/a |
 | A value only the owner has | The owner runs the command in their own terminal | The owner runs the command in their own terminal | The owner runs the command in their own terminal |
 
 ## Modes
