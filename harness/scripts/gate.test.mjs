@@ -406,9 +406,64 @@ test('every table headed Voice is read: a send-back in a later stage fails an AP
   assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
   const ok = record(r, [stage(1, '| Codex | 9/10 approve |'), '', stage(2, '| Codex | 9/10 approve |')].join('\n'));
   assert.equal(ok.status, 0, ok.out);
-  // A voice's later table is its latest verdict: its approval after a send-back clears it.
-  const later = record(r, [stage(1, '| Codex | 6/10 send-back |'), '', stage(2, '| Codex | 9/10 approve |')].join('\n'));
-  assert.equal(later.status, 0, later.out);
+});
+
+test('no verdict carries from one table to another: a later approval does not clear an earlier send-back', () => {
+  const r = repo();
+  for (const t of [
+    // A fresh voice of the same provider, with the same first cell.
+    [table('| Voice | Stage 1 |', '| Codex | 7/10 send-back |'), '', table('| Voice | Stage 2 |', '| Codex | 9/10 approve |')],
+    // A different voice under the same row number.
+    [table('| Voice | Provider, model | Stage 1 |', '| 1 | Codex, gpt-6-luna | 6/10 send-back |'), '', table('| Voice | Provider, model | Stage 2 |', '| 1 | Claude, Opus 5.5 | 9/10 approve |')],
+    // The other direction: a later send-back is not hidden by an earlier approval.
+    [table('| Voice | Stage 1 |', '| Codex | 9/10 approve |'), '', table('| Voice | Stage 2 |', '| Codex | 6/10 send-back |')],
+  ]) {
+    const g = record(r, t.join('\n'));
+    assert.equal(g.status, 1, t.join('\n') + g.out);
+    assert.match(g.out, /FAIL {2}3\..*(?:Codex|1): "[67]\/10 send-back"/);
+  }
+  // A send-back is cleared in its own row, by a later column.
+  const own = record(r, table('| Voice | Round 1 | Round 2 |', '| Codex | 6/10 send-back | 9/10 approve |'));
+  assert.equal(own.status, 0, own.out);
+});
+
+test('a Voice table inside a <details> or fenced block is a quotation, not the record', () => {
+  const r = repo();
+  const send = table('| Voice | Round 1 |', '| Codex | 6/10 send-back |');
+  const ok = table('| Voice | Round 1 |', '| Codex | 9/10 approve |');
+  const blocks = {
+    details: (t) => `<details>\n<summary>Codex's report</summary>\n\n${t}\n\n</details>`,
+    'details with attributes, upper case': (t) => `<DETAILS open>\n\n${t}\n\n</DETAILS>`,
+    fence: (t) => '```\n' + t + '\n```',
+    'fence with an info string': (t) => '```markdown\n' + t + '\n```',
+    'tilde fence': (t) => '~~~\n' + t + '\n~~~',
+    'long fence, a shorter line inside': (t) => '````\n```\n' + t + '\n````',
+    'unclosed details': (t) => `<details>\n\n${t}`,
+    'unclosed fence': (t) => '```\n' + t,
+    'nested details': (t) => `<details>\n<details>\n\n</details>\n\n${t}\n\n</details>`,
+    'details in a fence in details': (t) => `<details>\n\n\`\`\`\n</details>\n\`\`\`\n\n${t}\n\n</details>`,
+  };
+  for (const [name, wrap] of Object.entries(blocks)) {
+    // The record's own table says send-back; the quotation says approve.
+    let g = record(r, `${send}\n\n${wrap(ok)}`);
+    assert.equal(g.status, 1, name + g.out);
+    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, name);
+    // The record's own table approves; the quotation says send-back.
+    g = record(r, `${ok}\n\n${wrap(send)}`);
+    assert.equal(g.status, 0, name + g.out);
+    assert.doesNotMatch(g.out, /no table of voices/, name);
+  }
+  // Only a block hides a table: one after a closed block is the record's own,
+  // and a mention of `<details>` in code or prose does not open one.
+  for (const t of [`${blocks.details(ok)}\n\n${send}`, `${blocks.fence(ok)}\n\n${send}`, `Quotes go in \`<details>\`.\n\n${send}`]) {
+    const g = record(r, t);
+    assert.equal(g.status, 1, t + g.out);
+    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
+  }
+  // A record whose only table is in a block has no table this script can read.
+  const none = record(r, blocks.details(send));
+  assert.equal(none.status, 0, none.out);
+  assert.match(none.out, /no table of voices/);
 });
 
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {

@@ -45,25 +45,25 @@ to approve. You may ask that same voice once to restate its verdict as
 answer changes its row, in a next column headed `Asked again`; the first
 answer stays. Asking again is not a round.
 
-The gate script fails condition 3 when the line says `APPROVE` and a voice's
-latest verdict is not an approval. It reads the comment's tables headed
-`Voice`:
+The gate script fails condition 3 when the line says `APPROVE` and a row's
+last verdict is not an approval. It reads every table headed `Voice` outside
+a fenced code block and a `<details>` block (an unclosed block runs to the end
+of the comment), each table and each row alone:
 
-- One row per voice, in one table, outside every block. After `Voice`, and a
-  `Provider` or `Model` column if there is one, each column is a round, a
-  check or an `Asked again`, oldest first.
+- One table, one row per voice. After `Voice`, and a `Provider` or `Model`
+  column if there is one, each column is a round, a check or an `Asked
+  again`, oldest first. A final PR's stages and rounds are columns of this
+  table too, not more tables.
 - A cell holds a score and one word, and nothing else: `9/10 approve`,
   `no score, approve`, `6/10 send-back`. With any other word the script does
   not count it as an approval.
-- A final PR's stages and rounds are columns of the one table. A voice's
-  verdict is its last one in any of them, so a second table does not hide a
-  send-back.
 - A cell with no verdict is empty, or is `not run`, `not asked`, `did not
   start`, `skipped` or `cancelled`, alone or with why after a colon or in
-  brackets. It holds no score and no verdict. The voice's earlier verdict
-  then stands. A replacement does not clear a send-back: only that voice's
-  later approval or the owner's written word does (`council.md`,
-  "Independence").
+  brackets. It holds no score and no verdict. The row's earlier verdict then
+  stands.
+- A send-back is cleared only in its own row, by a later column. A
+  replacement or a fresh voice has its own row and clears no other
+  (`council.md`, "Independence").
 
 A send-back the owner's written word cleared keeps its word, so the script
 still fails there: the gate comment quotes the owner's words beside that

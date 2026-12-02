@@ -83,27 +83,43 @@ function judge(last, { head, getBase, patchNow }) {
 }
 
 // The record's tables of voices, as skills/review/verdict.md shapes them: every
-// table headed `Voice` (a final PR has one per stage), one row per voice, then
-// one column per round, oldest first; a provider or model column is not a round. A voice's verdict
-// is the last cell that says it gave one: a cell that says the voice did not
-// run, and why, gave none, unless a score or a send-back is in it too. Only a
-// score and `approve` make an approval: anything else fails, so a send-back
-// under any name does too.
+// table headed `Voice` outside a fenced code block and a `<details>` block (an
+// unclosed block runs to the end), one row per voice, then one column per
+// round, oldest first; a provider or model column is not a round. Each table is
+// judged alone and each row alone: a row's verdict is the last cell that says
+// the voice gave one (a cell that says it did not run, and why, gave none,
+// unless a score or a send-back is in it too), and only a score and `approve`
+// make an approval. Nothing carries from one row or table to another.
 // Returns each row whose verdict is no approval, or null when it reads no
 // verdict.
 const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
+// The lines of a record with every line inside or on the edge of a block blank.
+function outsideBlocks(body) {
+  let fence = null, depth = 0; // the open fence's marker; how many <details> are open
+  return body.split(/\r?\n/).map((line) => {
+    if (fence) {
+      if (new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null;
+      return '';
+    }
+    const open = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = open[1]; return ''; }
+    const tags = [...line.replace(/`[^`]*`/g, '').matchAll(/<(\/?)details\b[^>]*>/gi)];
+    const inside = depth > 0 || tags.length > 0;
+    for (const [, close] of tags) depth = Math.max(0, depth + (close ? -1 : 1));
+    return inside ? '' : line;
+  });
+}
 function notApproving(body) {
-  const rows = body.split(/\r?\n/);
+  const rows = outsideBlocks(body);
   const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/[*_`]/g, '').trim());
-  const latest = new Map(); // a voice's verdict, the last table that has one wins
+  const failed = [];
   let read = 0;
   for (let top = 0; top < rows.length; top++) {
     if (!(rows[top].includes('|') && /^voices?\b/i.test(cells(rows[top])[0]) && /^[\s|:]*-[\s|:-]*$/.test(rows[top + 1] || ''))) continue;
     const head = cells(rows[top]);
     let end = top + 2;
-    const seen = new Map();
     for (; end < rows.length; end++) {
       const l = rows[end];
       if (/^\s*(?:$|[<>#]|```|~~~|[-+*] |\d+[.)] )/.test(l)) break; // where GitHub ends a table
@@ -111,13 +127,11 @@ function notApproving(body) {
       const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
       if (!said) continue;
       read++;
-      const n = seen.get(row[0]) || 0; // two rows of one name in one table stay two voices
-      seen.set(row[0], n + 1);
-      latest.set(n ? `${row[0]}\0${n}` : row[0], APPROVED.test(said.replace(SCORE, '')) ? null : `${row[0]}: "${said}"`);
+      if (!APPROVED.test(said.replace(SCORE, ''))) failed.push(`${row[0]}: "${said}"`);
     }
     top = end;
   }
-  return read ? [...latest.values()].filter(Boolean) : null;
+  return read ? failed : null;
 }
 
 function local([base, head, line]) {
