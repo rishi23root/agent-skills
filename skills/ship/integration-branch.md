@@ -246,7 +246,7 @@ and the text of every issue, since the PR has no closing keyword.
   until it clears. Its record says `COMMENT` too.
 - **Stage 3, the final head.** After stage 2 cleared and the default branch
   is merged in clean: a normal review of the whole diff on that head, with
-  its checks run again. It looks hardest at what the fixes since stage 1
+  the checks of stage 2 run again. It looks hardest at what the fixes since stage 1
   changed, and at the rollback. Findings become follow-ups, and stage 3 runs
   again on the new head. Only its record says `Factory-Review: APPROVE`, and
   that covers the head for gate conditions 3 and 7. It runs even when the
@@ -254,8 +254,9 @@ and the text of every issue, since the PR has no closing keyword.
 
 Each stage is a round of the fix loop, and so is each repeat of one. They
 share its bar and its one cap (`../review/fix-loop.md`): at the cap, tell the
-owner, as for any PR. A voice that cannot run in a stage is a gap for the
-owner under gate condition 7.
+owner, as for any PR. A stage that cleared stays cleared when the head moves:
+the stages after it read the new head. A voice that cannot run in a stage is
+a gap for the owner under gate condition 7.
 
 **The ask.** Mark the draft ready before you check the gate, so checks and
 bots run on it. It then stands at the merge gate like any PR. Before the ask,

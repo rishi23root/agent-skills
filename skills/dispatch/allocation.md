@@ -29,10 +29,10 @@ harness what runs today and place each model in a tier.
 
 **Risk raises the review, not the builder.** The builder's tier comes from
 its seat alone, also at risk `high` and on a rule another skill reads: a
-frontier voice reads every PR before any merge (`../review/council.md`). The
-frontier tier builds only the heavy or case-sensitive row, and a rescue: the
-fix after two rounds of review sent the PR back
-(`../review/fix-loop.md`, point 1).
+frontier voice reads every change before the default branch takes it
+(`../review/council.md`). Below `senior`, the frontier tier builds only the
+heavy or case-sensitive row, and a rescue: the fix after two rounds of review
+that did not clear (`../review/fix-loop.md`, point 1).
 
 Never run the strongest model at maximum effort by default: it costs far
 more and is reported to do worse.

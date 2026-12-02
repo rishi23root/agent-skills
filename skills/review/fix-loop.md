@@ -29,9 +29,11 @@ is not a round.
    shows that as a check, not a round. A send-back the pass did not fix waits
    for the owner's answer: no pass clears it otherwise.
 4. **The bar.** On a PR into the default branch a round clears only when every
-   voice approved and scored **9 of 10 or more**. A voice below 9 with nothing
-   left to fix is asked once what holds it there. A child PR has no bar: it
-   clears when every voice approved.
+   voice approved and scored **9 of 10 or more**. Below that the record's line
+   is `SEND-BACK`, even if every cell says `approve`: fix what holds the score
+   down and start a new round. A voice below 9 that lists nothing to fix is
+   asked once what does. A child PR has no bar: it clears when every voice
+   approved.
 5. Cap: **three rounds**, the first review included; **four** on a PR into the
    default branch, a final PR's stages and their repeats counted together.
    This is the only place the numbers are written. A round is one start of
