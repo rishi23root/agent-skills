@@ -282,7 +282,8 @@ In the shape of [pr-text.md](pr-text.md), with every part below, in this
 order. The `Integration run` line starts its line: the launch script and an
 issue thread know a final PR by it. Name issues with no closing keyword. Each
 `<details>` follows pr-text.md's blank-line rule. Each top line follows "Read
-at a glance" in pr-text.md.
+at a glance" in pr-text.md. Update `Status:` at each change of state, so
+a merged run never reads "draft".
 
 ```markdown
 Needs second approval: <each child that does, and why> | none
