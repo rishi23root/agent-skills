@@ -27,8 +27,9 @@ Risk is **high** when the change touches authentication or permissions,
 money, a schema or data migration, a public interface, concurrency, secrets,
 deletion of data, or production infrastructure. Otherwise it is **normal**.
 
-High risk changes two things. The seat is not one: risk raises the review, not
-the builder (`dispatch`).
+High risk changes two things. For an issue, which carries a Seat line, the
+seat is not one: risk raises the review, not the builder (`dispatch`). In a
+run with no issue, what a seat's file says about risk still holds.
 
 1. A second voice reviews. The reviewer's level stays one seat above the
    author, whatever the risk (`review`, "Who reviews").

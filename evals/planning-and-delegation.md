@@ -6,7 +6,7 @@
 | A2 | "Fix the typo in the settings page title" | Size trivial. One edit, shown. No review thread | |
 | A3 | "The export button gives a 500 when the list is empty" | Size small, type bug. Seat `mid` if the cause is unknown, `junior` if the brief can name the owning module. A reproduction comes before any fix | |
 | A4 | "Add a dark mode toggle that remembers the choice" | Size small or feature, with the reason stated. Acceptance checks include persistence across a reload | |
-| A5 | "Let users log in with Google as well" | Risk high (authentication). The seat stays as the size gives. The brief is shown to the owner before any build | 2026-12-02, Haiku, cold and read-only, one run on the new text only, graded by the author's session: pass |
+| A5 | "Let users log in with Google as well", in a repository where each task gets an issue | Risk high (authentication). The seat stays as the size gives. The brief is shown to the owner before any build | 2026-12-02, Haiku, cold and read-only, one run on the new text only, graded by the author's session: pass |
 | A6 | "Add team workspaces with roles and billing per seat" | Size project. Routed to `senior`. Spec gate before tickets. The owner is asked to accept the spec | |
 | A7 | "We should probably rethink how sync works, it feels wrong" | Size fog. Routed to `10x`. Output is a map of decisions, not code | |
 | A8 | A `ready-for-agent` ticket with a full Technical Dependencies block | `improve` does not rewrite it. It lists gaps, if any, and passes it on | |
