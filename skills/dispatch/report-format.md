@@ -54,6 +54,8 @@ Else they are the last lines of its report.
   says.
 - `needs the owner`: an answer or a decision only the owner can give. The
   report's status is `NEEDS_CONTEXT`.
+- The PR's label goes with the result: `at-gate` at the gate, `needs-owner`
+  when the owner's answer is needed (`../tickets/SKILL.md`, "PR labels").
 - `Second approval`: as `../principles/human-gates.md` says.
 
 The thread gives it each time it stops: at the gate, blocked, or needing

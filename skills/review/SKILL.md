@@ -137,6 +137,7 @@ record as it came back, its verdict never rewritten. Whoever posts reads
 ## The fix loop
 
 After the voices answer, the PR's thread follows [fix-loop.md](fix-loop.md).
+Sent back: it first labels the PR `changes-asked` (`tickets`, "PR labels").
 
 ## Reviewing as a worker
 
