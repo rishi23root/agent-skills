@@ -238,12 +238,13 @@ and the text of every issue, since the PR has no closing keyword.
   issues' together. Its level is what `review` says for more than one author
   (`../review/level.md`), and at least one voice is from a provider that
   built none of it. It looks hardest at what two children break together.
-  Findings become follow-ups, until it clears. Its record says
-  `Factory-Review: COMMENT`, so nothing reads the PR as approved yet.
+  Findings become follow-ups, until it clears. Stages 1 and 2 always record
+  `Factory-Review: COMMENT`, cleared or not, so nothing reads the PR as
+  approved yet; the comment's first line says the stage's result.
 - **Stage 2, the result.** After stage 1 cleared: besides the diff, the
   voices run every issue's acceptance checks and the request's, and say
   whether the branch does what the owner asked. Findings become follow-ups,
-  until it clears. Its record says `COMMENT` too.
+  until it clears.
 - **Stage 3, the final head.** After stage 2 cleared and the default branch
   is merged in clean: a normal review of the whole diff on that head, with
   the checks of stage 2 run again. It looks hardest at what the fixes since stage 1
@@ -256,7 +257,9 @@ Each stage is a round of the fix loop, and so is each repeat of one. They
 share its bar and its one cap (`../review/fix-loop.md`): at the cap, tell the
 owner, as for any PR. A stage that cleared stays cleared when the head moves:
 the stages after it read the new head. A voice that cannot run in a stage is
-a gap for the owner under gate condition 7.
+a gap for the owner under gate condition 7. A repeat of a stage is a new
+round in the same record: each voice keeps one row and gains a cell, and its
+latest cell is its verdict.
 
 **The ask.** Mark the draft ready before you check the gate, so checks and
 bots run on it. It then stands at the merge gate like any PR. Before the ask,
