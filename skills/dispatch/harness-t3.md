@@ -28,12 +28,14 @@ In T3 a `delegate_task` child's end wakes the session that started it.
 - **Start it** with `delegate_task`, mode `async`, a fast-tier model at low
   effort in `target`, and `runtimeMode` set. Then do as its `next` says.
 - **Calls to copy into its brief:** for each thread,
-  `t3_thread_wait` with its `threadId`, `timeoutMs: 45000` and
+  `t3_thread_wait` with its `threadId` (and `environmentId` when it is on a
+  linked machine), `timeoutMs: 45000` and
   `untilDelegatedWorkSettled: true`, and `untilOutput: true` where you asked
   that thread for its result as data; all in one reply. For each wait that
   returns `timedOut: true`, `t3_thread_read` with `limit: 1`, `runLimit: 1`
   and `maxCharsPerItem: 1`: `pendingRequestCount` above 0 is a pending
-  request. `timedOut: false` is a finished run. The clock: `date`.
-- **On the wake,** `t3_thread_read` each thread for its latest run and
-  `pendingRequestCount`. One that timed out and shows 0 is still running.
+  request. `timedOut: false` is a finished run. The clock: `date`, sent with
+  the reads.
+- **On the wake,** `t3_thread_read` each thread for its latest run's status and
+  `pendingRequestCount`. The status decides, not the helper's timeout.
 - **Stop it** with `task_cancel`.

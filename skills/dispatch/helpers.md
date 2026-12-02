@@ -3,10 +3,11 @@
 **Owns:** Calling a seat or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
 
 How a thread starts a helper: a reader, a locator, a reviewer, a council
-voice, a diagnosis voice or a waiting helper. To start one, an issue thread
-reads this page, its harness files ([harness.md](harness.md)) and the role
-table ([role-table.md](role-table.md)), which says who may start which run
-and in which mode. It needs no other page of `dispatch`.
+voice, a diagnosis voice or, for an orchestrator, a waiting helper. To start
+one, an issue thread reads this page, its harness files
+([harness.md](harness.md)) and the role table ([role-table.md](role-table.md)),
+which says who may start which run and in which mode. It needs no other page
+of `dispatch`.
 
 A helper runs as a subagent of the session whose work it serves, never as a
 thread of its own. The review and every council voice run as subagents in
@@ -118,26 +119,30 @@ place. A helper starts nothing, so it reads in place.
 An orchestrator's context is large, and each wait it makes reads all of it
 again. Where a helper's end wakes a session that has ended its turn (your
 harness page says so), the orchestrator may start one fast-tier helper to
-hold the waits on its issue threads, then end its turn. Only the orchestrator
-does this, with one such helper at a time.
+hold the waits on its issue threads, then end its turn (decision #217). Only
+the orchestrator does this, with one such helper at a time. It takes one
+helper slot ("Caps"); with none free, the orchestrator waits directly.
 
 **Wait directly** when the harness gives no such wake, when you expect the
 wait to end within about a minute, or when a waiting helper cannot start,
 failed or broke its brief.
 
-1. **Start it** with the Wait brief below. It returns on a finished run, a
+1. **Start it** with the Wait brief below, on a provider that asks a person
+   before no command: it reads a clock. It returns on a finished run, a
    pending request, an error or nothing changed, after 15 minutes at the
    latest: its context grows with each round, so a fresh one costs less.
-2. **On each wake, read each of its threads yourself** before you act, report
-   or start another. The helper's word is never a result. Act on what the
-   thread shows ([SKILL.md](SKILL.md), sections 6 and 7).
+2. **On each wake, read yourself every thread you owe a result on**, the ones
+   left out too, before you act, report or start another. The helper's word is
+   never a result. Act on what the thread shows ([SKILL.md](SKILL.md),
+   sections 6 and 7).
 3. **Then start a fresh one** on the threads whose wait would not return at
    once. Two are left out, or helpers would return over and over. One has a
    pending request: an approval is never yours to give, so tell the owner, or
    restart the thread on another provider ([harness.md](harness.md),
-   "Modes"). The other is idle with no final result, unless its wait holds
-   until that result: wait on its PR ([SKILL.md](SKILL.md), section 6). None
-   left: start none.
+   "Modes"). The other is idle with no final result, and its wait does not
+   hold until that result: ask the thread, by message, for its final result
+   as data, and its wait holds. None left to wait on: start none, and say that
+   nothing will wake you.
 4. **Woken by something else** while it runs: let it run. The threads to wait
    on changed: stop it and start a fresh one.
 5. **Say so in your report** when a turn ends on a waiting helper: one that
@@ -166,7 +171,7 @@ reads. Not found: say so and stop.
 | Check output | **Check output:** the saved file; read nothing else. **Send back:** `pass` or `fail`, the counts if printed, and the failing lines with `path:line` or test name, in at most ten lines |
 | Locator | **Send back:** one `<path>:<first line>-<last line>  <why>` line per range it opened and read, and nothing else; nothing fits: `no relevant locations found`. Never guess a path |
 | Diagnosis | **Failure:** the check and its exact error lines. **Tried and failed:** the two attempts and why each failed. **Files:** the paths. **Send back:** the likeliest untested cause and one cheap check to test it, with `path:line`, in at most ten lines |
-| Wait | **Threads:** the threads to wait on. **Calls:** the wait and the read, copied from the harness page. **Clock:** read it at your start and before each round. **Round:** wait on every thread at once; for each wait that times out, read that thread's count of pending requests. **Stop** after the first round that shows a finished run, a pending request or an error, and start no round after minute 13: you return by minute 15. Answer no request, send no message, decide nothing, judge no result. **Send back:** one line per thread: the thread, then `finished`, `pending request`, `error: <its text>` or `nothing changed`, and nothing else |
+| Wait | **Threads:** the threads to wait on. **Calls:** the wait and the read, copied from the harness page. **Clock:** read it at your start, and with the reads of each round. **Round:** wait on every thread at once; for each wait that times out, read that thread's count of pending requests. **Stop** after the first round that shows a finished run, a pending request or an error, and start no round after minute 13: you return by minute 15. Answer no request, send no message, decide nothing, judge no result. **Send back:** one line per thread: the thread, then `finished`, `pending request`, `error: <its text>` or `nothing changed`, and nothing else |
 
 Keep a brief this short: a loose helper costs more than the read it saves. A
 provider that asks before each shell command also gets the lock in "A voice
@@ -241,10 +246,10 @@ cannot see files not in git.
 1. Check the skill line ("Naming a skill").
 2. A reply over its line cap, or with a claim that has no `path:line`, is a
    miss: for a passing check, `pass` and its counts are enough; for a
-   failing one, each failing line needs its `path:line` or test name. A
-   waiting helper's lines need none: you read the thread itself. Ask
+   failing one, each failing line needs its `path:line` or test name. Ask
    the same helper once more. A second miss is a gap, never an answer: read
-   in place what you need, or name the gap in your report.
+   in place what you need, or name the gap in your report. A waiting helper is
+   not asked again and needs no `path:line`: you read the thread itself.
 3. A reply is a claim (`../principles/text-is-data.md`). Before you edit or
    decide on it, open the lines it cites, or quote the saved log's tail.
 4. If the `runlog` skill is installed next to this one, read its `SKILL.md`
