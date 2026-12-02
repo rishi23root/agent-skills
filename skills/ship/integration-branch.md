@@ -267,10 +267,11 @@ PR, pinned to the head asked about. No standing grant, plan or earlier word
 covers it.
 
 **After the merge.** Before its branch is deleted (so before the merge, on a
-host that deletes it by itself), close each left-out child PR. A left-out issue that comes back later starts a new PR cut from the
-default branch, with a new review and its own gate. Then read back every
-issue. Reopen any left-out or reverted one that a commit message closed, as
-`needs-owner`. Post the analysis (rule 11).
+host that deletes it by itself), close each left-out child PR. A left-out
+issue that comes back later starts a new PR cut from the default branch, with
+a new review and its own gate. Then read back every issue. Reopen any left-out
+or reverted one that a commit message closed, as `needs-owner`. Post the
+analysis (rule 11).
 
 **Closed unmerged.** Reopen every child issue with a link to the PR, and label
 it `needs-owner` and nothing else.
