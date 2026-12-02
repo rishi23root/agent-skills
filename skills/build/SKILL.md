@@ -33,9 +33,9 @@ One ticket, one branch, one small change, proven.
 3. Work in a worktree cut from the ticket's `Base`, or from the default
    branch when there is no ticket. Never build on the default branch itself.
    Check every command and write first (`../principles/command-check.md`).
-   For a project rule in an index, doc or eval, search its heading and read
-   only its line range, not the whole file; the rest adds context without
-   helping (`../principles/bounded-output.md`). Bound other output.
+   For a project rule in an index, doc or eval, search its heading or row
+   and read that section in full, not the rest of the file; the rest adds
+   context without helping (`../principles/bounded-output.md`). Bound other output.
    Read other files in full when you must follow, edit or judge.
    When grounding spans several areas, or you need only a verdict or
    conclusion from a check, CI or eval output or a long text, read
