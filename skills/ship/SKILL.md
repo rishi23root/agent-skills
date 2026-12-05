@@ -81,7 +81,7 @@ labels an issue thread's PR `under-review` (`tickets`, "PR labels").
   (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pass leaves no verdict on its head, so the next review starts the same
-way (`../review/fix-loop.md`). A `junior` worker stops here; a `junior`
+way (`../review/SKILL.md`, "The fix loop"). A `junior` worker stops here; a `junior`
 issue thread goes on to the gate.
 
 ## 3. The merge gate
