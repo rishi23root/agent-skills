@@ -511,6 +511,79 @@ test('a mention of a block tag in code, a comment or a table cell opens and clos
   }
 });
 
+// Text GitHub shows literally opens no block (issue #256). In each of these an
+// approving table comes first, then the literal text, then a send-back table.
+function literal(r, text) {
+  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
+  const g = record(r, `${ok}\n\n${text}\n\n${send}`);
+  assert.equal(g.status, 1, text + g.out);
+  assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, text);
+}
+// And here the send-back table is inside what `wrap` makes of it: not read.
+function hidden(r, wrap) {
+  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
+  const text = wrap(send);
+  const g = record(r, `${ok}\n\n${text}`);
+  assert.equal(g.status, 0, text + g.out);
+  assert.doesNotMatch(g.out, /no table of voices/, text);
+}
+
+test('a backslash-escaped tag or comment opener opens and closes nothing', () => {
+  const r = repo();
+  for (const text of ['Quotes go in \\<details> blocks.', '\\<details>', 'A \\<!-- opener, closed -\\-> never.', 'Three: \\\\\\<details>']) literal(r, text);
+  hidden(r, (t) => `<details>\n\nIt ends with \\</details> here.\n\n${t}\n\n</details>`);
+  // A details or summary tag at the start of a line makes the lines up to the
+  // next blank one raw HTML too: an escaped closer there is a closer.
+  literal(r, '<details>\nIt ends with \\</details>');
+  hidden(r, (t) => `<summary>s</summary>\nmore \\<details>\n\n${t}`);
+  // An escaped backslash leaves the tag after it a tag, and raw HTML knows no escapes.
+  for (const open of ['Two: \\\\<details>', '<summary>C:\\<details></summary>']) hidden(r, (t) => `${open}\n\n${t}`);
+});
+
+test('a comment opener in mid-sentence with no closer on its line is text', () => {
+  const r = repo();
+  for (const text of ['**Approve.** The script took <!-- as an opener.', 'Text <!-- here\nand no closer.', '> quoted <!-- opener']) literal(r, text);
+  // A closer on the line makes it a comment; so does a line that is raw HTML.
+  literal(r, 'Text <!-- <details> --> here.');
+  literal(r, '<!-- a --> <!--\n<details>\n-->');
+  for (const open of ['<!--', '  <!-- note', '<!-- a --> <!--', '<!--\nfirst\n--> <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
+});
+
+test('a fence inside a blockquote is a fence, and ends with the quote', () => {
+  const r = repo();
+  for (const text of [
+    '> ```\n> <details>\n> ```',
+    '> ```html\n> <!--\n> ```',
+    '> > ~~~\n> > <details>\n> > ~~~',
+    '>```\n>\n><details>\n>```',
+    // Unclosed: the fence ends where the quote does, at a line with fewer markers.
+    '> ```\n> code',
+    '> > ```\n> > code\n> done',
+  ]) literal(r, text);
+  // A line with fewer markers is read as itself, and a quote marker inside an
+  // unquoted fence closes nothing.
+  hidden(r, (t) => `> \`\`\`\n<details>\n\n${t}`);
+  hidden(r, (t) => `\`\`\`\n> \`\`\`\n\n${t}\n\`\`\``);
+});
+
+test('an indented code block is not read: not its table, not its tags', () => {
+  const r = repo();
+  const by = (pad) => (t) => t.replace(/^/gm, pad);
+  for (const pad of ['    ', '\t', '      ']) hidden(r, by(pad));
+  hidden(r, (t) => `    a first line\n\n${by('    ')(t)}`);
+  hidden(r, (t) => `- an item\n\nA paragraph ends the list.\n\n${by('    ')(t)}`);
+  for (const text of ['    <details>', 'Code:\n\n    <!--\n    <details>', '\t```']) literal(r, text);
+  literal(r, '<details>\n\n    </details>\n\n</details>');
+  // Four spaces that GitHub shows as a table are still read: no blank line
+  // before it, or a list or a footnote that may hold it.
+  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
+  for (const before of ['Text.\n', '- an item\n\n', '1. an item\nlazy text\n\n', '- an item\n\n  more of it\n\n', 'A note[^1].\n\n[^1]: the note\n\n']) {
+    const g = record(r, `${ok}\n\n${before}${by('    ')(send)}`);
+    assert.equal(g.status, 1, before + g.out);
+    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, before);
+  }
+});
+
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
   const r = repo();
   const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };
