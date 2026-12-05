@@ -135,7 +135,7 @@ record as it came back, its verdict never rewritten. Whoever posts reads
 ## The fix loop
 
 After the voices answer, the PR's thread opens its row in
-[pattern.md](pattern.md), then follows [fix-loop.md](fix-loop.md).
+[pattern.md](pattern.md): its rounds say whether a new round may start.
 Sent back by anyone: first label it `changes-asked` (`tickets`).
 
 ## Reviewing as a worker

@@ -60,3 +60,8 @@ On a PR into the default branch `early` approves nothing: its record says
 On a child PR it is the whole review, and its record may say `APPROVE`. A
 `quick read` gives no verdict, takes no row in the table of voices and counts
 for nothing at the merge gate.
+
+## After a round
+
+A round that did not clear goes on as [fix-loop.md](fix-loop.md) says,
+inside the row's rounds.

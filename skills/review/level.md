@@ -83,6 +83,7 @@ or `none`>. Apply each to the diff: `PASS`, or `FAIL` with `file:line`. A
 say what was asked and what changed.
 **Report,** in this order: `Worst, spec:` and `Worst, standards:`, one line
 each, `None` when there is none; the verdict, how many findings block, and the
-head and patch id; where the diff and the goal differ; the findings; the
-count of suspicions. With no ticket, say you had none to check against.
+head and patch id; where the diff and the goal differ; the findings; one
+`PASS` or `FAIL` line per project check; the count of suspicions. With no
+ticket, say you had none to check against.
 ```
