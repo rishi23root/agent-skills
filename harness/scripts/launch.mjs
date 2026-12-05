@@ -25,8 +25,9 @@
 // Those and Touches paths are the only parts printed back, each checked
 // against a narrow character set. The start rules follow
 // skills/dispatch/issue-start.md, section 2: the seat is the issue's Seat line
-// as written, at any risk. An integration branch is
-// skills/ship/integration-branch.md.
+// as written, at any risk. Only the optional Weight line
+// (skills/tickets/ticket-format.md) takes the heavy row in place of the seat's.
+// An integration branch is skills/ship/integration-branch.md.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,12 +93,15 @@ function seats() {
   return found.size ? found : die('no seat skills found under skills/');
 }
 
-function tierFor(seat, risk) {
+function tierFor(seat, risk, heavy) {
   const table = part('skills/dispatch/allocation.md', 'Seat to tier');
-  const heavy = risk === 'high';
-  const r = row(table, (c) => (heavy ? c.startsWith('Heavy or case-sensitive') : c.startsWith(`\`${seat}\`:`)),
-    `the "Seat to tier" row for ${heavy ? 'heavy work' : seat}`);
-  return { tier: firstWord(r[1]), effort: firstWord(r[2]) };
+  const [start, what] = heavy ? ['Heavy or case-sensitive', 'heavy work'] : [`\`${seat}\`:`, `"${seat}"`];
+  const r = row(table, (c) => c.startsWith(start), `the "Seat to tier" row for ${what}`);
+  const effort = need(r[2], `the effort of the "Seat to tier" row for ${what}`);
+  // A row may raise its effort at risk high. Other words about risk are not guessed at.
+  const raised = effort.match(/\bor ([a-z]+) when risk is high\b/)?.[1];
+  if (!raised && /\brisk\b/i.test(effort)) die(`the effort of the "Seat to tier" row for ${what} speaks of risk in words the script does not read`);
+  return { tier: firstWord(r[1]), effort: risk === 'high' && raised ? raised : firstWord(effort) };
 }
 
 function modelFor(tier) {
@@ -181,7 +185,7 @@ function profile(dir) {
 // body (not in a fold, a quote or a list), followed at once by a list. Each
 // item of that list is a bold name, then only text, inline code, links and
 // line breaks. Each name the script reads is bold once in the whole body.
-const READ = ['seat', 'risk', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
+const READ = ['seat', 'risk', 'weight', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
 const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e) => (
@@ -284,10 +288,13 @@ function block(html) {
     }
   }
   // Said twice, a reader may take the other one: a fold, a later list, a note.
+  const bold = (key) => all.filter((el) => ['strong', 'b'].includes(el.tag) && nameOf(textOf(el)) === key).length;
   for (const key of READ) {
-    if (all.filter((el) => ['strong', 'b'].includes(el.tag) && nameOf(textOf(el)) === key).length > 1) {
-      return { unsafe: `the body names "${key}" in bold more than once: a reader and this script could read different ones` };
-    }
+    if (bold(key) > 1) return { unsafe: `the body names "${key}" in bold more than once: a reader and this script could read different ones` };
+  }
+  // Weight may be left out, so one shown only elsewhere must not read as left out.
+  if (!('weight' in out) && bold('weight')) {
+    return { unsafe: 'the body names "weight" in bold, but not as an item of the Technical Dependencies list: a reader may take it as part of the block' };
   }
   return out;
 }
@@ -354,6 +361,10 @@ function overlaps(a, b) {
   }
   return false;
 }
+
+// "heavy" or "rescue", then nothing or a reason set off from it. The ticket
+// template's line left unfilled ("heavy | rescue") is neither.
+const WEIGHT = /^`?(heavy|rescue)`?(?:$|[.,;:]|\s*\()/i;
 
 const runsOn = (line) => {
   const v = (line || '').replace(/`/g, '').trim().replace(/\.$/, '').toLowerCase();
@@ -439,7 +450,7 @@ function decide(arg) {
   const mine = read?.unsafe ? null : read;
   const known = seats();
   const main = repo.defaultBranchRef?.name || die('the repository has no default branch');
-  let seat = '', risk = '', base = '', touches = [], followUp = '';
+  let seat = '', risk = '', heavy = false, base = '', touches = [], followUp = '';
   if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
   else {
@@ -450,6 +461,8 @@ function decide(arg) {
     for (const t of listed.unread) refuse(`cannot read a Touches path: ${JSON.stringify(t)}`);
     if (!known.has(seat)) refuse('the Technical Dependencies block has no Seat line that names a seat');
     if (!['normal', 'high'].includes(risk)) refuse('the Technical Dependencies block has no Risk line of normal or high');
+    heavy = WEIGHT.test(mine.weight || '');
+    if (mine.weight !== undefined && !heavy) refuse('the Weight line of the Technical Dependencies block is not heavy or rescue: write one of the two, or leave the line out');
     if (!touches.length) refuse('the Technical Dependencies block has no Touches paths');
     // A line left out, or lost by the reader, must not read as "none".
     for (const name of ['Seam to test', 'Runs on', 'Blocked by']) {
@@ -525,8 +538,7 @@ function decide(arg) {
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
   if (reasons.length) return { ...head, reasons };
 
-  // The Seat line already allows for the risk; risk high only picks the heavy row.
-  const { tier, effort } = tierFor(seat, risk);
+  const { tier, effort } = tierFor(seat, risk, heavy);
   const { first, peer } = modelFor(tier);
   const selection = ({ instanceId, model, effortOption }) => ({ instanceId, model, options: [{ id: effortOption, value: effort }] });
   const { mode, runtimeMode } = threadMode();

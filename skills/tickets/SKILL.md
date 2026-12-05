@@ -38,6 +38,10 @@ Read the code the ticket changes, then add the block from
 [ticket-format.md](ticket-format.md). Read that format once per run and
 reuse it for every ticket you mark; read it again after a summary. The `ready-for-agent` label goes on only as "States" says.
 
+Heavy or case-sensitive work gets the format's **Weight** line, and so does an
+issue marked ready again as a rescue. No other ticket gets it, a risk `high`
+one included.
+
 A ticket is not ready if:
 
 - It has no `Touches` or no `Seam to test`.
