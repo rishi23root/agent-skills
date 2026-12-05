@@ -18,7 +18,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from '../../scripts/lib.mjs';
@@ -333,7 +332,7 @@ test('validate fails a core skill that references the harness add-on, and passes
 });
 
 test('validate fails on a skill path written for a receiver, in a skill or the add-on', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-test-'));
+  const tmp = tempDir('validate-test-');
   const skip = new Set(['.git', 'node_modules', '.factory']);
   for (const e of ['scripts', 'skills', 'harness', 'docs', 'evals', 'templates', '.claude-plugin']) {
     fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
