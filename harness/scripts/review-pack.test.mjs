@@ -27,14 +27,14 @@ const table = JSON.parse(fs.readFileSync(process.env.STUB_TABLE, 'utf8'));
 const key = process.argv.slice(2).join(' ');
 const hit = Object.entries(table).find(([k]) => key.startsWith(k));
 if (!hit) { fs.writeSync(2, 'stub gh: no answer for ' + key); process.exit(1); }
-fs.writeSync(1, hit[1]); process.exit(0);
+fs.writeSync(1, hit[1].base64 === undefined ? hit[1] : Buffer.from(hit[1].base64, 'base64')); process.exit(0);
 `;
 
 // One fixture repository:
 //   main:  A (check.js, value.txt = base) -> C (unrelated, after the branch)
 //   PR 7:  A -> B (value.txt = head, new.txt)
 // The pack's base must be A, the merge base, not C, the tip of main.
-function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT', closes = [{ number: 5 }] } = {}) {
+function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes #5. PR-BODY-TEXT', comment = 'TICKET-COMMENT-TEXT', closes = [{ number: 5 }], comments = [], assets = {} } = {}) {
   const root = tempDir('review-pack-test-');
   const env = { ...process.env, ...ENV };
   const g = (cwd, ...a) => sh('git', a, { cwd, env });
@@ -68,9 +68,10 @@ function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes 
   fs.writeFileSync(table, JSON.stringify({
     'pr view 7 ': JSON.stringify({
       number: 7, url: 'https://example.com/Own/Repo/pull/7', state, title: 'Make the value head', body,
-      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: closes,
+      headRefOid: moved ? a : b, baseRefName: 'main', isCrossRepository: cross, closingIssuesReferences: closes, comments,
     }),
     'pr diff 7': diff,
+    ...Object.fromEntries(Object.entries(assets).map(([url, bytes]) => [`api ${url}`, { base64: bytes.toString('base64') }])),
     'issue view 8 ': JSON.stringify({ number: 8, url: 'https://example.com/issue/8', title: 'Second issue', body: 'ISSUE-EIGHT-BODY', comments: [] }),
     'issue view 5 ': JSON.stringify({
       number: 5, url: 'https://example.com/issue/5', title: 'Value should be head', body: 'TICKET-BODY-TEXT',
@@ -437,4 +438,48 @@ test('a full pack carries the goal too when it is given one, beside the base tre
   assert.equal(read(dir, 'goal.md'), 'GOAL-TEXT\n');
   assert.ok(fs.existsSync(path.join(dir, 'base', 'value.txt')));
   assert.match(read(dir, 'PACK.md'), /`goal\.md` \|[\s\S]*`base\/` \|/);
+});
+
+const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200ff', 'hex');
+const asset = (n) => `https://example.com/user-attachments/assets/00000000-0000-0000-0000-00000000000${n}`;
+
+for (const [what, args] of [['a full pack', []], ['a diff-only pack', ['--diff-only']]]) {
+  test(`${what} holds the screenshots attached in the PR's body and comments, byte for byte`, () => {
+    const f = fixture({
+      body: `Closes #5.\n\n![before](${asset(1)})`,
+      comments: [{ author: { login: 'owner' }, body: `<img width="10" alt="after" src="${asset(2)}" />\n\n![before again](${asset(1)})` }],
+      assets: { [asset(1)]: PNG, [asset(2)]: PNG },
+    });
+    const goal = path.join(f.root, 'goal.md');
+    fs.writeFileSync(goal, 'the goal\n');
+    const r = f.pack('7', '--goal', goal, ...args);
+    assert.equal(r.status, 0, r.stderr);
+    const dir = r.stdout.trim();
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'screenshots')).sort(), ['1.png', '2.png']);
+    assert.deepEqual(fs.readFileSync(path.join(dir, 'screenshots', '1.png')), PNG);
+    const index = read(dir, 'PACK.md');
+    assert.match(index, /\| `screenshots\/` \|/);
+    assert.ok(index.includes(`- \`screenshots/1.png\`: "before", from the PR body, ${asset(1)}`), index);
+    assert.ok(index.includes(`- \`screenshots/2.png\`: "after", from a comment by owner, ${asset(2)}`), index);
+  });
+}
+
+test('a screenshot that cannot be fetched, or is not an image, gets a PACK.md line saying it is missing', () => {
+  const f = fixture({ body: `Closes #5.\n\n![gone](${asset(3)})\n![page](${asset(4)})`, assets: { [asset(4)]: Buffer.from('<html>sign in</html>') } });
+  const r = f.pack('7');
+  assert.equal(r.status, 0, r.stderr);
+  const dir = r.stdout.trim();
+  const index = read(dir, 'PACK.md');
+  assert.ok(index.includes(`- MISSING \`screenshots/1\`: "gone", from the PR body, ${asset(3)}`), index);
+  assert.ok(index.includes(`- MISSING \`screenshots/2\`: "page", from the PR body, ${asset(4)}`), index);
+  assert.match(index, /The PR's thread copies each missing one into `screenshots\/`/);
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'screenshots')), []);
+});
+
+test('only an attachment on the code host is fetched, and a PR with none has no screenshots part', () => {
+  const urls = ['https://elsewhere.example/user-attachments/assets/00000000-0000-0000-0000-000000000001', 'https://example.com/badge.png', `${asset(1)}/../../secret`];
+  const f = fixture({ body: urls.map((u) => `![x](${u})`).join('\n'), assets: Object.fromEntries(urls.map((u) => [u, PNG])) });
+  const dir = f.pack('7').stdout.trim();
+  assert.ok(!fs.existsSync(path.join(dir, 'screenshots')));
+  assert.doesNotMatch(read(dir, 'PACK.md'), /screenshots/i);
 });

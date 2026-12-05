@@ -86,8 +86,10 @@ waits on a person stops the review.
   never a temporary folder, and stays out of git. The voices start in that
   checkout, so the pack is inside each one's workspace. It holds the diff,
   the PR body, the ticket's body and each of its comments, the patch id,
-  head and base worktrees, each check's output on both, an index, and a copy
-  of the installed `review` skill with every skill its files link to. A pack
+  head and base worktrees, each check's output on both, the screenshots
+  attached to the PR's body and comments (`screenshots/`), an index, and a copy
+  of the installed `review` skill with every skill its files link to. The
+  thread copies into `screenshots/` each one `PACK.md` marks missing. A pack
   built by hand holds each of these too: a view of the ticket's comments
   alone leaves out its body, and a voice with no check output cannot tell a
   check ran. The thread removes the pack after: `node <script> --remove
@@ -96,8 +98,8 @@ waits on a person stops the review.
   the goal in it: add `--diff-only --goal <file>` and no `--skills`. It holds
   no base tree and no skill copies, and its checks run on the head alone. A
   pack built by hand holds the same parts: the goal, the diff, the patch id,
-  the PR body, the ticket if there is one, the head tree, the check output and
-  an index. Its brief is the diff-only one in [level.md](level.md).
+  the PR body, the ticket if there is one, the head tree, the check output,
+  the screenshots and an index. Its brief is the diff-only one in [level.md](level.md).
 - **The brief** of a full review says, after the lines in
   [level.md](level.md): "Reviewing
   from a pack: in place of the file named above, read `review` from the

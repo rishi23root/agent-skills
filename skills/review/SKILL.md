@@ -163,7 +163,7 @@ reads, so its brief names a review pack
 ([council.md](council.md), "Where a voice reads"). First check that the
 pack's head and patch id are the ones your brief names: a verdict on any
 other is void. Run each check in the head worktree yourself when you can.
-When you cannot, its output in the pack stands in for your run: a script ran
-it on this head, outside the sandbox. The PR's thread copies screenshots in.
+When you cannot, its pack output stands in: a script ran it on this head,
+outside the sandbox. The thread adds any screenshot `screenshots/` lacks.
 Write one line per check: `ran` or `read from the pack`. A failure on the
 head but not on the base is this change's; on both, it is the base's.
