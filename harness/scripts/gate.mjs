@@ -84,23 +84,31 @@ function judge(last, { head, getBase, patchNow }) {
 
 // The record's tables of voices, as skills/review/verdict.md shapes them: every
 // table headed `Voice` outside a fenced code block, a `<details>` block and an
-// HTML comment (an unclosed block runs to the end), one row per voice, then one column per
-// round, oldest first; a provider or model column is not a round. Each table is
-// judged alone and each row alone: a row's verdict is the last cell that says
-// the voice gave one (a cell that says it did not run, and why, gave none,
-// unless a score or a send-back is in it too), and only a score and `approve`
-// make an approval. Nothing carries from one row or table to another.
+// HTML comment (an unclosed block runs to the end; a fence in a blockquote ends
+// with the quote), one row per voice, then one column per round, oldest first;
+// a provider or model column is not a round. An indented code block is not
+// skipped: its tables and tags are read (issue #256). Each table is judged
+// alone and each row alone: a row's verdict is the last cell that says the
+// voice gave one (a cell that says it did not run, and why, gave none, unless
+// a score or a send-back is in it too), and only a score and `approve` make
+// an approval. Nothing carries from one row or table to another.
 // Returns each row whose verdict is no approval, or null when it reads no
 // verdict.
 const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
-// What a line holds, read left to right as CommonMark does: a code span (a run
-// of n backticks closes at the next run of exactly n; with none it is text), an
-// HTML comment, and <details> tags. Returns each tag as true for a closing one,
-// and whether a comment is still open at the end of the line.
+// What a line holds, read left to right as CommonMark does: a backslash and the
+// character it escapes, a code span (a run of n backticks closes at the next run
+// of exactly n; with none it is text), an HTML comment, and <details> tags. In
+// a line of text a comment opens only when its closer is on that line. A `raw`
+// line, which GitHub may pass through as HTML, has no escapes, and a comment on
+// it may run on. A backtick after a backslash still starts a code span, so no
+// closer moves into one. With `opens` false the line opens nothing. A closing
+// tag always closes, escaped too: where GitHub shows it as text, the script
+// reads more of the record, never less. Returns each tag as true for a closing
+// one, and whether a comment is still open at the end of the line.
 const DETAILS = /^<(\/?)details(?=[\s/>])[^>]*>/i;
-function scan(line, inComment) {
+function scan(line, inComment, raw, opens = true) {
   const tags = [];
   for (let i = 0; i < line.length;) {
     if (inComment) {
@@ -108,37 +116,71 @@ function scan(line, inComment) {
       if (end < 0) return { tags, inComment };
       inComment = false;
       i = end + 3;
+    } else if (line[i] === '\\' && line[i + 1] !== '`' && !raw) {
+      const close = /^<\/details(?=[\s/>])[^>]*>/i.exec(line.slice(i + 1));
+      if (close) tags.push(true);
+      i += close ? close[0].length + 1 : 2;
     } else if (line[i] === '`') {
       let j = i;
       while (line[j] === '`') j++;
       const close = new RegExp(`(?<!\`)\`{${j - i}}(?!\`)`).exec(line.slice(j));
       i = close ? j + close.index + (j - i) : j;
-    } else if (line.startsWith('<!--', i)) {
+    } else if (line.startsWith('<!--', i) && opens && (raw || line.indexOf('-->', i + 2) >= 0)) {
       const empty = /^<!---?>/.exec(line.slice(i)); // `<!-->` and `<!--->` are whole comments
       inComment = !empty;
       i += empty ? empty[0].length : 4;
     } else {
       const tag = DETAILS.exec(line.slice(i));
-      if (tag) tags.push(Boolean(tag[1]));
+      if (tag && (opens || tag[1])) tags.push(Boolean(tag[1]));
       i += tag ? tag[0].length : 1;
     }
   }
   return { tags, inComment };
 }
+// A line without its first `max` blockquote markers, and how many it had.
+function unquote(line, max = Infinity) {
+  let n = 0;
+  for (let m; n < max && (m = /^ {0,3}> ?/.exec(line)); n++) line = line.slice(m[0].length);
+  return [line, n];
+}
+// A line GitHub may pass through as raw HTML. A comment makes one from its
+// first line to its closer. A line that starts with a block tag, or holds one
+// tag alone, makes one up to the next blank line or the end of its quote; an
+// item marker may come first. Such lines are read as the script read them
+// before escapes, the comment rule and quoted fences: a fence there is tested
+// without unquoting, and a blank line inside one ends the raw lines.
+const COMMENT_LINE = /^ {0,3}<!--/;
+const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|script|search|section|source|style|summary|table|tbody|td|textarea|tfoot|th|thead|title|tr|track|ul)(?=[\s/>]|$)|<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>\s*$)`, 'i');
 // The lines of a record with every line inside or on the edge of a block blank:
 // a fenced block, a <details> block, an HTML comment. A line that holds a whole
 // <details> element is a line of text with its tags removed, as in a table cell.
+// A fence in a blockquote opens nothing, but a closing tag in it still closes.
 function outsideBlocks(body) {
-  let fence = null, depth = 0, comment = false; // the open fence's marker; open <details>; inside a comment
+  let fence = null, depth = 0, comment = false; // the open fence's marker and quote level; open <details>; inside a comment
+  let html = null; // the quote level of the open raw HTML lines of a tag
+  const closes = (line) => { depth = Math.max(0, depth - scan(line, false, true, false).tags.length); };
   return body.split(/\r?\n/).map((line) => {
+    const [text, quote] = unquote(line);
+    if (html !== null && (quote < html || !unquote(line, html)[0].trim())) html = null;
     if (fence) {
-      if (new RegExp(`^ {0,3}${fence[0]}{${fence.length},}\\s*$`).test(line)) fence = null;
+      const [rest, level] = unquote(line, fence.quote);
+      if (level === fence.quote) {
+        if (new RegExp(`^ {0,3}${fence.mark[0]}{${fence.mark.length},}\\s*$`).test(rest)) fence = null;
+        else if (level) closes(line);
+        return '';
+      }
+      fence = null; // the blockquote that held it ended
+    }
+    const raw = comment || html !== null || COMMENT_LINE.test(text);
+    const open = !comment && (raw ? line : text).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (open && !(open[1][0] === '`' && open[2].includes('`'))) {
+      fence = { mark: open[1], quote: raw ? 0 : quote };
+      if (fence.quote) closes(line);
       return '';
     }
-    const open = !comment && line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = open[1]; return ''; }
+    if (!comment && html === null && HTML_LINE.test(text)) html = quote;
     const was = { depth, comment };
-    const found = scan(line, comment);
+    const found = scan(line, comment, raw || html !== null);
     comment = found.inComment;
     for (const close of found.tags) depth = Math.max(0, depth + (close ? -1 : 1));
     const inside = was.comment || was.depth > 0 || found.tags.length > 0 || comment;
