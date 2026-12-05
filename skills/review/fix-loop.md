@@ -1,5 +1,8 @@
 # The fix loop
 
+**Read the review's row in [pattern.md](pattern.md) before anything else.**
+Its bar and its rounds decide whether you may fix and start another round.
+
 Every step runs in the thread that owns the PR: the plan, the fix, each round
 and any catch-up with a moved base go back there, never to a new thread. One
 exception: a fix to an integration run's final PR is a follow-up in a thread
@@ -11,8 +14,9 @@ is not a round.
 1. **One plan, one fix pass.** The PR's thread weighs every finding, makes
    one plan ([council.md](council.md), "Weighing the answers") and fixes it
    in one pass, from the ticket, the PR and the outcomes. After two rounds
-   that did not clear, the fix is a rescue: the thread's one heavy child makes
-   it (`../dispatch/allocation.md`), unless the thread already runs on the
+   that did not clear, on a row that still has a round left, the fix is a
+   rescue: the thread's one heavy child makes it
+   (`../dispatch/allocation.md`), unless the thread already runs on the
    frontier tier. A second rescue on one PR is made by the same heavy child,
    one at a time, never by a second one.
 2. **A fresh round only after a blocking fix, or a round below the bar**
@@ -41,7 +45,8 @@ is not a round.
    one start of all the row's voices, the first review included; on the
    ladder, of its checks, with the top-tier voice when they clear. The cap is
    hit when the rounds are used up and the PR (every stage of a final PR) has
-   not cleared.
+   not cleared. With none left, you start no new round, however sure you are
+   of the fix, and go to point 6.
 6. At the cap, stop and tell the owner each open finding and its outcome.
    The owner decides what follows: the ticket moves up one seat or to a
    stronger model, the scope is cut, or the PR is parked. Record the open

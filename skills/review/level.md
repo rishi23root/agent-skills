@@ -66,8 +66,9 @@ For a row whose "Given" is diff only. The voice loads no skill, so the brief
 carries its rules. After the goal:
 
 ```
-**Review:** diff only, at <level> level. Load no skill. Read only: <the pack,
-or the paths of the diff, ticket, PR body, check output and head tree>.
+**Review:** diff only, at <level> level. Load no skill. Edit nothing, post
+nothing and start nothing. Read only: <the pack, or the paths of the diff,
+ticket, PR body, check output and head tree>.
 Check first that the head and patch id are <head> and <patch id>.
 **Your limits:** <what pattern.md says under "Diff only", copied>
 **Severity and proof:** <copied from `review`, "Findings": the severity table
@@ -81,5 +82,4 @@ say what was asked and what changed.
 each, `None` when there is none; the verdict, how many findings block, and the
 head and patch id; where the diff and the goal differ; the findings; the
 count of suspicions. With no ticket, say you had none to check against.
-Edit nothing, post nothing and start nothing.
 ```

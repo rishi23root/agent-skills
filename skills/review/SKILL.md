@@ -130,35 +130,36 @@ waiting at the gate, which accepts only an approval.
 A reviewer started by another session returns its report as text ("Reviewing
 as a worker"). The PR's own thread puts each voice's report in the PR's one
 record as it came back, its verdict never rewritten. Whoever posts reads
-[verdict.md](verdict.md) first and posts as it says.
+[verdict.md](verdict.md) first.
 
 ## The fix loop
 
-After the voices answer, the PR's thread follows [fix-loop.md](fix-loop.md).
+After the voices answer, the PR's thread opens its row in
+[pattern.md](pattern.md), then follows [fix-loop.md](fix-loop.md).
 Sent back by anyone: first label it `changes-asked` (`tickets`).
 
 ## Reviewing as a worker
 
 A review started for you runs as a subagent of the PR's thread, from your
-brief alone. You read, run and report. Never edit the branch, push, post,
+brief alone. Never edit the branch, push, post,
 fix or start anything. You may run checks and the product in a worktree of
 the PR's head commit, on the port and database the ticket names in
 `Runs on`; remove it when you finish.
 
 Your report opens with the two `Worst` lines ("Findings"), then the result in
-one or two lines: the verdict, a score out of 10, how many findings block, and
-the commit reviewed with its patch id, the first field of
+one or two lines: the verdict, a score out of 10, how many findings block,
+`no ticket` if there is none, and the commit reviewed with its patch id, the first field of
 `gh pr diff <PR> | git patch-id --stable`.
 Below it come `Level:`, `Voices:` if you wrote one, the findings with their
 commands and output, the axes still apart, one `PASS` or `FAIL` line per
 project check, the attack lines and the suspicion count. Keep those labels
-exact. It has no `Factory-Review:` line: the PR's thread sets the record's
-line from the voices' verdicts.
+exact. It has no `Factory-Review:` line: the PR's thread sets that from the
+voices' verdicts.
 
 ## Reviewing from a pack
 
-A reviewer in a sandbox may have no network, no code host, no way to start a
-process and no reads outside its workspace, so its brief names a review pack
+A sandboxed reviewer may have no network, code host, new processes or outside
+reads, so its brief names a review pack
 ([council.md](council.md), "Where a voice reads"). First check that the
 pack's head and patch id are the ones your brief names: a verdict on any
 other is void. Run each check in the head worktree yourself when you can.
