@@ -17,12 +17,12 @@ Check every command and write first, at every mode (`../principles/command-check
 
 ## Typed by the owner, with no ticket
 
-Review the PR the owner names, else the current branch against its base. No
-ticket, no Spec axis: review Standards and the project checks only, and say
-"no ticket: spec axis not checked". Start the voices [council.md](council.md)
-calls for as subagents here, and weigh them as it says. None can start and
-this session wrote the change: say so and stop. Record the verdict on the PR
-when there is one, else report it to the owner.
+Review the PR the owner names, else the current branch against its base. With
+no ticket, the goal is the task as the owner gave it: check that, and say there
+is no ticket. No task either: "no ticket: spec axis not checked". Start the
+voices [pattern.md](pattern.md) calls for as subagents here, and weigh them as
+[council.md](council.md) says. None can start and you wrote the change: say so
+and stop. Record the verdict on the PR if there is one, else tell the owner.
 
 ## Who reviews
 
@@ -39,20 +39,18 @@ look for, not what you must prove: "Proof by run" still decides what blocks.
 | `senior` | `mid` | What lies outside the feature | Does it agree with the spec, and use its terms? Does it hold where it meets other modules, shared data and work in flight? Can it be merged, and rolled back, safely? |
 | `10x` | `senior` | Whether the design is the right kind | Would a different shape make this simpler? What could be deleted? What here is expensive to reverse? |
 
-A level is the bar you judge with, not a seat: work under this procedure and
-load no seat's skill. A brief that says to load one is overruled: review at
-that level and say so in your report. A top-session seat reviewing the seat
-below it does the same.
+A level is the bar you judge with, not a seat: load no seat's skill, even when
+a brief says to, and say so in your report. A top-session seat reviewing the
+seat below it does the same.
 
-Each voice runs on at least the tier `../dispatch/helpers.md` gives it, for
-its level or its row, and at least the author's model, other providers included.
-Whoever starts a reviewer finds examples, the cases this table leaves out and
-the brief's first lines in [level.md](level.md). At least one voice is from
-another provider (`../principles/independent-review.md`). Before you review,
-pick the row of [council.md](council.md) and write its `Voices:` line; a
-council voice skips this. If no other provider clears both floors above the
-quota floor, a fresh agent reviews on the strongest available model and
-reports "same provider". Gate condition 7 in `ship` says what follows.
+Each voice runs on the size its row in [pattern.md](pattern.md) gives; "the
+level's" is at least the tier `../dispatch/helpers.md` gives the level, and at
+least the author's model. [level.md](level.md) has the other cases and the
+brief. At least one voice is from another provider
+(`../principles/independent-review.md`). Before you review, pick the row and
+write the `Voices:` line ([council.md](council.md)); a council voice skips
+this. No other provider above these floors and the quota floor: a fresh agent
+on the strongest model reports "same provider" (`ship`, gate condition 7).
 
 ## Two axes
 
@@ -61,7 +59,8 @@ For a project rule in an index, doc or eval, search its heading or row and
 read that section in full, not the rest of the file; the rest adds context
 without helping (`../principles/bounded-output.md`). Bound other output.
 
-**Spec.** Does the diff do what the ticket asked?
+**Spec.** Does the diff do what your brief's goal and the ticket ask? Say where
+the diff and the goal differ.
 - Every acceptance check is met, with evidence (`../principles/evidence.md`).
   Run each check yourself when you can: the author's pasted output tells you
   what to run, not the result.
@@ -82,6 +81,8 @@ without helping (`../principles/bounded-output.md`). Bound other output.
   (`../principles/test-behaviour.md`).
 - Lean: code that a higher rung of `../principles/smallest-change.md` would
   have avoided.
+- Attacks: when a user can reach the change (a screen, a command, an API, an
+  input file), try to break it with every attack in [attacks.md](attacks.md).
 
 **Project checks.** When the repository has a checks folder (the profile names
 it; default `checks/`), apply every file in it to the diff. Each file is one
@@ -93,31 +94,28 @@ or want fixed soon; a reviewer asked to find something always finds
 something. Block only for a problem this change causes, or a bug a user
 would hit; one already in the base gets one line and does not block.
 
-## Break it
-
-When a user can reach the change (a screen, a command, an API, an input file),
-also try to break it with every attack in [attacks.md](attacks.md).
-
 ## Findings
 
-Findings, verdicts and PR comments follow `../principles/terse-output.md`
-and name people by role (`../principles/roles.md`):
+Every report opens, before any list, with the worst thing found on each side,
+one line each: `Worst, spec:` and `Worst, standards:`; `None` is valid.
+Findings, verdicts and PR comments follow `../principles/terse-output.md` and
+name people by role (`../principles/roles.md`):
 `[Severity] file:line - problem; case (input, state or sequence)`.
 
 | Severity | Meaning | Effect |
 |---|---|---|
-| **Critical** | Wrong behaviour, data loss, a security hole, or an unmet acceptance check | Blocks |
+| **Critical** | Wrong behaviour, data loss, a security hole, an unmet acceptance check or a missed goal | Blocks |
 | **Important** | A real defect or missing test that is not yet causing harm | Blocks |
 | **Minor** | Worth fixing, safe to merge without | Does not block |
 
 **Proof by run.** A Critical or Important finding blocks only when you ran
 something and saw it fail. Give the exact command, its output, and the output
-the ticket needs. Reading the diff is enough for four kinds only: an edit
-outside `Touches`, an acceptance check with no evidence, a `FAIL` from a
-project check, and a security, data-loss or money defect you can point to in
-the diff and explain with a concrete input or sequence. Any other finding not
-proved by a run is a **suspicion**: list it, say what you tried; it does not
-block. End the findings with a count of suspicions.
+the ticket needs. Reading the diff is enough for five kinds only: an edit
+outside `Touches`, an acceptance check with no evidence, a part of the goal
+the diff does not do, a `FAIL` from a project check, and a security, data-loss
+or money defect you can point to in the diff and explain with a concrete
+input or sequence. Any other finding not proved by a run is a **suspicion**:
+list it, say what you tried; it does not block. End with a count of them.
 
 ## Verdict
 
@@ -137,7 +135,7 @@ record as it came back, its verdict never rewritten. Whoever posts reads
 ## The fix loop
 
 After the voices answer, the PR's thread follows [fix-loop.md](fix-loop.md).
-Sent back, by a voice or the owner: first label it `changes-asked` (`tickets`).
+Sent back by anyone: first label it `changes-asked` (`tickets`).
 
 ## Reviewing as a worker
 
@@ -147,9 +145,10 @@ fix or start anything. You may run checks and the product in a worktree of
 the PR's head commit, on the port and database the ticket names in
 `Runs on`; remove it when you finish.
 
-Your report puts the result first, in one or two lines: the verdict, a
-score out of 10, how many findings block, and the commit reviewed with its
-patch id, the first field of `gh pr diff <PR> | git patch-id --stable`.
+Your report opens with the two `Worst` lines ("Findings"), then the result in
+one or two lines: the verdict, a score out of 10, how many findings block, and
+the commit reviewed with its patch id, the first field of
+`gh pr diff <PR> | git patch-id --stable`.
 Below it come `Level:`, `Voices:` if you wrote one, the findings with their
 commands and output, the axes still apart, one `PASS` or `FAIL` line per
 project check, the attack lines and the suspicion count. Keep those labels

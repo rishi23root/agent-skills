@@ -8,37 +8,27 @@ one family share blind spots. `review`, `spec` and `10x` use it.
 
 ## How many voices
 
-Every review, and every spec the table below covers, writes one line in its
-report: `Voices: <number>, <reason>`. Take the first row that fits. Each
-voice is from a different provider, and at least one is not the author's.
-Three or more voices is a council. A voice that runs nothing
-(`../dispatch/helpers.md`) is never the only one from a provider other than
-the author's: it proves nothing by a run.
+[pattern.md](pattern.md) holds the rows: when a review runs, how many voices,
+on which size of model, what each is given and the bar to pass. Every review,
+and every spec or decision council, takes a row and names it, with why, in
+one line of its report, so a wrong pick can be seen:
+`Voices: <number>, <row>: <why>`. Each voice is from a different provider,
+and at least one is not the author's. Three or more voices is a council. A
+voice that runs nothing (`../dispatch/helpers.md`) is never the only one from
+a provider other than the author's: it proves nothing by a run.
 
-| The work | Voices |
-|---|---|
-| A review at risk `high` of a change that cannot be rolled back once merged: a deletion of data, a migration that drops something, money moved, a secret exposed | **Three or more**, all top-tier. Every provider that can run, up to the caps |
-| A follow-up, or a catch-up resolved by hand, inside an integration run (`ship`) | **One**, from a provider other than the author's |
-| Any other child PR of such a run | **Two**, the ladder below: one mid-size check, then one top-tier voice. The line reads `Voices: 2, child of an integration run` |
-| Such a run's final PR | **Three**, all top-tier, in each of its stages (`ship`) |
-| Any other PR into the default branch | **Three**, the ladder below: two mid-size checks, then one top-tier voice |
-| Any other review | **Three** |
-| A spec or a decision where the options differ in kind, or the choice is expensive to reverse | **Three** |
+**The ladder**, on the rows that name one. A cheaper voice finds most of what
+is wrong before the scarce tier reads.
 
-**The ladder.** A cheaper voice finds most of what is wrong before the
-scarce tier reads.
-
-- A **mid-size check** is a voice on the workhorse tier, or on the author's
-  model when that is stronger. A **top-tier voice** is on the frontier tier,
-  from a provider other than the author's. The row sets the tier, at any
-  risk; the level stays what `review` says.
+- The row sets each voice's size, at any risk; the level stays what `review`
+  says. On a ladder the top-tier voice is from a provider other than the
+  author's.
 - Choose the top-tier voice's provider first, and keep it for that voice: a
   check never takes the last provider left for it, so with few providers a
   check takes the author's.
 - The checks start first, at once. The top-tier voice starts only when every
-  check cleared the head: it approved, and scored at the bar where
-  [fix-loop.md](fix-loop.md) sets one. Nothing is fixed in between. It reads
-  the whole diff.
+  check cleared the head: it approved, and met the row's bar where it has one.
+  Nothing is fixed in between. It reads the whole diff.
 - A check that does not clear sends the work back to the author, in the fix
   loop, and no top-tier voice starts in that round.
 - The record names each finding the top-tier voice raised and no check had.
@@ -48,10 +38,11 @@ one voice and then asking the next bloats a PR. A `trivial` change has no PR
 and no review, only proof. The owner can ask for more voices. The `Voices:`
 line records the number the row calls for, never fewer. When fewer can run,
 run those and write how many ran and each one that could not, with why:
-`Voices: 3, two ran, <provider> under the quota floor`. Do not call that a
-council of three; for a review it is a gap at the merge gate. A voice that
-cannot run is reported, never silently replaced: a model from another
-provider takes its place only when the record names it as the replacement.
+`Voices: 3, main: <why>; two ran, <provider> under the quota floor`. Do not
+call that a council of three; for a review it is a gap at the merge gate. A
+voice that cannot run is reported, never silently replaced: a model from
+another provider takes its place only when the record names it as the
+replacement.
 
 ## How it runs
 
@@ -66,10 +57,11 @@ the record says which and why.
    findings, runs the checks and pushes. The voices review that head.
 2. **Together and apart.** All voices start at once (on the ladder, all its
    checks), with the same question and evidence, a clean context and nothing
-   from the others: for a review, the ticket, the spec section and the diff;
-   for a spec, the brief, the options and what the code shows. A review voice
-   reports as `review` says. A spec voice scores every option from 1 to 10
-   with reasons.
+   from the others: for a review, the goal and what its row gives
+   ([pattern.md](pattern.md)); for a spec, the brief, the options and what the
+   code shows. A review voice reports as `review` says, or on a diff-only row
+   as its brief says. A spec voice scores every option as its row says, with
+   reasons.
 3. **Read-only.** A voice works as `review` says under "Reviewing as a
    worker", a spec voice too, and calls no council of its own.
 4. **Check each answer as it arrives.** Check its findings against the code
@@ -100,7 +92,14 @@ waits on a person stops the review.
   alone leaves out its body, and a voice with no check output cannot tell a
   check ran. The thread removes the pack after: `node <script> --remove
   <pack>` for one the script built.
-- **The brief** says, after the lines in [level.md](level.md): "Reviewing
+- **A diff-only row** ([pattern.md](pattern.md)) takes a smaller pack, with
+  the goal in it: add `--diff-only --goal <file>` and no `--skills`. It holds
+  no base tree and no skill copies, and its checks run on the head alone. A
+  pack built by hand holds the same parts: the goal, the diff, the patch id,
+  the PR body, the ticket if there is one, the head tree, the check output and
+  an index. Its brief is the diff-only one in [level.md](level.md).
+- **The brief** of a full review says, after the lines in
+  [level.md](level.md): "Reviewing
   from a pack: in place of the file named above, read `review` from the
   pack's `skills/review/SKILL.md`; a `../<skill>/<file>` is relative to the
   pack's `skills/`. Read no file outside your workspace."
@@ -144,8 +143,8 @@ things keep the review independent (`../principles/independent-review.md`):
 
 - **The verdict is the voices'.** The record's `Factory-Review:` line is
   `APPROVE` only when every voice of the latest round approved, at the bar
-  where [fix-loop.md](fix-loop.md) sets one, and the check of any fix since
-  then approved this head. That includes the top-tier voice.
+  where the row has one ([pattern.md](pattern.md)), and the check of any fix
+  since then approved this head. That includes the top-tier voice.
   The thread never turns a voice's send-back into an approval: only that
   voice's later verdict, or the owner's written word on the PR, clears it.
 - **Declines are in the open.** Each declined finding stays in the record

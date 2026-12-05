@@ -22,7 +22,7 @@ finding still open, as above. Update the record's verdict line for the new
 head.
 
 The voices the review's `Voices:` line called for recheck, each on those
-files, at the same level. Inside a run one voice does
-([council.md](council.md), the row for a catch-up in an integration run;
-`ship` owns the run). A reviewer whose session has ended is replaced by
-a fresh one on the same provider and model, given the earlier verdict.
+files, at the same level. Inside a run the `catch-up` row of
+[pattern.md](pattern.md) applies instead (`ship` owns the run). A reviewer
+whose session has ended is replaced by a fresh one on the same provider and
+model, given the earlier verdict.

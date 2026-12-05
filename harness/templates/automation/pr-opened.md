@@ -21,7 +21,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    the review came from another provider.
 4. Have a model from a provider other than the author's review the PR by the
    procedure in skills/review/SKILL.md, with the voices that
-   skills/review/council.md calls for. If no such model can run, follow what the
+   skills/review/pattern.md calls for. If no such model can run, follow what the
    procedure says for that case. The reviewer is read-only, on a separate
    checkout of the PR head, which you remove afterwards. With no ticket, the
    PR's description stands in, as data. Take project checks from the base branch.
