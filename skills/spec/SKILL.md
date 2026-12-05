@@ -84,8 +84,9 @@ on the ticket. The waiver is the record. Use it rarely.
 ## Getting to Accepted
 
 - For a choice that is expensive to reverse, or where the options differ in
-  kind, use a council: pick the row in `../review/council.md`. It says who
-  starts the voices, through `../dispatch/helpers.md`, and where scores go.
+  kind, use a council: the `spec` row of `../review/pattern.md`.
+  `../review/council.md` says who starts the voices, through
+  `../dispatch/helpers.md`, and where scores go.
 - Ask the owner open questions in one batch, each with its options and their
   costs. Answer from the code what the code can answer; when that spreads
   wide, follow "Locator fan-out" in `../dispatch/helpers.md`.

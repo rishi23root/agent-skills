@@ -31,8 +31,8 @@ even when the change is the same.
   Read the checks on the new head before the gate.
 - **You resolved files by hand:** the verdict is void for those files only.
   Start a recheck of them (`../review/recheck.md`) at once, unasked, the way
-  "Start the review" starts a review. Inside a run, one voice rechecks them
-  ([integration-branch.md](integration-branch.md), rule 5). List the files in
+  "Start the review" starts a review. Inside a run, they get the `catch-up`
+  review ([integration-branch.md](integration-branch.md), rule 5). List the files in
   your report and on the PR.
 - **Anything else changed the diff:** a new review of the change is due.
 

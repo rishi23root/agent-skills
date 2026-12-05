@@ -145,14 +145,16 @@ the work that fixes or reverts it (rule 6).
 
 ## 5. Voices on a child
 
-`../review/council.md` holds the rows, with what each voice must be.
+`../review/pattern.md` holds the rows: how many voices each takes, on which
+size of model, what they are given and the bar.
 
-- **A child PR** gets two, the ladder: one mid-size check, then one top-tier
-  voice from a provider other than the author's. The final PR's Small PRs
-  table says how many ran. Fewer than two: the child is stuck (rule 7).
-- **A follow-up, or a catch-up resolved by hand, inside a run** gets one.
-- **A change of the table's first row** (it cannot be rolled back once
-  merged) needs every voice of that row, always.
+- **A child PR** takes `early` when it is small, else `child`. The final PR's
+  Small PRs table says how many voices ran. Fewer than its row calls for: the
+  child is stuck (rule 7).
+- **A follow-up, or a catch-up resolved by hand, inside a run** takes
+  `catch-up`.
+- **A change of the `irreversible` row** needs every voice of that row,
+  always.
 
 ## 6. Conflicts, follow-ups and a moved base
 
@@ -160,8 +162,8 @@ They are fixed in the integration branch, so the final PR is clean. Never
 rebase or force-push that branch.
 
 **A child that conflicts with the branch** is caught up by its own thread
-([catch-up.md](catch-up.md)). Files resolved by hand get one review by one
-voice (rule 5), which reads those files and runs the checks. The record is
+([catch-up.md](catch-up.md)). Files resolved by hand get the `catch-up` review
+(rule 5), which reads those files and runs the checks. The record is
 the normal one, with the verdict line on the new head.
 
 **A follow-up** is work on a child already merged: a red check, a conflict
@@ -177,8 +179,8 @@ with the default branch, a finding on the final PR, a revert.
 3. The thread's task, and its reviewer's Spec axis, is the newest
    `FOLLOW-UP:` comment that counts, not the issue's first acceptance. When
    one counts: `../dispatch/issue-start.md`, section 1.
-4. Its PR is a child PR with one voice (rule 5). At its merge, close the issue
-   again.
+4. Its PR is a child PR, reviewed as a follow-up (rule 5). At its merge,
+   close the issue again.
 
 A merged revert gets its `MERGED: <PR link>` comment like any child, but
 leaves its issue open, as `needs-owner` and left out; a revert of a group does
@@ -229,15 +231,19 @@ instead: a follow-up reverts it.
 ## 9. The final PR
 
 It is ready when every issue is merged or left out and git merges it into the
-default branch with no conflict. You start three review stages, each of three
-fresh top-tier voices with a clean context. The review pack holds the request
-and the text of every issue, since the PR has no closing keyword.
+default branch with no conflict. Its review takes the `final, one stage` or
+the `final` row of `../review/pattern.md`, which gives the voices of each
+stage, the bar and the cap. Every voice is fresh, with a clean context. The
+review pack holds the request and the text of every issue, since the PR has no
+closing keyword. In every stage the level is what `review` says for more than
+one author (`../review/level.md`), and at least one voice is from a provider
+that built none of it.
+
+**The stages,** on the `final` row:
 
 - **Stage 1, the parts together.** A normal review of the whole diff. Its
   spec axis is the request and the issues, and its `Touches` the merged
-  issues' together. Its level is what `review` says for more than one author
-  (`../review/level.md`), and at least one voice is from a provider that
-  built none of it. It looks hardest at what two children break together.
+  issues' together. It looks hardest at what two children break together.
   Findings become follow-ups, until it clears. Stages 1 and 2 always record
   `Factory-Review: COMMENT`, cleared or not, so nothing reads the PR as
   approved yet; the comment's first line says the stage's result.
@@ -253,13 +259,23 @@ and the text of every issue, since the PR has no closing keyword.
   that covers the head for gate conditions 3 and 7. It runs even when the
   stages before it asked for no change.
 
+**The single stage,** on the `final, one stage` row. It does the work of all
+the stages above on the head with the default branch merged in clean: a normal review of the whole
+diff, with the spec axis and `Touches` of stage 1, that looks hardest at what
+two children break together, runs every issue's acceptance checks and the
+request's, and says whether the branch does what the owner asked. Findings
+become follow-ups, and it runs again on the new head. Once it clears, its
+record says `Factory-Review: APPROVE`, which covers the head for gate
+conditions 3 and 7.
+
 Each stage is a round of the fix loop, and so is each repeat of one. They
-share its bar and its one cap (`../review/fix-loop.md`): at the cap, tell the
-owner, as for any PR. A stage that cleared stays cleared when the head moves:
-the stages after it read the new head. A voice that cannot run in a stage is
-a gap for the owner under gate condition 7. A repeat of a stage is a new
-round in the same record: each voice keeps one row and gains a cell, and its
-latest cell is its verdict.
+share the row's bar and its one cap (`../review/fix-loop.md`): at the cap,
+tell the owner, as for any PR. A stage that cleared stays cleared when the
+head moves: the stages after it read the new head. A voice that cannot run in
+a stage is a gap for the owner under gate condition 7. A repeat of a stage is
+a new round in the same record: each voice keeps one row and gains a cell, and
+its latest cell is its verdict. The row is picked once, when the final review
+first starts, and its follow-ups do not change it.
 
 **The ask.** Mark the draft ready before you check the gate, so checks and
 bots run on it. It then stands at the merge gate like any PR. Before the ask,

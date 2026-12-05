@@ -65,7 +65,8 @@ tool when it has one (`../dispatch/harness.md`). Never a sleep loop.
 
 When the PR is open, its checks have settled and you have no fix left to
 push, a review is due, unless one is running or a `Factory-Review:` verdict
-still covers the head (`../review/verdict.md`). Start it now, unasked and
+still covers the head (`../review/verdict.md`; an `early` `COMMENT` into the
+default branch does not, `../review/pattern.md`). Start it now, unasked and
 without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 needs it. A docs pass that is due runs first. Who is a top
 session and who a worker: `../dispatch/role-table.md`. Whoever starts it
@@ -80,7 +81,7 @@ labels an issue thread's PR `under-review` (`tickets`, "PR labels").
   (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pass leaves no verdict on its head, so the next review starts the same
-way (`../review/fix-loop.md`). A `junior` worker stops here; a `junior`
+way (`../review/SKILL.md`, "The fix loop"). A `junior` worker stops here; a `junior`
 issue thread goes on to the gate.
 
 ## 3. The merge gate

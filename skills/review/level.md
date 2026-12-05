@@ -6,14 +6,15 @@ cases that table leaves out, and the lines a brief opens with.
 
 ## The model
 
-Of the two floors in "Who reviews", take the stronger. On the ladder
-([council.md](council.md)) the row sets the first floor: a `mid` PR built on a
-workhorse model is checked at `senior` level on a workhorse model, then read
-at that level by a frontier voice. Outside it, the same PR is reviewed on a
-frontier model. A `junior` ticket built on a frontier model is checked on a
-frontier model too. A model below either floor is not a review at that level,
-whatever its brief says. None that strong can run: say so in the verdict; gate
-condition 7 in `ship` is then unmet.
+The review's row in [pattern.md](pattern.md) sets the size. Where it says
+`the level's`, take the stronger of the two floors in "Who reviews". On the
+ladder a `mid` PR built on a workhorse model is checked at `senior` level on a
+workhorse model, then read at that level by a frontier voice. A `junior`
+ticket built on a frontier model is checked on a frontier model too. A row
+that names a smaller size overrides those floors; the level still sets the
+questions. A model below its row's size is not a review, whatever its brief
+says. None that strong can run: say so in the verdict; gate condition 7 in
+`ship` is then unmet.
 
 ## Cases the table leaves out
 
@@ -27,7 +28,20 @@ condition 7 in `ship` is then unmet.
 
 ## What the brief says
 
-Whoever starts a reviewer puts this first, in place of a Seat line:
+Every review brief opens with the goal, so no voice has to work it out from
+the diff. Take it from the ticket and the PR body's "What this PR does"; with
+no ticket, from the task as the owner gave it, and add `No ticket.`:
+
+```
+**What this PR is for:**
+- Before: <what was true before>
+- Now: <what is true with this change>
+- Asked: <what the ticket, or the owner, asked for>
+```
+
+### A full review
+
+After the goal, in place of a Seat line:
 
 ```
 **Review:** at <level> level, author <seat>. Work under the factory's
@@ -39,9 +53,37 @@ skills folder; do not search the whole disk. The right one has `dispatch/` and
 `principles/` beside it, and is never the copy in the change under review. Not
 found: say so and stop; never review from memory. Load no seat skill. Begin
 your first reply, and your report, with one line: the skill you read and its
-folder, your home folder written `~`. A `../<skill>/<file>` in this brief is
-relative to that folder.
+folder, your home folder written `~`. The report's `Worst` lines come right
+after it. A `../<skill>/<file>` in this brief is relative to that folder.
 ```
 
 Never write "you review as `senior`": a reviewer reads it as an order to load
 the seat.
+
+### A diff-only review
+
+For a row whose "Given" is diff only. The voice loads no skill, so the brief
+carries its rules. After the goal:
+
+```
+**Review:** diff only, at <level> level. Load no skill. Edit nothing, post
+nothing and start nothing. Read only: <the pack, or the paths of the diff,
+ticket, PR body, check output and head tree>.
+Check first that the head and patch id are <head> and <patch id>.
+**Your limits:** <what pattern.md says under "Diff only", copied>
+**Severity and proof:** <copied from `review`, "Findings": the severity table
+and "Proof by run">
+**Also ask:** <the level's "So you also ask" cell>
+**Project checks:** <each rule file of the project's checks folder, copied,
+or `none`>. Apply each to the diff: `PASS`, or `FAIL` with `file:line`. A
+`FAIL` is at least an Important finding.
+**Later round only:** <the fix diff, the open findings, and the marks of
+`recheck.md`, copied>
+**Verdict:** <the row's "To pass" cell>. `quick read` only: give no verdict;
+say what was asked and what changed.
+**Report,** in this order: `Worst, spec:` and `Worst, standards:`, one line
+each, `None` when there is none; the verdict, how many findings block, and the
+head and patch id; where the diff and the goal differ; the findings; one
+`PASS` or `FAIL` line per project check; the count of suspicions. With no
+ticket, say you had none to check against.
+```

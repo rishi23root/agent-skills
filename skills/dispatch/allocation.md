@@ -30,7 +30,7 @@ harness what runs today and place each model in a tier.
 **Risk raises the review, not the builder.** The builder's tier comes from
 its seat alone, also at risk `high` and on a rule another skill reads: a
 frontier voice reads every change before the default branch takes it
-(`../review/council.md`). Below `senior`, the frontier tier builds only the
+(`../review/pattern.md`). Below `senior`, the frontier tier builds only the
 heavy or case-sensitive row, and a rescue: the fix after two rounds of review
 that did not clear (`../review/fix-loop.md`, point 1).
 

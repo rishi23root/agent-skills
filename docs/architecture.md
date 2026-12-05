@@ -208,8 +208,8 @@ so two open PRs never compete for the next number.
 ## Open questions
 
 - Does the sizing table route correctly on real tasks? Only the pilot can say.
-- Are three review rounds, and four on a PR into the default branch, the right
-  caps? The first is borrowed, not measured here; the second is the owner's.
+- Are the round caps in `skills/review/pattern.md` right? Most are borrowed or
+  the owner's choice, not measured here.
 - Every review needs another provider. On a one-provider machine the owner
   must waive that on every PR. Too strict?
 - Does proof-by-run let real defects through as suspicions? A reviewer that
