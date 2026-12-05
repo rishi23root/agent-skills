@@ -239,7 +239,7 @@ closing keyword. In every stage the level is what `review` says for more than
 one author (`../review/level.md`), and at least one voice is from a provider
 that built none of it.
 
-**Three stages,** on the `final` row:
+**The stages,** on the `final` row:
 
 - **Stage 1, the parts together.** A normal review of the whole diff. Its
   spec axis is the request and the issues, and its `Touches` the merged
@@ -259,8 +259,8 @@ that built none of it.
   that covers the head for gate conditions 3 and 7. It runs even when the
   stages before it asked for no change.
 
-**One stage,** on the `final, one stage` row. It does the work of all three on
-the head with the default branch merged in clean: a normal review of the whole
+**The single stage,** on the `final, one stage` row. It does the work of all
+the stages above on the head with the default branch merged in clean: a normal review of the whole
 diff, with the spec axis and `Touches` of stage 1, that looks hardest at what
 two children break together, runs every issue's acceptance checks and the
 request's, and says whether the branch does what the owner asked. Findings

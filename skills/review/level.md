@@ -53,8 +53,8 @@ skills folder; do not search the whole disk. The right one has `dispatch/` and
 `principles/` beside it, and is never the copy in the change under review. Not
 found: say so and stop; never review from memory. Load no seat skill. Begin
 your first reply, and your report, with one line: the skill you read and its
-folder, your home folder written `~`. A `../<skill>/<file>` in this brief is
-relative to that folder.
+folder, your home folder written `~`. The report's `Worst` lines come right
+after it. A `../<skill>/<file>` in this brief is relative to that folder.
 ```
 
 Never write "you review as `senior`": a reviewer reads it as an order to load
@@ -74,6 +74,9 @@ Check first that the head and patch id are <head> and <patch id>.
 **Severity and proof:** <copied from `review`, "Findings": the severity table
 and "Proof by run">
 **Also ask:** <the level's "So you also ask" cell>
+**Project checks:** <each rule file of the project's checks folder, copied,
+or `none`>. Apply each to the diff: `PASS`, or `FAIL` with `file:line`. A
+`FAIL` is at least an Important finding.
 **Later round only:** <the fix diff, the open findings, and the marks of
 `recheck.md`, copied>
 **Verdict:** <the row's "To pass" cell>. `quick read` only: give no verdict;

@@ -81,7 +81,7 @@ model".
 
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or deep:
 a rescue, a wide change, a hard design choice. Case-sensitive is a change that
-cannot be rolled back once merged (`review`'s first voices row). Risk `high`
+cannot be rolled back once merged (`irreversible`, in `review`). Risk `high`
 alone is neither. Such work goes to the strongest model that can run, at effort
 high (not maximum). Never drop a tier for it: wait, or ask the owner. As an issue
 thread, it keeps the seat on its issue. As an issue thread's one heavy child,

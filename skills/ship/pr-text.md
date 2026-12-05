@@ -192,7 +192,7 @@ attack lines, the suspicion count and earlier rounds' findings. The
 <summary>Review evidence</summary>
 
 Level: senior, author mid
-Voices: 3, ordinary change
+Voices: 3, main: <why>
 
 - 1 [Important] `file:line` - problem; case: fix, in <commit>
 - 2 [Minor] `file:line` - problem; case: decline, <reason from the code>

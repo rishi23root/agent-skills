@@ -34,15 +34,17 @@ you may add, never in place of another row.
   Never small: a change whose risk is high for what it does, not only for the
   folder it is in; a change to a script that gates a merge or launches a run,
   or to the merge rule; one that cannot be rolled back. Those take their full
-  rows at every step. In doubt, it is not small.
+  rows at every step. A run's final PR is never small either. In doubt, it is
+  not small.
 - **Mid-size** is the workhorse tier, or the author's model when that is
   stronger. **Top-tier** is the frontier tier. **The level's** is the floor
   `review` gives under "Who reviews".
 - **Full** is a review as `review` says: the whole diff, the ticket, head and
   base, the checks run, the attacks.
 - **Diff only** is the goal, the diff, the ticket if there is one, the PR
-  body, the check output, and the head tree to open on demand. No base tree and
-  no copy of any skill: the brief carries the rules. The voice opens a file
+  body, the check output, the project's own check rules, and the head tree to
+  open on demand. No base tree and no copy of any skill: the brief carries the
+  rules. The voice opens a file
   only to settle a doubt, and may run one probe, under 5 minutes, to prove a
   suspicion it names.
 - **The goal** goes to every voice on every row: what was true before, what is
