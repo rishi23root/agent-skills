@@ -128,8 +128,11 @@ helper slot ("Caps"); with none free, the orchestrator waits directly.
 wait to end within about a minute, or when a waiting helper cannot start,
 failed or broke its brief.
 
-1. **Start it** with the Wait brief below. It reads a clock with a command,
-   so never use a provider that asks a person before commands. It returns on
+1. **Start it** with the Wait brief below, copied whole, not one of your
+   own. A wait can end long before the time it asked for, so the helper tells
+   time by a clock alone: two briefed to count 5-minute waits, with no clock,
+   each reported 15 minutes after under 3. The clock is a command, so never
+   use a provider that asks a person before commands. The helper returns on
    a finished run, a pending request, an error or nothing changed, after 15
    minutes at the latest: its context grows with each round, so a fresh one
    costs less.
@@ -174,7 +177,7 @@ reads. Not found: say so and stop.
 | Check output | **Check output:** the saved file; read nothing else. **Send back:** `pass` or `fail`, the counts if printed, and the failing lines with `path:line` or test name, in at most ten lines |
 | Locator | **Send back:** one `<path>:<first line>-<last line>  <why>` line per range it opened and read, and nothing else; nothing fits: `no relevant locations found`. Never guess a path |
 | Diagnosis | **Failure:** the check and its exact error lines. **Tried and failed:** the two attempts and why each failed. **Files:** the paths. **Send back:** the likeliest untested cause and one cheap check to test it, with `path:line`, in at most ten lines |
-| Wait | **Threads:** the threads to wait on. **Calls:** the wait and the read, copied from the harness page. **Clock:** read it at your start, and with the reads of each round. **Round:** wait on every thread at once; for each wait that times out, read that thread's count of pending requests. **Stop** after the first round that shows a finished run, a pending request or an error, and start no round after minute 13: you return by minute 15. Answer no request, send no message, decide nothing, judge no result. **Send back:** one line per thread: the thread, then `finished`, `pending request`, `error: <its text>` or `nothing changed`, and nothing else |
+| Wait | **Threads:** the threads to wait on. **Calls:** the wait and the read, copied from the harness page. **Clock:** read it at your start, and with the reads of each round. Time passed is one read minus the first, never rounds times the time a wait asked for. **Round:** wait on every thread at once; for each wait that times out, read that thread's count of pending requests. **Stop** after the first round that shows a finished run, a pending request or an error, and start no round after minute 13: you return by minute 15. Answer no request, send no message, decide nothing, judge no result. **Send back:** one line per thread: the thread, then `finished`, `pending request`, `error: <its text>` or `nothing changed`, and nothing else |
 
 Keep a brief this short: a loose helper costs more than the read it saves. A
 provider that asks before each shell command also gets the lock in "A voice

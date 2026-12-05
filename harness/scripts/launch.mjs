@@ -307,7 +307,12 @@ function block(html) {
 // so the caller refuses.
 const FILE = /\.(md|mjs|cjs|js|jsx|ts|tsx|json|ya?ml|toml|sh|py|go|rs|html|css|sql|txt)$/i;
 const PATH = /^[\p{L}\p{M}\p{N}_.@+*?\/\[\]{},-]+$/u;
-const clean = (t) => t.replace(/[.:]+$/, '').replace(/^(\.?\/)+/, '');
+// The end is cut by hand: `[.:]+$` takes quadratic time on a long run of dots.
+function clean(t) {
+  let end = t.length;
+  while (t[end - 1] === '.' || t[end - 1] === ':') end--;
+  return t.slice(0, end).replace(/^(\.?\/)+/, '');
+}
 function pathsIn(line) {
   const quoted = [...(line || '').matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
   const prose = (line || '').replace(/`[^`]*`/g, ' ').split(/[\s,;()"']+/).map(clean)

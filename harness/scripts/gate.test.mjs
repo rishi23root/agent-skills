@@ -48,10 +48,22 @@ function repo() {
   write('b.txt', 'new file\n');
   const reviewed = commit('the PR');
   const patch = (base) => spawnSync('git', ['patch-id', '--stable'], {
-    input: at('diff', at('merge-base', base, 'pr'), 'pr') + '\n', encoding: 'utf8',
+    cwd: dir, env: ENV, input: at('diff', at('merge-base', base, 'pr'), 'pr') + '\n', encoding: 'utf8',
   }).stdout.split(' ')[0];
   return { dir, at, write, edit, commit, reviewed, patch, approve: `Factory-Review: APPROVE ${reviewed} patch ${patch('main')}` };
 }
+// As in a sandbox: a checkout whose git folder is out of reach.
+const fromBrokenCheckout = (fn) => {
+  const dir = tempDir('broken-checkout-');
+  fs.writeFileSync(path.join(dir, '.git'), `gitdir: ${path.join(dir, 'out-of-reach')}\n`);
+  const was = process.cwd();
+  process.chdir(dir);
+  try { return fn(); } finally { process.chdir(was); }
+};
+test("the tests' own patch id does not depend on the folder they are run from", () => {
+  const r = repo();
+  assert.match(fromBrokenCheckout(() => r.patch('main')), /^[0-9a-f]{40}$/);
+});
 // The base moves: a commit on main that edits line n of a.txt.
 const moveBase = (r, n, s) => { r.at('checkout', '-q', 'main'); r.edit('a.txt', n, s); r.commit('base moved'); r.at('checkout', '-q', 'pr'); };
 const gate = (r, a, env = {}) => {
