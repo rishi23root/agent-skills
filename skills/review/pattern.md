@@ -63,5 +63,5 @@ for nothing at the merge gate.
 
 ## After a round
 
-A round that did not clear goes on as [fix-loop.md](fix-loop.md) says,
-inside the row's rounds.
+Whether the round cleared or not, what comes next, a fix pass included, is in
+[fix-loop.md](fix-loop.md). It stays inside the row's rounds.
