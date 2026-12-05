@@ -38,7 +38,8 @@ Open a real PR, not a draft, so checks and review bots run, against the
 ticket's `Base`. A run's final PR alone starts as a draft. Read
 [pr-text.md](pr-text.md) before you write the body or any PR comment, and
 write them in its shape. They, and commits, name people by role
-(`../principles/roles.md`).
+(`../principles/roles.md`). A change a user can see also carries its
+screenshots (`../principles/visual-proof.md`).
 
 One ticket, or a group of them, is one PR. A request that needs two or more
 PRs goes through an integration branch. When each applies, and how its
@@ -72,9 +73,9 @@ labels an issue thread's PR `under-review` (`tickets`, "PR labels").
 
 - **The top session** (a skill the owner typed, the manager, or the thread
   that owns this PR) reads `../review/SKILL.md` and starts the voices it
-  picks, all at once, as `../dispatch/helpers.md` says. Can start no worker
-  at all: report the review as due, as a worker does. Never review your own
-  change.
+  picks, in the order `../review/council.md` gives, as
+  `../dispatch/helpers.md` says. Can start no worker at all: report the
+  review as due, as a worker does. Never review your own change.
 - **A worker** reports the review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 

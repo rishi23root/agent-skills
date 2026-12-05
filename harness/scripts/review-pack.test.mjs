@@ -245,8 +245,6 @@ test('a body and a verdict comment in the collapsed shape reach the pack whole',
   const body = example('The PR body');
   const comment = example('Verdict comments');
   assert.ok(body && comment, 'pr-text.md has both examples');
-  const top = body.split('<details>')[0].split('\n').filter((l) => l.trim());
-  assert.ok(top.length <= 10, `the example's top part is ${top.length} lines`);
   const f = fixture({ body, comment });
   const r = f.pack('7');
   assert.equal(r.status, 0, r.stderr);

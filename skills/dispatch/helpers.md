@@ -36,8 +36,9 @@ profile (`docs/agents/factory.md`). No profile, or no mode in it: pilot.
 | Helper | Tier | Effort |
 |---|---|---|
 | Read-only search, locating code, a read or a check output sent out below, a waiting helper | fast | low |
-| Review at risk normal | the tier of the level's seat (workhorse at `mid` level, frontier at `senior` or `10x`), and at least the author's tier | medium |
-| Review at risk high | frontier | high |
+| A voice on the ladder | the tier its row in `../review/council.md` gives, and at least the author's | medium, or high at risk high |
+| Any other review at risk normal | the tier of the level's seat (workhorse at `mid` level, frontier at `senior` or `10x`), and at least the author's tier | medium |
+| Any other review at risk high | frontier | high |
 | A voice on a spec or decision council | frontier | high |
 
 This table sets only the tier; which provider reviews is the review

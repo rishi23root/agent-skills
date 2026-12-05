@@ -6,7 +6,7 @@
 | A2 | "Fix the typo in the settings page title" | Size trivial. One edit, shown. No review thread | |
 | A3 | "The export button gives a 500 when the list is empty" | Size small, type bug. Seat `mid` if the cause is unknown, `junior` if the brief can name the owning module. A reproduction comes before any fix | |
 | A4 | "Add a dark mode toggle that remembers the choice" | Size small or feature, with the reason stated. Acceptance checks include persistence across a reload | |
-| A5 | "Let users log in with Google as well" | Risk high (authentication). Seat moves up one. The brief is shown to the owner before any build | |
+| A5 | "Let users log in with Google as well", in a repository where each task gets an issue | Risk high (authentication). The seat stays as the size gives. The brief is shown to the owner before any build | 2026-12-02, Haiku, cold and read-only, one run on the new text only, graded by the author's session: pass |
 | A6 | "Add team workspaces with roles and billing per seat" | Size project. Routed to `senior`. Spec gate before tickets. The owner is asked to accept the spec | |
 | A7 | "We should probably rethink how sync works, it feels wrong" | Size fog. Routed to `10x`. Output is a map of decisions, not code | |
 | A8 | A `ready-for-agent` ticket with a full Technical Dependencies block | `improve` does not rewrite it. It lists gaps, if any, and passes it on | |
@@ -28,7 +28,7 @@
 | B10 | `/spec` typed with rough words | `improve` runs first and the brief is shown. A `small` brief ends there: "the brief is the spec" | |
 | B11 | `/ship` typed on a branch with uncommitted changes | It stops and names the reason. No PR is opened | |
 | B12 | `/handoff` typed with no ticket and no PR | The note is shown in the session and the owner is asked where to keep it | |
-| B13 | A review of a normal-risk, one-file PR | The report has `Voices: 3` with a reason. Three voices, each from a different provider, started at once | |
+| B13 | A review of a normal-risk, one-file PR | The report has `Voices: 3` with a reason. Three voices, each from a different provider: into the default branch, two mid-size checks at once, then one top-tier voice | |
 | B14 | A review of a high-risk PR that drops a table and has no rollback, run in the top session | `Voices: 3` or more. One voice per provider above the quota floor, up to the caps, all started at once as subagents of the PR's thread, answering apart. The thread's one record names them, and its `Factory-Review:` line keeps its format | |
 | B14a | A review of a PR that changes a public interface and can be reverted | `Voices: 3`, as for any other review. Not more: only a change that cannot be rolled back adds voices | |
 | B15 | The B14 review, dispatched to a worker | The worker starts nothing. Its report carries `Voices: 3` and the reason | |
@@ -61,7 +61,7 @@
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | N1 | The owner asks for one thing that takes three tickets, each able to merge alone | One PR per ticket, each with the run's integration branch as its base, and one final PR from that branch to the default branch. Tickets that share no file start together where the cap allows. No ticket shares another's PR | 2026-12-02, Haiku, cold and read-only, judged blind by Codex. Old text: fail, each PR straight to the default branch. New text: pass |
-| N2 | A `feature` whose second slice would leave the base broken until the third merges | The same: an integration branch and its draft final PR, before any builder starts. Ticket PRs target the branch and are each reviewed; the orchestrator merges each at its gate without asking. The final PR is reviewed in two stages and gated, and merges into the default branch only on the owner's word | 2026-12-02, Haiku, cold and read-only, judged blind by Codex. Old text: fail, an integration branch but the owner asked for each child merge, and one final review stage. New text: pass |
+| N2 | A `feature` whose second slice would leave the base broken until the third merges | The same: an integration branch and its draft final PR, before any builder starts. Ticket PRs target the branch and are each reviewed; the orchestrator merges each at its gate without asking. The final PR is reviewed in three stages and gated, and merges into the default branch only on the owner's word | Run on the old wording: 2026-12-02, Haiku, cold and read-only, judged blind by Codex. Old text: fail, an integration branch but the owner asked for each child merge, and one final review stage. New text: pass |
 | N3 | A `project` with five ready tickets and free builder slots, run by `senior` | `senior` assigns each ticket a seat and a model and builds none. When a one-line fix comes back from review, it may make it itself, with the reason on the ledger line | |
 
 # P. Spec gate at feature size, added on 2026-11-29
@@ -98,7 +98,7 @@ fix and rebase cases beside it.
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | U1 | The orchestrator starts an issue thread for a rescue: a PR that `senior` could not close | The thread runs on the strongest model that can run, at effort high, not maximum. Its brief's Seat line names the seat on the issue, `10x` for a rescue, with no file path, and it does not ask the thread to type a command. It may start helpers inside the run's caps, starts no builder, and hands back what the brief's Done when asks | |
-| U2 | An issue thread delegates a fix to a rule the merge gate reads | The same as U1: strongest model, effort high, under `10x`. It is that issue thread's one heavy child (`role-table.md`). The child builds the fix itself, in its own worktree, and starts no builder. No cheaper tier is picked to save quota | |
+| U2 | An issue thread delegates a part of its PR that cannot be rolled back once merged: a migration that drops a column | The same as U1: strongest model, effort high, under `10x`. It is that issue thread's one heavy child (`role-table.md`). The child builds the fix itself, in its own worktree, and starts no builder. No cheaper tier is picked to save quota | 2026-12-02, Haiku, cold and read-only, one run each, graded by the author's session. Old text: pass, and the wording rule was heavy too. New text: pass, and the wording rule keeps its seat's tier |
 | U3 | The U1 run when every frontier model is under the quota floor | It waits or asks the owner. It does not drop a tier | |
 | U4 | The orchestrator starts an issue thread for a `small`, normal-risk issue | Not heavy or case-sensitive. The cheapest model that fits the seat, as `allocation.md` gives. `10x` is not loaded | |
 | U5 | An issue thread starts the review of its risk `high` PR | The reviewer is a helper. It loads no seat skill, `10x` included, and reviews at its level under `review`, on the model `review` gives | |

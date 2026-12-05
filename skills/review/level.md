@@ -6,12 +6,14 @@ cases that table leaves out, and the lines a brief opens with.
 
 ## The model
 
-Of the two floors in "Who reviews", take the stronger. A `mid` PR built on a workhorse model is reviewed
-at `senior` level, so on a frontier model; a `junior` ticket built on a
-frontier model is still reviewed on a frontier model. A model below either
-floor is not a review at that level, whatever its brief says. None that
-strong can run: say so in the verdict; gate condition 7 in `ship` is then
-unmet.
+Of the two floors in "Who reviews", take the stronger. On the ladder
+([council.md](council.md)) the row sets the first floor: a `mid` PR built on a
+workhorse model is checked at `senior` level on a workhorse model, then read
+at that level by a frontier voice. Outside it, the same PR is reviewed on a
+frontier model. A `junior` ticket built on a frontier model is checked on a
+frontier model too. A model below either floor is not a review at that level,
+whatever its brief says. None that strong can run: say so in the verdict; gate
+condition 7 in `ship` is then unmet.
 
 ## Cases the table leaves out
 
