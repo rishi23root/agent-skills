@@ -48,7 +48,9 @@ answer stays. Asking again is not a round.
 The gate script fails condition 3 when the line says `APPROVE` and a row's
 last verdict is not an approval. It reads every table headed `Voice` outside
 a fenced code block, a `<details>` block and an HTML comment (an unclosed
-block runs to the end of the comment), each table and each row alone:
+block runs to the end of the comment), each table and each row alone. It does
+not skip an indented code block: a table or a tag there is read. So never
+indent a table of voices or a block tag by four spaces:
 
 - One table, one row per voice. After `Voice`, and a `Provider` or `Model`
   column if there is one, each column is a round, a check or an `Asked
