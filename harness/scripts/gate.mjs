@@ -137,10 +137,13 @@ function unquote(line, max = Infinity) {
   for (let m; n < max && (m = /^ {0,3}> ?/.exec(line)); n++) line = line.slice(m[0].length);
   return [line, n];
 }
-// Four columns of indent are code only after a blank line or more code, and
-// where no list or footnote may hold the line: those show it as their own text.
+// Four columns of indent, inside any blockquote, are code only where a block
+// has just ended (a blank line, a closing fence, a heading or a rule), on the
+// first line of a quote, or after more code. Never where a list or a footnote
+// may hold the line: those show it as their own text.
 const INDENTED = /^(?: {4}| {0,3}\t)/;
 const HOLDER = /^\s*(?:(?:[-+*]|\d{1,9}[.)])(?:\s|$)|\[\^[^\]]+\]:)/;
+const ENDS_BLOCK = /^ {0,3}(?:#{1,6}(?:\s|$)|([-*_])(?:[ \t]*\1){2,}[ \t]*$)/; // a heading or a rule
 // A line is raw HTML when it starts inside a comment or with one, and from a
 // line that starts with a details or summary tag up to the next blank line.
 const COMMENT_LINE = /^ {0,3}<!--/;
@@ -151,30 +154,36 @@ const TAG_LINE = /^ {0,3}<\/?(?:details|summary)(?=[\s/>]|$)/i;
 // as in a table cell.
 function outsideBlocks(body) {
   let fence = null, depth = 0, comment = false; // the open fence's marker and quote level; open <details>; inside a comment
-  let blank = true, code = false, held = false; // the last line was blank, or indented code; a list or footnote may be open
+  let ended = true, code = false; // a block ended on the last line; the last line was indented code
+  let deep = 0, held = null; // quote levels: the deepest since a blank line; of an open list or footnote
   let html = null; // the quote level of the open raw HTML block of a tag
   return body.split(/\r?\n/).map((line) => {
-    const afterBlank = blank;
-    blank = !line.trim();
+    const [text, quote] = unquote(line);
+    const blank = !text.trim(), opens = quote > deep;
+    let after = ended;
+    ended = blank;
+    deep = blank ? quote : Math.max(deep, quote);
+    if (!line.trim() && held > 0) held = null; // a blank line ends every quote
     if (fence) {
-      const [rest, quote] = unquote(line, fence.quote);
-      if (quote === fence.quote) {
-        if (new RegExp(`^ {0,3}${fence.mark[0]}{${fence.mark.length},}\\s*$`).test(rest)) fence = null;
+      const [rest, level] = unquote(line, fence.quote);
+      if (level === fence.quote) {
+        if (new RegExp(`^ {0,3}${fence.mark[0]}{${fence.mark.length},}\\s*$`).test(rest)) { ended = !fence.raw; fence = null; }
         return '';
       }
-      fence = null; // the blockquote that held it ended
+      after = !fence.raw; // the blockquote that held it ended
+      fence = null;
     }
-    const [text, quote] = unquote(line);
     if (!comment) {
-      code = !blank && !held && (afterBlank || code) && INDENTED.test(line);
+      code = !blank && held === null && (after || (opens && html === null) || code) && INDENTED.test(text);
       if (code) return '';
-      if (HOLDER.test(line)) held = true;
-      else if (afterBlank && /^\S/.test(line)) held = false;
+      if (HOLDER.test(text)) held = Math.min(held ?? quote, quote);
+      else if (after && /^\S/.test(line) && /^\S/.test(text)) held = null;
     }
     const open = !comment && text.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = { mark: open[1], quote }; html = null; return ''; }
+    if (open && !(open[1][0] === '`' && open[2].includes('`'))) { fence = { mark: open[1], quote, raw: html !== null }; html = null; return ''; }
     if (!comment && TAG_LINE.test(text)) html = quote;
-    else if (!text.trim() || quote !== html) html = null;
+    else if (blank || quote < html) html = null;
+    if (!comment && html === null && ENDS_BLOCK.test(text)) ended = true;
     const was = { depth, comment };
     const found = scan(line, comment, comment || html !== null || COMMENT_LINE.test(text));
     comment = found.inComment;

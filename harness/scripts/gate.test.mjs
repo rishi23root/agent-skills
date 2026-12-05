@@ -584,6 +584,24 @@ test('an indented code block is not read: not its table, not its tags', () => {
   }
 });
 
+test('indented code is read as code inside a quote, and right after a block ends', () => {
+  const r = repo();
+  for (const text of [
+    '>     <details>',
+    'Text.\n>     <details>',
+    '> a\n>\n>     <details>\n>     <!--',
+    '> a\n> >     <details>',
+    '```\ncode\n```\n    <details>',
+    '> ```\n> code\n    <details>',
+    '## A heading\n    <details>',
+    'A heading\n---\n    <!--',
+    '***\n    <details>',
+    '> - an item\n\n    <details>',
+  ]) literal(r, text);
+  // In a block of raw HTML GitHub shows no code there: the closer is read.
+  for (const text of ['<details>\n>     </details>', '<details>\n# no heading\n    </details>', '<details>\n```\n```\n    </details>']) literal(r, text);
+});
+
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
   const r = repo();
   const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };
