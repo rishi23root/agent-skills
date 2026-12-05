@@ -63,9 +63,11 @@ alone:
   start`, `skipped` or `cancelled`, alone or with why after a colon or in
   brackets. It holds no score and no verdict. The row's earlier verdict then
   stands.
-- A send-back is cleared only in its own row, by a later column. A
-  replacement or a fresh voice has its own row and clears no other
-  (`council.md`, "Independence").
+- A send-back is cleared only in its own row, by a later column. A voice
+  rerun in a later round of one review (same provider and model, given its
+  earlier verdict) keeps its row. "Fresh" means another stage's voice: it,
+  like a replacement, has its own row and clears no other (`council.md`,
+  "Independence").
 
 A send-back the owner's written word cleared keeps its word, so the script
 still fails there: the gate comment quotes the owner's words beside that

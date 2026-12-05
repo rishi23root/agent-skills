@@ -544,3 +544,9 @@ test('a glob with many `**/` parts is answered at once, and one too long to matc
   }
   refused(two('`a/' + 'b'.repeat(400_000) + '/**/x.mjs`', '`docs/y.md`'), /overlaps #12/);
 });
+
+test('a long run of dots in a Touches line is read at once', () => {
+  const t0 = Date.now();
+  allowed({ issues: [ready(body({ touches: '`src/a.mjs` ' + '.'.repeat(200_000) + 'x' }))] });
+  assert.ok(Date.now() - t0 < 3000, `a long run of dots took ${Date.now() - t0} ms`);
+});

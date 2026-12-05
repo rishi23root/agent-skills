@@ -81,11 +81,26 @@ function fixture({ cross = false, moved = false, state = 'OPEN', body = 'Closes 
   const pack = (...args) => spawnSync(process.execPath, [PACK, ...args], {
     cwd: clone, encoding: 'utf8', env: { ...env, PATH: bin + path.delimiter + process.env.PATH, STUB_TABLE: table, TMPDIR: root },
   });
-  return { root, clone, a, b, c, diff, pack, g: (...args) => g(clone, ...args) };
+  const patchId = () => spawnSync('git', ['patch-id', '--stable'], { cwd: clone, env, input: diff, encoding: 'utf8' }).stdout.split(/\s+/)[0];
+  return { root, clone, a, b, c, diff, patchId, pack, g: (...args) => g(clone, ...args) };
 }
 
 const read = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8');
 const refs = (f) => f.g('for-each-ref', '--format=%(refname) %(objectname)');
+
+// As in a sandbox: a checkout whose git folder is out of reach.
+const fromBrokenCheckout = (fn) => {
+  const dir = tempDir('broken-checkout-');
+  fs.writeFileSync(path.join(dir, '.git'), `gitdir: ${path.join(dir, 'out-of-reach')}\n`);
+  const was = process.cwd();
+  process.chdir(dir);
+  try { return fn(); } finally { process.chdir(was); }
+};
+
+test("the tests' own patch id does not depend on the folder they are run from", () => {
+  const f = fixture();
+  assert.match(fromBrokenCheckout(() => f.patchId()), /^[0-9a-f]{40}$/);
+});
 
 test('the pack has all seven parts, and its head and base are the PR head and the merge base', () => {
   const f = fixture();
@@ -103,7 +118,7 @@ test('the pack has all seven parts, and its head and base are the PR head and th
   assert.ok(!fs.existsSync(path.join(dir, 'base', 'other.txt')), 'a later commit on main is not in the base');
 
   assert.equal(read(dir, 'diff.patch'), f.diff);
-  const id = spawnSync('git', ['patch-id', '--stable'], { input: f.diff, encoding: 'utf8' }).stdout.split(/\s+/)[0];
+  const id = f.patchId();
   assert.equal(read(dir, 'patch-id'), id + '\n');
   assert.match(read(dir, 'pr.md'), /PR-BODY-TEXT/);
   assert.match(read(dir, 'ticket.md'), /TICKET-BODY-TEXT[\s\S]*TICKET-COMMENT-TEXT/);
