@@ -15,6 +15,7 @@ goes into both.
 | Separate checkout for a builder | `isolation: "worktree"` on the Agent tool | A git worktree | A git worktree you create |
 | Own thread with its own PR (never for a review of a PR) | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
 | Wait for a worker | The tool returns when the agent finishes | Wait call | n/a |
+| Open a PR, edit its body, comment on a PR or an issue | No tool: the shell fallback, "Opening a PR", below | No tool: the shell fallback | No tool: the shell fallback |
 | Watch a PR's checks | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
 | Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
 | Resume with a clean context | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
@@ -67,12 +68,11 @@ list. Judge a command nobody listed by what it changes.
   fetched head (a second guard); `git worktree add --no-track -b <branch>
   <path> origin/<base>`.
 
-To open a PR, push by name, then `gh pr create --base <base> --head
-<branch>`, with the base your brief names. Deleting a merged PR's branch is
-covered by the go to merge, or by the exception for a child PR
-([human-gates.md](../principles/human-gates.md)). When git has no identity,
-pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`; setting it
-in config is the owner's step.
+To open a PR, push by name and follow "Opening a PR", below. Deleting a
+merged PR's branch is covered by the go to merge, or by the exception for a
+child PR ([human-gates.md](../principles/human-gates.md)). When git has no
+identity, pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`;
+setting it in config is the owner's step.
 
 The main checkout takes only these uncommitted writes: a `trivial` edit
 (`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
@@ -81,3 +81,24 @@ cursor at `.factory/dispatcher-cursor.md`, the profile at
 folders and `local.md` that the setup's project install writes on the
 owner's yes. Nothing is committed, pushed or branch-switched there.
 Read-only commands may run there.
+
+## Opening a PR
+
+One path on every provider, so that no mode stops to ask a person: some
+providers at `auto` ask before a read or write outside the worktree, and a
+thread that waits on a person has stopped.
+
+- **Use the tool.** Where your harness page gives a tool for opening a PR,
+  editing its body, or commenting on a PR or an issue (the row above), use
+  it, with the base your brief names. It takes the text as an argument, so no
+  file is written.
+- **The fallback** is for a harness with no such tool. Push by name, then
+  `gh pr create --base <base> --head <branch> --body-file
+  .thread-tmp/pr-body.md`. Edit a body, comment on a PR or comment on an
+  issue the same way, with `--body-file` and a file in the same folder.
+- **Temporary files** go in `.thread-tmp/` at the top of your own worktree:
+  a PR body, a comment body, a goal file for a review pack. Make the folder
+  with a `.gitignore` that holds `*`, so git never shows it in any project.
+  Never a provider's scratch folder, `/tmp` or `/dev/shm`. A review pack
+  keeps its own folder (`../review/council.md`, "Where a voice reads"). Delete
+  your files once the text is posted.
