@@ -603,6 +603,16 @@ test('an indented code block is read as text: its tables and its tags', () => {
   assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
 });
 
+test('a comment that starts a list item or a quoted item is a comment: a tag or fence in it hides nothing later', () => {
+  const r = repo();
+  // Each opener below starts an HTML comment on GitHub. The tag or fence
+  // inside it is comment text, so the table after the closer is shown.
+  for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '12) <!--', '  - <!-- note', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
+    for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
+  // The same comment, as a comment, still hides what it holds.
+  for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
+});
+
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
   const r = repo();
   const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };

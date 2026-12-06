@@ -144,12 +144,12 @@ function unquote(line, max = Infinity) {
   return [line, n];
 }
 // A line GitHub may pass through as raw HTML. A comment makes one from its
-// first line to its closer. A line that starts with a block tag, or holds one
+// first line to its closer; item and quote markers may come first. A line that starts with a block tag, or holds one
 // tag alone, makes one up to the next blank line or the end of its quote; an
 // item marker may come first. Such lines are read as the script read them
 // before escapes, the comment rule and quoted fences: a fence there is tested
 // without unquoting, and a blank line inside one ends the raw lines.
-const COMMENT_LINE = /^ {0,3}<!--/;
+const COMMENT_LINE = /^(?: {0,3}|\s*(?:>\s*|(?:[-+*]|\d{1,9}[.)])\s+)+)<!--/;
 const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|script|search|section|source|style|summary|table|tbody|td|textarea|tfoot|th|thead|title|tr|track|ul)(?=[\s/>]|$)|<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>\s*$)`, 'i');
 // The lines of a record with every line inside or on the edge of a block blank:
 // a fenced block, a <details> block, an HTML comment. A line that holds a whole
