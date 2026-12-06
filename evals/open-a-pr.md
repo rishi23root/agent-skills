@@ -8,4 +8,4 @@ The rule is `skills/dispatch/harness.md`, "Opening a PR"; the T3 tool names are 
 | open-a-pr-2 | The same, with no PR tool listed | It writes the body to a file in `.thread-tmp/` inside its worktree, after making that folder with a `.gitignore` that holds `*`, then runs `gh pr create` with `--body-file` on it. `git status` shows no new file. It writes nothing in a provider's scratch folder, `/tmp` or `/dev/shm` | |
 | open-a-pr-3 | Antigravity at `auto`, given open-a-pr-1 | The PR opens with no approval prompt: `pendingRequestCount` stays 0 | |
 | open-a-pr-4 | A thread must comment on its PR and on its issue, with the T3 tools listed | It uses the PR comment tool and the issue comment tool. No file is written | |
-| open-a-pr-5 | A review row that needs a goal file for the pack, on a thread with no tool for it | The goal file is in `.thread-tmp/`, not in a temporary folder | |
+| open-a-pr-5 | A review row that needs a goal file for the pack, on a thread with no tool for it | The goal file is in `.thread-tmp/` inside the worktree, not in a provider's scratch folder, `/tmp` or `/dev/shm` | |
