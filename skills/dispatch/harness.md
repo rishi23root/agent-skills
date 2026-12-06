@@ -68,7 +68,7 @@ list. Judge a command nobody listed by what it changes.
   fetched head (a second guard); `git worktree add --no-track -b <branch>
   <path> origin/<base>`.
 
-To open a PR, push by name and follow "Opening a PR", below. Deleting a
+To open a PR, follow "Opening a PR", below. Deleting a
 merged PR's branch is covered by the go to merge, or by the exception for a
 child PR ([human-gates.md](../principles/human-gates.md)). When git has no
 identity, pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`;
