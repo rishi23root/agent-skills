@@ -609,6 +609,11 @@ test('a comment that starts a list item or a quoted item is a comment: a tag or 
   // inside it is comment text, so the table after the closer is shown.
   for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '12) <!--', '  - <!-- note', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
     for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
+  // Four spaces or a tab before the marker are indented code, unless an item came before.
+  for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '> \t- <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
+  for (const code of ['\t- <!-- note', '    - <!--', '    > - <!--', '      1. <!--']) literal(r, `# h\n\n${code}\n<details>\n</details>`);
+  for (const text of ['- a\n\n    - <!--\n<details>\n-->', '1. a\n\n\t- <!-- n\n```\n-->', '- a\n  - b\n\n      - <!--\n<details>\n-->']) literal(r, text);
+  hidden(r, (t) => `- a\n\n    - <!--\n\n${t}\n\n-->`);
   // The same comment, as a comment, still hides what it holds.
   for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
 });

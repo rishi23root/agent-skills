@@ -149,7 +149,12 @@ function unquote(line, max = Infinity) {
 // item marker may come first. Such lines are read as the script read them
 // before escapes, the comment rule and quoted fences: a fence there is tested
 // without unquoting, and a blank line inside one ends the raw lines.
-const COMMENT_LINE = /^(?: {0,3}|\s*(?:>\s*|(?:[-+*]|\d{1,9}[.)])\s+)+)<!--/;
+const MARK = String.raw`(?:>\s{0,4}|(?:[-+*]|\d{1,9}[.)])\s{1,4})+`;
+const COMMENT_LINE = new RegExp(String.raw`^ {0,3}(?:${MARK})?<!--`);
+// Four spaces or a tab before an item marker are a nested item inside a list,
+// and indented code outside one. The scan keeps whether an item came before.
+const NESTED_COMMENT = new RegExp(String.raw`^\s+${MARK}<!--`);
+const ITEM_LINE = /^ {0,3}(?:[-+*]|\d{1,9}[.)])\s/;
 const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|script|search|section|source|style|summary|table|tbody|td|textarea|tfoot|th|thead|title|tr|track|ul)(?=[\s/>]|$)|<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>\s*$)`, 'i');
 // The lines of a record with every line inside or on the edge of a block blank:
 // a fenced block, a <details> block, an HTML comment. A line that holds a whole
@@ -158,6 +163,7 @@ const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?
 function outsideBlocks(body) {
   let fence = null, depth = 0, comment = false; // the open fence's marker and quote level; open <details>; inside a comment
   let html = null; // the quote level of the open raw HTML lines of a tag
+  let list = false; // inside a list: an item marker came before, and no unindented text since
   const closes = (line) => { depth = Math.max(0, depth - scan(line, false, true, false).tags.length); };
   return body.split(/\r?\n/).map((line) => {
     const [text, quote] = unquote(line);
@@ -171,7 +177,10 @@ function outsideBlocks(body) {
       }
       fence = null; // the blockquote that held it ended
     }
-    const raw = comment || html !== null || COMMENT_LINE.test(text);
+    const listed = list; // an item came before this line and no unindented text since
+    if (ITEM_LINE.test(text)) list = true;
+    else if (/^\S/.test(text)) list = false;
+    const raw = comment || html !== null || COMMENT_LINE.test(text) || (listed && NESTED_COMMENT.test(text));
     const open = !comment && (raw ? line : text).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (open && !(open[1][0] === '`' && open[2].includes('`'))) {
       fence = { mark: open[1], quote: raw ? 0 : quote };
