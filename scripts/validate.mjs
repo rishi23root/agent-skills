@@ -557,6 +557,50 @@ try {
   if (elsewhere) warn.push(`${elsewhere} pointers outside the start-up paths have no "read when" condition (node scripts/load.mjs lists them)`);
 } catch (e) { errors.push(e.message); }
 
+// ---- policy values: written in skills/policy/ and nowhere else ---------------
+// For each number in a policy table, a sentence or table row elsewhere in
+// skills/ that holds it with every word of its row's first cell (and of the
+// column's name, in a table with several value columns) restates it, and the
+// copy drifts when the owner tunes the value. The review table's rows are long
+// prose, so they are not read. Values written as words are not looked for.
+const wordsOf = (text) => (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => !['a', 'an', 'the'].includes(w));
+const NUMBER = /(?<![\w.#-])(\d+(?:\.\d+)?)(\s*%|\s+percent\b)?(?![\w-]|\.\d)/g;
+const policyValues = [];
+for (const [file, text] of coreText) {
+  if (!file.startsWith('policy/') || file === 'policy/SKILL.md') continue;
+  const fenced = fenceTracker();
+  let section = '', head = null;
+  for (const line of text.split('\n')) {
+    if (fenced.next(line)) continue;
+    if (/^## /.test(line)) section = line.slice(3).trim();
+    if (!line.startsWith('|')) { head = null; continue; }
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (!head) { head = cells; continue; }
+    if (/^:?-+:?$/.test(cells[0]) || (file === 'policy/review.md' && section === 'Rows')) continue;
+    cells.forEach((cell, i) => {
+      // A table of one column has no row name: the column names the value.
+      if (i === 0 && head.length > 1) return;
+      const keys = wordsOf(head.length === 1 ? head[0] : `${cells[0]} ${head.length > 2 ? head[i] : ''}`);
+      for (const [, number, percent] of cell.matchAll(NUMBER)) policyValues.push({ file, number, percent: !!percent, keys });
+    });
+  }
+}
+for (const [file, text] of coreText) {
+  if (file.startsWith('policy/')) continue;
+  for (const b of blocks(text)) {
+    const starts = [0, ...(b.row ? [] : sentenceStarts(b.text, { semicolons: false })), b.text.length];
+    for (let i = 0; i + 1 < starts.length; i++) {
+      // Links are skipped: a path or a link's text states no value.
+      const sentence = b.text.slice(starts[i], starts[i + 1]).replace(/\[[^\]]*\]\([^)]*\)|https?:\/\/\S+/g, ' ').replace(POINTER, ' ');
+      const numbers = [...sentence.matchAll(NUMBER)];
+      if (!numbers.length) continue;
+      const words = new Set(wordsOf(sentence));
+      const hit = policyValues.find((v) => v.keys.every((k) => words.has(k)) && numbers.some(([, n, p]) => n === v.number && !!p === v.percent));
+      if (hit) errors.push(`skills/${file}:${b.starts.findLast(([at]) => at <= starts[i])[1]}: restates the value ${hit.number}${hit.percent ? ' percent' : ''} of skills/${hit.file}; point to that file instead`);
+    }
+  }
+}
+
 // ---- generated files --------------------------------------------------------
 const id = (n) => 's_' + n.replace(/[^a-z0-9]/g, '_');
 function graphDoc() {

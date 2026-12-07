@@ -334,3 +334,25 @@ test('a listed exception whose pointer is gone fails', () => {
   failsWith(validateChange('skills/worker/plan.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
     'UNGATED_ALLOWED lists worker/plan.md -> principles/command-check.md');
 });
+
+test('a policy value restated outside skills/policy/ fails, and the file that owns it is named', () => {
+  const restated = (value, file) => `${PROBE}:3: restates the value ${value} of skills/policy/${file}.md`;
+  failsWith(probe('At most 4 issue threads are open in steady mode.'), restated(4, 'fleet'));
+  failsWith(probe('| steady | 4 issue threads open |'), restated(4, 'fleet'));
+  // A table with one value column needs no column name; a percentage has two forms.
+  for (const to of ['15 percent', '15%']) failsWith(probe(`Keep to the quota floor of ${to}.`), restated('15 percent', 'models'));
+  // A table with one column is named by the column.
+  failsWith(probe('We count 2.6 characters per token.'), restated(2.6, 'budgets'));
+});
+
+test('a number without its row\'s words, in code or in a link passes', () => {
+  passed(probe('A council has 4 voices.'));
+  passed(probe('At most 4 issue threads are open. Stay in steady mode.'));
+  passed(probe('Keep to the quota floor on 15 runs.'));
+  passed(probe('```\nAt most 4 issue threads are open in steady mode.\n```'));
+  passed(probe('See [4 issue threads open in steady mode](SKILL.md) when you are lost.'));
+});
+
+test('the review table\'s rows are not read for restated values', () => {
+  passed(probe('The spec row, for a spec or a decision where the options differ in kind, takes 3 voices.'));
+});
