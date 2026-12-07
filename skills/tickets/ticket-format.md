@@ -18,6 +18,8 @@
 
 ### Technical Dependencies
 - **Seat:** junior | mid | senior
+- **Level:** junior | mid | senior
+- **Mode:** build | plan | frame
 - **Risk:** normal | high
 - **Weight:** heavy | rescue (only on heavy work or a rescue; else leave the line out)
 - **Touches:** <paths or globs this ticket may change>
@@ -35,6 +37,8 @@
 | Line | What goes wrong without it |
 |---|---|
 | Seat | The ticket goes to a model too weak or too expensive for it |
+| Level | The worker starts on the wrong tier, or decides what is not its to decide |
+| Mode | The worker guesses whether to build, plan or frame |
 | Risk | A risky change gets a routine review |
 | Weight | Heavy work or a rescue starts on its seat's tier, which is too weak for it |
 | Touches | Two builders edit one file and one branch is thrown away |

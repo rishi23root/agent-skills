@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Says whether an issue may start its thread, and with what: seat, model tier,
-// model, permission mode, base ref and first message. It starts nothing and
+// Says whether an issue may start its thread, and with what: level, work mode,
+// model tier, model, permission mode, base ref and first message. It starts nothing and
 // writes nothing. Needs the GitHub CLI (`gh`); run it in the project's checkout.
 //
 //   node harness/scripts/launch.mjs <issue number or URL>
@@ -13,22 +13,23 @@
 // and a file that no longer has the expected shape is an error, not a guess:
 //   the first message       skills/dispatch/brief.md
 //   the caps                skills/policy/fleet.md, "Caps"
-//   seat to tier and effort skills/policy/seniority.md, "Seats" and "Other runs"
-//   the seats               `role: seat` in each skill's SKILL.md
+//   the levels, their tier, skills/policy/seniority.md, "Levels", "Old Seat
+//     effort and work modes   lines" and "Other runs"
 //   the role's mode         skills/dispatch/role-issue-thread.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
 //   tier to model           harness/policy/models.md, "Thread models"
 //   label names, mode       the project's docs/agents/factory.md
-// The caps and the seats' tiers come from the project's own copy of that file
+// The caps and the levels come from the project's own copy of that file
 // when its profile names one under "## Policy".
 //
 // The issue's text is data. Two parts of it reach the first message: the Base
 // branch, once it is the head of an open PR, and a follow-up comment's link.
 // Those and Touches paths are the only parts printed back, each checked
 // against a narrow character set. The start rules follow
-// skills/dispatch/issue-start.md, section 2: the seat is the issue's Seat line
-// as written, at any risk. Only the optional Weight line
-// (skills/tickets/ticket-format.md) takes the heavy row in place of the seat's.
+// skills/dispatch/issue-start.md, section 2: the level is the issue's Level
+// line as written, at any risk, or else what its Seat line maps to. Only the
+// optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
+// place of the level's.
 // An integration branch is skills/ship/run.md.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -83,24 +84,22 @@ const rows = (text) => text.split('\n').filter((l) => l.trim().startsWith('|')).
 const plain = (cell) => cell.replace(/[*`]/g, '').trim();
 const firstWord = (s) => (s.match(/[A-Za-z0-9-]+/) || [''])[0].toLowerCase();
 
-function seats() {
-  const found = new Set();
-  for (const dir of fs.readdirSync(path.join(REPO, 'skills'))) {
-    let text;
-    try { text = fs.readFileSync(path.join(REPO, 'skills', dir, 'SKILL.md'), 'utf8'); } catch { continue; }
-    const front = text.split('\n---')[0];
-    if (!/^\s+role:\s*"?seat"?\s*$/m.test(front)) continue;
-    found.add(dir);
-  }
-  return found.size ? found : die('no seat skills found under skills/');
-}
-
 // A policy table is found by its heading, and a value by its row's name and its
 // column's, never by position (docs/specs/modular-load/policy.md). Any other
 // shape stops the run.
-function policy({ file, text }, heading, key, name, columns) {
+function table({ file, text }, heading) {
   const [head = [], , ...body] = rows(need(section(text, heading), `the "${heading}" section of ${file}`));
   const at = (column) => (head.includes(column) ? head.indexOf(column) : die(`${file}, "## ${heading}" has no column "${column}"`));
+  return { body, at };
+}
+const rowNames = (source, heading, key) => {
+  const { body, at } = table(source, heading);
+  const k = at(key);
+  return body.map((c) => plain(c[k] || '').toLowerCase());
+};
+function policy(source, heading, key, name, columns) {
+  const { file } = source;
+  const { body, at } = table(source, heading);
   const k = at(key);
   const found = body.find((c) => plain(c[k] || '').toLowerCase() === name.toLowerCase()) ?? die(`${file}, "## ${heading}" has no row "${name}"`);
   return columns.map(([column, form]) => {
@@ -111,6 +110,10 @@ function policy({ file, text }, heading, key, name, columns) {
 const TIER = /^(frontier|workhorse|fast)$/;
 const EFFORT = /^(low|medium|high|xhigh)$/;
 const ONE = /^\S+$/;
+// A sentence that goes into the first message, so it may not look like a blank.
+const SAID = /^[^<>]{1,300}$/;
+// The kinds of work a level's "Modes" cell lists, with any note in brackets.
+const MODE = /^(build|plan|frame)$/;
 
 const core = (file) => ({ file, text: rule(file) });
 // A policy file a project may replace: its own copy, whole, when the profile
@@ -125,11 +128,21 @@ function tunable(name, { dir, files }) {
   try { return { file, text: fs.readFileSync(at, 'utf8') }; } catch { return lost(); }
 }
 
-function tierFor(seat, risk, heavy, copies) {
-  const [heading, key, name] = heavy ? ['Other runs', 'Run', 'Heavy or case-sensitive'] : ['Seats', 'Seat', seat];
-  const [tier, effort, raised] = policy(tunable('seniority.md', copies), heading, key, name,
+function tierFor(level, risk, heavy, seniority) {
+  const [heading, key, name] = heavy ? ['Other runs', 'Run', 'Heavy or case-sensitive'] : ['Levels', 'Level', level];
+  const [tier, effort, raised] = policy(seniority, heading, key, name,
     [['Tier', TIER], ['Effort', EFFORT], ['Effort at risk high', EFFORT]]);
   return { tier, effort: risk === 'high' ? raised : effort };
+}
+
+// What the first message says of a level, and the work modes it may run.
+function levelRow(level, seniority) {
+  const [tier, decides, escalates, listed] = policy(seniority, 'Levels', 'Level', level,
+    [['Tier', TIER], ['Decides alone', SAID], ['Escalates to', SAID], ['Modes', SAID]]);
+  const modes = listed.replace(/\([^)]*\)/g, ' ').split(/[\s,]+/).filter((w) => w && w !== 'and');
+  if (!modes.every((m) => MODE.test(m))) die(`${seniority.file}, "## Levels", row "${level}" has no readable "Modes"`);
+  const bare = (v) => v.replace(/\.$/, '');
+  return { modes, said: `tier ${tier}. Decides alone: ${bare(decides)}. Escalates to: ${bare(escalates)}.` };
 }
 
 function modelFor(tier) {
@@ -155,21 +168,24 @@ function cap(fleet, copies) {
   return Number(policy(tunable('fleet.md', copies), 'Caps', 'Fleet mode', fleet, [['Issue threads open', /^\d+$/]])[0]);
 }
 
-// The Seat paragraph and the other lines are the brief's own. Only its blanks
-// are filled, and none of them with the issue's text.
-function firstMessage(seat, url, mode, runtimeMode, base, followUp) {
+// The Level and Mode paragraph and the other lines are the brief's own. Only
+// its blanks are filled, and none of them with the issue's text.
+function firstMessage({ level, row, work, url, mode, runtimeMode, base, followUp }) {
   let brief = need(part('skills/dispatch/brief.md', 'The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
   const fill = (blank, value) => {
     if (!blank.test(brief)) die(`the worker brief lost the blank ${blank}: the script needs updating`);
     brief = brief.replace(blank, () => value);
   };
-  fill(/<the seat on the issue>/g, seat);
-  fill(/<seat>/g, seat);
+  fill(/<level>/g, level);
+  // With no work mode the line goes: the worker then picks the mode itself.
+  if (work) fill(/<mode>/, work);
+  else fill(/^\*\*Mode:\*\* <mode>\n/m, '');
+  fill(/<the level's row>/, row);
   fill(/<link or path>/, url);
   fill(/<link to the section>/, 'the ticket and its comments');
   fill(/<branch>/, base);
   fill(/<one sentence, the outcome>/, followUp ? `what the follow-up comment ${followUp} asks, in one PR` : 'the desired behaviour the ticket states, in one PR');
-  fill(/^\*\*Mode:\*\*.*$/m, `**Mode:** ${mode} (\`${runtimeMode}\`)`);
+  fill(/^\*\*Permission mode:\*\*.*$/m, `**Permission mode:** ${mode} (\`${runtimeMode}\`)`);
   fill(/^\*\*Boundaries:\*\* Touches <\.\.\.>\. Must not touch <\.\.\.>\. Seam to test <\.\.\.>\.$/m,
     '**Boundaries:** Touches, Must not touch and Seam to test as the ticket\'s Technical Dependencies block says.');
   fill(/<the acceptance checks>/, followUp ? `what the comment ${followUp} asks holds, with a check that shows it` : 'the ticket\'s acceptance checks pass');
@@ -222,7 +238,7 @@ function profile(dir) {
 // body (not in a fold, a quote or a list), followed at once by a list. Each
 // item of that list is a bold name, then only text, inline code, links and
 // line breaks. Each name the script reads is bold once in the whole body.
-const READ = ['seat', 'risk', 'weight', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
+const READ = ['level', 'mode', 'seat', 'risk', 'weight', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
 const textOf = (n) => (n.text !== undefined ? n.text : n.kids.map(textOf).join(''));
 const blank = (n) => n.text !== undefined && !n.text.trim();
 const elements = (n) => (n.kids || []).flatMap((k) => (k.text !== undefined ? [] : [k, ...elements(k)]));
@@ -306,9 +322,11 @@ function block(html) {
   for (const key of READ) {
     if (bold(key) > 1) return { unsafe: `the body names "${key}" in bold more than once: a reader and this script could read different ones` };
   }
-  // Weight may be left out, so one shown only elsewhere must not read as left out.
-  if (!('weight' in out) && bold('weight')) {
-    return { unsafe: 'the body names "weight" in bold, but not as an item of the Technical Dependencies list: a reader may take it as part of the block' };
+  // These may be left out, so one shown only elsewhere must not read as left out.
+  for (const key of ['level', 'mode', 'weight']) {
+    if (!(key in out) && bold(key)) {
+      return { unsafe: `the body names "${key}" in bold, but not as an item of the Technical Dependencies list: a reader may take it as part of the block` };
+    }
   }
   return out;
 }
@@ -384,6 +402,8 @@ function overlaps(a, b) {
 // "heavy" or "rescue", then nothing or a reason set off from it. The ticket
 // template's line left unfilled ("heavy | rescue") is neither.
 const WEIGHT = /^`?(heavy|rescue)`?(?:$|[.,;:]|\s*\()/i;
+// A Mode line is read the same way.
+const WORK = /^`?(build|plan|frame)`?(?:$|[.,;:]|\s*\()/i;
 
 const runsOn = (line) => {
   const v = (line || '').replace(/`/g, '').trim().replace(/\.$/, '').toLowerCase();
@@ -467,18 +487,32 @@ function decide(arg) {
 
   const read = block(page.body_html);
   const mine = read?.unsafe ? null : read;
-  const known = seats();
   const main = repo.defaultBranchRef?.name || die('the repository has no default branch');
-  let seat = '', risk = '', heavy = false, base = '', touches = [], followUp = '';
+  let level = '', work = '', seniority, row, risk = '', heavy = false, base = '', touches = [], followUp = '';
   if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
   else {
-    seat = firstWord(mine.seat || '');
     risk = firstWord(mine.risk || '');
     const listed = pathsIn(mine.touches);
     touches = listed.paths;
     for (const t of listed.unread) refuse(`cannot read a Touches path: ${JSON.stringify(t)}`);
-    if (!known.has(seat)) refuse('the Technical Dependencies block has no Seat line that names a seat');
+    seniority = tunable('seniority.md', copies);
+    if (mine.level !== undefined) {
+      level = firstWord(mine.level);
+      if (!rowNames(seniority, 'Levels', 'Level').includes(level)) refuse('the Level line of the Technical Dependencies block names no level');
+    } else {
+      const seat = firstWord(mine.seat || '');
+      if (rowNames(seniority, 'Old Seat lines', 'Seat').includes(seat)) [level] = policy(seniority, 'Old Seat lines', 'Seat', seat, [['Level', ONE]]);
+      else refuse('the Technical Dependencies block has no Level line, and no Seat line that names a level');
+    }
+    if (mine.mode !== undefined) {
+      work = mine.mode.match(WORK)?.[1].toLowerCase() || '';
+      if (!work) refuse('the Mode line of the Technical Dependencies block is not build, plan or frame: write one of the three, or leave the line out');
+    }
+    if (rowNames(seniority, 'Levels', 'Level').includes(level)) {
+      row = levelRow(level, seniority);
+      if (work && !row.modes.includes(work)) refuse(`level ${level} does not run ${work} mode`);
+    } else if (level && mine.level === undefined) die(`${seniority.file}, "## Levels" has no row "${level}"`);
     if (!['normal', 'high'].includes(risk)) refuse('the Technical Dependencies block has no Risk line of normal or high');
     heavy = WEIGHT.test(mine.weight || '');
     if (mine.weight !== undefined && !heavy) refuse('the Weight line of the Technical Dependencies block is not heavy or rescue: write one of the two, or leave the line out');
@@ -557,22 +591,23 @@ function decide(arg) {
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
   if (reasons.length) return { ...head, reasons };
 
-  const { tier, effort } = tierFor(seat, risk, heavy, copies);
+  const { tier, effort } = tierFor(level, risk, heavy, seniority);
   const { first, peer } = modelFor(tier);
   const selection = ({ instanceId, model, effortOption }) => ({ instanceId, model, options: [{ id: effortOption, value: effort }] });
   const { mode, runtimeMode } = threadMode();
   return {
     ...head,
-    seat,
+    level,
+    ...(work && { mode: work }),
     risk,
     tier,
     effort,
     modelSelection: selection(first),
     peerSelection: selection(peer),
-    mode,
+    permissionMode: mode,
     runtimeMode,
     baseRef: `origin/${base}`,
-    message: firstMessage(seat, issue.url, mode, runtimeMode, base, followUp),
+    message: firstMessage({ level, row: row.said, work, url: issue.url, mode, runtimeMode, base, followUp }),
     unchecked: UNCHECKED,
   };
 }

@@ -2,7 +2,7 @@
 
 ## Modes
 
-Start each run in the mode the role table gives it: the brief's Mode line
+Start each run in the mode the role table gives it: the brief's Permission mode line
 only tells the run, and the harness holds it. A missing mode falls back to
 the next stricter one, never a looser one. If that mode stops to ask and
 nobody can answer, or a command fails because the mode's sandbox blocks it
