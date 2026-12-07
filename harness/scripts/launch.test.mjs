@@ -573,6 +573,9 @@ test('a policy table of another shape stops the launch, naming the file and what
   // A cell holds one value: words about risk are not guessed at.
   stops(rulesCopy(SENIORITY, MID, midRow('workhorse', 'medium, or high when risk is high', 'high')), /row "mid" has no readable "Effort"/);
   stops(rulesCopy(FLEET, /\| Issue threads open \|/, '| Threads |'), /fleet\.md, "## Caps" has no column "Issue threads open"/);
+  // A row or a column written twice: the first must not win in silence.
+  stops(rulesCopy(FLEET, /^(\| steady \|.*\n)/m, '$1$1'), /fleet\.md, "## Caps" has the row "steady" twice/);
+  stops(rulesCopy(SENIORITY, /\| Tier \|/, '| Tier | Tier |'), /seniority\.md, "## Levels" has the column "Tier" twice/);
   stops(rulesCopy(FLEET, /^\| steady \|.*\n/m, ''), /fleet\.md, "## Caps" has no row "steady"/);
 });
 

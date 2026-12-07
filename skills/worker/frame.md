@@ -22,6 +22,11 @@ start. An issue still starts as the worker skill says.
 ## Done means
 
 A map of the problem and a plan as tickets, on the issue. No PR of code.
+When the task asks for one of these instead, leave that:
+
+- A **spec** ready for the gate. Read `../spec/SKILL.md` when the task asks
+  for a spec.
+- A **reproduction**: the smallest case that shows the bug, and the cause.
 
 - The **map** holds the decisions to make, in order, each as a ticket of kind
   research, prototype, question or task. What is not yet known is listed as

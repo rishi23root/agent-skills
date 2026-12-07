@@ -60,7 +60,8 @@ the owner opened with `/worker #N` is not.
    block holds the scope, level and risk. Risk raises the review, not the
    level, so risk `high` alone does not move you up. A choice or a mode your
    level does not give you, or a stop condition in your mode file, means
-   point 6. Then follow your mode file's "Done means".
+   point 6. What your level gives you is its row in
+   `../policy/seniority.md`: read it now when no brief gave it to you. Then follow your mode file's "Done means".
 5. **The PR** goes to the issue's `Base`, says `Closes #N` in its body, for
    every member of a group on its own line, and stops at the merge gate.
    When you stop, read [report-format.md](report-format.md) and end with the

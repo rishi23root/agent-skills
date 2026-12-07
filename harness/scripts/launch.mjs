@@ -90,7 +90,12 @@ const firstWord = (s) => (s.match(/[A-Za-z0-9-]+/) || [''])[0].toLowerCase();
 // shape stops the run.
 function table({ file, text }, heading) {
   const [head = [], , ...body] = rows(need(section(text, heading), `the "${heading}" section of ${file}`));
-  const at = (column) => (head.includes(column) ? head.indexOf(column) : die(`${file}, "## ${heading}" has no column "${column}"`));
+  // A name written twice would let the first one win without a word.
+  const at = (column) => {
+    const n = head.filter((c) => c === column).length;
+    if (n > 1) die(`${file}, "## ${heading}" has the column "${column}" twice`);
+    return n ? head.indexOf(column) : die(`${file}, "## ${heading}" has no column "${column}"`);
+  };
   return { body, at };
 }
 const rowNames = (source, heading, key) => {
@@ -102,7 +107,9 @@ function policy(source, heading, key, name, columns) {
   const { file } = source;
   const { body, at } = table(source, heading);
   const k = at(key);
-  const found = body.find((c) => plain(c[k] || '').toLowerCase() === name.toLowerCase()) ?? die(`${file}, "## ${heading}" has no row "${name}"`);
+  const named = body.filter((c) => plain(c[k] || '').toLowerCase() === name.toLowerCase());
+  if (named.length > 1) die(`${file}, "## ${heading}" has the row "${name}" twice`);
+  const found = named[0] ?? die(`${file}, "## ${heading}" has no row "${name}"`);
   return columns.map(([column, form]) => {
     const value = plain(found[at(column)] || '');
     return form.test(value) ? value : die(`${file}, "## ${heading}", row "${name}" has no readable "${column}"`);
