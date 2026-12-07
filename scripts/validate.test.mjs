@@ -269,5 +269,13 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  failsWith(validateChange(POLICY, (t) => t.replace('role: policy', 'role: procedure')), 'policy: is not reachable from factory');
+  // The exemption goes with the role. dispatch reads the folder, so that link is
+  // dropped first: with it, the folder is reachable whatever its role.
+  const dispatch = path.join(tmp, 'skills', 'dispatch', 'SKILL.md');
+  const kept = fs.readFileSync(dispatch, 'utf8');
+  assert.match(kept, /reads: "policy /);
+  try {
+    fs.writeFileSync(dispatch, kept.replace('reads: "policy ', 'reads: "'));
+    failsWith(validateChange(POLICY, (t) => t.replace('role: policy', 'role: procedure')), 'policy: is not reachable from factory');
+  } finally { fs.writeFileSync(dispatch, kept); }
 });
