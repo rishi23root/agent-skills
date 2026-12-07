@@ -65,7 +65,7 @@ and `scripts/site.mjs`, which write the graph and site pages.
 ## Fleet
 
 - **Mode:** steady
-- **Families:** manager Claude, builders on Antigravity for now (the owner's word, 2026-12-01; models and the peer per tier: `harness/docs/models.md`, "Model for an issue thread"), reviewers from another provider than the builder's, chosen as `skills/dispatch/heavy-child.md` says. The families are peers
+- **Families:** manager Claude, builders on Antigravity for now (the owner's word, 2026-12-01; models and the peer per tier: `harness/docs/models.md`, "Model for an issue thread"), reviewers from another provider than the builder's, chosen as `skills/dispatch/choose-model.md` says. The families are peers
 - **Machines that may run workers:** the owner's machine
 - **Ports and local databases:** none
 - **Council models**, if a council is used: not set
