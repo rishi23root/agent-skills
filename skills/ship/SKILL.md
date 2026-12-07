@@ -35,11 +35,11 @@ there, and skip that file.
 ## 1. Open the PR
 
 Read `../policy/pr.md` and `../policy/pr-detail.md` before you open a PR or
-write on one, and write in their shape; for your first PR body in a project,
-[pr-text.md](pr-text.md) too. Open it against the ticket's `Base`, by
-`../dispatch/harness.md`, "Opening a PR". Bodies, comments and commits name
-people by role (`../principles/roles.md`). A change a user can see also
-carries its screenshots (`../principles/visual-proof.md`).
+write on one, and write in their shape. When you write your first PR body in a
+project, read [pr-text.md](pr-text.md) too. Open the PR against the ticket's
+`Base`, by `../dispatch/harness.md`, "Opening a PR". Bodies, comments and
+commits name people by role (`../principles/roles.md`). A change a user can
+see also carries its screenshots (`../principles/visual-proof.md`).
 
 One ticket, or a group of them, is one PR. A request that needs two or more
 PRs goes through an integration branch. When each applies is [run.md](run.md),
