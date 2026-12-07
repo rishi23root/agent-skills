@@ -5,7 +5,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: "review"
-  reads: "dispatch policy principles"
+  reads: "dispatch principles"
 ---
 
 # ship
