@@ -35,6 +35,8 @@ this machine.
 
 ## Model for an issue thread
 
+The table is `## Thread models` in [../policy/models.md](../policy/models.md).
+
 `harness/scripts/launch.mjs` reads this table: per tier, the model this
 machine starts an issue thread on, and its peer. The tier and effort come from
 `skills/dispatch/allocation.md`. An issue thread starts on Antigravity, the
@@ -45,8 +47,6 @@ first choice (under the quota floor, or the health record rules it out for the
 work) or when it fails to start. The peer passes the same checks. A thread that
 stalls in Antigravity's sandbox: `t3.md`, "Antigravity at auto". Change a row
 when the machine's model changes.
-
-The table is `## Thread models` in [../policy/models.md](../policy/models.md).
 
 The fast model is the Gemini model Antigravity listed on 2026-12-01 with the
 lowest price per token in T3's rate file; it listed no Flash model.

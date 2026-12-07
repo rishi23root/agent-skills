@@ -497,6 +497,13 @@ test('the effort at risk high is read from its own column of the seat\'s row', (
   assert.deepEqual([at('high').tier, at('high').effort], ['fast', 'xhigh']);
 });
 
+test('a renamed model heading stops the launch', () => {
+  const r = launch({ script: rulesCopy(path.join('harness', 'policy', 'models.md'), /^## Thread models$/m, '## Other') });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.out.reasons.join('\n'), /"Thread models" section of harness\/policy\/models\.md/);
+  assert.ok(!('modelSelection' in r.out));
+});
+
 test('a policy table of another shape stops the launch, naming the file and what is missing', () => {
   const stops = (script, why) => {
     const r = launch({ script });

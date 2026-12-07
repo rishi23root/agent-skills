@@ -1,4 +1,4 @@
-# Thread models
+# Models
 
 `harness/scripts/launch.mjs` reads this file, which describes this machine, not a project, so no project override applies.
 
