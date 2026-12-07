@@ -16,15 +16,5 @@ jobs:
         run: |
           node scripts/validate.mjs --write
           cat docs/skill-graph.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Test the validator
-        run: node --test scripts/validate.test.mjs
-      - name: Test the setup check
-        run: node --test harness/scripts/setup.test.mjs
-      - name: Test the usage and run log scripts
-        run: node --test harness/scripts/usage.test.mjs
-      - name: Test the review pack
-        run: node --test harness/scripts/review-pack.test.mjs
-      - name: Test the launch script
-        run: node --test harness/scripts/launch.test.mjs
-      - name: Test the merge gate's approval check
-        run: node --test harness/scripts/gate.test.mjs
+      - name: Test the scripts
+        run: node --test harness/scripts/*.test.mjs scripts/*.test.mjs
