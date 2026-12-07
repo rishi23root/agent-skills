@@ -20,19 +20,22 @@ waits on a person stops the review.
 Report spec and standards separately, with separate scores. Read the full diff.
 For a project rule in an index, doc or eval, search its heading or row and
 read that section in full, not the rest of the file; the rest adds context
-without helping (`../principles/bounded-output.md`). Bound other output.
+without helping. Read `../principles/bounded-output.md` when a command's output
+would be long. Bound other output.
 
 **Spec.** Does the diff do what your brief's goal and the ticket ask? Say where
 the diff and the goal differ.
 - Every acceptance check is met, with evidence (`../principles/evidence.md`).
   Run each check yourself when you can: the author's pasted output tells you
   what to run, not the result.
-- A visible change has the screenshots `../principles/visual-proof.md` asks
-  for: open each, on the PR or in your pack. Missing ones are an unmet check.
+- A visible change has screenshots: read `../principles/visual-proof.md` when
+  the change is visible, for the ones it asks for, and open each, on the PR
+  or in your pack. Missing ones are an unmet check.
 - A claimed gain has before and after numbers, or the PR labels it reasoned.
-  Neither is an unmet check (`../principles/be-empirical.md`).
+  Neither is an unmet check (read `../principles/be-empirical.md` when a
+  gain is claimed).
 - Nothing was built that the ticket did not ask for.
-- Edits stay inside `Touches`, or are ones `ship`'s "Docs pass" allows, if
+- Edits stay inside `Touches`, or are ones `ship`'s docs pass allows, if
   the PR says one ran.
 - Tests are at the agreed seam.
 
@@ -41,9 +44,9 @@ the diff and the goal differ.
 - Security: input handling, authorization, secrets.
 - Load: work inside loops, unbounded reads, missing limits.
 - Tests: a behaviour that changed with no test that would catch a regression
-  (`../principles/test-behaviour.md`).
-- Lean: code that a higher rung of `../principles/smallest-change.md` would
-  have avoided.
+  (read `../principles/test-behaviour.md` when you judge the tests).
+- Lean: code that a higher rung of the ladder would have avoided
+  (read `../principles/smallest-change.md` when you judge code).
 - Attacks: when a user can reach the change (a screen, a command, an API, an
   input file), try to break it with every attack in [attacks.md](attacks.md).
 
@@ -61,8 +64,9 @@ would hit; one already in the base gets one line and does not block.
 
 Every report opens, before any list, with the worst thing found on each side,
 one line each: `Worst, spec:` and `Worst, standards:`; `None` is valid.
-Findings, verdicts and PR comments follow `../principles/terse-output.md` and
-name people by role (`../principles/roles.md`):
+Findings, verdicts and PR comments are terse and name people by role. Read
+`../principles/terse-output.md` and `../principles/roles.md` before you write
+them. A finding is:
 `[Severity] file:line - problem; case (input, state or sequence)`.
 
 | Severity | Meaning | Effect |

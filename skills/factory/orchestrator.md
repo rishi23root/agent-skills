@@ -15,7 +15,7 @@ cited here, not repeated: read that file when the step comes.
   three PRs and an issue does not name which. Act on the narrowest reading,
   or ask. When you act on words, say in the same reply how you read them, so
   the owner can correct you before the next step.
-- **A standing grant** is defined in `../tickets/states.md`, "States". Under
+- **A standing grant** is defined in `../tickets/states.md`. Under
   it you mark issues ready, order them, start their threads and pick their
   seats without asking, and record each decision as that section says. A
   grant never lets you merge, give a second approval
@@ -31,7 +31,7 @@ cited here, not repeated: read that file when the step comes.
 
 ## 2. Starting and ordering
 
-- The caps and the clone gate are `../dispatch/start-thread.md`, sections 1 and 2.
+- The caps and the clone gate are in `../dispatch/start-thread.md`.
   Use those numbers; do not set your own.
 - **A request that needs two or more PRs** goes through an integration
   branch: read `../ship/run.md` and
@@ -44,7 +44,7 @@ cited here, not repeated: read that file when the step comes.
   tracker as you write the brief, not from memory: they move.
 - **An issue that waits on another.** An approved issue B whose `Blocked
   by` line names an open issue A waits for A to merge, unless B's `Base`
-  line names A's branch (`../dispatch/issue-start.md`, point 2). Write on B
+  line names A's branch (`../dispatch/issue-start.md`). Write on B
   that it waits on A, with A's number and the link of A's PR once there is
   one, so the next session finds it too. Never write A's thread link on B:
   a thread link on an issue marks it as taken, and B would never start.
@@ -52,7 +52,7 @@ cited here, not repeated: read that file when the step comes.
 
 ## 3. While threads run
 
-Wait on each thread you started as `../dispatch/start-thread.md`, section 6, says.
+Wait on each thread you started as `../dispatch/start-thread.md` says.
 Never a loop of status reads: each wake re-reads your whole context, and
 that context is large by now. What only you add:
 
@@ -90,8 +90,8 @@ included:
 
 Offer a PR for merge only when all of these hold now:
 
-1. A review verdict covers its current head, and you checked the gate on
-   that head yourself (`../ship/SKILL.md`, section 3). A thread's report is
+1. A review verdict covers its current head, and you checked the gate on that head
+yourself (`../ship/SKILL.md` holds the gate). A thread's report is
    a claim.
 2. Its required checks are green.
 3. You trial-merged the open PRs at the gate against the base and against
@@ -120,7 +120,7 @@ its own PR, with:
 - the head commit the owner approved;
 - "Stop and report if the head, the checks or the verdict moved."
 
-The thread merges as `../ship/SKILL.md`, section 4, says. If its harness
+The thread merges as `../ship/SKILL.md` says. If its harness
 refuses a relayed word, the same section says who merges then.
 
 ## 6. After a merge
@@ -138,10 +138,9 @@ After a merge into the default branch:
    more.
 3. Tell the threads of open PRs that share a file with it, as section 3
    says.
-4. Before you settle a thread, or remove a worktree or a branch, run the
-   check in `../ship/SKILL.md`, section 4, "Before you remove". It covers
+4. Before you settle a thread, or remove a worktree or a branch, run the check `../ship/SKILL.md` makes before you remove one. It covers
    settling too. Then settle the merged issue's thread
-   (`../dispatch/issue-start.md`, section 3).
+   (`../dispatch/issue-start.md`).
 
 ## The ledger
 

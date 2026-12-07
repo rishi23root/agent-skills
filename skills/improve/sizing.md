@@ -32,5 +32,5 @@ seat is not one: risk raises the review, not the builder (`dispatch`). In a
 run with no issue, what a seat's file says about risk still holds.
 
 1. A second voice reviews. The reviewer's level stays one seat above the
-   author, whatever the risk (`review`, "Who reviews").
+   author, whatever the risk (`review` says who).
 2. The owner sees the brief before any build starts.

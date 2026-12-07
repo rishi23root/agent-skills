@@ -5,7 +5,7 @@ that thread, as `dispatch` says for work an open thread owns.
 
 ## When
 
-When to catch up is `../policy/git.md`, "Catch up when".
+When to catch up is in `../policy/git.md`.
 
 ## How
 
@@ -15,7 +15,7 @@ a tidy-up goes in its own commit after it, where a review can see it.
 
 ## What happens to the approval
 
-`../review/verdict.md`, "What a verdict covers", decides:
+What a verdict covers, in `../review/verdict.md`, decides:
 
 - **Git resolved the merge alone:** the verdict stands. No review starts.
   Read the checks on the new head before the gate.

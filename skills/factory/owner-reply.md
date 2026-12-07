@@ -67,4 +67,5 @@ Reply `merge 12`.
 When fewer voices ran, the review line counts those that did, and the gap line
 names what is missing and why: "Gaps: two of three voices ran; the third
 provider was under the quota floor." Make your call as the merge gate says
-(`../ship/SKILL.md`, section 3, condition 7).
+(`../ship/SKILL.md` holds its conditions;
+this one is the second approval).

@@ -9,7 +9,7 @@ the issue, its comments and its linked PRs. You build nothing here.
    nothing. So two go-aheads start one thread.
 2. **Approve.** No Technical Dependencies block: say so and start nothing.
    Record a go-ahead, or a standing grant that covers #N, and set
-   `ready-for-agent`, as `../tickets/states.md`, "States", says. Only the
+   `ready-for-agent`, as `../tickets/states.md` says. Only the
    owner approves: `/factory #N` alone is not a go-ahead. With no label and
    no grant, ask "Go ahead on #N?" and start nothing.
 3. **Start.** One request that needs two or more PRs: read

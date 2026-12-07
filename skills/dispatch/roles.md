@@ -20,7 +20,7 @@ Read the file of the role you need: what it may start, builds and runs in.
 ## No builder is ever a child
 
 Work that needs another PR becomes another issue. Whoever finds it files it,
-as `../tickets/states.md`, "Work found on the way", says, and starts nothing
+as `../tickets/states.md` says for work found on the way, and starts nothing
 for it. An issue thread that needs such work files the issue; a helper says
 so in its report. Two runs edit without being an issue thread, and only
 these two:
@@ -42,7 +42,7 @@ these two:
 
 - **Approved** means labelled `ready-for-agent`. Who may set that label,
   including the one case where a thread may set it on a child of its approved
-  parent: `../tickets/states.md`, "States". With no tracker, it means a brief
+  parent: `../tickets/states.md` says. With no tracker, it means a brief
   the owner said go ahead on in the orchestrator's session. An agent starts a
   thread for nothing else.
 - **A thread started on an approved issue** is that issue's thread, whatever

@@ -49,14 +49,14 @@ Else they are the last lines of its report.
 ```
 
 - `at the gate`: a verdict covers the head and the checks are green
-  (`../ship/SKILL.md`, section 3).
+  (`../ship/SKILL.md` holds the merge gate).
 - `blocked`: the thread stopped, as [issue-start.md](issue-start.md), point 6,
   says.
 - `needs the owner`: an answer or a decision only the owner can give. The
   report's status is `NEEDS_CONTEXT`.
 - The PR's label goes with the result: `at-gate` at the gate, and
   `needs-owner` on `needs the owner`, or on `blocked` only when it waits for
-  the owner's word (`../tickets/pr-labels.md`, "PR labels").
+  the owner's word (`../tickets/pr-labels.md`).
 - `Second approval`: as `../principles/human-gates.md` says.
 
 The thread gives it each time it stops: at the gate, blocked, or needing
@@ -72,5 +72,5 @@ result.
   the path.
 - Never `DONE` with an open question.
 - `Review:` `due` after every push that changes the diff; the top session
-  starts it (`../ship/SKILL.md`, "Start the review"). `none` when there is no
+  starts it (`../ship/SKILL.md` says when). `none` when there is no
   PR, or the work was read-only.

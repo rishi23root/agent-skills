@@ -28,7 +28,7 @@ the comment is the Spec axis, in place of the issue's acceptance.
 ## 2. Check it, take it, build it
 
 A run another agent started on the issue is a started run: its first
-message is a starter's brief ([brief.md](brief.md)). A session
+message is a starter's brief (read [brief.md](brief.md) if you cannot tell). A session
 the owner opened with `/<seat> #N` is not.
 
 1. **Taken?** Stop if an open PR is linked to it, or a thread link that is
@@ -47,8 +47,8 @@ the owner opened with `/<seat> #N` is not.
    set that label on your own issue. Stop too while an issue on its
    `Blocked by` line is open, unless its `Base` line names that issue's
    branch. An open PR on that line holds it the same way. Work that then
-   needs that issue's thread to finish waits on it as [start-thread.md](start-thread.md)
-   section 6 says. Each member of a group must be open and approved too, with
+   needs that issue's thread to finish waits on it: read section 6 of
+   [start-thread.md](start-thread.md) when that happens. Each member of a group must be open and approved too, with
    no thread link, no open PR and no open blocker outside the group, unless
    your task is a follow-up.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
@@ -56,8 +56,8 @@ the owner opened with `/<seat> #N` is not.
    tell you your link: post that a session under the seat took it, with
    the date.
 4. **Build** under the seat on the issue's Seat line. When it names a seat
-   other than the one typed, load that one as `../principles/seat-calls.md`
-   says. Do not run `improve` or `factory`, and do not size it again: the
+   other than the one typed, load that one:
+   read `../principles/seat-calls.md` when it does. Do not run `improve` or `factory`, and do not size it again: the
    issue's block holds the scope, seat and risk. Risk raises the review, not
    the seat, so risk `high` alone does not move you up. Any
    other "Stop and escalate" line of the seat means point 6. Then follow
@@ -66,11 +66,11 @@ the owner opened with `/<seat> #N` is not.
    issue.
 5. **The PR** goes to the issue's `Base`, says `Closes #N` in its body, for
    every member of a group on its own line, and stops at the merge gate.
-   Then end with the final result ([report-format.md](report-format.md),
-   "An issue thread's final result"), each time you stop.
+   When you stop, read [report-format.md](report-format.md) and end with the
+   final result, "An issue thread's final result", each time you stop.
 6. **Stuck**: comment `BLOCKED: <why>` on the issue with the evidence, set
-   `needs-owner` in place of `in-progress`, write a handoff note
-   (`../handoff/SKILL.md`), and report `BLOCKED`, ending with the final
+   `needs-owner` in place of `in-progress`, write a
+   handoff note (read `../handoff/SKILL.md` when you write it), and report `BLOCKED`, ending with the final
    result. Comment before you report: a starter that cannot wait on you
    learns of the block only from the issue. The orchestrator may restart it
    from the note on a stronger tier, never the same brief on the same model.
@@ -80,6 +80,6 @@ the owner opened with `/<seat> #N` is not.
 `Closes #N` closes the issue when the PR merges into the default branch.
 After a merge into another base the issue stays open, and the orchestrator
 closes it. Whoever ran the merge
-removes the worktree and the branch as `../ship/SKILL.md`, section 4, says,
-and also settles the issue's thread where the harness can
-([harness.md](harness.md)).
+removes the worktree and the branch: read `../ship/SKILL.md` when you do.
+They also settle the issue's thread where the harness can (read
+[harness.md](harness.md) before you settle it).

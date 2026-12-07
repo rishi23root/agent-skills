@@ -15,7 +15,7 @@ A map of the problem and a plan as tickets, on the issue. No PR of code.
   research, prototype, question or task. What is not yet known is listed as
   such, not guessed.
 - A decision holds the options, the evidence for each (a run where a cheap one
-  settles it, `../principles/be-empirical.md`, read when you weigh them), the
+  settles it: read `../principles/be-empirical.md` when you weigh them), the
   choice, and what would make you change it.
 
 ## How you work

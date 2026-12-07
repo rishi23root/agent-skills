@@ -8,7 +8,7 @@ this table and do not restate it. The merge rule is not here.
 
 ## The table
 
-The table is `## Rows` in `../policy/review.md`: read it to pick a row,
+The table of rows is in `../policy/review.md`: read it to pick a row,
 and change a row there.
 
 ## What the words mean
