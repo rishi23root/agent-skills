@@ -50,7 +50,7 @@ Else they are the last lines of its report.
 
 - `at the gate`: a verdict covers the head and the checks are green
   (`../ship/SKILL.md` holds the merge gate).
-- `blocked`: the thread stopped, as [issue-start.md](issue-start.md), point 6,
+- `blocked`: the thread stopped, as [blocked.md](blocked.md)
   says.
 - `needs the owner`: an answer or a decision only the owner can give. The
   report's status is `NEEDS_CONTEXT`.

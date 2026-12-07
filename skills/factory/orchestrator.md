@@ -139,8 +139,7 @@ After a merge into the default branch:
 3. Tell the threads of open PRs that share a file with it, as section 3
    says.
 4. Before you settle a thread, or remove a worktree or a branch, run the check `../ship/SKILL.md` makes before you remove one. It covers
-   settling too. Then settle the merged issue's thread
-   (`../dispatch/issue-start.md`).
+   settling too. Then settle the merged issue's thread (`../dispatch/after-merge.md`).
 
 ## The ledger
 
