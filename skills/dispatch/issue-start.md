@@ -2,8 +2,8 @@
 
 **Owns:** Starting from an issue number
 
-What an issue thread does when a seat is given an issue number or link:
-`/<seat> #N`, or a brief whose Ticket line is an issue. The issue is the
+What an issue thread does when a worker is given an issue number or link:
+`/worker #N`, or a brief whose Ticket line is an issue. The issue is the
 brief. Who may start whom is [role-issue-thread.md](role-issue-thread.md): read it when you
 first start a helper, not before.
 
@@ -27,7 +27,7 @@ the default branch. Read
 
 A run another agent started on the issue is a started run: its first
 message is a starter's brief (read [brief.md](brief.md) if you cannot tell). A session
-the owner opened with `/<seat> #N` is not.
+the owner opened with `/worker #N` is not.
 
 1. **Taken?** Stop if an open PR is linked to it, or a thread link that is
    not yours. An open final PR of a run (its `Integration run` line, as
@@ -39,7 +39,7 @@ the owner opened with `/<seat> #N` is not.
    counts: that thread has stopped. Nor does a link before a `MERGED:` comment
    from an account with write access: that work is done.
 2. **Approved?** Stop unless the issue is open, has a Technical
-   Dependencies block with its Seat line, and has the `ready-for-agent`
+   Dependencies block with its Level or Seat line, and has the `ready-for-agent`
    label. A started run also accepts `in-progress`: its starter set it in
    that label's place. Say what is missing. Only the owner approves: never
    set that label on your own issue. Stop too while an issue on its
@@ -51,17 +51,16 @@ the owner opened with `/<seat> #N` is not.
    your task is a follow-up.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
-   tell you your link: post that a session under the seat took it, with
+   tell you your link: post that a session under `worker` took it, with
    the date.
-4. **Build** under the seat on the issue's Seat line. When it names a seat
-   other than the one typed, load that one:
-   read `../principles/seat-calls.md` when it does. Do not run `improve` or `factory`, and do not size it again: the
-   issue's block holds the scope, seat and risk. Risk raises the review, not
-   the seat, so risk `high` alone does not move you up. Any
-   other "Stop and escalate" line of the seat means point 6. Then follow
-   that seat's "Done means": for a parent issue (`feature`, `project` or
-   `fog`, with a plan for child issues) if it is one, else for a `small`
-   issue.
+4. **Build** at the level and in the mode on the issue's `Level` and `Mode`
+   lines, under `worker` and its mode file. When the issue has a `Seat` line
+   and no `Level` line, read the old Seat lines in `../policy/seniority.md`.
+   Do not run `improve` or `factory`, and do not size it again: the issue's
+   block holds the scope, level and risk. Risk raises the review, not the
+   level, so risk `high` alone does not move you up. A choice or a mode your
+   level does not give you, or a stop condition in your mode file, means
+   point 6. Then follow your mode file's "Done means".
 5. **The PR** goes to the issue's `Base`, says `Closes #N` in its body, for
    every member of a group on its own line, and stops at the merge gate.
    When you stop, read [report-format.md](report-format.md) and end with the

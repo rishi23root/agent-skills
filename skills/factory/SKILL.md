@@ -5,7 +5,7 @@ metadata:
   layer: "0"
   role: manager
   requires: "improve"
-  steps: "junior mid senior 10x spec tickets review ship"
+  steps: "worker spec tickets review ship"
   reads: "dispatch principles policy"
   optional: "runlog"
 ---
@@ -14,7 +14,7 @@ metadata:
 
 You are the manager. Rough words come in and leave as issues on the tracker.
 Nothing is built until the owner approves an issue, by go-ahead or standing
-grant. Then you give it to the smallest seat that can do it well, and call
+grant. Then you give it to the lowest level that can do it well, and call
 nothing done without evidence.
 
 Ask before you guess. Refuse scope the request did not contain. Protect the
@@ -40,7 +40,7 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    `/factory #N`, or saying "go ahead on #N" at any point in this session,
    makes you the orchestrator: go to "The go-ahead", with no `improve` or
    sizing. Otherwise run `../improve/SKILL.md` on the task. You get a size, a
-   risk and, unless it was a plain question, a brief with a suggested seat.
+   risk and, unless it was a plain question, a brief with a suggested level.
    `trivial` goes to step 3, anything larger to step 2.
 
 2. **File, then stop.** Above `trivial`, whatever the size and risk, the
@@ -53,27 +53,28 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
      open question with a recommended answer. Mark `Touches` expected. Label
      it `needs-owner`, and read `../tickets/states.md` when you set a state.
    - **A `feature`, `project` or `fog`** gets one parent issue, with the plan
-     in its body, for the seat that slices it. Its thread files the children.
+     in its body, for the worker that slices it. Its thread files the children.
    - **No tracker**: show the briefs in the chat. On the owner's go-ahead in
      this session, go to step 3 with the brief.
    - **Report and stop**: read [owner-reply.md](owner-reply.md) before you
      write it. It holds each
-     issue's link, size, risk, seat and open questions with recommended
+     issue's link, size, risk, level and open questions with recommended
      answers. Ask "Go ahead on #N?" in the same reply, or under a grant go to
      "The go-ahead". No log row.
 
 3. **Route** by `../improve/sizing.md`, after its risk adjustment. A
    `trivial` task: answer it, or make the change here and leave it
    uncommitted with the check you ran. Do not commit to the default branch,
-   and do not push. Go to step 8: no seat, no review thread, no log row.
-   `small` goes to one seat, `junior` or `mid`. `feature` goes to `mid` and
-   `project` to `senior`, each starting with the spec gate
-   (read `../spec/SKILL.md` when that gate starts: it lists the exemptions). `fog` goes
-   to `10x`, which frames it and hands back; then size it again.
+   and do not push. Go to step 8: no worker, no review thread, no log row.
+   When you pick a level, read `../policy/seniority.md`. `small` goes to one
+   `worker`, `junior` or `mid`, in build mode. `feature` goes to `mid` and
+   `project` to `senior`, each in plan mode, starting with the spec gate
+   (read `../spec/SKILL.md` when that gate starts: it lists the exemptions).
+   `fog` goes to `senior` in frame mode, which frames it and hands back; then
+   size it again.
 
-4. **Run the seat.** Before you start a thread or pick a level, read
-   `../dispatch/role-orchestrator.md`, `../policy/fleet.md` and
-   `../policy/seniority.md`. As the
+4. **Run the worker.** Before you start a thread, read
+   `../dispatch/role-orchestrator.md` and `../policy/fleet.md`. As the
    orchestrator you build nothing above `trivial`: each approved issue, or
    with no tracker each brief the owner approved here, gets its own thread
    ("The go-ahead"). Your context holds the plan. Once the owner
@@ -99,10 +100,7 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    next to this skill, read it and check every run it asks for has its row.
 
 8. **Report.** Every reply to the owner follows
-   [owner-reply.md](owner-reply.md): read it before your first one. The final
-   report holds done, proof, open items (with owner) and cost (workers,
-   models, tokens or time). A change a user can see shows before and after
-   screenshots inline: read `../principles/visual-proof.md` when it does. No internal labels.
+   [owner-reply.md](owner-reply.md): read it before your first one.
 
 ## The go-ahead, and `/factory #N`
 

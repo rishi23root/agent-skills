@@ -27,7 +27,6 @@ below sends you to them.
      section and the Procedures tables say what a thread reads, and when.
    - `steps`: skills whose `SKILL.md` it loads only at a later step.
    - `reads`: skills whose reference files this one reads.
-   - `escalates`: for seats, the seat it hands problems up to.
    - `optional`: harness add-on skills this one reads only when they are
      installed next to it.
 4. Do not add a skill when a section or a reference file will do. A new typed

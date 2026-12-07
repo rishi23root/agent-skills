@@ -71,7 +71,7 @@ The rule is `skills/dispatch/heavy-child.md`. On this machine:
 |---|---|
 | Model | Claude Opus 5.5, the strongest frontier model that has run here |
 | Effort | `high`. Not `xhigh`, `max` or `ultrathink`: high is not maximum, and `heavy-child.md` keeps the maximum off by default |
-| Skill | exact name `10x`, typed as `/10x`. How a child loads it is in `harness/docs/t3.md` |
+| Skill | exact name `worker`, level `senior`. How a child loads it is in `harness/docs/t3.md` |
 
 When Claude Opus 5.5 is under the quota floor or fails to start, take a peer
 from the frontier row of "Current examples" at effort high. Never a lower tier.

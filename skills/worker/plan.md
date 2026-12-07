@@ -22,7 +22,10 @@ thread for each.
 - Without `Touches` and `Seam to test` a ticket is not ready. Write the block
   after reading the code.
 - **Decide fan-out.** Write on the parent which child issues may be built at
-  once: their `Touches` and `Runs on` must not overlap.
+  once: their `Touches` and `Runs on` must not overlap. For a clash on
+  `Runs on` alone, read `../dispatch/start-thread.md` when you meet one: it
+  says how it clears.
+- Check each command and write first, as `../principles/command-check.md` says.
 
 ## Procedures
 

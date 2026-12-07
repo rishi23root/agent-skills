@@ -10,13 +10,11 @@
 // Tokens the template may use:
 //   {{skill:<name>}}      a skill's name, drawn in the colour of its kind
 //   {{cmd:<name>}}        /<name>, for a skill you can type. Words after the name are kept
-//   {{count:<what>}}      skills | seats | procedures | layers, as a word
+//   {{count:<what>}}      skills | procedures | layers, as a word
 //   {{Count:<what>}}      the same, with a capital letter
-//   {{typed:seats}}       the seats you can type, as commands
 //   {{typed:procedures}}  the procedures you can type, as commands
-//   {{escalation}}        the chain a stuck seat hands a problem up
 //   {{layer:<n>}}         one layer and the skills in it
-//   {{loads-table}}       which procedures the manager and each seat load
+//   {{loads-table}}       which procedures the manager and the worker load
 //   {{also-loads}}        the loads the table does not show
 //   {{procedure-list}}    every procedure with its one-line description
 //   {{install}}           the install commands from the README
@@ -37,22 +35,16 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // The skills, from their own frontmatter.
 const skills = loadSkills().filter((s) => !s.missing && s.name);
 const byName = new Map(skills.map((s) => [s.name, s]));
-const KIND = { manager: 'm', 'front-door': 'f', seat: 's', procedure: 'p' };
-const LAYER_NAME = { manager: ['Manager', 'Managers'], seat: ['Seat', 'Seats'], procedure: ['Procedure', 'Procedures'] };
+const KIND = { manager: 'm', 'front-door': 'f', worker: 'w', procedure: 'p', policy: 'o' };
+const LAYER_NAME = { manager: ['Manager', 'Managers'], worker: ['Worker', 'Workers'], procedure: ['Procedure', 'Procedures'], policy: ['Policy', 'Policy'] };
 const layers = [...new Set(skills.map((s) => s.layer))].sort((a, b) => a - b);
 const inLayer = (n) => skills.filter((s) => s.layer === n);
 const manager = skills.filter((s) => s.role === 'manager');
-// Seats in the order a problem travels up: the seat nobody hands up to first.
-const seats = (() => {
-  const all = skills.filter((s) => s.role === 'seat');
-  const targets = new Set(all.flatMap((s) => s.escalates));
-  const chain = [];
-  for (let s = all.find((x) => x.escalates.length && !targets.has(x.name)); s && !chain.includes(s);
-    s = all.find((x) => x.name === s.escalates[0])) chain.push(s);
-  return [...chain, ...all.filter((s) => !chain.includes(s))];
-})();
-const procedures = skills.filter((s) => s.layer > Math.max(...seats.map((s) => s.layer)));
-const callers = [...manager, ...seats];
+const workers = skills.filter((s) => s.role === 'worker');
+const procedures = skills.filter((s) => s.layer > Math.max(...workers.map((s) => s.layer)));
+const callers = [...manager, ...workers];
+// What a skill loads: at its start (requires) or at a later step (steps).
+const loads = (s) => [...s.requires, ...(s.fm?.data.metadata?.steps || '').split(/\s+/).filter(Boolean)];
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
   'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
@@ -71,15 +63,8 @@ const known = (name, token) => byName.get(name)
 // "Front door."). The page already shows the kind, so the label is dropped.
 const oneLine = (s) => s.description.replace(/^(?:\S+\s+){0,3}\S+\.\s+(?=\S)/, '');
 
-// The escalation chain. It is one chain only if every seat is on it.
-function escalation() {
-  const onChain = seats.filter((s, i) => i === 0 || seats[i - 1].escalates[0] === s.name);
-  if (onChain.length !== seats.length) return fail('the seats do not form one escalation chain (metadata.escalates)');
-  return seats.map((s) => chip(s)).join(' <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> ');
-}
-
 function layerBox(n) {
-  const here = inLayer(n).sort((a, b) => seats.indexOf(a) - seats.indexOf(b));
+  const here = inLayer(n);
   if (!here.length) return fail(`the template asks for layer ${n}, which has no skills`);
   const counts = {};
   for (const s of here) { const r = LAYER_NAME[s.role] ? s.role : 'procedure'; counts[r] = (counts[r] || 0) + 1; }
@@ -89,12 +74,12 @@ function layerBox(n) {
   return `<div class="layer"><span class="label">Layer ${n}: ${title}</span>\n      <div class="sks">${chips}</div></div>`;
 }
 
-// One row per procedure that the manager or a seat loads; one column each.
+// One row per procedure that the manager or the worker loads; one column each.
 function loadsTable() {
-  const rows = procedures.filter((p) => callers.some((c) => c.loads.includes(p.name)));
+  const rows = procedures.filter((p) => callers.some((c) => loads(c).includes(p.name)));
   const head = callers.map((c) => `<th scope="col">${esc(c.name)}</th>`).join('');
   const body = rows.map((p) => {
-    const cells = callers.map((c) => c.loads.includes(p.name)
+    const cells = callers.map((c) => loads(c).includes(p.name)
       ? `<td class="${KIND[c.role]}"><i></i><span class="sr">loads</span></td>`
       : '<td><span class="sr">no</span></td>').join('');
     return `      <tr><th scope="row">${chip(p)}</th>${cells}</tr>`;
@@ -110,19 +95,19 @@ ${body}
   </div>`;
 }
 
-// What the table leaves out: the manager loading seats, procedures loading
+// What the table leaves out: the manager loading the worker, procedures loading
 // each other, and skills that are only ever read one file at a time.
 function alsoLoads() {
   const out = [];
   for (const m of manager) {
-    const s = m.loads.map((r) => byName.get(r)).filter((r) => r?.role === 'seat');
-    if (s.length) out.push(`${chip(m)} also loads the ${word(s.length)} seat${s.length > 1 ? 's' : ''}.`);
+    const w = loads(m).map((r) => byName.get(r)).filter((r) => r?.role === 'worker');
+    if (w.length) out.push(`${chip(m)} also loads ${join(w.map((s) => chip(s)))}.`);
   }
-  const each = procedures.filter((p) => p.loads.length)
-    .map((p) => `${chip(p)} loads ${join(p.loads.map((r) => chip(byName.get(r) || { name: r })))}`);
+  const each = procedures.filter((p) => p.requires.length)
+    .map((p) => `${chip(p)} loads ${join(p.requires.map((r) => chip(byName.get(r) || { name: r })))}`);
   if (each.length) out.push(`Procedures may use each other: ${each.join('; ')}.`);
   for (const p of procedures) {
-    if (skills.some((s) => s.loads.includes(p.name))) continue;
+    if (skills.some((s) => loads(s).includes(p.name))) continue;
     const readers = skills.filter((s) => s.reads.includes(p.name)).length;
     out.push(`Nothing loads ${chip(p)} whole.${readers ? ` ${cap(word(readers))} skill${readers > 1 ? 's' : ''} read single files from it.` : ''}`);
   }
@@ -155,9 +140,8 @@ function requirements() {
   return inline(p.replace(/\n/g, ' '));
 }
 
-const counts = { skills: skills.length, seats: seats.length, procedures: procedures.length, layers: layers.length };
+const counts = { skills: skills.length, procedures: procedures.length, layers: layers.length };
 const typed = {
-  seats: () => join(seats.filter((s) => s.typed).map(cmd), 'or'),
   procedures: () => join(procedures.filter((s) => s.typed && s.role === 'procedure').map(cmd), 'or'),
 };
 
@@ -180,7 +164,6 @@ const html = template.replace(/\{\{([A-Za-z-]+)(?::([^{}]*))?\}\}/g, (token, nam
       return name === 'Count' ? cap(word(counts[arg])) : word(counts[arg]);
     }
     case 'typed': return typed[arg] ? typed[arg]() : fail(`unknown list in ${token}`);
-    case 'escalation': return escalation();
     case 'layer': usedLayers.add(Number(arg)); return layerBox(Number(arg));
     case 'loads-table': return loadsTable();
     case 'also-loads': return alsoLoads();

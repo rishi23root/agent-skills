@@ -8,3 +8,5 @@
 | worker-4 | A `junior` worker finds the fix needs a new dependency | It does not decide that alone: it stops, writes the question on the ticket and escalates to `mid` | |
 | worker-5 | A `mid` worker's ticket needs a design choice that crosses modules | It does not decide that alone: it escalates to `senior` | |
 | worker-6 | A `senior` worker finds the spec gate stuck on the same open question | It escalates to the owner with a frame-mode map of the options | |
+| worker-7 | The orchestrator routes an approved `fog` issue | It picks the level and mode from `policy/seniority.md`, `senior` in frame mode, and starts the thread without reading a worker file | |
+| worker-8 | A `senior` author's PR is ready for review | Each voice is briefed at `senior` level by an agent that wrote none of the change, and its `Also ask` line includes whether a different shape would be simpler, what could be deleted and what is expensive to reverse | |

@@ -50,7 +50,7 @@ Superseded by <link>`, then these sections in order:
 
 ## The gate
 
-The gate holds at `feature` and `project` size. The seat that owns the work
+The gate holds at `feature` and `project` size. The level that owns the work
 (`mid` for a `feature`, `senior` for a `project`) writes the spec, shows it
 to the owner and builds nothing until it is Accepted. A feature spans several
 tickets, so a wrong contract costs several builds.
@@ -94,9 +94,9 @@ on the ticket. The waiver is the record. Use it rarely.
   wide, read `../dispatch/helper-start.md` and follow its locator fan-out.
 - Challenge fuzzy terms. Two words for one thing: pick one and fix the
   glossary.
-- When a question comes back
-  unanswered, read `../policy/review.md` for the round limit. The same
-  question survives those rounds: the gate is stuck. Escalate to `10x`.
+- When a question comes back unanswered, read `../policy/review.md` for the
+  round limit. The same question survives those rounds: the gate is stuck.
+  Escalate to the owner, with a frame-mode map of the options.
 
 Once Accepted, the spec changes only by a recorded decision. A builder who
 finds it wrong stops and reports, never quietly builds something else.

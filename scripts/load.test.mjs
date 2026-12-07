@@ -82,10 +82,10 @@ const run = (...args) => execFileSync(process.execPath, [script, ...args], { enc
 
 test('the report has one row per thread type, and --check warns for each one over budget', () => {
   const report = run();
-  const rows = [...report.matchAll(/^(junior|mid|senior|10x|review voice|orchestrator|worker build|worker plan|worker frame|worker typed) +(\d+) files +(\d+) tokens +budget (\d+) +(over|under)$/gm)];
-  assert.deepEqual(rows.map((r) => r[1]), ['junior', 'mid', 'senior', '10x', 'review voice', 'orchestrator', 'worker build', 'worker plan', 'worker frame', 'worker typed']);
+  const rows = [...report.matchAll(/^(review voice|orchestrator|worker build|worker plan|worker frame|worker typed) +(\d+) files +(\d+) tokens +budget (\d+) +(over|under)$/gm)];
+  assert.deepEqual(rows.map((r) => r[1]), ['review voice', 'orchestrator', 'worker build', 'worker plan', 'worker frame', 'worker typed']);
   const over = rows.filter((r) => r[5] === 'over').map((r) => r[1]);
-  assert.deepEqual(rows.map((r) => Number(r[4])), [5000, 6000, 6000, 6000, 4000, 9000, 5000, 6000, 6000, 7000]);
+  assert.deepEqual(rows.map((r) => Number(r[4])), [4000, 9000, 5000, 6000, 6000, 7000]);
   const warned = [...run('--check').matchAll(/^warning: (.+?) reads /gm)].map((m) => m[1]);
   assert.deepEqual(warned, over);
 });

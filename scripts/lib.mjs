@@ -67,7 +67,6 @@ export function loadSkills(root = SKILLS) {
         // Every skill it loads, at start (`requires`) or at a later step.
         loads: [...list(meta.requires), ...list(meta.steps)],
         reads: list(meta.reads),
-        escalates: list(meta.escalates),
         // Add-on skills this one reads only when they are installed next to it.
         optional: list(meta.optional),
         body: fm?.body || '',

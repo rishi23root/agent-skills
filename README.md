@@ -19,19 +19,20 @@ You usually type one of two commands.
   asking, checks it against the project as it is today, writes a clear brief
   for the next agent, and stops.
 - **`/factory <task>`** manages everything. It runs `improve`, files the work
-  as issues on the tracker, each with its size, risk, seat and open questions,
+  as issues on the tracker, each with its size, risk, level and open questions,
   and stops to ask for your go-ahead. Nothing is built before it. When you say
-  "go ahead on #N", it starts one thread for that issue under the right seat;
+  "go ahead on #N", it starts one worker thread for that issue at the right level;
   that thread has the work reviewed by someone who did not write it and takes
   it to the merge gate. A trivial request is answered or done at once.
   `/factory #N` starts the thread for an issue you already approved.
-- **`/<seat> #N`** (`/junior #12`) runs one approved issue in this session,
-  under the seat named on the issue, to one PR that closes it.
+- **`/worker #N`** (`/worker #12`) runs one approved issue in this session,
+  at the level and mode named on the issue, to one PR that closes it.
 
-Behind those are four **seats** you can also call directly (`/junior`, `/mid`,
-`/senior`, `/10x`) and nine **procedures** the seats load one at a time, only
-when a step needs them. `improve` is one of the nine: a seat loads it when you
-hand it rough words. Whichever door you use, a PR's review starts by itself
+Behind those is one **worker**, which you can also call directly. Its level
+(`junior`, `mid` or `senior`) sets what it decides alone, and its mode
+(`build`, `plan` or `frame`) sets the kind of work. It loads the
+**procedures** one at a time, only when a step needs them. `improve` is one of
+them: the worker loads it when you hand it rough words. Whichever door you use, a PR's review starts by itself
 once its checks settle, without asking you first.
 
 ```mermaid
@@ -40,13 +41,11 @@ flowchart LR
   I --> S{size and risk}
   S -- trivial --> H[done in the session]
   S -- larger --> F[issues filed<br/>wait for your go-ahead]
-  F -- small --> J[junior]
-  F -- feature --> M[mid]
-  F -- project --> SE[senior]
-  F -- fog --> X[10x] --> SE
+  F -- small --> J[worker: build]
+  F -- feature or project --> M[worker: plan]
+  F -- fog --> X[worker: frame] --> M
   M -. leaf tickets .-> J
-  SE -. dispatches .-> M
-  J & M & SE --> R[review<br/>not the author]
+  J --> R[review<br/>not the author]
   R -- send back, capped --> J
   R --> G[ship<br/>merge gate]
   G -. lesson .-> I
@@ -57,10 +56,7 @@ flowchart LR
 | Layer | Skill | You type it | What it is |
 |---|---|---|---|
 | 0 Manager | `factory` | yes | Runs the whole loop and owns the ledger |
-| 1 Seats | `junior` | yes | One ready ticket, one small PR |
-| | `mid` | yes | Owns a feature's spec and tickets; builds small issues that need judgment; reviews junior PRs |
-| | `senior` | yes | Spec gate, fan-out, mid review, merge gate |
-| | `10x` | yes | Unblocks: fog, design forks, council, rescue |
+| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid or senior |
 | 2 Procedures | `improve` | yes | The front door. Rough words in, agent brief out. Stops |
 | | `spec` | yes | The spec and its gate |
 | | `tickets` | no | Vertical slices with file ownership |
@@ -70,8 +66,9 @@ flowchart LR
 | | `ship` | yes | PR, checks, review start, merge gate |
 | | `handoff` | yes | The note that lets a fresh session continue |
 | | `principles` | no | Short rules that several skills share, one file each |
+| | `policy` | no | The values the owner tunes, one file each |
 
-You type ten skills. Their descriptions total 755 characters. The same ten
+You type seven skills. Their descriptions total 500 characters. The same seven
 are listed to the model, so an agent can call one by name. The rest are read
 by path only, so none is loaded until a step points at it.
 
@@ -80,12 +77,12 @@ by path only, so none is loaded until a step points at it.
 | You type | Reads at once | Upper bound if it loaded everything |
 |---|---|---|
 | `/improve` | about 2,300 tokens | about 2,300 |
-| `/junior` | about 600, plus the procedures it uses | about 8,100 |
+| `/worker` | about 500, plus the procedures it uses | about 5,600 in build mode |
 | `/factory` | about 1,600, plus one stage at a time | about 19,500 |
 
 The table's figures are bytes divided by 4, not measurements. The standing
-cost is measured: the ten listed skills add about 285 tokens to every Claude
-Code session (2026-11-29). `claude plugin details` reports an always-on cost
+cost is measured: the ten skills listed then added about 285 tokens to every
+Claude Code session (2026-11-29). `claude plugin details` reports an always-on cost
 for all the skills, but it counts every description and ignores
 `disable-model-invocation`. Run `/context` in a session for the real cost.
 

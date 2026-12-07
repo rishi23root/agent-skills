@@ -36,7 +36,7 @@ session needs no second read unless your context was summarised since.
 | [command-check.md](command-check.md) | Check every command first |
 | [bounded-output.md](bounded-output.md) | Ask a command for what you need; what you must judge you read in full; in an index, only the rule's section |
 | [terse-output.md](terse-output.md) | Write short, whole sentences |
-| [seat-calls.md](seat-calls.md) | Working under a seat |
+| [seat-calls.md](seat-calls.md) | Working in another mode |
 
 ## Adding one
 

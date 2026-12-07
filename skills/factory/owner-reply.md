@@ -6,6 +6,11 @@ For every reply `factory` sends the owner, on any project.
 Keep it short, as `../principles/terse-output.md` says, in whole sentences
 and plain words: the owner finds clipped lines dry.
 
+**The final report** holds done, proof, open items (with owner) and cost
+(workers, models, tokens or time). A change a user can see shows before and
+after screenshots inline: read `../principles/visual-proof.md` when it does.
+No internal labels.
+
 **In every reply, link every PR and issue number**, each time you write it:
 `[#12](<its URL on the tracker>)`. A bare number makes the owner go and look
 for it. Say what it is in a few words too. With no URL, write the number

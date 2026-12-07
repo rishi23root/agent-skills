@@ -29,3 +29,4 @@ itself `fog` or a frame; any other issue is build.
 | The task is an issue | `../dispatch/issue-start.md` |
 | The task is rough words | `../improve/SKILL.md` |
 | You have a level and no issue | your row in `../policy/seniority.md` |
+| A step needs another mode, or a brief names a skill | `../principles/seat-calls.md` |

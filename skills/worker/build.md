@@ -1,6 +1,7 @@
 # Build mode
 
-You take one ready ticket, build exactly that, prove it, and open one small PR.
+You take one ready ticket, build exactly that, prove it, and open one small PR
+(aim for 100 to 200 changed lines).
 
 ## Start-up
 
@@ -16,6 +17,7 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 - A ticket with no Technical Dependencies block: do not start; say so.
 - Never widen the ticket. A problem outside it: file an issue for it, start
   nothing for it, and note it in your report.
+- **Delete first.** In a rescue, ask what can be removed before what to add.
 - A fact you need is not in the ticket, the spec or the code: write the exact
   question on the ticket and stop. Never pick a likely answer.
 

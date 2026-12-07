@@ -74,8 +74,8 @@
   :root {
     /* The colour of each kind of circle, in light. The first four are the first page's. */
     --manager: #F79767; --manager-e: #D9743F; --front: #57C7E3; --front-e: #2FA3C2;
-    --seat: #6DCE9E; --seat-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
-    --addon: #FFC454; --addon-e: #D99E27;
+    --worker: #6DCE9E; --worker-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
+    --policy: #A5ABB6; --policy-e: #848B99; --addon: #FFC454; --addon-e: #D99E27;
     /* Text on a circle or a pill. The fills are mid tones in both themes, so it is dark in both. */
     --ink: #151a23;
     --disc-shadow: rgba(0, 0, 0, .22);
@@ -90,20 +90,21 @@
     :root:not([data-theme="light"]) {
       --disc-shadow: rgba(0, 0, 0, .55); --ink: #0e1218;
       --manager: #E58250; --manager-e: #FFB592; --front: #3FB2D0; --front-e: #94E0F4;
-      --seat: #54BA88; --seat-e: #A3E8C4; --procedure: #B877AE; --procedure-e: #E4B9DD;
-      --addon: #EBAE38; --addon-e: #FFDC94;
+      --worker: #54BA88; --worker-e: #A3E8C4; --procedure: #B877AE; --procedure-e: #E4B9DD;
+      --policy: #949BA8; --policy-e: #CDD2DB; --addon: #EBAE38; --addon-e: #FFDC94;
     }
   }
   :root[data-theme="dark"] {
     --disc-shadow: rgba(0, 0, 0, .55); --ink: #0e1218;
     --manager: #E58250; --manager-e: #FFB592; --front: #3FB2D0; --front-e: #94E0F4;
-    --seat: #54BA88; --seat-e: #A3E8C4; --procedure: #B877AE; --procedure-e: #E4B9DD;
-    --addon: #EBAE38; --addon-e: #FFDC94;
+    --worker: #54BA88; --worker-e: #A3E8C4; --procedure: #B877AE; --procedure-e: #E4B9DD;
+    --policy: #949BA8; --policy-e: #CDD2DB; --addon: #EBAE38; --addon-e: #FFDC94;
   }
   /* Each kind hands its two colours to whatever draws it: a circle, a dot, a pill. */
   .k-manager { --c: var(--manager); --ce: var(--manager-e); }
   .k-front { --c: var(--front); --ce: var(--front-e); }
-  .k-seat { --c: var(--seat); --ce: var(--seat-e); }
+  .k-worker { --c: var(--worker); --ce: var(--worker-e); }
+  .k-policy { --c: var(--policy); --ce: var(--policy-e); }
   .k-procedure { --c: var(--procedure); --ce: var(--procedure-e); }
   .k-addon { --c: var(--addon); --ce: var(--addon-e); }
 
@@ -350,10 +351,10 @@
 [
   { "title": "You type a task",
     "text": "You type /factory and a task in your own words. {factory}, the manager, loads {improve}, which turns your words into a clear brief with a size and a risk." },
-  { "title": "The manager picks a seat",
-    "text": "A seat is a role on the team. {factory} gives the work to the smallest seat that can do it well: {junior} for one small task, {mid} for a feature, {senior} for a project, {10x} when the goal itself is unclear." },
-  { "title": "The seat builds it",
-    "text": "Here {mid} owns a feature. It loads {tickets} to slice the work into small pieces. It builds none of them: each becomes a child ticket with the seat that fits, and a {junior} makes most with {build} and proves it works." },
+  { "title": "The manager picks a level and a mode",
+    "text": "{factory} gives the work to a {worker} at the lowest level that can do it well: junior for one small task, mid for a feature, senior for a project or when the goal itself is unclear. The mode is the kind of work: build, plan or frame." },
+  { "title": "The worker builds it",
+    "text": "Here a {worker} at mid level plans a feature. It loads {tickets} to slice the work into small pieces. It builds none of them: each becomes a child ticket with the level that fits, and another {worker} makes it with {build} and proves it works." },
   { "title": "Someone else reviews it",
     "text": "{review} checks the change, and the reviewer is never the author. A problem goes back to whoever owns the pull request to be fixed, for a capped number of rounds." },
   { "title": "It waits for your word",
@@ -367,18 +368,18 @@ var D = __DATA__;
 var KINDS = {
   manager:   { label: 'Manager',       r: 36 },
   front:     { label: 'Front door',    r: 34 },
-  seat:      { label: 'Seat',          r: 32 },
+  worker:    { label: 'Worker',        r: 32 },
   procedure: { label: 'Procedure',     r: 30 },
+  policy:    { label: 'Policy',        r: 30 },
   addon:     { label: 'Harness add-on', r: 30 }
 };
-var ROWS = ['Manager', 'Seats', 'Procedures'];
+var ROWS = ['Manager', 'Worker', 'Procedures'];
 var REL = {
   LOADS:           { out: 'Loads',               inn: 'Loaded by' },
   READS_FILE_FROM: { out: 'Reads a file from',   inn: 'Has a file read by' },
-  ESCALATES_TO:    { out: 'Escalates to',        inn: 'Receives escalations from' },
   CAN_USE:         { out: 'Reads when installed', inn: 'Read, when installed, by' }
 };
-var EDGE_CLASS = { CAN_USE: ' dashed soft', ESCALATES_TO: ' dashed' };
+var EDGE_CLASS = { CAN_USE: ' dashed soft' };
 var NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs, parent) {
   var e = document.createElementNS(NS, name);
@@ -662,7 +663,7 @@ function overview() {
   h += '<h3>How it works</h3><ol class="steps">' +
     '<li>You type <b>/factory</b> and a task. It is the manager.</li>' +
     '<li><b>improve</b> turns the task into a clear brief and decides how big it is.</li>' +
-    '<li>A <b>seat</b> (junior, mid, senior or 10x) does the work. It loads a procedure only when a step needs it.</li>' +
+    '<li>A <b>worker</b>, at junior, mid or senior level, does the work. It loads a procedure only when a step needs it.</li>' +
     '<li><b>review</b> checks the change, never by its author. <b>ship</b> takes it to the merge gate.</li></ol>';
   h += '<p class="muted">Press <b>Follow one task</b> to walk through these steps in the graph. Hover a circle to see its links, or click it for details. A ringed circle is a skill you can type yourself. The second button at the top adds the skills of the optional harness add-on.</p>';
   h += '<h3>Start here</h3><ul>' + nodes.filter(function (n) { return n.typed && n.kind !== 'addon'; }).map(function (n) { return item(n, '/' + n.label); }).join('') + '</ul>';
@@ -705,7 +706,7 @@ panel.addEventListener('click', function (ev) {
 });
 
 // Views are presets over the legend's on and off switches.
-var CORE = ['manager', 'front', 'seat', 'procedure'];
+var CORE = ['manager', 'front', 'worker', 'procedure', 'policy'];
 var VIEWS = {
   core: { label: 'Core skills', kinds: CORE },
   all:  { label: '+ Harness add-on', kinds: Object.keys(KINDS) }

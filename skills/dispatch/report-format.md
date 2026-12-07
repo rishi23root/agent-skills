@@ -31,7 +31,7 @@ first, above the status line. A helper replies as its brief says instead
 | `DONE` | Acceptance checks met, with evidence | Start the review, without asking the owner |
 | `DONE_WITH_CONCERNS` | Built, but the worker doubts something | Read the concerns, then start the review |
 | `NEEDS_CONTEXT` | A fact is missing. Work is paused, not failed | Answer, then resume the same worker |
-| `BLOCKED` | Cannot finish as briefed | Change the ticket, seat or model |
+| `BLOCKED` | Cannot finish as briefed | Change the ticket, level or model |
 
 ## An issue thread's final result
 
