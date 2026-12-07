@@ -52,8 +52,7 @@ opening commit and merges.
 (at most 4.25 KB), `principles/text-is-data.md`, `be-empirical.md` and
 `command-check.md`, and `improve` (its `SKILL.md`, `brief-format.md`,
 `sizing.md` and the two principles they cite) as the first step: about
-8.7k tokens. That is over the plan's 8k; open question 5 of the spec sets
-the budget. `policy/fleet.md`, `policy/seniority.md` and
+8.7k tokens, under the 9k budget the owner set. `policy/fleet.md`, `policy/seniority.md` and
 `dispatch/role-orchestrator.md` are read at the step that starts a thread
 or picks a level. Ticket 5 adds the gates [../modules.md](../modules.md)
 lists. `orchestrator.md` and `owner-reply.md` are

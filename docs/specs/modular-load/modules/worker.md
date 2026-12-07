@@ -49,12 +49,13 @@ what the worker may decide alone. The mode sets the kind of work.
 - With no `Mode` line, the worker picks the mode from the issue's words:
   a parent issue with a plan for child issues is plan, or frame when the
   issue calls itself `fog` or a frame; any other issue is build. This is
-  for issues filed before the release (open question 2).
+  for issues filed before the release, whose `Seat` line `launch.mjs`
+  reads as a level.
 - A level never raises the review: risk does, as today.
 - A worker at a level may run only the modes its row lists. A mode outside
   them is a stop and an escalation to the level its row names.
 - Escalation goes junior to mid and mid to senior. Above senior, it goes
-  where open question 4 of the spec decides.
+  to the owner, with a frame-mode map of the options.
 - The heavy child is a `senior` worker in build mode, started by an issue
   thread, never a second one.
 - No alias of `/junior`, `/mid`, `/senior` or `/10x` exists.
@@ -66,7 +67,8 @@ On an issue: `worker/SKILL.md`, the mode file, `dispatch/issue-start.md`,
 step's procedure with what it cites before the first work action. Build
 mode about 4.75k tokens, plan mode 4.5k to 4.9k, frame mode 3.2k. Typed with
 no issue: `policy/seniority.md` and `improve` in place of `issue-start.md`,
-about 6.4k. The budgets are open question 5 of the spec; the sums are in
+about 6.4k. The owner set the budgets at 5k build, 6k plan and frame, 7k typed; the
+sums are in
 [../modules.md](../modules.md).
 
 ## Eval rows

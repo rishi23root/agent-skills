@@ -27,8 +27,8 @@ and is it accepted? It owns the spec and the spec gate.
 - The writer is the level the gate belongs to: `mid` for a `feature`,
   `senior` for a `project`.
 - A question that survives the number of rounds in `policy/review.md`
-  `## Limits` goes where open question 4 of the spec decides, not to a
-  level that no longer exists.
+  `## Limits` goes to the owner, with a frame-mode map of the options,
+  not to a level that no longer exists.
 - It points to `review` and `dispatch` files with a gate, never to their
   sections.
 
@@ -41,5 +41,5 @@ procedure of a plan-mode worker on a project, counted in its 6k budget.
 
 - Today: the spec gate rows of `proof-and-gates` and
   `planning-and-delegation`.
-- New, ticket 7b: a stuck gate at `senior` goes where open question 4
-  decides, with the options.
+- New, ticket 7b: a stuck gate at `senior` goes to the owner, with the
+  options.

@@ -22,8 +22,7 @@ tickets below.
   its cap in [modules.md](modules.md).
 - **Ticket 6 runs right after ticket 4**, so the voice card exists before
   ticket 5 removes a voice's links into `review/SKILL.md`.
-- **Ticket 10 does not remove the old Seat table.** If open question 2
-  takes (a), the table ships in the release, and a follow-up issue, filed
+- **Ticket 10 does not remove the old Seat table.** The table ships in the release, and a follow-up issue, filed
   with the release, removes it after the next version bump.
 
 Ticket 1 is #275; its PR #277 is merged into `feature/modular-load`, and
@@ -145,21 +144,22 @@ whenever the final PR merges, and a run cut short could merge any prefix.
 - **Seat:** senior. **Risk:** high.
 - **Adds:** `worker/SKILL.md`, `build.md`, `plan.md` and `frame.md`, each
   under its cap in [modules.md](modules.md), with the frontmatter the
-  spec's Interfaces give. `policy/seniority.md` gains `## Levels` and, if open
-  question 2 takes (a), `## Old Seat lines`. `tickets/ticket-format.md`
+  spec's Interfaces give. `policy/seniority.md` gains `## Levels` and
+  `## Old Seat lines`. `tickets/ticket-format.md`
   gains the `Level` and `Mode` lines. The worker brief's Seat paragraph
   becomes a Level and Mode paragraph.
 - **`launch.mjs`:** reads `Level` and `Mode`, prints `level` and `mode`,
   fills the brief's Level and Mode paragraph with the level's row, and reads
-  a `Seat` line as open question 2 decides. Takes the level list from
+  a `Seat` line as a level through `## Old Seat lines`, with no mode. Takes the level list from
   `policy/seniority.md`, not from `role: seat` folders.
 - **`validate.mjs`:** `worker` joins `MODEL_INVOKED`, with role `worker` at
   layer 1; the new `steps` metadata key is accepted, and the layer and cycle
   checks cover it.
 - **`load.mjs`:** the three worker modes and the typed worker join
-  `policy/budgets.md`, at the budgets open question 5 sets.
+  `policy/budgets.md`, at the budgets the owner set: build 5k, plan and
+  frame 6k, typed worker 7k.
 - **Tests:** `launch.test.mjs`: an issue with `Level` and `Mode` lines; an
-  issue with only a `Seat` line, per open question 2, which prints a level
+  issue with only a `Seat` line, which prints a level
   and no mode. `validate.test.mjs`: a `steps` edge that points up fails.
   `load.test.mjs`: the worker rows of `policy/budgets.md` resolve.
 - **Evals:** a new `worker` section: one row per mode, and one per level's
@@ -266,7 +266,7 @@ whenever the final PR merges, and a run cut short could merge any prefix.
      `load.mjs` derives for the requiring skill's thread types.
   5. `load.mjs --check` over budget, which now exits 1.
 - **Release:** raises `version` in `.claude-plugin/plugin.json`, and runs
-  `graph.mjs` and `site.mjs`. If open question 2 took (a), files the
+  `graph.mjs` and `site.mjs`. Files the
   follow-up issue that removes `## Old Seat lines` after the next version.
 - **Tests:** one failing fixture per rule in `validate.test.mjs`, and for
   rule 2 also passing fixtures: "4 voices" in a sentence about a council

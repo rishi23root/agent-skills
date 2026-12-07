@@ -1,6 +1,6 @@
 # Spec: a modular skill set, loaded in layers
 
-**Status:** Draft
+**Status:** Accepted (the owner, 2026-12-07, relayed by the orchestrator on #279)
 
 Issue #279, ticket 2 of the plan on #271. The owner's four decisions of
 7 Dec 2026 on #279 are settled and are not reopened here: three seniority
@@ -68,7 +68,9 @@ When this ships, these hold. The words are defined under "Terms" below.
    inside its budget in `policy/budgets.md`. The plan's budgets are 4k
    tokens for a worker in build mode, 6k in plan or frame mode, 4k for a
    review voice before its pack, 8k for the orchestrator and 1k for the
-   always-loaded index; open question 5 sets the final ones. The set counts everything
+   always-loaded index. The owner set the final ones: build 5k, plan and
+   frame 6k, a worker typed with no issue 7k, review voice 4k, orchestrator
+   9k, index 1k ("Decisions"). The set counts everything
    read before the first work action, the procedure of the first work step
    included (`build/SKILL.md` before the first edit, for example).
 5. **Procedures pass artifacts.** A module names the artifact it takes and
@@ -99,7 +101,7 @@ These are the surfaces the tickets build to. Detail is in the part files.
   [policy.md](policy.md).
 - **Project override.** A `## Policy` section in the project's profile, one
   line per overridden file: `- **<file>:** <path in the project>`. The whole
-  file is replaced, never merged row by row (open question 3).
+  file is replaced, never merged row by row ("Decisions").
 - **Ticket block.** The Technical Dependencies block gets `**Level:**` and
   `**Mode:**` in place of `**Seat:**`. `harness/scripts/launch.mjs` reads both
   and prints `level` and `mode` in place of `seat`. The first message it
@@ -138,7 +140,7 @@ These are the surfaces the tickets build to. Detail is in the part files.
 |---|---|---|
 | 1. One file per tunable | The scripts that read the value, and the validator | Change a cap in `policy/fleet.md` in a test fixture: `launch.test.mjs` sees the new cap. `validate.mjs` fails on a fixture that restates a policy value in a skill file |
 | 2. Project override | `launch.mjs` on a project with a profile, and a cold run for the files only skills read | `launch.test.mjs`: a profile whose `## Policy` names its own `fleet.md` and `seniority.md` changes the printed cap, tier and effort; an override with a bad path, a missing column or a missing row the script needs exits 2 and names it. `setup.test.mjs`: a stale override warns. Eval rows: an override of `pr.md`, `git.md` or `review.md` changes what a thread does |
-| 3. One worker | The skill list and `launch.mjs` | `validate.mjs` passes with `worker` in `MODEL_INVOKED` and no seat folder. `launch.test.mjs`: an issue with `Level` and `Mode` lines prints them; one with only a `Seat` line follows open question 2 |
+| 3. One worker | The skill list and `launch.mjs` | `validate.mjs` passes with `worker` in `MODEL_INVOKED` and no seat folder. `launch.test.mjs`: an issue with `Level` and `Mode` lines prints them; one with only a `Seat` line prints its level and no mode |
 | 4. Budgets | `load.mjs --check` | Every thread type at or under its budget. In local runs, `--transcripts` shows the first runs after the release inside floor plus budget plus task reads |
 | 5. Artifacts, not sections | `validate.mjs` | A fixture with a link to another module's section fails. A fixture with an ungated pointer fails |
 | 6. The line holds | `validate.mjs` in CI | Each rule has a failing fixture in `validate.test.mjs` |
@@ -191,8 +193,8 @@ ticket 10, and on `main` after the final PR merges:
   updated: the four seat folders are gone. Rollback is reverting the final
   PR and raising the plugin version again. The release is one final PR, so
   this is one revert.
-- **Issues filed before the release** carry a `Seat` line. Open question 2
-  decides how `launch.mjs` treats them.
+- **Issues filed before the release** carry a `Seat` line. `launch.mjs`
+  reads it as a level through the shipped table ("Decisions").
 - **A project override goes stale** when the core policy file gains a row or
   a column. `launch.mjs` refuses a file that lacks a column it reads, and
   `harness/scripts/setup.mjs` warns when an override lacks a row the core
@@ -211,62 +213,41 @@ ticket 10, and on `main` after the final PR merges:
 
 ## Open questions
 
-Each has the writer's recommendation. None is answered by default: the
-owner's answer closes it, and the spec records it under "Decisions".
-
-1. **Names of the three levels.** (a) `junior`, `mid`, `senior`, where
-   today's `10x` work becomes `senior` in frame mode. Familiar words, and
-   today's seat lines map one to one except `10x`. (b) `level-1` to
-   `level-3`: no history, but nothing reads as a person. (c) New names.
-   **Recommended: (a).** The level is what a run may decide alone, and
-   these words already say that in the evals and the issues.
-2. **Issues filed before the release, with a `Seat` line.** (a)
-   `launch.mjs` reads a `Seat` line as a level only, through a fixed table
-   in `policy/seniority.md`: `junior` to junior, `mid` to mid, `senior` and
-   `10x` to senior. A ticket block has no size line, so with no `Mode`
-   line `launch.mjs` prints no mode, and the thread picks it from the
-   issue's words as `issue-start` tells a parent from a `small` issue
-   today: a parent issue with a plan for child issues is plan, or frame
-   when the issue calls itself `fog` or a frame; any other issue is build. The table ships in the
-   release and stays through one released version; a follow-up issue,
-   filed with the release, removes it after the next version bump. (b)
-   `launch.mjs` refuses an issue with no `Level` line, and the owner
-   approves each such issue again after its block is edited.
-   **Recommended: (a).** Editing an approved body voids its approval, so
-   (b) costs a new approval for each open issue, in every project. The table
-   maps data, not commands, so it is no alias of `/junior`.
-3. **How an override applies.** (a) The project's file replaces the core
-   file whole. (b) Row by row: the project's rows replace rows of the same
-   name. **Recommended: (a).** The files are small, a whole file is what the
-   owner reads, and there is no merge rule to get wrong. The cost is a stale
-   copy, which `setup.mjs` warns about.
-4. **Where a stuck spec gate goes at the top level.** Today `senior`
-   escalates to `10x`. With three levels there is none above `senior`. (a)
-   To the owner, with a frame-mode helper's map of the options attached. (b)
-   To a council of frame-mode voices, then the owner. **Recommended: (a).** A
-   question that survived two rounds is the owner's, and a council is
-   already the spec procedure's tool before that point.
-
-5. **The budgets.** Measured after every move this spec names, with every
-   file read before the first work action counted, build mode needs 4.75k
-   tokens, a worker typed with no issue 6.4k and the orchestrator 8.7k,
-   against the plan's 4k and 8k and no plan budget for the typed worker
-   ([modules.md](modules.md), "Start-up sets and budgets"). The rest of
-   each gap is text a thread needs before that action. (a) Set the
-   budgets to build 5k, plan and frame 6k, a worker typed with no issue
-   7k, review voice 4k, orchestrator 9k, index 1k. Every set fits, with
-   0.25k to 0.6k of room in the three tight ones. The orchestrator's 9k is
-   above the 4k to 8k range the goal names. (b) Keep 4k and 8k, and close
-   the gap by shortening text or by reading text after the step that
-   needs it. That breaks the rule against cuts that hurt a small model.
-   (c) Keep the plan's budgets, and 6k for the typed worker, as targets
-   that `load.mjs --check` warns on, and fail only at option (a)'s
-   numbers. **Recommended: (a).** It states what the named moves reach.
-   For scale, #271 measured from transcripts a median of 17.7k tokens of
-   factory text at a junior's first work action, and 11.3k to 20.9k for
-   the orchestrator.
+None. The owner answered all five on 2026-12-07, each with the writer's
+recommendation. The answers are the first five lines under "Decisions".
 
 ## Decisions
+
+- **The levels are `junior`, `mid` and `senior`** (the owner, 2026-12-07).
+  Today's `10x` work is `senior` in frame mode. The words already say what
+  a run may decide alone, in the evals and the issues.
+- **A `Seat` line is read as a level through a shipped table** (the owner,
+  2026-12-07). `launch.mjs` maps `junior` to junior, `mid` to mid, and
+  `senior` and `10x` to senior, through `## Old Seat lines` in
+  `policy/seniority.md`. A ticket block has no size line, so with no `Mode`
+  line `launch.mjs` prints no mode, and the worker picks it from the
+  issue's words as `issue-start` tells a parent from a `small` issue today:
+  a parent issue with a plan for child issues is plan, or frame when the
+  issue calls itself `fog` or a frame; any other issue is build. The table
+  ships in the release and stays through one released version; a
+  follow-up issue, filed with the release, removes it after the next
+  version bump. Editing an approved body would void its approval, and the
+  table maps data, not commands, so it is no alias of `/junior`.
+- **A project's policy file replaces the core file whole** (the owner,
+  2026-12-07), never row by row. The files are small, a whole file is what
+  the owner reads, and there is no merge rule to get wrong. `setup.mjs`
+  warns on a stale copy.
+- **A stuck spec gate goes to the owner** (the owner, 2026-12-07), with a
+  frame-mode map of the options. There is no level above `senior`, and a
+  council has already run before that point.
+- **The budgets are build 5k, plan and frame 6k, a worker typed with no
+  issue 7k, review voice 4k, orchestrator 9k and index 1k** (the owner,
+  2026-12-07). They are what the named moves reach, with every file read
+  before the first work action counted ([modules.md](modules.md)). The
+  plan's 4k and 8k could be met only by shortening text a thread needs
+  before it starts work. For scale, #271 measured from transcripts a
+  median of 17.7k tokens of factory text at a junior's first work action,
+  and 11.3k to 20.9k for the orchestrator.
 
 - **The spec is a folder, not one file.** The owner asked for a short spec
   per module. One file would hold twelve module specs and the project spec.
@@ -302,7 +283,7 @@ owner's answer closes it, and the spec records it under "Decisions".
 - **Policy file:** a file in `skills/policy/` that holds one tunable's
   values, and nothing about how a step is done.
 - **Level (seniority level):** what a worker may decide alone and which
-  model tier it runs on. Three: see open question 1.
+  model tier it runs on. Three: `junior`, `mid` and `senior`.
 - **Mode:** the kind of work a worker does on an issue. Build: one PR. Plan:
   a spec or a map and its tickets, for a parent issue. Frame: a map of a
   foggy problem and a plan, with no build.

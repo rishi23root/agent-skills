@@ -114,7 +114,7 @@ Where each section of `integration-branch.md` goes:
 | `factory/SKILL.md` (8 KB) | Stays, at most 5.6 KB. "The go-ahead, and `/factory #N`" (1.8 KB) moves to `factory/go-ahead.md`, read when the owner gives a go-ahead or types `/factory #N`. "The ledger" (0.6 KB) moves to `orchestrator.md`. Picking who works on an issue reads `policy/seniority.md`, not four seat files |
 | `orchestrator.md`, `owner-reply.md` | Stay, read at their step |
 | `improve/SKILL.md`, `brief-format.md`, `sizing.md` | Stay. The sizing table's Seat column becomes Level and Mode |
-| `spec/SKILL.md` | Stays. Level names in place of seats; a stuck gate goes as open question 4 decides |
+| `spec/SKILL.md` | Stays. Level names in place of seats; a stuck gate goes to the owner |
 | `tickets/SKILL.md` (7.1 KB) | Stays, at most 3 KB. "States" (3.3 KB) to `tickets/states.md` and "PR labels" (1.1 KB) to `tickets/pr-labels.md`, each with its part of the Owns line, since both are read for one section today |
 | `tickets/ticket-format.md` | Stays. `Level` and `Mode` lines in place of `Seat` |
 | `build/SKILL.md` (4.8 KB) | Stays, at most 3.5 KB: its opening, "Before you write anything", "The loop" and "Stop conditions". "Prove it", "Self-check, then commit" and "Report" (1.6 KB) move to `build/finish.md`, read before the first commit |
@@ -192,7 +192,7 @@ integration branch files (read when the work is a run); in
 change shows in a user interface); in `review/attacks.md`, the pointer to
 `review/SKILL.md` (read when you are the PR's thread, not a voice).
 
-| Thread type | Expected | Plan's budget | Budget under open question 5 (a) |
+| Thread type | Expected | Plan's budget | Budget the owner set |
 |---|---|---|---|
 | Index (always loaded) | under 0.5k | 1k | 1k |
 | Worker, build mode | 4.75k | 4k | 5k |
@@ -204,10 +204,10 @@ change shows in a user interface); in `review/attacks.md`, the pointer to
 
 Build mode, the typed worker and the orchestrator do not fit the plan's
 budgets. The rest of each gap is text a thread needs before its first work
-action, so only shortening could close it, which this spec rules out. Open
-question 5 in [README.md](README.md) puts the choice to the owner.
+action, so only shortening could close it, which this spec rules out. The
+owner set the budgets in the last column on 2026-12-07.
 
-**Room left.** At the budgets of option (a), build mode has 0.25k, the typed
+**Room left.** At those budgets, build mode has 0.25k, the typed
 worker 0.6k and the orchestrator 0.3k. A ticket that adds to a file in those sets moves a
 section to a gated file first. The tightest caps are `factory/SKILL.md` at
 5.6 KB (5.58 KB after its moves; ticket 5's `## Start-up` section has to fit
