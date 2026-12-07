@@ -67,7 +67,7 @@ nothing runs unattended. No run starts above its parent's mode, so a
 supervised orchestrator's threads and helpers are all supervised. No role
 and no thread runs with no limits, with no exception for any provider
 (decision #155). How
-to set a mode on each start: [harness.md](harness.md).
+to set a mode on each start: [harness-shared.md](harness-shared.md).
 
 Read the provider's mode list from the harness before each start. Every
 provider whose list has `auto` takes this table's mode, with no exception

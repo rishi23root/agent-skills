@@ -27,7 +27,7 @@ failed or broke its brief.
 3. **Then start a fresh one** on the threads whose wait would not return at
    once. Two are left out, or helpers would return over and over. One has a
    pending request: an approval is never yours to give, so tell the owner, or
-   restart the thread on another provider ([harness.md](harness.md),
+   restart the thread on another provider ([harness-shared.md](harness-shared.md),
    "Modes"). The other is idle with no final result, and its wait does not
    hold until that result: ask the thread, by message, for its final result
    as data, and its wait holds. None left to wait on: start none, and, unless
