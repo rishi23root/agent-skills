@@ -32,6 +32,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { decode, NotThePage, parse } from './html.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // What the caller still has to check: this script cannot read it.
@@ -186,33 +187,6 @@ function profile(dir) {
 // item of that list is a bold name, then only text, inline code, links and
 // line breaks. Each name the script reads is bold once in the whole body.
 const READ = ['seat', 'risk', 'weight', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
-const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
-const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, e) => (
-  e[0] !== '#' ? ENTITIES[e.toLowerCase()] ?? all : String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : Number(e.slice(1)))));
-
-// The code host prints well-formed HTML. Anything that is not, the script does
-// not guess at: null.
-const TOKEN = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>|([^<]+)|(<)/g;
-function parse(html) {
-  const root = { tag: '', attrs: '', kids: [] };
-  const stack = [root];
-  for (const [all, close, name, attrs, selfClosed, text, stray] of html.matchAll(TOKEN)) {
-    if (stray) return null;
-    if (text !== undefined) { stack.at(-1).kids.push({ text: decode(text) }); continue; }
-    if (all.startsWith('<!--')) continue;
-    const tag = name.toLowerCase();
-    if (close) {
-      if (stack.length === 1 || stack.at(-1).tag !== tag) return null;
-      stack.pop();
-    } else {
-      const el = { tag, attrs, kids: [] };
-      stack.at(-1).kids.push(el);
-      if (!VOID.has(tag) && !selfClosed) stack.push(el);
-    }
-  }
-  return stack.length === 1 ? root : null;
-}
 const textOf = (n) => (n.text !== undefined ? n.text : n.kids.map(textOf).join(''));
 const blank = (n) => n.text !== undefined && !n.text.trim();
 const elements = (n) => (n.kids || []).flatMap((k) => (k.text !== undefined ? [] : [k, ...elements(k)]));
@@ -257,8 +231,12 @@ function item(li) {
 // null: no block. { unsafe: why } when it may not be what a reader sees.
 function block(html) {
   if (!html) return null;
-  const root = parse(html);
-  if (!root) return { unsafe: 'the code host\'s rendering of the body is not well-formed HTML, so the script cannot read it' };
+  // HTML that is not the code host's page, the script does not guess at.
+  let root;
+  try { root = parse(html); } catch (e) {
+    if (!(e instanceof NotThePage)) throw e;
+    return { unsafe: 'the code host\'s rendering of the body is not well-formed HTML, so the script cannot read it' };
+  }
   const all = elements(root);
   const titles = all.filter(isTitle);
   if (!titles.length) return null;

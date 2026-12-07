@@ -15,6 +15,7 @@
 // but git objects and FETCH_HEAD: it fetches the PR's head and base when they
 // are missing here, and `git merge-tree` stores the merges it redoes.
 import { spawnSync } from 'node:child_process';
+import { parse } from './html.mjs';
 
 const BIG = 256 * 1024 * 1024;
 // Git never prompts for a login here: a fetch that needs one fails instead.
@@ -95,50 +96,16 @@ function judge(last, { head, getBase, patchNow }) {
 const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
-// A comment, or a start or end tag with its attributes.
-const TOKEN = /<!--[\s\S]*?-->|<(\/?)([a-z][\w-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)\s*(\/?)>/gi;
-const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const decode = (s) => s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi,
-  (_, dec, hex, name) => (name ? ENTITIES[name.toLowerCase()] : String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16))));
-// GitHub writes body_html from a parsed page, so its tags pair up. HTML whose
-// tags do not is not that page, and reading it throws.
-function parse(html) {
-  const root = { tag: '', kids: [] };
-  const open = [root];
-  const text = (s) => {
-    if (s.includes('<')) throw new Error('a `<` that is no tag');
-    if (s) open.at(-1).kids.push(decode(s));
-  };
-  let at = 0;
-  for (const m of html.matchAll(TOKEN)) {
-    text(html.slice(at, m.index));
-    at = m.index + m[0].length;
-    const [, end, name, attrs, selfClosed] = m;
-    if (!name) continue; // a comment
-    const tag = name.toLowerCase();
-    if (end) {
-      if (open.pop().tag !== tag) throw new Error(`an end tag </${tag}> with no start`);
-    } else {
-      const node = { tag, attrs, kids: [] };
-      open.at(-1).kids.push(node);
-      if (!VOID.has(tag) && !selfClosed) open.push(node);
-    }
-  }
-  text(html.slice(at));
-  if (open.length !== 1) throw new Error(`an unclosed <${open.at(-1).tag}>`);
-  return root;
-}
 const QUOTING = ['details', 'pre']; // what these hold is quoted, not said
-const elements = (node) => node.kids.filter((k) => typeof k !== 'string');
+const elements = (node) => node.kids.filter((k) => k.text === undefined);
 const tables = (node) => elements(node).filter((k) => !QUOTING.includes(k.tag))
   .flatMap((k) => [...(k.tag === 'table' ? [k] : []), ...tables(k)]);
 const rowsOf = (node) => elements(node).flatMap((k) => (k.tag === 'tr' ? [k] : k.tag === 'table' ? [] : rowsOf(k)));
-const outside = (node) => (typeof node === 'string' ? node : QUOTING.includes(node.tag) ? '' : node.kids.map(outside).join(''));
+const outside = (node) => (node.text !== undefined ? node.text : QUOTING.includes(node.tag) ? '' : node.kids.map(outside).join(''));
 // A cell's text as the page shows it. Struck-through text and a picture stay
 // marked, so neither passes as part of an approval.
 const textOf = (node) => {
-  if (typeof node === 'string') return node;
+  if (node.text !== undefined) return node.text;
   if (node.tag === 'br') return ' ';
   if (node.tag === 'img') return '[image]';
   const inner = node.kids.map(textOf).join('');
