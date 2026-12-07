@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+// Reports how much skill text each thread type reads before its first work
+// step, against a budget (#271, #275). The set is derived from the skill text:
+// the entry file, and every file a reached file points to with no gate.
+//
+//   node scripts/load.mjs           the rows, each start-up set, ungated pointers
+//   node scripts/load.mjs --check   warnings only; exits 0 even when over budget
+//
+// A pointer is a path to another skill file: `../x/file.md` or [..](file.md).
+// It is gated, so left out, when either (a semicolon outside brackets ends a
+// sentence too):
+//   - it sits in a table row under a "## Procedures" heading, or
+//   - its own sentence says when to read it: it holds "when", "if", "before",
+//     "only", "once" or "after", and either the verb "read" comes before the
+//     pointer or the sentence says "read it" or "read them". "Before anything
+//     else" is no condition: it orders the read at once.
+// Frontmatter, fenced blocks and **Owns:** lines hold no pointers. A file
+// reached counts whole, whichever section of it the pointer names. So a number
+// here is what the text sends a thread to with no condition: an upper bound,
+// not what one run read.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ROOT, SKILLS, HARNESS_SKILLS, parseArgs } from './lib.mjs';
+
+// Characters of skill text per token, as measured in #271.
+const RATIO = 2.6;
+// Budgets from the plan in #271. `first` names the Procedures row of the step
+// every issue thread starts on; junior points to it outside its table. The
+// plan has no row for 10x: it takes the plan-mode budget.
+const ISSUE = 'You are given an issue number or link';
+const THREADS = [
+  { name: 'junior', entry: 'junior/SKILL.md', budget: 4000 },
+  { name: 'mid', entry: 'mid/SKILL.md', first: ISSUE, budget: 6000 },
+  { name: 'senior', entry: 'senior/SKILL.md', first: ISSUE, budget: 6000 },
+  { name: '10x', entry: '10x/SKILL.md', first: ISSUE, budget: 6000 },
+  { name: 'review voice', entry: 'review/SKILL.md', budget: 4000 },
+  { name: 'orchestrator', entry: 'factory/SKILL.md', budget: 8000 },
+];
+
+const POINTER = /(?:\.\.\/)+[\w./-]+?\.md\b|(?<=\]\()[\w.-]+\.md\b/g;
+// The verb, not the noun ("each read") and not "read-only".
+const READ = /(?<!\b(?:a|each|every|no|one|the) )\bread\b(?!-)/i;
+const READ_IT = /\bread (it|them)\b/i;
+const WHEN = /\b(when|if|before(?! anything\b)|only|once|after)\b/i;
+const SENTENCE_END = /[.?!]["')\]*`]*\s+(?=["'(\[*`]*[A-Z0-9`])|;\s+/g;
+// A semicolon inside brackets, as in "(a.md; in T3, b.md)", ends nothing.
+const inBrackets = (text, at) => {
+  const head = text.slice(0, at);
+  return head.split('(').length > head.split(')').length;
+};
+
+const readText = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
+// A paragraph, list item or table row, with its wrapped lines joined.
+function blocks(text) {
+  const out = [];
+  let block = null, fence = false, section = '';
+  const lines = text.split('\n');
+  let i = lines[0] === '---' ? lines.indexOf('---', 1) + 1 : 0;
+  for (; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; block = null; continue; }
+    if (fence) continue;
+    if (!line.trim() || line.startsWith('**Owns:**')) { block = null; continue; }
+    const heading = line.match(/^(#+)\s+(.*)/);
+    if (heading && heading[1].length <= 2) section = heading[2].trim();
+    const row = line.startsWith('|');
+    if (!block || heading || row || /^\s*([-*]|\d+\.)\s/.test(line)) {
+      block = { row, section, text: '', starts: [] };
+      out.push(block);
+    }
+    block.starts.push([block.text.length, i + 1]);
+    block.text += line.trim() + ' ';
+    if (heading || row) block = null;
+  }
+  return out;
+}
+
+// Every pointer in one file: where it is, what it names and what gates it.
+function pointers(text) {
+  const out = [];
+  for (const b of blocks(text)) {
+    const ends = [...b.text.matchAll(SENTENCE_END)]
+      .filter((m) => m[0][0] !== ';' || !inBrackets(b.text, m.index))
+      .map((m) => m.index + m[0].length);
+    const step = b.row && b.section === 'Procedures' ? b.text.split('|')[1].trim() : null;
+    for (const m of b.text.matchAll(POINTER)) {
+      const from = ends.findLast((e) => e <= m.index) ?? 0;
+      const to = ends.find((e) => e > m.index) ?? b.text.length;
+      // Paths are not prose: "when-to.md" says nothing about when to read.
+      const sentence = b.text.slice(from, to).replace(POINTER, '');
+      const before = b.text.slice(from, m.index).replace(POINTER, '');
+      const told = WHEN.test(sentence) && (READ.test(before) || READ_IT.test(sentence));
+      const line = b.starts.findLast(([at]) => at <= m.index)[1];
+      out.push({ target: m[0], line, step, gated: step !== null || told });
+    }
+  }
+  return out;
+}
+
+// A harness add-on skill installs next to the core ones, so ../x/ may be there.
+const locate = (roots, file) => roots.map((r) => path.join(r, file)).find((f) => fs.existsSync(f));
+
+// The pointers of one file that name another skill file.
+function links(roots, file) {
+  return pointers(readText(locate(roots, file)))
+    .map((p) => ({ ...p, from: `${file}:${p.line}`, to: path.posix.join(path.posix.dirname(file), p.target) }))
+    .filter((p) => p.to !== file && !p.to.endsWith('/local.md') && locate(roots, p.to));
+}
+
+// The files read at start: [{ file, bytes, from }], entry first. `from` is the
+// pointer that first reached the file. `first` is the Step cell of the entry's
+// Procedures row that the thread starts on.
+export function startSet(roots, entry, first) {
+  if (!locate(roots, entry)) throw new Error(`load: entry file does not exist: ${entry}`);
+  if (first && !pointers(readText(locate(roots, entry))).some((p) => p.step === first))
+    throw new Error(`load: ${entry} has no Procedures row "${first}" with a pointer`);
+  const from = new Map([[entry, null]]);
+  for (const [file] of from) { // a Map also visits what is added while it runs
+    for (const p of links(roots, file)) {
+      const starts = file === entry && first && p.step === first;
+      if ((!p.gated || starts) && !from.has(p.to)) from.set(p.to, p.from);
+    }
+  }
+  return [...from].map(([file, by]) => ({ file, from: by, bytes: Buffer.byteLength(readText(locate(roots, file))) }));
+}
+
+// Every cross-file pointer in the core skills with no "read when" condition.
+export function ungated(roots) {
+  const files = fs.readdirSync(roots[0], { recursive: true })
+    .map((f) => f.split(path.sep).join('/'))
+    .filter((f) => f.endsWith('.md') && !f.endsWith('local.md'))
+    .sort();
+  return files.flatMap((file) => {
+    const found = links(roots, file).filter((p) => !p.gated);
+    return [...new Map(found.map((p) => [`${p.from} ${p.to}`, p])).values()];
+  });
+}
+
+const tokens = (bytes) => Math.round(bytes / RATIO);
+
+function main() {
+  const { check } = parseArgs(process.argv.slice(2));
+  const roots = [SKILLS, HARNESS_SKILLS];
+  const rows = THREADS.map((t) => {
+    const set = startSet(roots, t.entry, t.first);
+    return { ...t, set, tokens: tokens(set.reduce((n, f) => n + f.bytes, 0)) };
+  });
+  const loose = ungated(roots);
+  // The path from the repository root, so an add-on file shows as one.
+  const shown = (file) => path.relative(ROOT, locate(roots, file)).split(path.sep).join('/');
+
+  if (check) {
+    for (const r of rows.filter((r) => r.tokens > r.budget)) {
+      const big = r.set.slice(1).sort((a, b) => b.bytes - a.bytes)[0];
+      const why = big ? `; largest after its entry: ${big.file} (${tokens(big.bytes)}), from ${big.from}` : '';
+      console.log(`warning: ${r.name} reads ${r.tokens} tokens at start, budget ${r.budget}${why}`);
+    }
+    if (loose.length) console.log(`warning: ${loose.length} cross-file pointers have no "read when" condition (node scripts/load.mjs lists them)`);
+    return;
+  }
+
+  for (const r of rows) console.log(`${r.name.padEnd(13)} ${String(r.set.length).padStart(3)} files ${String(r.tokens).padStart(6)} tokens  budget ${r.budget}  ${r.tokens > r.budget ? 'over' : 'under'}`);
+  console.log('Each row is what the skill text sends a thread to with no condition: an upper bound, not one run\'s reads.');
+  for (const r of rows) {
+    console.log(`\n${r.name}: tokens, file, first pointer to it`);
+    for (const f of r.set) console.log(`  ${String(tokens(f.bytes)).padStart(5)}  ${shown(f.file)}  ${f.from ? `<- ${f.from}` : '(entry)'}`);
+  }
+  console.log(`\nPointers with no "read when" condition (${loose.length}):`);
+  for (const p of loose) console.log(`  ${p.from} -> ${p.to}`);
+}
+
+// realpath: a checkout reached through a symlink must still print.
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

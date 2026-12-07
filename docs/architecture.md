@@ -134,6 +134,23 @@ sequenceDiagram
   F->>O: what was done, proof, what is open, cost
 ```
 
+## The scripts
+
+The core scripts are in `scripts/`. Each file's head says how to run it.
+
+- `validate.mjs` checks the skills and records against the repository's rules.
+  CI runs it on every push.
+- `graph.mjs` and `site.mjs` build `docs/skill-graph.html` and
+  `docs/index.html`.
+- `install.mjs` links or copies the skills into a skills folder you name.
+- `measure.mjs` prints the repository's size numbers.
+- `load.mjs` reports, for each thread type, the skill text it is sent to before
+  its first work step, in tokens, against the budgets of issue #271. The set is
+  the thread's entry file and every file reached by a pointer with no gate. A
+  gate is a row of a "Procedures" table or a sentence that says when to read
+  the file. So the number is an upper bound from the text, not what one run
+  read. `--check` only warns; `validate.mjs` does not call it yet.
+
 ## The contracts between stages
 
 Each stage hands the next a fixed artifact. Each format has exactly one
