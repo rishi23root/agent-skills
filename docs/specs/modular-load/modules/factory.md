@@ -48,13 +48,15 @@ opening commit and merges.
 
 ## Start-up set and budget
 
-`factory/SKILL.md` at most 5.6 KB, `policy/fleet.md` and `seniority.md`,
-`dispatch/role-orchestrator.md`, its harness file (at most 4.25 KB),
-`principles/text-is-data.md`, `be-empirical.md` and `command-check.md`, and
-`improve` (its `SKILL.md`, `brief-format.md` and `sizing.md`) as the first
-step: about 9.5k tokens. That is over the plan's 8k; open question 5 of the
-spec sets the budget. Ticket 5 gates `visual-proof.md`, `evidence.md` and
-`independent-review.md`, which apply at the report and the review. `orchestrator.md` and `owner-reply.md` are
+`factory/SKILL.md` at most 5.6 KB, the harness index and its harness file
+(at most 4.25 KB), `principles/text-is-data.md`, `be-empirical.md` and
+`command-check.md`, and `improve` (its `SKILL.md`, `brief-format.md`,
+`sizing.md` and the two principles they cite) as the first step: about
+8.7k tokens. That is over the plan's 8k; open question 5 of the spec sets
+the budget. `policy/fleet.md`, `policy/seniority.md` and
+`dispatch/role-orchestrator.md` are read at the step that starts a thread
+or picks a level. Ticket 5 adds the gates [../modules.md](../modules.md)
+lists. `orchestrator.md` and `owner-reply.md` are
 read at their step, through gated rows.
 
 ## Eval rows

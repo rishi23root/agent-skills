@@ -247,20 +247,24 @@ owner's answer closes it, and the spec records it under "Decisions".
    question that survived two rounds is the owner's, and a council is
    already the spec procedure's tool before that point.
 
-5. **The budgets.** Measured after every move this spec names, build mode
-   needs 4.8k tokens and the orchestrator 9.5k, against the plan's 4k and
-   8k ([modules.md](modules.md), "Start-up sets and budgets"). The rest of
-   each gap is text a thread needs before its first work action. (a) Set
-   the budgets to build 5k, plan and frame 6k, a worker typed with no issue
-   6k, review voice 4k, orchestrator 10k, index 1k. Every set fits with
-   room. The orchestrator's 10k is above the 4k to 8k range the goal
-   names. (b) Keep 4k and 8k, and close the gap by shortening text or by
-   reading text after the step that needs it. That breaks the rule against
-   cuts that hurt a small model. (c) Keep the plan's budgets as targets
-   that `load.mjs --check` warns on, and fail only at option (a)'s numbers.
-   **Recommended: (a).** It states what the named moves reach, and today's
-   factory text at the first work action is 17.7k for a junior run and 11k
-   to 21k for the orchestrator.
+5. **The budgets.** Measured after every move this spec names, with every
+   file read before the first work action counted, build mode needs 4.7k
+   tokens, a worker typed with no issue 6.4k and the orchestrator 8.7k,
+   against the plan's 4k and 8k and no plan budget for the typed worker
+   ([modules.md](modules.md), "Start-up sets and budgets"). The rest of
+   each gap is text a thread needs before that action. (a) Set the
+   budgets to build 5k, plan and frame 6k, a worker typed with no issue
+   7k, review voice 4k, orchestrator 9k, index 1k. Every set fits, with
+   0.3k to 0.6k of room in the three tight ones. The orchestrator's 9k is
+   above the 4k to 8k range the goal names. (b) Keep 4k and 8k, and close
+   the gap by shortening text or by reading text after the step that
+   needs it. That breaks the rule against cuts that hurt a small model.
+   (c) Keep the plan's budgets, and 6k for the typed worker, as targets
+   that `load.mjs --check` warns on, and fail only at option (a)'s
+   numbers. **Recommended: (a).** It states what the named moves reach.
+   For scale, #271 measured from transcripts a median of 17.7k tokens of
+   factory text at a junior's first work action, and 11.3k to 20.9k for
+   the orchestrator.
 
 ## Decisions
 

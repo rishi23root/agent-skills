@@ -35,10 +35,10 @@ are in [../policy.md](../policy.md).
 
 ## Start-up set and budget
 
-- `seniority.md` is in the orchestrator's start-up set, and a typed
-  worker's: at most 2 KB, about 0.8k tokens. An issue thread gets its
-  level's row in the first message instead.
-- `fleet.md` is in the orchestrator's: at most 1.5 KB.
+- `seniority.md` is in a typed worker's start-up set: at most 2 KB, about
+  0.8k tokens. An issue thread gets its level's row in the first message
+  instead, and the orchestrator reads it when it picks a level.
+- `fleet.md` is read when the orchestrator starts a thread: at most 1.5 KB.
 - The rest are read at their step.
 
 ## Eval rows

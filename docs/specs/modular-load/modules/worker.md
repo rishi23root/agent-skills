@@ -64,9 +64,9 @@ what the worker may decide alone. The mode sets the kind of work.
 On an issue: `worker/SKILL.md`, the mode file, `dispatch/issue-start.md`,
 `principles/text-is-data.md`, `principles/command-check.md`, and the first
 step's procedure with what it cites before the first work action. Build
-mode about 4.8k tokens, plan mode 4.5k to 5.0k, frame mode 3.2k. Typed with
+mode about 4.7k tokens, plan mode 4.4k to 4.9k, frame mode 3.1k. Typed with
 no issue: `policy/seniority.md` and `improve` in place of `issue-start.md`,
-about 5.6k. The budgets are open question 5 of the spec; the sums are in
+about 6.4k. The budgets are open question 5 of the spec; the sums are in
 [../modules.md](../modules.md).
 
 ## Eval rows

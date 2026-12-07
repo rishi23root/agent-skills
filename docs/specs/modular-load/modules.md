@@ -73,7 +73,7 @@ later ticket says. The ticket numbers are those of [migration.md](migration.md).
 | `role-table.md` | `roles.md`, an index of at most 2.5 KB (what each role is, "No builder is ever a child", "Modes"), and one file per role: `role-orchestrator.md`, `role-issue-thread.md`, `role-helper.md`, each at most 1 KB with what the role may start, builds and runs in. The Owns line stays on `roles.md` |
 | `harness.md` | An index of at most 1 KB that says how to tell which harness you are on, and one file per harness: `harness-claude-code.md`, `harness-codex.md`, `harness-none.md`. A thread reads its own harness's file only |
 | `harness-t3.md` (5.2 KB) | Stays, as T3 Code's file, at most 4.25 KB like every harness file. "The waiting helper" (1.1 KB) moves to `waiting-helper.md`. What a run needs from `harness/docs/t3.md` moves here (ticket 8) and keeps it under the cap, or goes to a gated file of its own |
-| `issue-start.md` (4.9 KB) | Stays. Ticket 9 bounds its reads and moves "A follow-up" (0.7 KB) and "3. After the merge" (0.4 KB) to gated files: `follow-up.md` (read when a comment starts `FOLLOW-UP:`) and `after-merge.md` (read when you ran the merge). That leaves 3.85 KB, its cap |
+| `issue-start.md` (4.9 KB) | Stays. Ticket 9 bounds its reads and moves "A follow-up" (0.68 KB), "3. After the merge" (0.37 KB) and step 6, "Stuck" (0.44 KB), to gated files: `follow-up.md` (read when a comment starts `FOLLOW-UP:`), `after-merge.md` (read when you ran the merge) and `blocked.md` (read when you stop stuck). That leaves 3.41 KB; its cap of 3.6 KB holds the gated rows, the bounded-read rule and the "Integration run" definition that step 1 takes from the moved follow-up text |
 | `report-format.md` | Stays |
 
 ### `review` (voice card, ticket 6; table out, ticket 3)
@@ -145,58 +145,71 @@ divided by 2.6.
 gates:
 
 - **Build mode, on an issue:** `worker/SKILL.md` 1 KB and `worker/build.md`
-  1.5 KB (caps); `dispatch/issue-start.md` 3.85 KB; `principles/text-is-data.md`
-  and `command-check.md` 1.03 KB; `build/SKILL.md` 3.24 KB (opening, "Before
-  you write anything", "The loop", "Stop conditions"); and the principles
-  those sections need before the first edit, `bounded-output.md`,
-  `be-empirical.md`, `test-behaviour.md` and `smallest-change.md`, 1.82 KB.
-  Total 12.44 KB. Ticket 5 gates `attack-the-premise.md` and the pointer to
-  helper rules (both in "Stop conditions": read when a belief fails twice,
-  or when work goes to a helper).
-- **Plan mode, project:** the same entry files with `worker/plan.md` 1.5 KB,
+  1.5 KB (caps); `dispatch/issue-start.md` 3.6 KB (cap);
+  `principles/text-is-data.md` and `command-check.md` 1.03 KB;
+  `build/SKILL.md` 3.24 KB (opening, "Before you write anything", "The
+  loop", "Stop conditions"); and the principles those sections need before
+  the first edit, `bounded-output.md`, `be-empirical.md`,
+  `test-behaviour.md` and `smallest-change.md`, 1.82 KB. Total 12.19 KB.
+- **Plan mode, project:** `worker/SKILL.md`, `worker/plan.md` 1.5 KB,
   `issue-start.md`, the two principles, and `spec/SKILL.md` 4.3 KB. Total
-  11.68 KB. Ticket 5 gates the council and helper pointers in `spec`.
-- **Plan mode, feature:** as above with `tickets/SKILL.md` 2.7 KB after its
-  split and `tickets/ticket-format.md` 2.8 KB, read before the first issue
-  is filed. Total 12.88 KB.
+  11.43 KB.
+- **Plan mode, feature:** as above with `tickets/SKILL.md` 2.71 KB after
+  its split and `tickets/ticket-format.md` 2.82 KB, read before the first
+  issue is filed. Total 12.66 KB.
 - **Frame mode:** `worker/SKILL.md` 1 KB, `worker/frame.md` 2.5 KB (it is the
-  framing procedure), `issue-start.md`, the two principles. Total 8.38 KB.
-- **Worker typed with no issue:** `worker/SKILL.md`, a mode file 1.5 KB,
-  `policy/seniority.md` 2 KB, the two principles, and `improve/SKILL.md`
-  4.9 KB with `brief-format.md` 2.16 KB and `sizing.md` 1.97 KB, read before
-  the brief is shown. Total 14.56 KB. `issue-start.md` is gated: read when
-  the task is an issue.
+  framing procedure), `issue-start.md`, the two principles. Total 8.13 KB.
+- **Worker typed with no issue:** `worker/SKILL.md`, its mode file (counted
+  at `frame.md`'s 2.5 KB, the largest), `policy/seniority.md` 2 KB, the two
+  principles, and `improve`: `SKILL.md` 4.9 KB, `brief-format.md` 2.16 KB,
+  `sizing.md` 1.97 KB, and the principles they cite before the brief is
+  shown, `bounded-output.md` and `terse-output.md`, 1.14 KB. Total
+  16.71 KB. `issue-start.md` is gated: read when the task is an issue.
 - **Review voice:** `review/voice.md` 3 KB, `attacks.md` 1.94 KB,
   `principles/independent-review.md` and `evidence.md` 1.01 KB. Total
   5.95 KB.
-- **Orchestrator:** `factory/SKILL.md` 5.58 KB, `policy/fleet.md` 1.5 KB and
-  `seniority.md` 2 KB, `dispatch/role-orchestrator.md` 1 KB, the largest
-  harness file 4.21 KB, `principles/text-is-data.md`, `be-empirical.md` and
-  `command-check.md` 1.5 KB, and `improve/SKILL.md` with `brief-format.md`
-  and `sizing.md` 9.03 KB. Total 24.82 KB. Ticket 5 gates `visual-proof.md`,
-  `evidence.md` and `independent-review.md`, which apply at the report and
-  the review.
+- **Orchestrator:** `factory/SKILL.md` 5.58 KB; the `dispatch/harness.md`
+  index 1 KB and the largest harness file at its cap, 4.25 KB;
+  `principles/text-is-data.md`, `be-empirical.md` and `command-check.md`
+  1.5 KB; and `improve` with its two principles, 10.18 KB. Total 22.51 KB.
+  `policy/fleet.md`, `policy/seniority.md` and
+  `dispatch/role-orchestrator.md` are read at the step that starts a thread
+  or picks a level, after the first issue is filed, so ticket 5 gates them
+  there.
+
+**The gates ticket 5 must add for these sums to hold:** in `build/SKILL.md`,
+`attack-the-premise.md` and the helper pointer in "Stop conditions" (read
+when a belief fails twice, or when work goes to a helper); in
+`factory/SKILL.md`, `visual-proof.md`, `evidence.md` and
+`independent-review.md` (read at the report and the review), and the
+pointers to the role table and `issue-start.md` (read when you start a
+thread); in `improve/SKILL.md`, the helper pointer (read when you start a
+locator); in `spec/SKILL.md`, the pointer to `improve` (read when there is
+no accepted brief) and the council pointers (read when the spec needs a
+council); in `tickets/SKILL.md` and `ticket-format.md`, the pointers to the
+integration branch files (read when the work is a run).
 
 | Thread type | Expected | Plan's budget | Budget under open question 5 (a) |
 |---|---|---|---|
 | Index (always loaded) | under 0.5k | 1k | 1k |
-| Worker, build mode | 4.8k | 4k | 5k |
-| Worker, plan mode | 4.5k (project), 5.0k (feature) | 6k | 6k |
-| Worker, frame mode | 3.2k | 6k | 6k |
-| Worker typed with no issue | 5.6k | none | 6k |
+| Worker, build mode | 4.7k | 4k | 5k |
+| Worker, plan mode | 4.4k (project), 4.9k (feature) | 6k | 6k |
+| Worker, frame mode | 3.1k | 6k | 6k |
+| Worker typed with no issue | 6.4k | none | 7k |
 | Review voice | 2.3k | 4k | 4k |
-| Orchestrator | 9.5k | 8k | 10k |
+| Orchestrator | 8.7k | 8k | 9k |
 
-Build mode and the orchestrator do not fit the plan's budgets. The rest of
-each gap would have to come from text a thread needs before its first work
+Build mode, the typed worker and the orchestrator do not fit the plan's
+budgets. The rest of each gap is text a thread needs before its first work
 action, so only shortening could close it, which this spec rules out. Open
 question 5 in [README.md](README.md) puts the choice to the owner.
 
-**Room left.** At the budgets of option (a), build mode has 0.2k and the
-orchestrator 0.5k. A ticket that adds to a file in those sets moves a
+**Room left.** At the budgets of option (a), build mode has 0.3k, the typed
+worker 0.6k and the orchestrator 0.3k. A ticket that adds to a file in those sets moves a
 section to a gated file first. The tightest caps are `factory/SKILL.md` at
 5.6 KB (5.58 KB after its moves; ticket 5's `## Start-up` section has to fit
-in the rest, or "Rules that do not bend" moves to `orchestrator.md`) and the
+in the rest, or another section moves to a gated file. "Rules that do not
+bend" stays: it holds safety rules) and the
 harness files at 4.25 KB (T3 Code's at 4.21 KB).
 
 A helper other than a review voice (a reader or a locator) reads its brief

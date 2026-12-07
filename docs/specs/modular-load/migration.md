@@ -121,7 +121,7 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   read from `harness/docs/t3.md`.
 - **`validate.mjs`:** none beyond the moved Owns lines.
 - **Tests:** `launch.test.mjs` fixtures that copy the brief and the role
-  table copy the new files. `setup.test.mjs` (lines 345 to 362 today)
+  table copy the new files. `setup.test.mjs` (lines 345 to 365 today)
   checks brief templates in `dispatch/helpers.md`; it checks them in
   `helper-start.md`.
 - **Evals:** `roles`, `helper-delegation`, `waiting-helper`, `mode-list` and
@@ -219,7 +219,11 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   Every link that quotes another module's section by name or number goes:
   20 by name and 14 by number on #271's count, counted again after ticket 8.
   Each entry file gets its `## Start-up` section. Every skill's `requires`
-  keeps only the skills in its start-up set; the rest move to `steps`.
+  keeps only the skills in its start-up set; the rest move to `steps`. It
+  adds the gates [modules.md](modules.md) lists under "The gates ticket 5
+  must add", and gates `policy/fleet.md`, `policy/seniority.md` and
+  `dispatch/role-orchestrator.md` in `factory` to the step that starts a
+  thread or picks a level.
 - **Scripts:** `load.mjs` treats a `## Start-up` section as the entry's
   ungated reads.
 - **Tests:** `load.test.mjs`: a pointer in `## Start-up` joins the set.
@@ -234,8 +238,9 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   linked PRs, not their bodies. Thread reads are capped as
   `principles/bounded-output.md` says. "A follow-up" moves to
   `dispatch/follow-up.md` and "3. After the merge" to
-  `dispatch/after-merge.md`, both gated, so `issue-start.md` ends at 3.85 KB
-  or less.
+  `dispatch/after-merge.md`, and step 6, "Stuck", to `dispatch/blocked.md`,
+  all gated, so `issue-start.md` ends at 3.6 KB or less. Step 1 keeps the
+  "Integration run" definition it now takes from the follow-up text.
 - **Scripts:** none.
 - **Tests:** none; `load.mjs` shows the smaller set.
 - **Evals:** `issue-start`, `thread-reads`.
@@ -247,7 +252,8 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   1. A link that quotes another module's section by name or number,
      outside an Owns line.
   2. A restated policy value, by this rule. For every policy table except
-     `review.md`'s `## Rows`, and each cell in it
+     `review.md`'s `## Rows` (the validator itself reads them for this
+     check, whether or not another script does), and each cell in it
      that holds a number or a percentage, take the row's first cell and the
      column's name. A line in `skills/` outside `skills/policy/` fails when
      one sentence or one table row of it holds that number as a whole word
