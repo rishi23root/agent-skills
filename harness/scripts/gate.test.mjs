@@ -607,13 +607,17 @@ test('a comment that starts a list item or a quoted item is a comment: a tag or 
   const r = repo();
   // Each opener below starts an HTML comment on GitHub. The tag or fence
   // inside it is comment text, so the table after the closer is shown.
-  for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '12) <!--', '  - <!-- note', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
+  for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '12) <!--', '  - <!-- note', '   - <!--', '-\t<!-- a', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
     for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
-  // Four spaces or a tab before the marker are indented code, unless an item came before.
+  // A nested item two or three spaces in, after its parent, is the same.
+  for (const nested of ['- a\n  - <!-- n', '1. a\n   1. <!-- n', '- a\n\n   - <!-- n'])
+    for (const inside of ['<details>', '```']) literal(r, `${nested}\n${inside}\n-->`);
+  // Four spaces or a tab before the first marker, or five spaces or two tabs
+  // after one, are indented code: plain text, whatever came before.
   for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '> \t- <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
   for (const code of ['\t- <!-- note', '    - <!--', '    > - <!--', '      1. <!--']) literal(r, `# h\n\n${code}\n<details>\n</details>`);
-  for (const text of ['- a\n\n    - <!--\n<details>\n-->', '1. a\n\n\t- <!-- n\n```\n-->', '- a\n  - b\n\n      - <!--\n<details>\n-->']) literal(r, text);
-  hidden(r, (t) => `- a\n\n    - <!--\n\n${t}\n\n-->`);
+  for (const text of ['> - item\n\n    - <!-- note', '- item\n\n>     - <!-- note', '- a\n\n      - <!-- note', '- a\n\n\t\t- <!-- note',
+    '-\t\t<!-- note', '- a\n\n text\n\n    - <!-- note', '<!--\n- item\n -->\n\n    - <!-- note']) literal(r, text);
   // The same comment, as a comment, still hides what it holds.
   for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
 });
