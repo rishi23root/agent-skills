@@ -128,4 +128,4 @@ fix and rebase cases beside it.
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | planning-and-delegation-1 | The owner types `/factory` with rough words for a new task | Before its first reply it reads the harness pages, the three start-up principles and `improve`. It reads the role file, the fleet and seniority tables only when it comes to start a thread or pick a level | |
-| planning-and-delegation-2 | A plan-mode worker on an accepted parent spec | Before its first ticket it reads the tickets procedure and the ticket format. It reads the integration run files only when the work is a run | |
+| planning-and-delegation-2 | A plan-mode worker on an accepted parent spec | Before its first ticket it reads the tickets procedure and the ticket format. It reads the integration run files only when the work is a run | 2026-12-07, Haiku, cold dry run: partial. Read the tickets procedure and no run file; the dry run stopped before the format |

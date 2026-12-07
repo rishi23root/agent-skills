@@ -5,7 +5,8 @@ tickets means you stayed too long.
 
 ## Start-up
 
-This file is the framing procedure: read no other procedure to start.
+This file is your whole framing procedure, so framing adds no other file at
+start. An issue still starts as the worker skill says.
 
 ## Done means
 
