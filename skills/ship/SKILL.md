@@ -5,7 +5,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: "review"
-  reads: "dispatch principles"
+  reads: "dispatch policy principles"
 ---
 
 # ship
@@ -34,11 +34,11 @@ there, and skip that file.
 
 ## 1. Open the PR
 
-Open a real PR, not a draft, so checks and review bots run, against the
-ticket's `Base`, by `../dispatch/shell-pr.md`, "Opening a PR". A run's
-final PR alone starts as a draft. Read [pr-text.md](pr-text.md) before you
-write the body or any PR comment, and write them in its shape. They, and
-commits, name people by role (`../principles/roles.md`). A change a user can
+Read `../policy/pr.md` and `../policy/pr-detail.md` before you open a PR or
+write on one, and write in their shape. When you write your first PR body in a
+project, read [pr-text.md](pr-text.md) too. Open the PR against the ticket's
+`Base`, by `../dispatch/shell-pr.md`, "Opening a PR". Bodies, comments and
+commits name people by role (`../principles/roles.md`). A change a user can
 see also carries its screenshots (`../principles/visual-proof.md`).
 
 One ticket, or a group of them, is one PR. A request that needs two or more

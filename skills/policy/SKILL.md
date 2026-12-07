@@ -20,7 +20,10 @@ One file per value the owner tunes.
 |---|---|---|---|---|
 | `budgets.md` | tables: `## Ratio` (Characters per token), `## Budgets` (Thread type, Entry files, First step, Budget), where First step is the Procedures row whose target joins the set; plan mode names two rows, and `load.mjs` counts the larger set | 1 KB | nobody at run time | `load.mjs`, `validate.mjs` |
 | `fleet.md` | tables | 1.5 KB | before a thread, review or helper | `launch.mjs` |
+| `git.md` | table | 1.5 KB | before a catch-up or a child merge | none |
 | `models.md` | tables | 2 KB | choosing a model | none |
+| `pr-detail.md` | prose | 4 KB | writing collapsed blocks, a closing keyword or a comment | none |
+| `pr.md` | prose | 4 KB | opening a PR or writing on one | none |
 | `review.md` | tables | 5 KB | picking a row, counting rounds | none |
 | `seniority.md` | tables | 2 KB | picking tier and effort | `launch.mjs` |
 
@@ -42,4 +45,4 @@ Every policy file has these, in this order:
    to learn the override rule: "A project's profile may name its own copy of
    this file under `## Policy`; then read that copy instead, whole."
 4. Its sections, each a `## ` heading with at most one table under it, or
-   prose for `pr.md`.
+   prose for `pr.md` and `pr-detail.md`.
