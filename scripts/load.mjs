@@ -32,7 +32,7 @@ import { ROOT, SKILLS, HARNESS_SKILLS, parseArgs } from './lib.mjs';
 // by its column name; any other shape stops the run, so nothing is guessed.
 const BUDGETS = path.join(SKILLS, 'policy', 'budgets.md');
 
-const POINTER = /(?:\.\.\/)+[\w./-]+?\.md\b|(?<=\]\()[\w.-]+\.md\b/g;
+export const POINTER = /(?:\.\.\/)+[\w./-]+?\.md\b|(?<=\]\()[\w.-]+\.md\b/g;
 // The verb, not the noun ("each read") and not "read-only".
 const READ = /(?<!\b(?:a|each|every|no|one|the) )\bread\b(?!-)/i;
 const READ_IT = /\bread (it|them)\b/i;
@@ -82,8 +82,13 @@ export function readBudgets(file) {
   return { ratio: number(ratio, 'Characters per token', /^\d+(\.\d+)?$/), threads };
 }
 
+// Where each sentence after the first starts in a joined block of text.
+export const sentenceStarts = (text, { semicolons = true } = {}) => [...text.matchAll(SENTENCE_END)]
+  .filter((m) => m[0][0] !== ';' || (semicolons && !inBrackets(text, m.index)))
+  .map((m) => m.index + m[0].length);
+
 // A paragraph, list item or table row, with its wrapped lines joined.
-function blocks(text) {
+export function blocks(text) {
   const out = [];
   let block = null, fence = false, section = '';
   const lines = text.split('\n');
@@ -111,9 +116,7 @@ function blocks(text) {
 function pointers(text) {
   const out = [];
   for (const b of blocks(text)) {
-    const ends = [...b.text.matchAll(SENTENCE_END)]
-      .filter((m) => m[0][0] !== ';' || !inBrackets(b.text, m.index))
-      .map((m) => m.index + m[0].length);
+    const ends = sentenceStarts(b.text);
     const step = b.row && b.section === 'Procedures' ? b.text.split('|')[1].trim() : null;
     for (const m of b.text.matchAll(POINTER)) {
       const from = ends.findLast((e) => e <= m.index) ?? 0;
@@ -124,7 +127,7 @@ function pointers(text) {
       const told = WHEN.test(sentence) && (READ.test(before) || READ_IT.test(sentence));
       const line = b.starts.findLast(([at]) => at <= m.index)[1];
       const startUp = b.section === 'Start-up' && !CASE.test(sentence);
-      out.push({ target: m[0], line, step, startUp, gated: step !== null || told });
+      out.push({ target: m[0], line, section: b.section, step, startUp, gated: step !== null || told });
     }
   }
   return out;
@@ -164,6 +167,15 @@ export function startSet(roots, entry, first) {
   });
   const size = (set) => set.reduce((n, f) => n + f.bytes, 0);
   return sets.reduce((a, b) => (size(b) > size(a) ? b : a));
+}
+
+// Every start-up path: one set per thread type and per choice of first step, so
+// a rule over these files does not depend on which choice is largest today.
+// `skill` is the folder of the thread type's first entry file.
+export function startPaths(roots, threads) {
+  return threads.flatMap((t) => (t.first ? t.first.split(/;\s*/) : [undefined]).map((first) => (
+    { name: t.name, skill: t.entry.split('/')[0], set: startSet(roots, t.entry, first) }
+  )));
 }
 
 // Every cross-file pointer in the core skills with no "read when" condition.

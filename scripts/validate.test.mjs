@@ -291,3 +291,46 @@ test('a steps edge that points up the layers fails', () => {
   failsWith(validateChange('skills/worker/SKILL.md', (t) => t.replace('steps: "review ship handoff"', 'steps: "review ship handoff factory"')),
     'worker: steps "factory" (layer 0) from layer 1; edges must point down');
 });
+
+// A probe in a module of its own folder, off every start-up path.
+const PROBE = 'skills/handoff/probe.md';
+const probe = (line) => validateWith(PROBE, `# Probe\n\n${line}\n`);
+const passed = (r) => assert.equal(r.status, 0, r.stderr);
+
+test('a link that quotes another module\'s section by name or number fails', () => {
+  for (const [line, named] of [
+    ['As `../ship/SKILL.md`, "Start the review", says.', 'ship/SKILL.md by name'],
+    ['As [SKILL.md](../ship/SKILL.md), "No such heading", says.', 'ship/SKILL.md by name'],
+    ['The review that `../review/SKILL.md` gives under "Who reviews".', 'review/SKILL.md by name'],
+    ['As `ship` says under "Start the review".', 'ship/ by name'],
+    ['As `../ship/run-final.md`, rule 8, says.', 'ship/run-final.md by number'],
+    ['See section 3 of [start-thread.md](../dispatch/start-thread.md).', 'dispatch/start-thread.md by number'],
+    ['It is unmet (`ship`, gate condition 7).', 'ship/ by number'],
+  ]) failsWith(probe(line), `${PROBE}:3: quotes a section of ${named}`);
+});
+
+test('a whole-file pointer, a section of its own module and a code block pass', () => {
+  passed(probe('Read `../ship/SKILL.md` when you open the PR.'));
+  passed(probe('As [SKILL.md](SKILL.md), step 1, says. Then step 2.'));
+  passed(probe('```\nAs `../ship/run-final.md`, rule 8, says.\n```'));
+});
+
+const FRAME = 'skills/worker/frame.md';
+
+test('a pointer with no gate on a start-up path fails', () => {
+  failsWith(validateChange(FRAME, (t) => `${t}\nSee \`../principles/roles.md\`.\n`),
+    'points to principles/roles.md with no "read when" condition on a start-up path');
+});
+
+test('a gated pointer, a "## Start-up" one and one off every start-up path pass', () => {
+  passed(validateChange(FRAME, (t) => `${t}\nWhen you stop, read \`../principles/roles.md\`.\n`));
+  passed(validateChange(FRAME, (t) => `${t}\n## Start-up\n\nSee \`../principles/roles.md\`.\n`));
+  const r = probe('See `../principles/roles.md`.');
+  passed(r);
+  assert.match(r.stdout, /note: \d+ pointers outside the start-up paths have no "read when" condition/);
+});
+
+test('a listed exception whose pointer is gone fails', () => {
+  failsWith(validateChange('skills/worker/plan.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
+    'UNGATED_ALLOWED lists worker/plan.md -> principles/command-check.md');
+});

@@ -58,7 +58,7 @@ brief. At least one voice is from another provider
 (`../principles/independent-review.md`). Before you review, pick the row and
 write the `Voices:` line ([council.md](council.md)); a council voice skips
 this. No other provider above these floors and the quota floor: a fresh agent
-on the strongest model reports "same provider" (`ship`, gate condition 7).
+on the strongest model reports "same provider" (a gap at `ship`'s merge gate).
 
 ## Recording the verdict
 

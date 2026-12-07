@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs } from './lib.mjs';
+import { POINTER, blocks, sentenceStarts, readBudgets, startPaths, ungated } from './load.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
@@ -473,6 +474,88 @@ for (const file of mdFiles(ROOT)) {
     for (const [id] of m[1].matchAll(new RegExp(EVAL_ID, 'g'))) missingRow(rel(file), line, id.replace(/`/g, ''));
   }
 }
+
+// ---- sections: no module quotes another's by name or number -----------------
+// A module is a core skill folder. It hands on an artifact or points at a whole
+// file, so the other module may move its headings and renumber its rules. Owns
+// lines and code blocks are not read. A reference to another module is a path
+// into it, or its name in backticks.
+const NUMBERED = '(?:gate\\s+)?(?:sections?|rules?|steps?|points?|conditions?)\\s+\\d+';
+const NUMBER_AFTER = new RegExp(`^[\\\`)]*(?:'s)?,?\\s+${NUMBERED}`, 'i');
+const NUMBER_BEFORE = new RegExp(`\\b${NUMBERED}\\s+(?:of|in)\\s+(?:\\[[^\\]]*\\]\\(|\\\`)?$`, 'i');
+// A quoted name set directly against a path is a section even when the file has
+// no such heading any more: that is the drift this stops.
+const NAME_AFTER = /^[`)]*,?\s+(?:(?:under|section)\s+)?"[^"]+"/;
+const plain = (heading) => heading.replace(/^(?:\d+\.|[A-Z]\.)\s+/, '').replace(/`/g, '').toLowerCase();
+const coreText = new Map(markdownUnder(SKILLS).map((f) => [path.relative(SKILLS, f).split(path.sep).join('/'), lf(f).join('\n')]));
+const headings = new Map([...coreText.keys()].map((f) => [f, headingsOf(path.join(SKILLS, f)).map(plain)]));
+const skillName = new RegExp(`\`(${[...byName.keys()].join('|')})\``, 'g');
+for (const [file, text] of coreText) {
+  const mine = file.split('/')[0];
+  for (const b of blocks(text)) {
+    const starts = [0, ...sentenceStarts(b.text), b.text.length];
+    for (let i = 0; i + 1 < starts.length; i++) {
+      const sentence = b.text.slice(starts[i], starts[i + 1]);
+      const quoted = [...sentence.matchAll(/"([^"]+)"/g)].map((m) => plain(m[1])).filter((q) => !headings.get(file).includes(q));
+      const refs = [
+        ...[...sentence.matchAll(POINTER)].map((m) => {
+          const to = path.posix.join(path.posix.dirname(file), m[0]);
+          return { m, to, files: [to], isPath: true };
+        }),
+        ...[...sentence.matchAll(skillName)].map((m) => ({ m, to: `${m[1]}/`, files: [...headings.keys()].filter((f) => f.startsWith(`${m[1]}/`)) })),
+      ];
+      for (const { m, to, files, isPath } of refs) {
+        if (to.split('/')[0] === mine) continue;
+        const after = sentence.slice(m.index + m[0].length);
+        const how = NUMBER_AFTER.test(after) || NUMBER_BEFORE.test(sentence.slice(0, m.index)) ? 'number'
+          : (isPath && (after.startsWith('#') || NAME_AFTER.test(after))) || quoted.some((q) => files.some((f) => headings.get(f)?.includes(q))) ? 'name' : null;
+        if (how) errors.push(`skills/${file}:${b.starts.findLast(([at]) => at <= starts[i] + m.index)[1]}: quotes a section of ${to} by ${how}; point at the whole file, with when to read it`);
+      }
+    }
+  }
+}
+
+// ---- start-up paths: every pointer there says when to read it ---------------
+// A pointer with no gate is read at once, so on a start-up path it is a load
+// nobody chose. An entry file's "## Start-up" section is where that is chosen.
+// These citations were there when the rule came in. Gating one would take its
+// file out of load.mjs's count while a thread still reads it, so they are listed
+// instead, by file and target. Remove a line when its pointer goes.
+const UNGATED_ALLOWED = {
+  'build/SKILL.md': ['principles/command-check.md', 'principles/bounded-output.md', 'principles/be-empirical.md', 'principles/test-behaviour.md', 'principles/smallest-change.md'],
+  'dispatch/harness-t3.md': ['dispatch/harness.md'],
+  'dispatch/harness.md': ['dispatch/harness-t3.md'],
+  'dispatch/issue-start.md': ['principles/bounded-output.md', 'principles/text-is-data.md'],
+  'factory/SKILL.md': ['improve/SKILL.md', 'improve/sizing.md', 'principles/be-empirical.md', 'principles/command-check.md'],
+  'improve/SKILL.md': ['improve/sizing.md', 'improve/brief-format.md', 'principles/bounded-output.md', 'principles/terse-output.md'],
+  'improve/brief-format.md': ['principles/terse-output.md'],
+  'review/attacks.md': ['principles/evidence.md', 'review/voice.md'],
+  'review/voice.md': ['principles/independent-review.md', 'principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
+  'tickets/SKILL.md': ['tickets/ticket-format.md', 'principles/command-check.md'],
+  'worker/frame.md': ['principles/command-check.md'],
+  'worker/plan.md': ['principles/command-check.md'],
+};
+let paths = [];
+try {
+  const { threads } = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));
+  const roots = [SKILLS, HARNESS_SKILLS];
+  paths = startPaths(roots, threads);
+  const entries = new Set(threads.flatMap((t) => t.entry.split(/\s+/)));
+  const onPath = new Set(paths.flatMap((p) => p.set.map((f) => f.file)));
+  const used = new Set();
+  let elsewhere = 0;
+  for (const p of ungated(roots)) {
+    const file = p.from.slice(0, p.from.lastIndexOf(':'));
+    if (entries.has(file) && p.section === 'Start-up') continue;
+    if (!onPath.has(file)) elsewhere++;
+    else if (UNGATED_ALLOWED[file]?.includes(p.to)) used.add(`${file} ${p.to}`);
+    else errors.push(`skills/${p.from}: points to ${p.to} with no "read when" condition on a start-up path; say when to read it, or put it under the entry file's "## Start-up"`);
+  }
+  for (const [file, targets] of Object.entries(UNGATED_ALLOWED)) {
+    for (const to of targets) if (!used.has(`${file} ${to}`)) errors.push(`scripts/validate.mjs: UNGATED_ALLOWED lists ${file} -> ${to}, which is no longer an ungated pointer on a start-up path; remove it`);
+  }
+  if (elsewhere) warn.push(`${elsewhere} pointers outside the start-up paths have no "read when" condition (node scripts/load.mjs lists them)`);
+} catch (e) { errors.push(e.message); }
 
 // ---- generated files --------------------------------------------------------
 const id = (n) => 's_' + n.replace(/[^a-z0-9]/g, '_');

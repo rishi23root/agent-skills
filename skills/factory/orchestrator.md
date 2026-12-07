@@ -85,7 +85,7 @@ that context is large by now. What only you add:
 ## 4. Asking the owner to merge
 
 A child PR of your run has no ask: you merge it
-(`../ship/run-orchestrator.md`, rule 4). Any other PR, the run's final PR
+(`../ship/run-orchestrator.md`). Any other PR, the run's final PR
 included:
 
 Offer a PR for merge only when all of these hold now:
@@ -125,7 +125,7 @@ refuses a relayed word, the same section says who merges then.
 
 ## 6. After a merge
 
-After a child merge, the steps are `../ship/run-orchestrator.md`, rule 4.
+After a child merge, the steps are in `../ship/run-orchestrator.md`.
 After a merge into the default branch:
 
 1. Read the state back from the tracker: the PR reads merged, its issue

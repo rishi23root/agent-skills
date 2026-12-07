@@ -82,7 +82,7 @@ issue's `Blocked by` line names:
    ([report-format.md](report-format.md)).
 2. `DONE`: check the evidence the brief asked for is there
    (`../principles/evidence.md`), then start the review at once, as `ship`
-   says under "Start the review". Missing: ask the same worker once. A
+   says. Missing: ask the same worker once. A
    second miss is a gap, never a pass.
 3. `DONE_WITH_CONCERNS`: decide whether the concerns block before review;
    record it in the ledger, or in your report when there is none.

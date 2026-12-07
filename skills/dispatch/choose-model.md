@@ -44,7 +44,7 @@ procedure's. Then, for any run you start:
    once, without asking the owner, and name each skipped model and its error
    in your report. Ask the owner only when the tier has no candidate left.
    For a review, that is not yet the point: run the same-provider review that
-   `../review/SKILL.md` gives under "Who reviews", and the gap reaches the
+   `../review/SKILL.md` gives, and the gap reaches the
    owner at the gate. Step 3 still holds.
 6. **Size the context.** A large context window only when the run must hold
    a large part of the repository.
