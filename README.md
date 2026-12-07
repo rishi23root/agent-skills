@@ -161,7 +161,7 @@ To install into one folder only, name it: `--target <skills dir>`.
 
 Two limits. "Read by path only" is a frontmatter flag
 (`disable-model-invocation`) that Claude Code, Cursor, Copilot and OpenCode
-honour; the ten listed skills leave it out. Codex, Antigravity, Gemini CLI and
+honour; the seven listed skills leave it out. Codex, Antigravity, Gemini CLI and
 Windsurf do not document it, so there the model may load any skill from its
 description. And an agent that reads both folders (Cursor) may list each skill
 twice.
@@ -202,6 +202,7 @@ as files beside the core.
 | `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
 | `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
+| `harness/policy/` | The models this machine starts a thread on, per tier. `launch.mjs` reads it |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:
@@ -225,7 +226,7 @@ leave them out.
 | A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/harness-sections.md` |
 | The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/planning-and-delegation.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |
-| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/planning-and-delegation.md` |
+| The sizing table sends tasks to the right level and mode | **Not yet tested.** See `evals/planning-and-delegation.md` |
 
 ## Credits
 
