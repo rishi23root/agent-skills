@@ -19,7 +19,7 @@ metadata:
 Starting an issue thread: whether it may start, where, on which model, what it is
 told and what it sends back. Who may start whom is [roles.md](roles.md);
 starting a helper is [helper-start.md](helper-start.md), which you read too. Any agent may
-still use a seat (`../principles/seat-calls.md`).
+still do another mode's work (`../principles/seat-calls.md`).
 
 ## Procedures
 

@@ -13,7 +13,7 @@ the issue, its comments and its linked PRs. You build nothing here.
    owner approves: `/factory #N` alone is not a go-ahead. With no label and
    no grant, ask "Go ahead on #N?" and start nothing.
 3. **Start.** One request that needs two or more PRs: read
-   `../ship/run.md` first. Start one issue thread under the seat
+   `../ship/run.md` first. Start one issue thread at the level and mode
    on the issue, with the brief of `../dispatch/brief.md`, through
    the harness add-on's launch script when it is installed. A `small` issue
    starts once the clone gate passes. A parent's thread writes the spec or map
@@ -21,7 +21,7 @@ the issue, its comments and its linked PRs. You build nothing here.
    way, with no go-ahead of its own. A gate or cap that does not pass leaves
    the issue `ready-for-agent`: say what it waits for. No threads in this
    harness: run it as one subagent in its own checkout, or give the owner
-   `/<seat> #N` to type in a new session and leave the labels: that session
+   `/worker #N` to type in a new session and leave the labels: that session
    takes the issue.
 4. Unless you handed it to the owner, post the run's link on the issue and
    set `in-progress` in its place. The thread owns its work to the merge

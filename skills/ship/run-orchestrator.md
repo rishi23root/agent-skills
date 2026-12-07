@@ -105,7 +105,7 @@ one merged later takes the follow-up.
 the final PR needs it and git resolves the merge alone. Otherwise a follow-up
 does it:
 
-1. Among the issues whose files conflict, take the one with the highest seat
+1. Among the issues whose files conflict, take the one with the highest level
    and risk whose `Must not touch` names none of them.
 2. Add the conflicting files to its `Touches`, and note that on the issue.
 3. Its follow-up does only that merge, and the fixes its review asks for. It

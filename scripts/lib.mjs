@@ -65,7 +65,6 @@ export function loadSkills(root = SKILLS) {
         typed: fm?.data['user-invocable'] !== 'false',
         requires: list(meta.requires),
         reads: list(meta.reads),
-        escalates: list(meta.escalates),
         // Add-on skills this one reads only when they are installed next to it.
         optional: list(meta.optional),
         body: fm?.body || '',

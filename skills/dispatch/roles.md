@@ -4,7 +4,7 @@
 
 Who may start whom, what each role builds, and in which mode. This is the one
 table. Read it before you start any run: an issue thread, a helper, a heavy
-child or a seat. Every other file that speaks about starting a run cites it
+child or a worker. Every other file that speaks about starting a run cites it
 and does not restate it.
 
 ## Procedures
@@ -14,7 +14,7 @@ Read the file of the role you need: what it may start, builds and runs in.
 | Role | What it is | Its row |
 |---|---|---|
 | **Orchestrator** | The session that runs `factory`, or the dispatcher | [role-orchestrator.md](role-orchestrator.md) |
-| **Issue thread** | One approved issue, or one group of them, and its one PR, under the seat on the issue | [role-issue-thread.md](role-issue-thread.md) |
+| **Issue thread** | One approved issue, or one group of them, and its one PR, at the level and mode on the issue | [role-issue-thread.md](role-issue-thread.md) |
 | **Helper** | A read-only subagent: a reader, locator, reviewer, council voice or an orchestrator's waiting helper | [role-helper.md](role-helper.md) |
 
 ## No builder is ever a child
@@ -26,7 +26,7 @@ so in its report. Two runs edit without being an issue thread, and only
 these two:
 
 - **The heavy child.** An issue thread's one heavy child builds a part of
-  that thread's own PR, in its own worktree, under `10x`
+  that thread's own PR, in its own worktree, as a `senior` worker in build mode
   ([heavy-child.md](heavy-child.md)). It starts helpers only, and never a
   second one. It opens no PR of its own.
 - **A harness with no threads**, where the "Own thread" row of your
@@ -46,9 +46,10 @@ these two:
   the owner said go ahead on in the orchestrator's session. An agent starts a
   thread for nothing else.
 - **A thread started on an approved issue** is that issue's thread, whatever
-  skill its first message names. It loads the seat on the issue.
-- **A session the owner opens** with `factory` is the orchestrator. Under a
-  seat, it is the issue thread for its task.
+  skill its first message names. It loads `worker`, at the level and mode on
+  the issue.
+- **A session the owner opens** with `factory` is the orchestrator. Under
+  `worker`, it is the issue thread for its task.
 - **A run** is an orchestrator's delivery of one request that needs several
   PRs, on an integration branch (`ship` owns it). The dispatcher never runs
   one. In one, the orchestrator's own commits are the branch's empty opening
@@ -57,7 +58,8 @@ these two:
   session" includes an issue thread: it starts its own review and answers to
   the owner. "Worker" means a run that can start nothing: a helper, or an
   issue run as a subagent that its harness lets start none. The worker brief
-  and the worker report are what an issue thread gets and sends.
+  and the worker report are what an issue thread gets and sends. The `worker`
+  skill keeps its own name: an issue thread works under it.
 
 ## Modes
 

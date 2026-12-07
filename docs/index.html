@@ -72,7 +72,8 @@
   :root {
     /* The colour of each kind of skill, as on the graph page. */
     --manager: #F79767; --manager-e: #D9743F; --front: #57C7E3; --front-e: #2FA3C2;
-    --seat: #6DCE9E; --seat-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
+    --worker: #6DCE9E; --worker-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
+    --policy: #A5ABB6; --policy-e: #848B99;
     --ink: #151a23;
     /* Spacing and type, each on one scale. */
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
@@ -122,7 +123,8 @@
   }
   .sk.m { background: var(--manager); border-color: var(--manager-e); }
   .sk.f { background: var(--front); border-color: var(--front-e); }
-  .sk.s { background: var(--seat); border-color: var(--seat-e); }
+  .sk.w { background: var(--worker); border-color: var(--worker-e); }
+  .sk.o { background: var(--policy); border-color: var(--policy-e); }
   .sk.any { background: var(--chip); border-color: var(--edge); color: var(--text); }
   .sks { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
@@ -179,7 +181,7 @@
   thead th { font-size: var(--t-xs); font-weight: 600; }
   tbody th { text-align: left; padding-left: var(--s4); padding-right: var(--s3); }
   thead th:first-child, tbody th { position: sticky; left: 0; background: var(--panel); width: 1%; }
-  td i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--seat); border: 2px solid var(--seat-e); vertical-align: middle; }
+  td i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--worker); border: 2px solid var(--worker-e); vertical-align: middle; }
   td.m i { background: var(--manager); border-color: var(--manager-e); }
 
   /* What each procedure does */
@@ -265,14 +267,14 @@
   <div class="two">
     <div class="card" style="--c:var(--manager)">
       <code>/factory &lt;task&gt;</code>
-      <p>The manager. It works out what you are asking, decides how much process the task deserves, gives the work to the right seat, has it reviewed by someone who did not write it, and brings back a pull request for you to merge.</p>
+      <p>The manager. It works out what you are asking, decides how much process the task deserves, gives the work to a worker at the right level, has it reviewed by someone who did not write it, and brings back a pull request for you to merge.</p>
     </div>
     <div class="card" style="--c:var(--front)">
       <code>/improve &lt;task&gt;</code>
       <p>The front door only. It works out what you are asking, checks it against the project as it is today, and writes a brief: a short, clear statement of the task for the next agent. Then it stops. It writes no code.</p>
     </div>
   </div>
-  <p class="small">A seat is a role on the team, like a job. You can also call a seat directly: <code>/junior</code>, <code>/mid</code>, <code>/senior</code> or <code>/10x</code>.</p>
+  <p class="small">A worker does the work. Its level (junior, mid or senior) sets how much it decides alone, and its mode (build, plan or frame) sets the kind of work. You can also call one directly: <code>/worker</code>.</p>
   <p class="small">To run one step by itself, on work you already have, type <code>/handoff</code>, <code>/review</code>, <code>/ship</code> or <code>/spec</code>.</p>
 </section>
 
@@ -288,13 +290,13 @@
     </li>
     <li style="--c:var(--manager)">
       <span class="n">2</span><h3>Hand over</h3>
-      <p>The manager gives the work to the smallest seat that can do it well. A trivial change is made on the spot, with no seat.</p>
-      <div class="sks"><span class="sk m">factory</span><span class="sk any">a seat</span></div>
+      <p>The manager gives the work to a worker at the lowest level that can do it well. A trivial change is made on the spot, with no worker.</p>
+      <div class="sks"><span class="sk m">factory</span><span class="sk w">worker</span></div>
     </li>
-    <li style="--c:var(--seat)">
+    <li style="--c:var(--worker)">
       <span class="n">3</span><h3>Build</h3>
-      <p>The seat does the work and reports back with proof that it ran. A claim without evidence does not count as done.</p>
-      <div class="sks"><span class="sk any">a seat</span><span class="sk p">tickets</span><span class="sk p">build</span></div>
+      <p>The worker does the work and reports back with proof that it ran. A claim without evidence does not count as done.</p>
+      <div class="sks"><span class="sk w">worker</span><span class="sk p">tickets</span><span class="sk p">build</span></div>
     </li>
     <li style="--c:var(--procedure)">
       <span class="n">4</span><h3>Review</h3>
@@ -312,31 +314,26 @@
 
 <section>
   <h2>Who does which job</h2>
-  <p>One manager, four seats, a reviewer, and you. A ticket is one small piece of work that ends in one pull request.</p>
+  <p>One manager, one worker, a reviewer, and you. A ticket is one small piece of work that ends in one pull request.</p>
   <div class="jobs">
     <div class="card" style="--c:var(--manager)">
       <h3>The manager <span class="sk m">factory</span></h3>
-      <p>Decides how much process a task needs, picks the seat, checks what comes back, and reports to you in plain words.</p>
+      <p>Decides how much process a task needs, picks the level, checks what comes back, and reports to you in plain words.</p>
     </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3><span class="sk s">junior</span></h3>
+    <div class="card" style="--c:var(--worker)">
+      <h3><span class="sk w">worker</span> in build mode</h3>
       <p>Builds one ready ticket, proves it works, and opens one small pull request.</p>
-      <p class="gets">Gets: a small task.</p>
+      <p class="gets">Gets: a small task, or a rescue.</p>
     </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3><span class="sk s">mid</span></h3>
-      <p>Owns a feature from start to finish. Slices it into tickets and files each as a child issue with the seat that fits, mostly <span class="sk s">junior</span>. It builds none of those itself, only a small issue that needs judgment when given one. It reviews the <span class="sk s">junior</span> pull requests that come back.</p>
-      <p class="gets">Gets: a feature of two to six tickets.</p>
+    <div class="card" style="--c:var(--worker)">
+      <h3><span class="sk w">worker</span> in plan mode</h3>
+      <p>Owns the written plan for a feature or a project. Slices it into tickets, files each as a child issue with the level that fits, and says which may be built at once. It builds none of them.</p>
+      <p class="gets">Gets: a feature or a project.</p>
     </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3><span class="sk s">senior</span></h3>
-      <p>Owns the written plan for a project, decides when work may run in parallel, and decides who reviews a <span class="sk s">mid</span> pull request and at what level. The reviewers run as helpers of that pull request's own thread.</p>
-      <p class="gets">Gets: a project.</p>
-    </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3><span class="sk s">10x</span></h3>
+    <div class="card" style="--c:var(--worker)">
+      <h3><span class="sk w">worker</span> in frame mode</h3>
       <p>Steps in only when the team is blocked or nobody can yet say what done looks like. Frames the problem and leaves.</p>
-      <p class="gets">Gets: unclear scope, or a rescue.</p>
+      <p class="gets">Gets: unclear scope.</p>
     </div>
     <div class="card" style="--c:var(--procedure)">
       <h3>The reviewer</h3>
@@ -347,41 +344,41 @@
       <p>You give the task, answer questions when the manager stops to ask, and say &ldquo;merge&rdquo;. No agent merges its own work.</p>
     </div>
   </div>
-  <div class="chain"><span>A seat that is stuck hands the problem up:</span> <span class="sk s">junior</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk s">mid</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk s">senior</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk s">10x</span></div>
+  <div class="chain"><span>A worker that is stuck hands the problem up:</span> <span class="sk any">junior</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk any">mid</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk any">senior</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk any">you</span></div>
 </section>
 
 <section>
   <h2>Which skill calls which</h2>
-  <p>Sixteen skills in three layers. A skill may load only skills in a layer below it. Nothing points up.</p>
+  <p>Twelve skills in three layers. A skill may load only skills in a layer below it. Nothing points up.</p>
   <div class="layers">
     <div class="layer"><span class="label">Layer 0: Manager</span>
       <div class="sks"><span class="sk m">/factory</span></div></div>
     <div class="down">loads</div>
-    <div class="layer"><span class="label">Layer 1: Seats</span>
-      <div class="sks"><span class="sk p">/worker</span><span class="sk s">/junior</span><span class="sk s">/mid</span><span class="sk s">/senior</span><span class="sk s">/10x</span></div></div>
+    <div class="layer"><span class="label">Layer 1: Worker</span>
+      <div class="sks"><span class="sk w">/worker</span></div></div>
     <div class="down">load, one at a time, only when a step needs it</div>
     <div class="layer"><span class="label">Layer 2: Procedures</span>
-      <div class="sks"><span class="sk p">build</span><span class="sk p">dispatch</span><span class="sk p">/handoff</span><span class="sk f">/improve</span><span class="sk p">policy</span><span class="sk p">principles</span><span class="sk p">/review</span><span class="sk p">/ship</span><span class="sk p">/spec</span><span class="sk p">tickets</span></div></div>
+      <div class="sks"><span class="sk p">build</span><span class="sk p">dispatch</span><span class="sk p">/handoff</span><span class="sk f">/improve</span><span class="sk o">policy</span><span class="sk p">principles</span><span class="sk p">/review</span><span class="sk p">/ship</span><span class="sk p">/spec</span><span class="sk p">tickets</span></div></div>
   </div>
   <p class="small">A name that starts with <code>/</code> is one you can type yourself. The others are loaded only by other skills.</p>
 
   <div class="scroll" role="region" aria-label="Which procedures each one loads" tabindex="0">
   <table>
     <caption>Which procedures each one loads</caption>
-    <thead><tr><th scope="col"><span class="sr">Procedure</span></th><th scope="col">factory</th><th scope="col">junior</th><th scope="col">mid</th><th scope="col">senior</th><th scope="col">10x</th></tr></thead>
+    <thead><tr><th scope="col"><span class="sr">Procedure</span></th><th scope="col">factory</th><th scope="col">worker</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><span class="sk p">build</span></th><td><span class="sr">no</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td><td><span class="sr">no</span></td></tr>
-      <tr><th scope="row"><span class="sk p">dispatch</span></th><td class="m"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td></tr>
-      <tr><th scope="row"><span class="sk p">handoff</span></th><td><span class="sr">no</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td></tr>
-      <tr><th scope="row"><span class="sk f">improve</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td></tr>
-      <tr><th scope="row"><span class="sk p">review</span></th><td class="m"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td></tr>
-      <tr><th scope="row"><span class="sk p">ship</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td></tr>
-      <tr><th scope="row"><span class="sk p">spec</span></th><td class="m"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td></tr>
-      <tr><th scope="row"><span class="sk p">tickets</span></th><td class="m"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td><td class="s"><i></i><span class="sr">loads</span></td><td class="s"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td></tr>
+      <tr><th scope="row"><span class="sk p">build</span></th><td><span class="sr">no</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
+      <tr><th scope="row"><span class="sk p">dispatch</span></th><td class="m"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td></tr>
+      <tr><th scope="row"><span class="sk p">handoff</span></th><td><span class="sr">no</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
+      <tr><th scope="row"><span class="sk f">improve</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
+      <tr><th scope="row"><span class="sk p">review</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
+      <tr><th scope="row"><span class="sk p">ship</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
+      <tr><th scope="row"><span class="sk p">spec</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
+      <tr><th scope="row"><span class="sk p">tickets</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
     </tbody>
   </table>
   </div>
-  <p class="small"><span class="sk m">factory</span> also loads the four seats. Procedures may use each other: <span class="sk p">review</span> loads <span class="sk p">dispatch</span>; <span class="sk p">ship</span> loads <span class="sk p">review</span>; <span class="sk p">spec</span> loads <span class="sk f">improve</span> and <span class="sk p">dispatch</span>. Nothing loads <span class="sk p">policy</span> whole. Five skills read single files from it. Nothing loads <span class="sk p">principles</span> whole. Thirteen skills read single files from it.</p>
+  <p class="small"><span class="sk m">factory</span> also loads <span class="sk w">worker</span>. Procedures may use each other: <span class="sk p">review</span> loads <span class="sk p">dispatch</span>; <span class="sk p">ship</span> loads <span class="sk p">review</span>; <span class="sk p">spec</span> loads <span class="sk f">improve</span> and <span class="sk p">dispatch</span>. Nothing loads <span class="sk o">policy</span> whole. Five skills read single files from it. Nothing loads <span class="sk p">principles</span> whole. Nine skills read single files from it.</p>
 
   <h3 style="margin-top:var(--s5)">What each procedure does</h3>
   <dl class="defs">
@@ -389,7 +386,7 @@
     <div><dt><span class="sk p">dispatch</span></dt><dd>The orchestration layer: clone gate and caps, subagent or own thread, model and effort choice, the worker brief, and how results come back.</dd></div>
     <div><dt><span class="sk p">handoff</span></dt><dd>Writes the note that lets a fresh session continue the work.</dd></div>
     <div><dt><span class="sk f">improve</span></dt><dd>Turns a rough request into a clear agent brief. Does not code.</dd></div>
-    <div><dt><span class="sk p">policy</span></dt><dd>The values the owner tunes, one file each.</dd></div>
+    <div><dt><span class="sk o">policy</span></dt><dd>The values the owner tunes, one file each.</dd></div>
     <div><dt><span class="sk p">principles</span></dt><dd>One short file per rule that more than one skill relies on. Other skills cite a file by name instead of restating the rule.</dd></div>
     <div><dt><span class="sk p">review</span></dt><dd>Independent review on spec and standards, with a capped fix loop.</dd></div>
     <div><dt><span class="sk p">ship</span></dt><dd>Takes a change through PR and checks to the merge gate.</dd></div>

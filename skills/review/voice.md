@@ -99,7 +99,7 @@ commands and output, the axes still apart, one `PASS` or `FAIL` line per
 project check, the attack lines and the suspicion count. Keep those labels
 exact. It has no `Factory-Review:` line: the PR's thread sets that from the
 voices' verdicts.
-Write `Level: <level>, author <seat>`
+Write `Level: <level>, author <level>`
 in your report.
 
 ## Reviewing from a pack

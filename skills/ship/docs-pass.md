@@ -13,7 +13,7 @@ review.
 model that fits (`../dispatch/heavy-child.md`). That worker is an author too,
 so at least one voice is from a provider that wrote none of the diff. Give
 the docs worker a provider other than the builder's only if a third can
-still be a voice; with only two, it uses the builder's. A seat working alone
+still be a voice; with only two, it uses the builder's. A worker working alone
 in the top session does the pass itself. A builder never starts it: its
 report says a docs pass is due before the review. The docs worker's brief
 points to this file and the finished diff.

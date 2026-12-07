@@ -17,7 +17,7 @@ cited here, not repeated: read that file when the step comes.
   the owner can correct you before the next step.
 - **A standing grant** is defined in `../tickets/states.md`, "States". Under
   it you mark issues ready, order them, start their threads and pick their
-  seats without asking, and record each decision as that section says. A
+  levels without asking, and record each decision as that section says. A
   grant never lets you merge, give a second approval
   (`../principles/human-gates.md`), change an account-wide setting or change
   the merge rule. Ask for those each time.
@@ -151,7 +151,7 @@ survive a long run. Put it on the tracker issue when there is one, else in
 it). One line per ticket:
 
 ```
-<ticket> | <seat> | <thread link> | <state> | <PR> | <open findings>
+<ticket> | <level> | <thread link> | <state> | <PR> | <open findings>
 ```
 
 States: `ready`, `building`, `in-review`, `sent-back (n)`, `at-gate`, `merged`,

@@ -161,9 +161,19 @@ test('--command keeps only sessions that began with that command, --until by sta
 
 const log = () => path.join(dir(), 'log.jsonl');
 const runlog = (file, ...args) => run('runlog.mjs', args, { AGENT_RUNLOG: file });
-const add = (file, ...extra) => runlog(file, 'add', '--type', 'bug', '--size', 'small', '--seat', 'mid', '--placement', 'here',
+const add = (file, ...extra) => runlog(file, 'add', '--type', 'bug', '--size', 'small', '--level', 'mid', '--mode', 'build', '--placement', 'here',
   '--provider', 'anthropic', '--model', 'm', '--effort', 'medium', '--status', 'DONE', '--ticket', 't1', ...extra);
 const lines = (file) => fs.readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse);
+
+test('runlog writes level and mode, and still lists an old row by its seat', () => {
+  const f = log();
+  fs.writeFileSync(f, `${JSON.stringify({ t: '2026-01-01T00:00:00.000Z', type: 'bug', size: 'small', seat: '10x', model: 'm', status: 'DONE', outcome: 'pending' })}\n`);
+  assert.equal(add(f).status, 0);
+  assert.deepEqual([lines(f)[1].level, lines(f)[1].mode, 'seat' in lines(f)[1]], ['mid', 'build', false]);
+  assert.notEqual(add(f, '--level', '10x').status, 0);
+  assert.notEqual(add(f, '--mode', 'ship').status, 0);
+  assert.match(runlog(f, 'audit').stdout, /bug\/10x /);
+});
 
 test('runlog writes one name per provider', () => {
   const f = log();

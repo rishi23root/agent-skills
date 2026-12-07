@@ -1,6 +1,6 @@
 # Starting a helper
 
-**Owns:** Calling a seat or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
+**Owns:** Calling a mode or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
 
 How a thread starts a helper: a reader, a locator, a reviewer, a council
 voice, a diagnosis voice or, for an orchestrator, a waiting helper. To start
@@ -50,7 +50,7 @@ place. A helper starts nothing, so it reads in place.
   reads cost less than a cold start.
 - **A diagnosis second opinion:** after two different fix attempts failed
   the same check (`../principles/attack-the-premise.md`), you may ask one
-  helper from another provider before a third try, on your seat's tier
+  helper from another provider before a third try, on your level's tier
   (workhorse or frontier). If that provider asks a person before each shell
   command, it runs none. It starts clean, with nothing of your
   conversation. PR and spec councils stay in `../review/council.md`.

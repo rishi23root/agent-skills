@@ -1,7 +1,7 @@
 ---
 name: runlog
 description: >-
-  Procedure. Records one row per worker run (task type, seat, model, cost,
+  Procedure. Records one row per worker run (task type, level, model, cost,
   outcome, lesson) so later model choice and process changes rest on data.
 disable-model-invocation: true
 user-invocable: false
@@ -18,7 +18,7 @@ metadata:
 
 - One row each time a worker run ends, whatever its status, written when the
   worker returns. A failed start is a `BLOCKED` row with `--failed-start`.
-- One row for `small` or larger work a seat did in the top session, written by
+- One row for `small` or larger work a worker did in the top session, written by
   the manager at the end.
 - No row for `trivial` work, or for a run that stopped before anything was
   built.
@@ -30,7 +30,7 @@ A JSON Lines file, by default `~/agent-logs/task-stats.jsonl`. Set
 them as `../principles/locations.md` says):
 
 ```
-node <repo>/harness/scripts/runlog.mjs add --type feature --size small --seat junior \
+node <repo>/harness/scripts/runlog.mjs add --type feature --size small --level junior --mode build \
   --placement subagent --provider <provider> --model <model id> \
   --effort medium --status DONE --outcome pending --ticket <link> \
   <the flags usage.mjs prints> --extras "tdd,file-pr" \
@@ -45,7 +45,8 @@ JSON object with the same fields by hand.
 | `t` | ISO time, set by the script |
 | `type` | The brief's Type (`bug`, `feature`, `refactor`, `research`, `ops`, `docs`), or for a worker that is not building: `search`, `review`, `spec` |
 | `size` | `trivial`, `small`, `feature`, `project`, `fog` |
-| `seat` | `junior`, `mid`, `senior`, `10x`, `manager` |
+| `level` | `junior`, `mid`, `senior`, `manager`. A row written before levels has `seat` in its place |
+| `mode` | `build`, `plan`, `frame`. Left out for the manager and a helper |
 | `placement` | `here`, `subagent`, `thread` |
 | `provider`, `model`, `effort` | what actually ran |
 | `status` | the worker's own status code |

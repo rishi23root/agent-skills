@@ -24,7 +24,7 @@ below sends you to them.
    Dependencies are declared in each skill's `metadata` block:
    - `requires`: skills whose `SKILL.md` this one loads.
    - `reads`: skills whose reference files this one reads.
-   - `escalates`: for seats, the seat it hands problems up to.
+   - `steps`: skills this one loads at a later step.
    - `optional`: harness add-on skills this one reads only when they are
      installed next to it.
 4. Do not add a skill when a section or a reference file will do. A new typed

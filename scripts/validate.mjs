@@ -16,16 +16,16 @@ import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs } from './
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
-const LAYERS = { 0: 'Manager', 1: 'Seats', 2: 'Procedures' };
+const LAYERS = { 0: 'Manager', 1: 'Worker', 2: 'Procedures' };
 const PROCEDURES = 2;
 // The procedures the owner may also type. Each says what it does when typed
 // with no ticket. Every other procedure is loaded only.
 const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff'];
 // The skills an agent may load through its harness's skill loader, as well as
-// by path: the manager, the seats and the typed procedures. Named, not taken
+// by path: the manager, the worker and the typed procedures. Named, not taken
 // from the layer. Every other skill sets disable-model-invocation: true and is
 // read by path only. Each one listed costs its description in every session.
-const MODEL_INVOKED = ['factory', 'worker', 'improve', '10x', 'senior', 'mid', 'junior', 'review', 'ship', 'spec', 'handoff'];
+const MODEL_INVOKED = ['factory', 'worker', 'improve', 'review', 'ship', 'spec', 'handoff'];
 // `steps` names the skills read at a later, gated step. It is an edge like
 // `requires` and `reads`, so the layer and cycle checks cover all three.
 const stepsOf = (s) => (s?.fm?.data.metadata?.steps || '').split(/\s+/).filter(Boolean);
@@ -53,7 +53,6 @@ const skills = load(SKILLS, '');
 const harness = load(HARNESS_SKILLS, 'harness/');
 const byName = new Map(skills.map((s) => [s.dir, s]));
 const harnessByName = new Map(harness.map((s) => [s.dir, s]));
-const seats = skills.filter((s) => s.role === 'seat').map((s) => s.dir);
 for (const h of harness) if (byName.has(h.dir)) err(h.label, 'has the same name as a core skill');
 // A harness skill is installed next to the core skills, so its ../x/ links
 // resolve in either folder. A core skill's resolve in the core only.
@@ -78,7 +77,7 @@ for (const s of [...skills, ...harness]) {
   // The harness add-on has no typed list: each of its skills says whether it is typed.
   const mayType = isHarness ? s.typed : s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
   if (!mayType && s.typed) err(s.dir, 'this procedure is loaded only: set user-invocable: false, or add it to TYPED_PROCEDURES');
-  if (mayType && !s.typed) err(s.dir, 'the manager, the seats and the typed procedures must stay user-invocable');
+  if (mayType && !s.typed) err(s.dir, 'the manager, the worker and the typed procedures must stay user-invocable');
   if (s.layer === PROCEDURES && s.typed && s.dir !== 'improve' && !s.body.includes('## Typed by the owner, with no ticket')) err(s.dir, 'a typed procedure needs a "## Typed by the owner, with no ticket" section');
 
   const lines = s.text.trimEnd().split('\n').length;
@@ -105,10 +104,6 @@ for (const s of [...skills, ...harness]) {
     if (isHarness) err(s.dir, 'only a core skill declares optional add-on skills');
     else if (byName.has(o)) err(s.dir, `optional "${o}" is a core skill: use requires or reads`);
     else if (fs.existsSync(HARNESS_SKILLS) && !harnessByName.has(o)) err(s.dir, `optional "${o}", which is not a harness skill`);
-  }
-  for (const e of isHarness ? [] : s.escalates) {
-    if (!seats.includes(e)) err(s.dir, `escalates to "${e}", which is not a seat`);
-    if (s.role !== 'seat') err(s.dir, 'only seats escalate');
   }
 
   // Every ../x/ reference in the body must be declared, and the file must exist.
@@ -170,8 +165,7 @@ for (const n of byName.keys()) visit(n, []);
 const reach = new Set();
 const walk = (n) => { if (reach.has(n)) return; reach.add(n); for (const d of edgesOf(byName.get(n))) walk(d); };
 walk('factory');
-// The worker stands beside the seats until the manager is switched to it (#297).
-for (const s of byName.values()) if (!['policy', 'worker'].includes(s.role) && !reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
+for (const s of byName.values()) if (s.role !== 'policy' && !reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
 
 // ---- principles: one rule per file, written once ----------------------------
 const PRINCIPLE_BYTES = 600;
@@ -280,7 +274,7 @@ for (const file of mdFiles(ROOT)) {
 // is an item in the list under the contracts heading of docs/architecture.md,
 // whose text is the format (decision #164). A new artifact adds its name here.
 const ARTIFACTS = [
-  'Agent brief', 'Calling a seat or naming a skill in a brief', 'Decision record', 'Eval scenario',
+  'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
   'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Reader reply', 'Repo profile',
@@ -486,7 +480,7 @@ function graphDoc() {
   const out = [];
   out.push('# Skill graph', '',
     '> Generated by `node scripts/validate.mjs --write` from the `metadata` block of each `SKILL.md`. Do not edit by hand.', '',
-    'Solid arrows: the skill loads the other skill when a step needs it. Dotted arrows: it only reads one of the other skill\'s reference files. Dashed arrows between seats: escalation.', '',
+    'Solid arrows: the skill loads the other skill when a step needs it. Dotted arrows: it only reads one of the other skill\'s reference files.', '',
     '```mermaid', 'flowchart TD');
   for (const [layer, title] of Object.entries(LAYERS)) {
     out.push(`  subgraph L${layer}["Layer ${layer}: ${title}"]`);
@@ -495,12 +489,11 @@ function graphDoc() {
   }
   for (const s of skills) for (const d of s.requires) out.push(`  ${id(s.dir)} --> ${id(d)}`);
   for (const s of skills) for (const d of s.reads) out.push(`  ${id(s.dir)} -.-> ${id(d)}`);
-  for (const s of skills) for (const d of s.escalates) out.push(`  ${id(s.dir)} -. escalates .-> ${id(d)}`);
   out.push('```', '', '## Who loads what', '',
-    '| Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |', '|---|---|---|---|---|---|---|');
+    '| Skill | Layer | Typed by you | Loads | Reads a file from | Reference files |', '|---|---|---|---|---|---|');
   for (const s of skills) {
     const refs = refFiles(s);
-    out.push(`| \`${s.dir}\` | ${s.layer} ${LAYERS[s.layer]} | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${s.escalates.join(', ') || 'none'} | ${refs.join(', ') || 'none'} |`);
+    out.push(`| \`${s.dir}\` | ${s.layer} ${LAYERS[s.layer]} | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${refs.join(', ') || 'none'} |`);
   }
   out.push('', '## Used by', '', '| Skill | Loaded by |', '|---|---|');
   for (const s of skills) {
