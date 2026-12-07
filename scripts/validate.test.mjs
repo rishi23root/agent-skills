@@ -309,6 +309,10 @@ test('a link that quotes another module\'s section by name or number fails', () 
   ]) failsWith(probe(line), `${PROBE}:3: quotes a section of ${named}`);
 });
 
+test('a name the quoting file also has as a heading still counts', () => {
+  failsWith(probe('## Who reviews\n\nThe review that `../review/SKILL.md` gives under "Who reviews".'), `${PROBE}:5: quotes a section of review/SKILL.md by name`);
+});
+
 test('a whole-file pointer, a section of its own module and a code block pass', () => {
   passed(probe('Read `../ship/SKILL.md` when you open the PR.'));
   passed(probe('As [SKILL.md](SKILL.md), step 1, says. Then step 2.'));

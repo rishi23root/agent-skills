@@ -496,7 +496,7 @@ for (const [file, text] of coreText) {
     const starts = [0, ...sentenceStarts(b.text), b.text.length];
     for (let i = 0; i + 1 < starts.length; i++) {
       const sentence = b.text.slice(starts[i], starts[i + 1]);
-      const quoted = [...sentence.matchAll(/"([^"]+)"/g)].map((m) => plain(m[1])).filter((q) => !headings.get(file).includes(q));
+      const quoted = [...sentence.matchAll(/"([^"]+)"/g)].map((m) => plain(m[1]));
       const refs = [
         ...[...sentence.matchAll(POINTER)].map((m) => {
           const to = path.posix.join(path.posix.dirname(file), m[0]);
