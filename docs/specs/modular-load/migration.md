@@ -42,9 +42,11 @@ which 3a creates. Ticket 4 touches `dispatch/`, `launch.mjs` and
 `launch.test.mjs`; ticket 6 touches `review/`, `review-pack.mjs` and that
 one row.
 
-**Filing.** Tickets 3a, 3b, 4, 6, 7a and 7b are filed with a `Seat` line,
-as tickets are today. Tickets 8, 5, 9 and 10 are filed after 7b merges,
-with `Level` and `Mode` lines.
+**Filing.** Every ticket of this run is filed with a `Seat` line. Its
+threads are started by `launch.mjs` and run on the installed skills, and
+both are `main`'s copies until the final PR merges, which read `Seat` and
+know no `Level`. Tickets filed after 7a carry `Level` and `Mode` lines too,
+which `main` ignores.
 
 **What holds after every merge into the integration branch.**
 `node scripts/validate.mjs` passes, `node --test scripts/*.test.mjs
@@ -119,7 +121,9 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   read from `harness/docs/t3.md`.
 - **`validate.mjs`:** none beyond the moved Owns lines.
 - **Tests:** `launch.test.mjs` fixtures that copy the brief and the role
-  table copy the new files.
+  table copy the new files. `setup.test.mjs` (lines 345 to 362 today)
+  checks brief templates in `dispatch/helpers.md`; it checks them in
+  `helper-start.md`.
 - **Evals:** `roles`, `helper-delegation`, `waiting-helper`, `mode-list` and
   `harness-sections` rows that name a moved file.
 
@@ -140,8 +144,8 @@ whenever the final PR merges, and a run cut short could merge any prefix.
 
 - **Seat:** senior. **Risk:** high.
 - **Adds:** `worker/SKILL.md`, `build.md`, `plan.md` and `frame.md`, each
-  under its cap in [modules.md](modules.md), with the frontmatter the spec's
-  Interfaces give. `policy/seniority.md` gains `## Levels` and, if open
+  under its cap in [modules.md](modules.md), with the frontmatter the
+  spec's Interfaces give. `policy/seniority.md` gains `## Levels` and, if open
   question 2 takes (a), `## Old Seat lines`. `tickets/ticket-format.md`
   gains the `Level` and `Mode` lines. The worker brief's Seat paragraph
   becomes a Level and Mode paragraph.
@@ -152,11 +156,12 @@ whenever the final PR merges, and a run cut short could merge any prefix.
 - **`validate.mjs`:** `worker` joins `MODEL_INVOKED`, with role `worker` at
   layer 1; the new `steps` metadata key is accepted, and the layer and cycle
   checks cover it.
-- **`load.mjs`:** the three worker modes join `policy/budgets.md`.
+- **`load.mjs`:** the three worker modes and the typed worker join
+  `policy/budgets.md`, at the budgets open question 5 sets.
 - **Tests:** `launch.test.mjs`: an issue with `Level` and `Mode` lines; an
-  issue with only a `Seat` line, per open question 2, including a `fog`
-  issue with `Seat: mid` (it starts in frame mode only if its size is
-  `fog`). `validate.test.mjs`: a `steps` edge that points up fails.
+  issue with only a `Seat` line, per open question 2, which prints a level
+  and no mode. `validate.test.mjs`: a `steps` edge that points up fails.
+  `load.test.mjs`: the worker rows of `policy/budgets.md` resolve.
 - **Evals:** a new `worker` section: one row per mode, and one per level's
   "decides alone" line.
 
@@ -180,12 +185,13 @@ whenever the final PR merges, and a run cut short could merge any prefix.
 - **Also:** run `node scripts/graph.mjs` and `node scripts/site.mjs`, and
   commit both pages. Evals that name a seat.
 - **Tests:** `launch.test.mjs` seat fixtures become level fixtures;
-  `validate.test.mjs` and `usage.test.mjs` drop seat cases; `graph.mjs
-  --check` and `site.mjs --check` pass.
+  `validate.test.mjs` and `usage.test.mjs` drop seat cases; the seat rows
+  leave `policy/budgets.md` and `load.test.mjs` (its rows for the six
+  seat-era thread types); `graph.mjs --check` and `site.mjs --check` pass.
 
 ### 8. Split the files read for one section, and the budget moves
 
-- **Level:** junior. **Mode:** build. **Risk:** normal.
+- **Seat:** junior (**Level:** junior, **Mode:** build). **Risk:** normal.
 - **Splits:** `ship/integration-branch.md` into `run.md`, `run-child.md`,
   `run-orchestrator.md` and `run-final.md`, every section placed as
   [modules.md](modules.md) says; `tickets/SKILL.md` "States" and "PR
@@ -199,12 +205,14 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   `build/finish.md`. Every sentence stays whole.
 - **`launch.mjs`:** the list of what the caller checks names the new files.
 - **`validate.mjs`:** none beyond the moved Owns lines.
-- **Tests:** `launch.test.mjs`, only where a fixture copies a moved file.
+- **Tests:** `launch.test.mjs`'s integration branch cases copy the run
+  files in place of `integration-branch.md`; `setup.test.mjs` (lines 661
+  and 811 today) reads rows of `harness/docs/t3.md`, which stay there.
 
 ### 5. Procedures pass artifacts
 
-- **Level:** mid. **Mode:** build. **Risk:** high (every thread's path
-  changes).
+- **Seat:** mid (**Level:** mid, **Mode:** build). **Risk:** high (every
+  thread's path changes).
 - **Changes:** each mode file's "Done means" names an artifact. The
   Procedures table alone sends a thread to `ship` or `review`, at the step
   that needs it. The orchestrator's brief notes stop naming the review row.
@@ -220,26 +228,26 @@ whenever the final PR merges, and a run cut short could merge any prefix.
 
 ### 9. Bounded tracker reads
 
-- **Level:** junior. **Mode:** build. **Risk:** normal.
+- **Seat:** junior (**Level:** junior, **Mode:** build). **Risk:** normal.
 - **Changes:** `issue-start` reads the issue, the newest comments that
   matter (`FOLLOW-UP:`, `MERGED:`, `BLOCKED:` and links) and the state of
   linked PRs, not their bodies. Thread reads are capped as
   `principles/bounded-output.md` says. "A follow-up" moves to
   `dispatch/follow-up.md` and "3. After the merge" to
-  `dispatch/after-merge.md`, both gated, so `issue-start.md` ends at 3 KB or
-  less.
+  `dispatch/after-merge.md`, both gated, so `issue-start.md` ends at 3.85 KB
+  or less.
 - **Scripts:** none.
 - **Tests:** none; `load.mjs` shows the smaller set.
 - **Evals:** `issue-start`, `thread-reads`.
 
 ### 10. The validator holds the line
 
-- **Level:** mid. **Mode:** build. **Risk:** high.
+- **Seat:** mid (**Level:** mid, **Mode:** build). **Risk:** high.
 - **`validate.mjs` fails on:**
   1. A link that quotes another module's section by name or number,
      outside an Owns line.
-  2. A restated policy value, by this rule. For each table a script reads
-     (every policy table but `review.md`'s `## Rows`), and each cell in it
+  2. A restated policy value, by this rule. For every policy table except
+     `review.md`'s `## Rows`, and each cell in it
      that holds a number or a percentage, take the row's first cell and the
      column's name. A line in `skills/` outside `skills/policy/` fails when
      one sentence or one table row of it holds that number as a whole word

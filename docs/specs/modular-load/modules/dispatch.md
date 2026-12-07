@@ -34,7 +34,7 @@ split each thread reads the one file for its step.
   `role-helper.md`), each at most 1 KB. A thread reads its own.
 - One file per harness. A thread reads its own harness's file, at most
   4.25 KB. T3 Code's "The waiting helper" moves to `waiting-helper.md`.
-- `issue-start.md` stays where it is, at most 3 KB, with bounded tracker
+- `issue-start.md` stays where it is, at most 3.85 KB, with bounded tracker
   reads. "A follow-up" and "3. After the merge" move to gated files
   (ticket 9).
 - No value of a policy file is restated here.
@@ -43,7 +43,7 @@ split each thread reads the one file for its step.
 
 ## Start-up set and budget
 
-- An issue thread: `issue-start.md` only, about 1.2k tokens.
+- An issue thread: `issue-start.md` only, about 1.5k tokens.
 - The orchestrator: `role-orchestrator.md` and its harness file, about 2k.
 - A thread that starts a helper: `helper-start.md`, at its step.
 

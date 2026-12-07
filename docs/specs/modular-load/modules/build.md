@@ -30,9 +30,12 @@ How is one ticket built and proved, in small steps, with evidence?
 
 ## Start-up set and budget
 
-`build/SKILL.md`, at most 3.5 KB, about 1.3k tokens. It is the first step's
-procedure in build mode, counted in the 4k budget. `finish.md` comes after
-the first edit, so no budget counts it.
+`build/SKILL.md`, 3.24 KB after the move, and the four principles it needs
+before the first edit (`bounded-output`, `be-empirical`, `test-behaviour`,
+`smallest-change`, 1.82 KB): about 1.9k tokens, counted in build mode's
+budget. Ticket 5 gates `attack-the-premise` and the helper pointer in "Stop
+conditions". `finish.md` comes after the first edit, so no budget counts
+it.
 
 ## Eval rows
 

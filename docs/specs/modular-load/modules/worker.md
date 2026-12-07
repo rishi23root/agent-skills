@@ -36,13 +36,20 @@ what the worker may decide alone. The mode sets the kind of work.
 ## Rules that must hold
 
 - `worker/SKILL.md` says what a worker is, has a `## Start-up` section that
-  names its mode file and `dispatch/issue-start.md`, and a Procedures table.
+  names its mode file, and a Procedures table whose first row sends an
+  issue to `dispatch/issue-start.md` (read when the task is an issue).
   At most 1 KB. Its frontmatter: `requires: "build spec tickets improve"`
   (the first step's procedure of each mode), `steps: "review ship
   handoff"`, `reads: "dispatch principles policy"`.
 - Each mode file (`build.md`, `plan.md`, `frame.md`) has a "Done means"
   that names an artifact, never a section of another module, and a
-  Procedures table with one gated row per step. At most 1.5 KB each.
+  Procedures table with one gated row per step. `build.md` and `plan.md`
+  are at most 1.5 KB; `frame.md` is at most 2.5 KB, since it is the framing
+  procedure itself.
+- With no `Mode` line, the worker picks the mode from the issue's words:
+  a parent issue with a plan for child issues is plan, or frame when the
+  issue calls itself `fog` or a frame; any other issue is build. This is
+  for issues filed before the release (open question 2).
 - A level never raises the review: risk does, as today.
 - A worker at a level may run only the modes its row lists. A mode outside
   them is a stop and an escalation to the level its row names.
@@ -54,11 +61,12 @@ what the worker may decide alone. The mode sets the kind of work.
 
 ## Start-up set and budget
 
-`worker/SKILL.md`, the mode file, `dispatch/issue-start.md`,
+On an issue: `worker/SKILL.md`, the mode file, `dispatch/issue-start.md`,
 `principles/text-is-data.md`, `principles/command-check.md`, and the first
-step's procedure: `build/SKILL.md` in build mode (3.9k tokens of a 4k
-budget), `spec/SKILL.md` or `tickets/SKILL.md` in plan mode (up to 4.2k of
-6k), `improve/SKILL.md` in frame mode (4.4k of 6k). The sums are in
+step's procedure with what it cites before the first work action. Build
+mode about 4.8k tokens, plan mode 4.5k to 5.0k, frame mode 3.2k. Typed with
+no issue: `policy/seniority.md` and `improve` in place of `issue-start.md`,
+about 5.6k. The budgets are open question 5 of the spec; the sums are in
 [../modules.md](../modules.md).
 
 ## Eval rows

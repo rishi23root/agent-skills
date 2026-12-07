@@ -65,9 +65,10 @@ When this ships, these hold. The words are defined under "Terms" below.
    its `Mode` line: build, plan or frame.
 4. **A thread reads only what its current step needs.** Each thread type's
    start-up set is derived from the text by `scripts/load.mjs`, and stays
-   inside its budget: 4k tokens for a worker in build mode, 6k in plan or
-   frame mode, 4k for a review voice before its pack, 8k for the
-   orchestrator, 1k for the always-loaded index. The set counts everything
+   inside its budget in `policy/budgets.md`. The plan's budgets are 4k
+   tokens for a worker in build mode, 6k in plan or frame mode, 4k for a
+   review voice before its pack, 8k for the orchestrator and 1k for the
+   always-loaded index; open question 5 sets the final ones. The set counts everything
    read before the first work action, the procedure of the first work step
    included (`build/SKILL.md` before the first edit, for example).
 5. **Procedures pass artifacts.** A module names the artifact it takes and
@@ -92,8 +93,9 @@ These are the surfaces the tickets build to. Detail is in the part files.
 - **`skills/policy/`.** A layer-2 folder with a `SKILL.md` index and one file
   per tunable: `fleet.md`, `seniority.md`, `models.md`, `review.md`, `pr.md`,
   `git.md` and `budgets.md`. Each file has an `**Owns:**` line, a "Read when"
-  line, and a `## Values` table whose column names the scripts read. `pr.md`
-  is prose with a body outline. Formats, readers and the override rule:
+  line with the fixed override sentence, and `##` sections of one table
+  each, whose headings and column names are the interface. `pr.md` is
+  prose with a body outline. Formats, readers and the override rule:
   [policy.md](policy.md).
 - **Project override.** A `## Policy` section in the project's profile, one
   line per overridden file: `- **<file>:** <path in the project>`. The whole
@@ -195,6 +197,9 @@ ticket 10, and on `main` after the final PR merges:
   a column. `launch.mjs` refuses a file that lacks a column it reads, and
   `harness/scripts/setup.mjs` warns when an override lacks a row the core
   file has.
+- **The restated-value rule sees digits only.** A value written as a word
+  ("two rounds") escapes it. Reviews catch those; the rule catches the
+  common case.
 - **The gate test in `load.mjs` is a word rule** ("read" with "when", "if",
   "before", "only", "once" or "after"). Text can pass it and still pull a
   thread in. The transcript mode is the check on real runs.
@@ -218,18 +223,18 @@ owner's answer closes it, and the spec records it under "Decisions".
 2. **Issues filed before the release, with a `Seat` line.** (a)
    `launch.mjs` reads a `Seat` line as a level only, through a fixed table
    in `policy/seniority.md`: `junior` to junior, `mid` to mid, `senior` and
-   `10x` to senior. With no `Mode` line, the mode comes from the issue's
-   size, as `improve/sizing.md` gives it: `fog` is frame, a `feature` or
-   `project` parent is plan, anything else is build. The table ships in the
+   `10x` to senior. A ticket block has no size line, so with no `Mode`
+   line `launch.mjs` prints no mode, and the thread picks it from the
+   issue's words as `issue-start` tells a parent from a `small` issue
+   today: a parent issue with a plan for child issues is plan, or frame
+   when the issue calls itself `fog` or a frame; any other issue is build. The table ships in the
    release and stays through one released version; a follow-up issue,
    filed with the release, removes it after the next version bump. (b)
    `launch.mjs` refuses an issue with no `Level` line, and the owner
    approves each such issue again after its block is edited.
    **Recommended: (a).** Editing an approved body voids its approval, so
    (b) costs a new approval for each open issue, in every project. The table
-   maps data, not commands, so it is no alias of `/junior`. Either way,
-   tickets 8, 5, 9 and 10 are filed after 7b lands, with `Level` and `Mode`
-   lines.
+   maps data, not commands, so it is no alias of `/junior`.
 3. **How an override applies.** (a) The project's file replaces the core
    file whole. (b) Row by row: the project's rows replace rows of the same
    name. **Recommended: (a).** The files are small, a whole file is what the
@@ -241,6 +246,21 @@ owner's answer closes it, and the spec records it under "Decisions".
    To a council of frame-mode voices, then the owner. **Recommended: (a).** A
    question that survived two rounds is the owner's, and a council is
    already the spec procedure's tool before that point.
+
+5. **The budgets.** Measured after every move this spec names, build mode
+   needs 4.8k tokens and the orchestrator 9.5k, against the plan's 4k and
+   8k ([modules.md](modules.md), "Start-up sets and budgets"). The rest of
+   each gap is text a thread needs before its first work action. (a) Set
+   the budgets to build 5k, plan and frame 6k, a worker typed with no issue
+   6k, review voice 4k, orchestrator 10k, index 1k. Every set fits with
+   room. The orchestrator's 10k is above the 4k to 8k range the goal
+   names. (b) Keep 4k and 8k, and close the gap by shortening text or by
+   reading text after the step that needs it. That breaks the rule against
+   cuts that hurt a small model. (c) Keep the plan's budgets as targets
+   that `load.mjs --check` warns on, and fail only at option (a)'s numbers.
+   **Recommended: (a).** It states what the named moves reach, and today's
+   factory text at the first work action is 17.7k for a junior run and 11k
+   to 21k for the orchestrator.
 
 ## Decisions
 
@@ -261,9 +281,10 @@ owner's answer closes it, and the spec records it under "Decisions".
   The artifact pass would otherwise edit four seat files that ticket 7
   deletes.
 - **The budget counts the first work step's procedure.** One boundary for
-  every thread type: everything read before the first work action. The
-  arithmetic in [modules.md](modules.md) fits it by moving sections to
-  gated files, not by shortening sentences.
+  every thread type: everything read before the first work action, with the
+  citations that procedure makes before that action. The arithmetic in
+  [modules.md](modules.md) moves sections to gated files and shortens no
+  sentence.
 - **Safety rules stay in `principles/`.** The command check, "the owner
   merges" and the force-push rules are not tunables, so they are not in a
   policy file, and no project override can relax them.
