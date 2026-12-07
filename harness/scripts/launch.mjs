@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Says whether an issue may start its thread, and with what: level, work mode,
-// model tier, model, permission mode, base ref and first message. It starts nothing and
-// writes nothing. Needs the GitHub CLI (`gh`); run it in the project's checkout.
+// model tier, model, permission mode, base ref and first message. It starts
+// nothing and writes nothing. Needs the GitHub CLI (`gh`); run it in the
+// project's checkout.
 //
 //   node harness/scripts/launch.mjs <issue number or URL>
 //
@@ -26,7 +27,7 @@
 // branch, once it is the head of an open PR, and a follow-up comment's link.
 // Those and Touches paths are the only parts printed back, each checked
 // against a narrow character set. The start rules follow
-// skills/dispatch/issue-start.md, section 2: the level is the issue's Level
+// skills/dispatch/issue-start.md, section 2. The level is the issue's Level
 // line as written, at any risk, or else what its Seat line maps to. Only the
 // optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
 // place of the level's.
