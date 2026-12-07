@@ -84,7 +84,7 @@ child task now. No quota shown: say so in the run row.
 
 ## Council voices on this machine
 
-How many voices is `skills/review/pattern.md`; how their answers merge is
+How many voices is set by the rows in `skills/policy/review.md`; how their answers merge is
 `skills/review/council.md`.
 On this machine:
 
@@ -104,7 +104,7 @@ effort and outcome: the "measured outcomes" that step 4 of "Choosing a
 model" in `skills/dispatch/choose-model.md` puts first.
 
 - When a task type has at least ten rows for a model, its success rate
-  decides for that task type and adjusts the allocation table. Fewer rows is
+  decides for that task type and adjusts the tier tables in `skills/policy/`. Fewer rows is
   an anecdote.
 - Leave out the `BLOCKED` rows of failed starts: they measure the route, not
   the model. Log a failed start as a `BLOCKED` run with `--failed-start` all
