@@ -5,7 +5,7 @@ metadata:
   layer: "1"
   role: seat
   requires: "improve spec tickets dispatch review ship handoff"
-  reads: "principles"
+  reads: "policy principles"
   escalates: "10x"
 ---
 
@@ -51,7 +51,8 @@ finished for you.
 
 ## Stop and escalate to `10x` when
 
-- The spec gate is stuck: the same open question survives two rounds.
+- The spec gate is stuck: the same open question survives the rounds in
+  `../policy/review.md`, `## Limits`.
 - The right design is unclear and the options differ in kind, not detail.
 - A change would touch a large share of the codebase at once.
 - A PR has reached the round cap in `../review/SKILL.md` a second time, after
