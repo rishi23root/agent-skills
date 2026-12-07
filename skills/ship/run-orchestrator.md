@@ -22,7 +22,7 @@ not stop on it.
 ## 3. Order
 
 Issues start in the usual order: `Blocked by`, then `Touches`, under the
-clone gate and caps of `../dispatch/SKILL.md`.
+clone gate and caps of `../dispatch/start-thread.md`.
 
 - **Together where possible.** Issues whose `Touches` do not overlap and that
   have no open blocker are started together, up to the cap, so the request

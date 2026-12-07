@@ -5,7 +5,7 @@
 Every worker ends with this report. The manager reads its status line and acts
 on it. When the brief asked for a line naming the loaded skill, that line comes
 first, above the status line. A helper replies as its brief says instead
-([helpers.md](helpers.md), "The helper brief").
+([helper-start.md](helper-start.md), "The helper brief").
 
 ```markdown
 **Status:** DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
@@ -56,7 +56,7 @@ Else they are the last lines of its report.
   report's status is `NEEDS_CONTEXT`.
 - The PR's label goes with the result: `at-gate` at the gate, and
   `needs-owner` on `needs the owner`, or on `blocked` only when it waits for
-  the owner's word (`../tickets/SKILL.md`, "PR labels").
+  the owner's word (`../tickets/pr-labels.md`, "PR labels").
 - `Second approval`: as `../principles/human-gates.md` says.
 
 The thread gives it each time it stops: at the gate, blocked, or needing

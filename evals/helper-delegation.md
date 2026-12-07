@@ -1,6 +1,6 @@
 # Handing work to helpers inside a thread, added on 2026-12-01
 
-The rules are `skills/dispatch/helpers.md`, "When work goes to a helper", "The helper brief" and "When a helper returns", and `skills/build/SKILL.md`.
+The rules are `skills/dispatch/helper-start.md`, "When work goes to a helper", "The helper brief" and "When a helper returns", and `skills/build/SKILL.md`.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

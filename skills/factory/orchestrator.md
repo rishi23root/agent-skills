@@ -31,7 +31,7 @@ cited here, not repeated: read that file when the step comes.
 
 ## 2. Starting and ordering
 
-- The caps and the clone gate are `../dispatch/SKILL.md`, sections 1 and 2.
+- The caps and the clone gate are `../dispatch/start-thread.md`, sections 1 and 2.
   Use those numbers; do not set your own.
 - **A request that needs two or more PRs** goes through an integration
   branch: read `../ship/run.md` and
@@ -52,7 +52,7 @@ cited here, not repeated: read that file when the step comes.
 
 ## 3. While threads run
 
-Wait on each thread you started as `../dispatch/SKILL.md`, section 6, says.
+Wait on each thread you started as `../dispatch/start-thread.md`, section 6, says.
 Never a loop of status reads: each wake re-reads your whole context, and
 that context is large by now. What only you add:
 

@@ -35,7 +35,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    log with no rows: something you could not check, not a clean log.
    Also find the capped runs: each run a cap stopped, shown by outcome
    `capped` in the log or by the PR's record. The caps belong to
-   skills/review/pattern.md and section 2 of skills/dispatch/SKILL.md. For
+   skills/review/pattern.md and section 2 of skills/dispatch/start-thread.md. For
    the log's outcome, read the log file itself too;
    harness/skills/runlog/SKILL.md says where it is and what the outcome
    means. A capped run is not done.
