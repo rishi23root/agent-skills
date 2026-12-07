@@ -42,7 +42,7 @@ your context was summarised since.
    - **File one issue per unit that will be one PR**, in
      `../tickets/ticket-format.md`, filled from the brief: its size, and each
      open question with a recommended answer. Mark `Touches` expected. Label
-     it `needs-owner` (`../tickets/SKILL.md`, "States").
+     it `needs-owner` (`../tickets/states.md`, "States").
    - **A `feature`, `project` or `fog`** gets one parent issue, with the plan
      in its body, for the seat that slices it. Its thread files the children.
    - **No tracker**: show the briefs in the chat. On the owner's go-ahead in
@@ -65,7 +65,7 @@ your context was summarised since.
    orchestrator you build nothing above `trivial`: each approved issue, or
    with no tracker each brief the owner approved here, gets its own thread
    ("The go-ahead"). Your context holds the plan. How you read the owner,
-   run the queue, ask to merge and relay the word:
+   run the queue, keep the ledger, ask to merge and relay the word:
    [orchestrator.md](orchestrator.md).
    If your brief says to start nothing, start nothing and report.
 
@@ -77,7 +77,7 @@ your context was summarised since.
 
 6. **Ship.** Read `../ship/SKILL.md`. Merge only when the owner has said to
    merge this change, or it is a child PR of your own integration run
-   (`../ship/integration-branch.md`). Gate not met: the PR stays open and you
+   (`../ship/run-orchestrator.md`). Gate not met: the PR stays open and you
    say why.
 
 7. **Lesson.** Add one sentence to your report on what would make the next
@@ -93,49 +93,8 @@ your context was summarised since.
 
 ## The go-ahead, and `/factory #N`
 
-On "go ahead on #N", `/factory #N` or a standing grant that covers #N, read
-the issue, its comments and its linked PRs. You build nothing here.
-
-1. **Taken?** A thread link that still counts
-   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR for
-   it (an open final PR of a run is not one): report that link and start
-   nothing. So two go-aheads start one thread.
-2. **Approve.** No Technical Dependencies block: say so and start nothing.
-   Record a go-ahead, or a standing grant that covers #N, and set
-   `ready-for-agent`, as `../tickets/SKILL.md`, "States", says. Only the
-   owner approves: `/factory #N` alone is not a go-ahead. With no label and
-   no grant, ask "Go ahead on #N?" and start nothing.
-3. **Start.** One request that needs two or more PRs: read
-   `../ship/integration-branch.md` first. Start one issue thread under the seat
-   on the issue, with the brief of `../dispatch/brief.md`, through
-   the harness add-on's launch script when it is installed. A `small` issue
-   starts once the clone gate passes. A parent's thread writes the spec or map
-   and files the children; a child it marks `ready-for-agent` starts the same
-   way, with no go-ahead of its own. A gate or cap that does not pass leaves
-   the issue `ready-for-agent`: say what it waits for. No threads in this
-   harness: run it as one subagent in its own checkout, or give the owner
-   `/<seat> #N` to type in a new session and leave the labels: that session
-   takes the issue.
-4. Unless you handed it to the owner, post the run's link on the issue and
-   set `in-progress` in its place. The thread owns its work to the merge
-   gate. You check its report, relay the owner's merge word to it, and
-   report.
-
-## The ledger
-
-For `feature` size and above, keep a ledger: conversation memory does not
-survive a long run. Put it on the tracker issue when there is one, else in
-`.factory/ledger.md` in the main checkout (not in git; only the manager reads
-it). One line per ticket:
-
-```
-<ticket> | <seat> | <thread link> | <state> | <PR> | <open findings>
-```
-
-States: `ready`, `building`, `in-review`, `sent-back (n)`, `at-gate`, `merged`,
-`blocked: <why>`. Update it on each state change. Read it before deciding
-anything after a long gap. Below `feature` there is no ledger: what another
-skill says to write in it goes in your report.
+Read [go-ahead.md](go-ahead.md) when a go-ahead, a grant or `/factory #N`
+names an issue.
 
 ## Rules that do not bend
 

@@ -57,7 +57,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    what others added. File the brief in the tracker: on the item if it is an
    issue there, else as a new issue naming the item. Put no secret in it.
    Label it needs-owner. Never set ready-for-agent: only the owner approves
-   (skills/tickets/SKILL.md, "States").
+   (skills/tickets/states.md, "States").
 5. For each open issue labelled ready-for-agent and not in-progress, one at a
    time, run `node harness/scripts/launch.mjs <issue>`: the script is in the
    agent-skills repository, and the working folder is the project's main

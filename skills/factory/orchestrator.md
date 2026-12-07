@@ -15,7 +15,7 @@ cited here, not repeated: read that file when the step comes.
   three PRs and an issue does not name which. Act on the narrowest reading,
   or ask. When you act on words, say in the same reply how you read them, so
   the owner can correct you before the next step.
-- **A standing grant** is defined in `../tickets/SKILL.md`, "States". Under
+- **A standing grant** is defined in `../tickets/states.md`, "States". Under
   it you mark issues ready, order them, start their threads and pick their
   seats without asking, and record each decision as that section says. A
   grant never lets you merge, give a second approval
@@ -34,8 +34,8 @@ cited here, not repeated: read that file when the step comes.
 - The caps and the clone gate are `../dispatch/start-thread.md`, sections 1 and 2.
   Use those numbers; do not set your own.
 - **A request that needs two or more PRs** goes through an integration
-  branch: read `../ship/integration-branch.md` before its first issue starts.
-  It says how many PRs, when issues may share one, which to start together,
+  branch: read `../ship/run.md` and
+  `../ship/run-orchestrator.md` before its first issue starts. They say how many PRs, when issues may share one, which to start together,
   and which PRs you merge yourself.
 - Order ready issues by their `Blocked by` lines first, then by `Touches`:
   two issues that touch one file run one after the other.
@@ -85,7 +85,7 @@ that context is large by now. What only you add:
 ## 4. Asking the owner to merge
 
 A child PR of your run has no ask: you merge it
-(`../ship/integration-branch.md`, rule 4). Any other PR, the run's final PR
+(`../ship/run-orchestrator.md`, rule 4). Any other PR, the run's final PR
 included:
 
 Offer a PR for merge only when all of these hold now:
@@ -125,7 +125,7 @@ refuses a relayed word, the same section says who merges then.
 
 ## 6. After a merge
 
-After a child merge, the steps are `../ship/integration-branch.md`, rule 4.
+After a child merge, the steps are `../ship/run-orchestrator.md`, rule 4.
 After a merge into the default branch:
 
 1. Read the state back from the tracker: the PR reads merged, its issue
@@ -133,7 +133,7 @@ After a merge into the default branch:
    not what you expected.
 2. **Start what waited on it**, in this turn. Each open issue whose `Blocked
    by` line names the merged issue or PR, is approved and has no other open
-   blocker gets "The go-ahead" in [SKILL.md](SKILL.md), under its clone gate
+   blocker gets "The go-ahead" in [go-ahead.md](go-ahead.md), under its clone gate
    and caps. The go-ahead it already has is enough: ask the owner nothing
    more.
 3. Tell the threads of open PRs that share a file with it, as section 3
@@ -142,3 +142,19 @@ After a merge into the default branch:
    check in `../ship/SKILL.md`, section 4, "Before you remove". It covers
    settling too. Then settle the merged issue's thread
    (`../dispatch/issue-start.md`, section 3).
+
+## The ledger
+
+For `feature` size and above, keep a ledger: conversation memory does not
+survive a long run. Put it on the tracker issue when there is one, else in
+`.factory/ledger.md` in the main checkout (not in git; only the manager reads
+it). One line per ticket:
+
+```
+<ticket> | <seat> | <thread link> | <state> | <PR> | <open findings>
+```
+
+States: `ready`, `building`, `in-review`, `sent-back (n)`, `at-gate`, `merged`,
+`blocked: <why>`. Update it on each state change. Read it before deciding
+anything after a long gap. Below `feature` there is no ledger: what another
+skill says to write in it goes in your report.
