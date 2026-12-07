@@ -239,3 +239,35 @@ test('the contracts heading passes with CRLF', () => {
   const r = validateChange(ARCH, (t) => t.replace(/\r?\n/g, '\r\n'));
   assert.equal(r.status, 0, r.stderr);
 });
+
+const BUDGETS = 'skills/policy/budgets.md';
+const FIXED = "A project's profile may name its own copy of this file under `## Policy`; then read that copy instead, whole.";
+
+test('a policy file needs the fixed override sentence on its "Read when" line', () => {
+  const missing = 'policy: budgets.md needs a "**Read when:**" line with the override sentence';
+  failsWith(validateChange(BUDGETS, (t) => t.replace('instead, whole', 'instead')), missing);
+  failsWith(validateChange(BUDGETS, (t) => t.replace('**Read when:**', 'Read when:')), missing);
+});
+
+test('a policy file owns "Policy: <its name>", directly under its heading', () => {
+  const owns = 'policy: budgets.md needs "**Owns:** Policy: budgets" directly under its heading';
+  failsWith(validateChange(BUDGETS, (t) => t.replace('**Owns:** Policy: budgets\n', '')), owns);
+  failsWith(validateChange(BUDGETS, (t) => t.replace('**Owns:** Policy: budgets', '**Owns:** Merge gate')), owns);
+  failsWith(validateWith('skills/policy/probe.md', `# Probe\n\n**Read when:** never. ${FIXED}\n`), 'policy: probe.md needs "**Owns:** Policy: probe"');
+});
+
+test('a policy file has a size cap, larger for pr.md and review.md', () => {
+  const sized = (name, bytes) => validateWith(`skills/policy/${name}.md`, `# P\n\n**Read when:** never. ${FIXED}\n`.padEnd(bytes, 'x'));
+  for (const [name, cap] of [['probe', 2048], ['pr', 4096], ['review', 5120]]) {
+    assert.ok(!sized(name, cap).stderr.includes('bytes (limit'), name);
+    failsWith(sized(name, cap + 1), `policy: ${name}.md is ${cap + 1} bytes (limit ${cap})`);
+  }
+});
+
+test('the policy folder is at layer 2 and loads and reads nothing', () => {
+  const POLICY = 'skills/policy/SKILL.md';
+  const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
+  failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
+  failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
+  failsWith(validateChange(POLICY, (t) => t.replace('role: policy', 'role: procedure')), 'policy: is not reachable from factory');
+});
