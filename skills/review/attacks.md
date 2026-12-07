@@ -29,4 +29,4 @@ One line for each attack, all seven, after the findings:
 - `not run`: short reason. Not a pass (`../principles/evidence.md`).
 
 An attack that breaks something is a finding like any other: severity and
-proof by run in [SKILL.md](SKILL.md) decide if it blocks.
+proof by run in [voice.md](voice.md) decide if it blocks.

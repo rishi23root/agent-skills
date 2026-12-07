@@ -25,7 +25,11 @@ const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff'];
 // by path: the manager, the seats and the typed procedures. Named, not taken
 // from the layer. Every other skill sets disable-model-invocation: true and is
 // read by path only. Each one listed costs its description in every session.
-const MODEL_INVOKED = ['factory', 'improve', '10x', 'senior', 'mid', 'junior', 'review', 'ship', 'spec', 'handoff'];
+const MODEL_INVOKED = ['factory', 'worker', 'improve', '10x', 'senior', 'mid', 'junior', 'review', 'ship', 'spec', 'handoff'];
+// `steps` names the skills read at a later, gated step. It is an edge like
+// `requires` and `reads`, so the layer and cycle checks cover all three.
+const stepsOf = (s) => (s?.fm?.data.metadata?.steps || '').split(/\s+/).filter(Boolean);
+const edgesOf = (s) => [...(s?.requires || []), ...stepsOf(s), ...(s?.reads || [])];
 
 // A folder with no SKILL.md is not a skill. One that holds only the ignored
 // local.md is left over from a renamed skill: it is noted and skipped. Any
@@ -70,6 +74,7 @@ for (const s of [...skills, ...harness]) {
   if (invoked && 'disable-model-invocation' in d) err(s.dir, 'is in MODEL_INVOKED: remove disable-model-invocation so agents can load it');
   if (!invoked && d['disable-model-invocation'] !== 'true') err(s.dir, 'must set disable-model-invocation: true (only MODEL_INVOKED skills are listed to the model)');
   if (!(s.layer in LAYERS)) err(s.dir, 'metadata.layer must be 0, 1 or 2');
+  if (s.role === 'worker' && s.layer !== 1) err(s.dir, 'a worker is at layer 1');
   // The harness add-on has no typed list: each of its skills says whether it is typed.
   const mayType = isHarness ? s.typed : s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
   if (!mayType && s.typed) err(s.dir, 'this procedure is loaded only: set user-invocable: false, or add it to TYPED_PROCEDURES');
@@ -84,7 +89,7 @@ for (const s of [...skills, ...harness]) {
 
   // Dependency edges point down the layers only (same layer allowed for
   // procedures). A harness skill may use any core skill or harness skill.
-  for (const [kind, deps] of [['requires', s.requires], ['reads', s.reads]]) {
+  for (const [kind, deps] of [['requires', s.requires], ['steps', stepsOf(s)], ['reads', s.reads]]) {
     for (const dep of deps) {
       const t = byName.get(dep) || (isHarness ? harnessByName.get(dep) : undefined);
       if (!t) { err(s.dir, `${kind} "${dep}", which does not exist${harnessByName.has(dep) ? ' in the core: a core skill may not use the harness add-on' : ''}`); continue; }
@@ -113,7 +118,7 @@ for (const s of [...skills, ...harness]) {
     const home = optional ? HARNESS_SKILLS : where(s, target);
     if (!(optional && !fs.existsSync(HARNESS_SKILLS)) && !fs.existsSync(path.join(home, target, file))) err(s.dir, `links to ../${target}/${file}, which does not exist`);
     if (target === s.dir) continue; // a brief template names its own siblings
-    const declared = file === 'SKILL.md' ? [...s.requires, ...s.optional] : [...s.requires, ...s.reads];
+    const declared = file === 'SKILL.md' ? [...s.requires, ...stepsOf(s), ...s.optional] : edgesOf(s);
     if (!declared.includes(target)) err(s.dir, `uses ../${target}/${file} but does not declare "${target}" in metadata.${file === 'SKILL.md' ? 'requires' : 'requires or reads'}`);
   }
   // Links from this skill's reference files must point at files that exist.
@@ -132,8 +137,10 @@ for (const s of [...skills, ...harness]) {
     }
   }
   // Every declared dependency must actually be used.
-  for (const dep of [...s.requires, ...s.reads, ...s.optional]) {
-    if (!s.body.includes(`../${dep}/`) && !s.body.includes('`' + dep + '`')) err(s.dir, `declares "${dep}" but never uses it`);
+  // A worker's mode files are part of its text: its rows live there.
+  const text = [s.body, ...(s.role === 'worker' ? refFiles(s).map((f) => fs.readFileSync(path.join(s.root, s.dir, f), 'utf8')) : [])].join('\n');
+  for (const dep of [...edgesOf(s), ...s.optional]) {
+    if (!text.includes(`../${dep}/`) && !text.includes('`' + dep + '`')) err(s.dir, `declares "${dep}" but never uses it`);
   }
   // Local reference files linked as [x](file.md) must exist.
   for (const [, file] of s.body.matchAll(/\]\((?!https?:)([A-Za-z0-9._-]+\.md)\)/g)) {
@@ -146,14 +153,13 @@ for (const s of [...skills, ...harness]) {
 const commandTotal = [...skills, ...harness].filter((s) => s.typed).reduce((n, s) => n + s.description.length, 0);
 if (commandTotal > LIMITS.commandDescTotal) errors.push(`descriptions of typed skills total ${commandTotal} chars (limit ${LIMITS.commandDescTotal})`);
 
-// Cycle check over requires + reads.
+// Cycle check over requires, steps and reads.
 const state = new Map();
 const visit = (n, trail) => {
   if (state.get(n) === 2) return;
   if (state.get(n) === 1) { errors.push(`cycle: ${[...trail, n].join(' -> ')}`); return; }
   state.set(n, 1);
-  const s = byName.get(n);
-  for (const d of [...(s?.requires || []), ...(s?.reads || [])]) visit(d, [...trail, n]);
+  for (const d of edgesOf(byName.get(n))) visit(d, [...trail, n]);
   state.set(n, 2);
 };
 for (const n of byName.keys()) visit(n, []);
@@ -162,9 +168,10 @@ for (const n of byName.keys()) visit(n, []);
 // exempt: it holds values, and a skill points at one file of it when a step
 // needs the value.
 const reach = new Set();
-const walk = (n) => { if (reach.has(n)) return; reach.add(n); const s = byName.get(n); for (const d of [...(s?.requires || []), ...(s?.reads || [])]) walk(d); };
+const walk = (n) => { if (reach.has(n)) return; reach.add(n); for (const d of edgesOf(byName.get(n))) walk(d); };
 walk('factory');
-for (const s of byName.values()) if (s.role !== 'policy' && !reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
+// The worker stands beside the seats until the manager is switched to it (#297).
+for (const s of byName.values()) if (!['policy', 'worker'].includes(s.role) && !reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
 
 // ---- principles: one rule per file, written once ----------------------------
 const PRINCIPLE_BYTES = 600;

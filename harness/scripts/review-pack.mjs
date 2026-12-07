@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds a review pack: everything a reviewer needs to review one PR without
 // the network, the code host or the right to start a process. See
-// skills/review/SKILL.md, "Reviewing from a pack", and skills/review/council.md,
+// skills/review/voice.md, "Reviewing from a pack", and skills/review/council.md,
 // "Where a voice reads". Run it in the PR's repository,
 // outside any sandbox. Needs git and the GitHub CLI (`gh`).
 //
@@ -279,7 +279,7 @@ const parts = [
   ['`ticket.md`', 'The issues the PR closes and any given with --issue, with their comments.'],
   ['`checks/`', 'Check output, below.'],
   shots.size && ['`screenshots/`', 'The screenshots attached to the PR, listed below.'],
-  !opt.diffOnly && ['`skills/`', copied.length ? `A copy of the installed skills the review reads, from ${opt.skills}: ${copied.map((n) => `\`${n}/\``).join(', ')}. Read \`skills/review/SKILL.md\` here, not in your install, and no file outside this pack.` : 'Not in this pack: it was built without --skills. A reviewer reads the review skill from its install.'],
+  !opt.diffOnly && ['`skills/`', copied.length ? `A copy of the installed skills the review reads, from ${opt.skills}: ${copied.map((n) => `\`${n}/\``).join(', ')}. Read \`skills/review/voice.md\` here, not in your install, and no file outside this pack.` : 'Not in this pack: it was built without --skills. A reviewer reads the review skill from its install.'],
 ].filter(Boolean);
 
 put(INDEX, `${head0}# Review pack for PR #${pr.number}${opt.diffOnly ? ', diff only' : ''}

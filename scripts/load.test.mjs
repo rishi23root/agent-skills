@@ -82,10 +82,10 @@ const run = (...args) => execFileSync(process.execPath, [script, ...args], { enc
 
 test('the report has one row per thread type, and --check warns for each one over budget', () => {
   const report = run();
-  const rows = [...report.matchAll(/^(junior|mid|senior|10x|review voice|orchestrator) +(\d+) files +(\d+) tokens +budget (\d+) +(over|under)$/gm)];
-  assert.deepEqual(rows.map((r) => r[1]), ['junior', 'mid', 'senior', '10x', 'review voice', 'orchestrator']);
+  const rows = [...report.matchAll(/^(junior|mid|senior|10x|review voice|orchestrator|worker build|worker plan|worker frame|worker typed) +(\d+) files +(\d+) tokens +budget (\d+) +(over|under)$/gm)];
+  assert.deepEqual(rows.map((r) => r[1]), ['junior', 'mid', 'senior', '10x', 'review voice', 'orchestrator', 'worker build', 'worker plan', 'worker frame', 'worker typed']);
   const over = rows.filter((r) => r[5] === 'over').map((r) => r[1]);
-  assert.deepEqual(rows.map((r) => Number(r[4])), [5000, 6000, 6000, 6000, 4000, 9000]);
+  assert.deepEqual(rows.map((r) => Number(r[4])), [5000, 6000, 6000, 6000, 4000, 9000, 5000, 6000, 6000, 7000]);
   const warned = [...run('--check').matchAll(/^warning: (.+?) reads /gm)].map((m) => m[1]);
   assert.deepEqual(warned, over);
 });
@@ -154,4 +154,25 @@ test('load.mjs exits 2 and names the heading when budgets.md lacks "## Ratio"', 
     assert.equal(r.status, 2, r.stderr);
     assert.match(r.stderr, /skills\/policy\/budgets\.md has no "## Ratio"/);
   }
+});
+
+test('two entry files both count, and of two first steps the larger set counts, not the sum', (t) => {
+  const roots = skills(t, {
+    'a/SKILL.md': '# a\n',
+    'a/mode.md': '## Procedures\n\n| Step | Read |\n|---|---|\n| Spec | `../b/small.md` |\n| Tickets | `../b/large.md` |\n',
+    'b/small.md': '# small', 'b/large.md': '# a much larger file than the small one',
+  });
+  assert.deepEqual(names(startSet(roots, 'a/SKILL.md a/mode.md', 'Spec; Tickets')), ['a/SKILL.md', 'a/mode.md', 'b/large.md']);
+  assert.throws(() => startSet(roots, 'a/SKILL.md a/mode.md', 'Spec; Gone'), /Gone/);
+});
+
+test('the worker rows resolve against the skill text', () => {
+  const repo = fileURLToPath(new URL('..', import.meta.url));
+  const roots = [path.join(repo, 'skills'), path.join(repo, 'harness/skills')];
+  for (const [entry, first, reached] of [
+    ['worker/SKILL.md worker/build.md', 'Build', 'build/SKILL.md'],
+    ['worker/SKILL.md worker/plan.md', 'Spec; Tickets', 'worker/plan.md'],
+    ['worker/SKILL.md worker/frame.md', undefined, 'worker/frame.md'],
+    ['worker/SKILL.md worker/frame.md policy/seniority.md', 'The task is rough words', 'improve/SKILL.md'],
+  ]) assert.ok(names(startSet(roots, entry, first)).includes(reached), `${entry}: ${reached}`);
 });

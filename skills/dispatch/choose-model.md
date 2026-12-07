@@ -54,7 +54,7 @@ procedure's. Then, for any run you start:
 
 A provider that asks before each shell command is a normal choice, by fit,
 for a council voice on a PR that reads a review pack and returns text
-(`../review/SKILL.md`, "Reviewing from a pack"), a voice on a spec, and a
+(`../review/voice.md`, "Reviewing from a pack"), a voice on a spec, and a
 design draft returned as text. The pack must carry every check's output,
 since this voice runs none: a pack with none is not for this voice. What it
 can count for is in `../review/council.md`. Today that is Antigravity in T3

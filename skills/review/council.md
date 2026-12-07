@@ -62,17 +62,17 @@ the record says which and why.
    code shows. A review voice reports as `review` says, or on a diff-only row
    as its brief says. A spec voice scores every option as its row says, with
    reasons.
-3. **Read-only.** A voice works as `review` says under "Reviewing as a
-   worker", a spec voice too, and calls no council of its own.
+3. **Read-only.** A voice works as [voice.md](voice.md) says under "Reviewing
+   as a worker", a spec voice too, and calls no council of its own.
 4. **Check each answer as it arrives.** Check its findings against the code
    as soon as a voice answers. Edit no file in a checkout a voice is still
    reading: the fix waits until every voice has answered or been skipped.
 
 ## Where a voice reads
 
-Every voice reads only inside its own workspace: a sandbox may not see a
-file outside it, or may ask a person before each such read, and a voice that
-waits on a person stops the review.
+A voice reads only inside its own workspace ([voice.md](voice.md), "Where a
+voice reads": read it before you start a voice). The PR's thread does this for
+it:
 
 - **The pack.** Before a voice that may run in a sandbox starts, the PR's
   thread builds a review pack and names it in the brief. When the scripts
@@ -103,7 +103,7 @@ waits on a person stops the review.
 - **The brief** of a full review says, after the lines in
   [level.md](level.md): "Reviewing
   from a pack: in place of the file named above, read `review` from the
-  pack's `skills/review/SKILL.md`; a `../<skill>/<file>` is relative to the
+  pack's `skills/review/voice.md`; a `../<skill>/<file>` is relative to the
   pack's `skills/`. Read no file outside your workspace."
 - **A voice that waits on a person is cancelled.** Look for a pending
   approval soon after each voice starts, then every 5 minutes while it runs
