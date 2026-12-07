@@ -2,7 +2,7 @@
 
 **Owns:** Policy: review
 
-**Read when:** you pick a review's row or count rounds. A project's profile
+**Read when:** you pick a row or count rounds. A project's profile
 may name its own copy of this file under `## Policy`; then read that copy
 instead, whole.
 

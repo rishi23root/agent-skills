@@ -2,7 +2,7 @@
 
 **Owns:** Policy: models
 
-**Read when:** you choose a model for a run. A project's profile
+**Read when:** you choose a model. A project's profile
 may name its own copy of this file under `## Policy`; then read that copy
 instead, whole.
 

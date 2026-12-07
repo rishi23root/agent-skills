@@ -29,7 +29,7 @@ in it: pilot.
 
 ## Choosing a model
 
-The tier and effort of each helper are in `../policy/models.md`,
+Each helper's tier and effort are in `../policy/models.md`,
 `## Helpers`.
 
 This table sets only the tier; which provider reviews is the review

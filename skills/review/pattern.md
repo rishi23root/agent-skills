@@ -8,8 +8,8 @@ this table and do not restate it. The merge rule is not here.
 
 ## The table
 
-The table is `## Rows` in `../policy/review.md`: read it when you pick a
-row, and change a row there.
+The table is `## Rows` in `../policy/review.md`: read it to pick a row,
+and change a row there.
 
 ## What the words mean
 
