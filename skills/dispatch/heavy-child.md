@@ -38,7 +38,7 @@ for an issue thread as for a helper, and the tier of each helper, are
 Tiers are classes, not model names, which change every few months. Ask the
 harness what runs today and place each model in a tier.
 
-The tiers are in `../policy/models.md`, `## Tiers`.
+The tiers are in `../policy/models.md`.
 
 ## Level to tier
 
@@ -63,8 +63,8 @@ its level alone, also at risk `high` and on a rule another skill reads: a
 frontier voice reads every change before the default branch takes it
 (`../review/pattern.md`). Below `senior`, the frontier tier builds only the
 heavy or case-sensitive row, and a rescue: the fix after the rounds of review
-in `../policy/review.md`, `## Limits`, that did not clear
-(`../review/fix-loop.md`, point 1).
+that did not clear, counted by the limit in `../policy/review.md`
+(`../review/fix-loop.md` says how).
 
 Never run the strongest model at maximum effort by default: it costs far
 more and is reported to do worse.
@@ -74,7 +74,7 @@ more and is reported to do worse.
 A family is one provider's models. They share blind spots, so spread work
 when more than one provider can run:
 
-The table is `## Families` in `../policy/models.md`.
+The family table is in `../policy/models.md`.
 
 This table fills what the repo profile's Families line leaves out
 ([choose-model.md](choose-model.md), "Choosing a model", step 4). It is a preference under the quota floor: it never brings in a model below the

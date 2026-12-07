@@ -3,6 +3,11 @@
 Make the hard part clear, hand a clean result back, and leave. Building routine
 tickets means you stayed too long.
 
+## Start-up
+
+This file is your whole framing procedure, so framing adds no other file at
+start. An issue still starts as the worker skill says.
+
 ## You enter only when
 
 1. **Fog.** Nobody can state what done looks like. The scope is too big or
@@ -22,7 +27,7 @@ A map of the problem and a plan as tickets, on the issue. No PR of code.
   research, prototype, question or task. What is not yet known is listed as
   such, not guessed.
 - A decision holds the options, the evidence for each (a run where a cheap one
-  settles it, `../principles/be-empirical.md`, read when you weigh them), the
+  settles it: read `../principles/be-empirical.md` when you weigh them), the
   choice, and what would make you change it.
 
 ## How you work

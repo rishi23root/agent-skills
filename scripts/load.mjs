@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Reports how much skill text each thread type reads before its first work
 // step, against a budget (#271, #275). The set is derived from the skill text:
-// the entry file, and every file a reached file points to with no gate.
+// the entry file, what its "## Start-up" section points to, and every file a
+// reached file points to with no gate.
 //
 //   node scripts/load.mjs           the rows, each start-up set, ungated pointers
 //   node scripts/load.mjs --check   warnings only; exits 0 even when over budget
@@ -14,6 +15,9 @@
 //     "only", "once" or "after", and either the verb "read" comes before the
 //     pointer or the sentence says "read it" or "read them". "Before anything
 //     else" is no condition: it orders the read at once.
+// In an entry file's "## Start-up" section a pointer is a start-up read
+// whatever the rules above say, unless its sentence names a case with "when"
+// or "if", as a mode file's pointer does.
 // Frontmatter, fenced blocks and **Owns:** lines hold no pointers. A file
 // reached counts whole, whichever section of it the pointer names. So a number
 // here is what the text sends a thread to with no condition: an upper bound,
@@ -33,6 +37,7 @@ const POINTER = /(?:\.\.\/)+[\w./-]+?\.md\b|(?<=\]\()[\w.-]+\.md\b/g;
 const READ = /(?<!\b(?:a|each|every|no|one|the) )\bread\b(?!-)/i;
 const READ_IT = /\bread (it|them)\b/i;
 const WHEN = /\b(when|if|before(?! anything\b)|only|once|after)\b/i;
+const CASE = /\b(when|if)\b/i;
 const SENTENCE_END = /[.?!]["')\]*`]*\s+(?=["'(\[*`]*[A-Z0-9`])|;\s+/g;
 // A semicolon inside brackets, as in "(a.md; in T3, b.md)", ends nothing.
 const inBrackets = (text, at) => {
@@ -118,7 +123,8 @@ function pointers(text) {
       const before = b.text.slice(from, m.index).replace(POINTER, '');
       const told = WHEN.test(sentence) && (READ.test(before) || READ_IT.test(sentence));
       const line = b.starts.findLast(([at]) => at <= m.index)[1];
-      out.push({ target: m[0], line, step, gated: step !== null || told });
+      const startUp = b.section === 'Start-up' && !CASE.test(sentence);
+      out.push({ target: m[0], line, step, startUp, gated: step !== null || told });
     }
   }
   return out;
@@ -137,19 +143,20 @@ function links(roots, file) {
 // The files read at start: [{ file, bytes, from }], entry first. `from` is the
 // pointer that first reached the file. `entry` is one file, or several split by
 // spaces. `first` is the Step cell of the entry's Procedures row that the thread
-// starts on. Several, split by "; ", are choices: a thread takes one, so the
-// largest set counts, not the sum.
+// starts on; rows it takes together are joined with " + ". Several, split by
+// "; ", are choices: a thread takes one, so the largest set counts, not the sum.
 export function startSet(roots, entry, first) {
   const entries = entry.split(/\s+/);
   for (const e of entries) if (!locate(roots, e)) throw new Error(`load: entry file does not exist: ${e}`);
   const rows = entries.flatMap((e) => pointers(readText(locate(roots, e))));
-  const sets = (first ? first.split(/;\s*/) : [undefined]).map((step) => {
-    if (step && !rows.some((p) => p.step === step))
+  const sets = (first ? first.split(/;\s*/) : [undefined]).map((choice) => {
+    const steps = choice ? choice.split(/\s+\+\s+/) : [];
+    for (const step of steps) if (!rows.some((p) => p.step === step))
       throw new Error(`load: ${entry} has no Procedures row "${step}" with a pointer`);
     const from = new Map(entries.map((e) => [e, null]));
     for (const [file] of from) { // a Map also visits what is added while it runs
       for (const p of links(roots, file)) {
-        const starts = entries.includes(file) && step && p.step === step;
+        const starts = entries.includes(file) && (p.startUp || steps.includes(p.step));
         if ((!p.gated || starts) && !from.has(p.to)) from.set(p.to, p.from);
       }
     }

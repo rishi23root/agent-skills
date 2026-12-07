@@ -16,5 +16,6 @@ thread that waits on a person has stopped.
   a PR body, a comment body, a goal file for a review pack. Make the folder
   with a `.gitignore` that holds `*`, so git never shows it in any project.
   Never a provider's scratch folder, `/tmp` or `/dev/shm`. A review pack
-  keeps its own folder (`../review/council.md`, "Where a voice reads"). Delete
+  keeps its own folder (`../review/council.md`
+  says where a voice reads). Delete
   your files once the text is posted.

@@ -3,6 +3,11 @@
 You own the work from brief to tickets a worker can build without asking
 anything.
 
+## Start-up
+
+Your first step is Spec, or Tickets once the spec is Accepted or exempt.
+Read that one procedure before you start.
+
 ## Done means
 
 A spec at the spec gate. Once it is accepted or exempt: every ticket filed as
@@ -18,7 +23,8 @@ thread for each.
   after reading the code.
 - **Decide fan-out.** Write on the parent which child issues may be built at
   once: their `Touches` and `Runs on` must not overlap. For a clash on
-  `Runs on` alone, `../dispatch/start-thread.md` section 1 says how it clears.
+  `Runs on` alone, read `../dispatch/start-thread.md` when you meet one: it
+  says how it clears.
 - Check each command and write first, as `../principles/command-check.md` says.
 
 ## Procedures

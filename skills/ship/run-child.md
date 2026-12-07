@@ -24,5 +24,4 @@ size of model, what they are given and the bar.
 the normal one, with the verdict line on the new head.
 
 **A follow-up thread.** The thread's task, and its reviewer's Spec axis, is the newest
-`FOLLOW-UP:` comment that counts, not the issue's first acceptance. When
-one counts: `../dispatch/issue-start.md`, section 1.
+`FOLLOW-UP:` comment that counts, not the issue's first acceptance. When one counts: `../dispatch/follow-up.md`.

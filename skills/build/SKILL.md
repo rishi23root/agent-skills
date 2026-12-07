@@ -39,8 +39,7 @@ One ticket, one branch, one small change, proven.
    Read other files in full when you must follow, edit or judge.
    When grounding spans several areas, or you need only a verdict or
    conclusion from a check, CI or eval output or a long text, read
-   `../dispatch/helper-start.md`, "When work goes to a helper", first: it says what
-   goes to a helper.
+   `../dispatch/helper-start.md` first: it says what goes to a helper.
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).
@@ -73,7 +72,7 @@ Stop and report, with status `NEEDS_CONTEXT` or `BLOCKED`, when:
 - A needed fact is missing.
 - The work needs a file outside `Touches`.
 - The same check has failed three times after three different attempts. After
-  the second, test the belief first (`../principles/attack-the-premise.md`),
-  and you may ask one read-only voice from another provider before a third try
-  (`../dispatch/helper-start.md`, "When work goes to a helper").
+  the second, read `../principles/attack-the-premise.md` and test the belief
+  first. You may ask one read-only voice from another provider before a third
+  try: read `../dispatch/helper-start.md` before you start it.
 - You find the ticket or the spec is wrong.
