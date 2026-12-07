@@ -80,6 +80,9 @@ the work that fixes or reverts it (rule 6).
 
 ## 6. Conflicts, follow-ups and a moved base
 
+Read [run.md](run.md), rule 6, before you merge into the integration branch
+or change it: it says what you must never do to that branch.
+
 **A follow-up** is work on a child already merged: a red check, a conflict
 with the default branch, a finding on the final PR, a revert.
 
