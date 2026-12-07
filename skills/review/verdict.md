@@ -18,7 +18,7 @@ never a new comment per round. It holds:
   ([council.md](council.md), "Independence").
 
 The record and any other comment take the shape
-[../ship/pr-text.md](../ship/pr-text.md) gives: the result first, the
+`../policy/pr.md` gives: the result first, the
 evidence collapsed. These stay exact: `Level:`, `Voices:`, `PASS`/`FAIL`,
 the suspicion count and the final line, with the commit reviewed and its
 patch id:
