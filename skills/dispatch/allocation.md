@@ -27,8 +27,8 @@ What its rows cover:
 - `senior`: spec.
 - `mid`: feature build, diagnosis, ticket slicing.
 - Heavy or case-sensitive work: an issue thread on it, or an issue thread's
-  one heavy child ([SKILL.md](SKILL.md) section 4). The strongest that runs.
-  Never dropped a tier.
+  one heavy child ([SKILL.md](SKILL.md) section 4). The strongest model of its
+  tier that runs. Never dropped a tier.
 - `junior`: one ready ticket.
 - Titles, branch names and commit messages the harness writes with its own
   model.
