@@ -17,7 +17,7 @@ metadata:
 **Owns:** Worker brief
 
 Starting an issue thread: whether it may start, where, on which model, what it is
-told and what it sends back. Who may start whom is [role-table.md](role-table.md);
+told and what it sends back. Who may start whom is [roles.md](roles.md);
 starting a helper is [helpers.md](helpers.md), which you read too. Any agent may
 still use a seat (`../principles/seat-calls.md`).
 
@@ -104,11 +104,11 @@ skill you loaded and its folder, your home folder written `~`. A
 `../<skill>/<file>` below is relative to that folder.
 **Ticket:** <link or path>   **Spec:** <link to the section>   **Base:** <branch>
 **Objective:** <one sentence, the outcome>
-**Mode:** <the Mode column of [role-table.md](role-table.md) for this role>
+**Mode:** <the Mode column of [role-issue-thread.md](role-issue-thread.md) for this role>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.
 You are this issue's thread and own its PR. Start helpers (its review,
 council voices, locators) as subagents here, and at most one heavy child, as
-`../dispatch/role-table.md` says. Start no builder and no thread. Work that needs
+`../dispatch/role-issue-thread.md` says. Start no builder and no thread. Work that needs
 another PR: file an issue for it and start nothing.
 **Forbidden, at every mode:** a command or write that fails
 `../principles/command-check.md`, a merge, auto-merge. Stop and report

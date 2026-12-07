@@ -46,7 +46,7 @@ An issue thread's one heavy child ([SKILL.md](SKILL.md) section 4) gets the
 brief of section 5, with a Seat line that names `10x`, and this in place of
 the Boundaries line on starting runs: "You are the heavy child of this
 issue's thread. Build your part yourself in your own worktree, for that
-thread's PR. Start helpers only, as `../dispatch/role-table.md` says. Start
+thread's PR. Start helpers only, as `../dispatch/roles.md` says. Start
 no builder and no thread." A reviewer or council voice is not such a child:
 it loads no seat skill, and takes the model [helpers.md](helpers.md) gives a
 review.

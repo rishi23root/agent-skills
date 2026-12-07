@@ -1,6 +1,6 @@
 # Roles: orchestrator, issue thread, helper, added on 2026-11-30
 
-The table is `skills/dispatch/role-table.md`. Read each row against it.
+The table is `skills/dispatch/roles.md` and its three role files. Read each row against it.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

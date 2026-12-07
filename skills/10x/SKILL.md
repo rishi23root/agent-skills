@@ -62,7 +62,7 @@ built change included, and build it yourself.
 ## Limits
 
 - Check each command and write first, as `../principles/command-check.md` says.
-- Start only what your role may start in `../dispatch/role-table.md`: helpers
+- Start only what your role may start in `../dispatch/roles.md`: helpers
   (scouts, council members, design drafts). Never a builder.
 - A council or a design contest costs several times a normal run. Use one
   when the decision is expensive to get wrong, and say so in the report.

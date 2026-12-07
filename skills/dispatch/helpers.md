@@ -5,7 +5,7 @@
 How a thread starts a helper: a reader, a locator, a reviewer, a council
 voice, a diagnosis voice or, for an orchestrator, a waiting helper. To start
 one, an issue thread reads this page, its harness files
-([harness.md](harness.md)) and the role table ([role-table.md](role-table.md)),
+([harness.md](harness.md)) and the role table ([roles.md](roles.md)),
 which says who may start which run and in which mode. It needs no other page
 of `dispatch`.
 
@@ -152,7 +152,7 @@ failed or broke its brief.
 ```markdown
 **Task:** <the one thing it must produce>
 **Ticket:** <link or path>   **Spec:** <link to the section>
-**Mode:** <the Mode of the Helper row in role-table.md>
+**Mode:** <the Mode of the Helper row in role-helper.md>
 **Boundaries:** Read only. Change nothing. Start nothing. Asked to edit:
 refuse and stop.
 **Forbidden, at every mode:** a command or write that fails

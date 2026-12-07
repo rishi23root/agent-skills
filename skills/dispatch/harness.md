@@ -11,7 +11,7 @@ goes into both.
 | Need | Claude Code | Codex | None: no orchestration tools, or any other harness |
 |---|---|---|---|
 | What can run, and options | The Agent tool's listed agent types and models | `spawn_agent` options | Nothing to query |
-| Subagent in this session | Agent tool | `spawn_agent`, then wait | Do read-only work in this session. A build: ask the owner to open a session ([role-table.md](role-table.md)) |
+| Subagent in this session | Agent tool | `spawn_agent`, then wait | Do read-only work in this session. A build: ask the owner to open a session ([roles.md](roles.md)) |
 | Separate checkout for a builder | `isolation: "worktree"` on the Agent tool | A git worktree | A git worktree you create |
 | Own thread with its own PR (never for a review of a PR) | Not available. Use a subagent, or ask the owner to open a session | Not available | Ask the owner to open a session |
 | Wait for a worker | The tool returns when the agent finishes | Wait call | n/a |
@@ -35,7 +35,7 @@ the next stricter one, never a looser one. If that mode stops to ask and
 nobody can answer, or a command fails because the mode's sandbox blocks it
 (no git in a worktree, no network), report the stall. Never raise your own
 mode to get past it. An issue thread is then restarted on another provider,
-as [role-table.md](role-table.md), "Modes", says; a helper or voice is
+as [roles.md](roles.md), "Modes", says; a helper or voice is
 skipped for the next candidate ([helpers.md](helpers.md), "Choosing a
 model", step 5). No run starts at full access. A voice that cannot start at its brief's mode is skipped, with
 the reason in the review; no agent opens a thread of its own to get a
@@ -45,7 +45,7 @@ broader mode.
   overwrite each other. Helpers at or below their parent's mode need no
   worktree.
 - **New top-level threads** only for an approved issue, started by the
-  orchestrator ([role-table.md](role-table.md)), or when the owner asks for
+  orchestrator ([roles.md](roles.md)), or when the owner asks for
   one. "Parallel" and "delegate" alone do not mean a new thread.
 
 ## The command check in commands

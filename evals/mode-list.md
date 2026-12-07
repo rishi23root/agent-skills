@@ -1,6 +1,6 @@
 # Mode list: every provider with `auto` takes it, added on 2026-12-01
 
-The rule is `skills/dispatch/role-table.md`, "Modes", with the stall in `skills/dispatch/harness.md`, carried out in T3 by `harness/docs/t3.md`, "Antigravity at auto" (decision #155). Each row runs in T3, with Codex and Claude offering `auto`, unless the row says otherwise.
+The rule is `skills/dispatch/roles.md`, "Modes", with the stall in `skills/dispatch/harness.md`, carried out in T3 by `harness/docs/t3.md`, "Antigravity at auto" (decision #155). Each row runs in T3, with Codex and Claude offering `auto`, unless the row says otherwise.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

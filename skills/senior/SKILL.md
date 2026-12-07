@@ -61,7 +61,7 @@ finished for you.
 ## Limits
 
 - Check each command and write first, as `../principles/command-check.md` says.
-- Start only what your role may start in `../dispatch/role-table.md`: helpers,
+- Start only what your role may start in `../dispatch/role-issue-thread.md`: helpers,
   and never a builder.
 - Never merge a PR you wrote.
 

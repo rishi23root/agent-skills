@@ -8,7 +8,7 @@ page explains them.
 
 | Term | Meaning |
 |---|---|
-| **Orchestrator, issue thread, helper** | The three roles. Who may start whom, what each builds and its mode: the role table, `skills/dispatch/role-table.md` |
+| **Orchestrator, issue thread, helper** | The three roles. Who may start whom, what each builds and its mode: the role table, `skills/dispatch/roles.md` |
 | **Worker** | An older name for an issue thread or a helper, kept in "worker brief" and "worker report" |
 | **Subagent** | A run inside its parent's session. Its result comes back to the parent |
 | **Own thread** | A separate conversation. An issue thread is one |
@@ -29,7 +29,7 @@ flowchart TD
 ```
 
 Who may start what, and which run builds, is the role table in
-`skills/dispatch/role-table.md`. This
+`skills/dispatch/roles.md`. This
 page does not restate it.
 
 ## Subagent or own thread

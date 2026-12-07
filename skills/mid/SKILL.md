@@ -52,7 +52,7 @@ You build none of them: the orchestrator starts a thread for each.
 
 ## Limits
 
-- Start only what your role may start in `../dispatch/role-table.md`. Never a
+- Start only what your role may start in `../dispatch/role-issue-thread.md`. Never a
   builder: a leaf ticket becomes a child issue, with the `junior` seat on it.
 - Never approve or merge your own PR.
 
