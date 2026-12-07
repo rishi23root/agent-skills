@@ -3,8 +3,9 @@
 **Owns:** Review pattern
 
 When a review runs, how many voices it takes, on which size of model, what
-each voice is given and the bar to pass. Change these here: other files cite
-this table and do not restate it. The merge rule is not here.
+each voice is given and the bar to pass. A row is changed in the policy table
+below, and what its words mean is changed here. Other files cite both and do
+not restate them. The merge rule is not here.
 
 ## The table
 

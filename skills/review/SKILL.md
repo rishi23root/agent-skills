@@ -5,7 +5,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: ""
-  reads: "dispatch principles"
+  reads: "dispatch principles policy"
 ---
 
 # review
@@ -69,6 +69,6 @@ rewritten. Whoever posts reads [verdict.md](verdict.md) first.
 
 ## The fix loop
 
-After the voices answer, the PR's thread opens its row in
-[pattern.md](pattern.md): its rounds say whether a new round may start.
+After the voices answer, the PR's thread must read its row in
+`../policy/review.md`: its rounds say whether a new round may start.
 Sent back by anyone: first label it `changes-asked` (`tickets`).
