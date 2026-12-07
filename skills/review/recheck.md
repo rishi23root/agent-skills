@@ -24,5 +24,6 @@ head.
 The voices the review's `Voices:` line called for recheck, each on those
 files, at the same level. Inside a run the `catch-up` row of
 [pattern.md](pattern.md) applies instead (`ship` owns the run). A reviewer
-whose session has ended is replaced by a fresh one on the same provider and
-model, given the earlier verdict.
+whose session has ended is replaced on the same provider and model, given the
+earlier verdict. The replacement is the same voice and keeps its row
+([verdict.md](verdict.md), "The table of voices").

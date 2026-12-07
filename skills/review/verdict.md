@@ -48,7 +48,9 @@ answer stays. Asking again is not a round.
 The gate script fails condition 3 when the line says `APPROVE` and a row's
 last verdict is not an approval. It reads every table headed `Voice` outside
 a fenced code block, a `<details>` block and an HTML comment (an unclosed
-block runs to the end of the comment), each table and each row alone:
+block runs to the end of the comment). It does not skip an indented code
+block: a table or a tag there is read. It reads each table and each row
+alone:
 
 - One table, one row per voice. After `Voice`, and a `Provider` or `Model`
   column if there is one, each column is a round, a check or an `Asked
@@ -61,9 +63,11 @@ block runs to the end of the comment), each table and each row alone:
   start`, `skipped` or `cancelled`, alone or with why after a colon or in
   brackets. It holds no score and no verdict. The row's earlier verdict then
   stands.
-- A send-back is cleared only in its own row, by a later column. A
-  replacement or a fresh voice has its own row and clears no other
-  (`council.md`, "Independence").
+- A send-back is cleared only in its own row, by a later column. A voice
+  rerun in a later round of one review (same provider and model, given its
+  earlier verdict) keeps its row. "Fresh" means another stage's voice: it,
+  like a replacement, has its own row and clears no other (`council.md`,
+  "Independence").
 
 A send-back the owner's written word cleared keeps its word, so the script
 still fails there: the gate comment quotes the owner's words beside that

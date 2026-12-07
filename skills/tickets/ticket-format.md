@@ -19,6 +19,7 @@
 ### Technical Dependencies
 - **Seat:** junior | mid | senior
 - **Risk:** normal | high
+- **Weight:** heavy | rescue (only on heavy work or a rescue; else leave the line out)
 - **Touches:** <paths or globs this ticket may change>
 - **Must not touch:** <paths or modules that are off limits>
 - **Where to change:** <each file: the heading, symbol or lines, and what must change there>
@@ -35,6 +36,7 @@
 |---|---|
 | Seat | The ticket goes to a model too weak or too expensive for it |
 | Risk | A risky change gets a routine review |
+| Weight | Heavy work or a rescue starts on its seat's tier, which is too weak for it |
 | Touches | Two builders edit one file and one branch is thrown away |
 | Must not touch | A builder "tidies" a module someone else depends on |
 | Where to change | A small model builds in the wrong place, or searches until its context is full |
@@ -43,6 +45,12 @@
 | Blocked by | A ticket is built before the thing it needs exists |
 | Base | A stacked ticket is cut from the wrong branch and cannot merge |
 | One PR with | A group's thread leaves a member unbuilt (`../ship/integration-branch.md`) |
+
+**Weight** is the one line that takes a builder off its seat's tier: the
+thread starts on the heavy row of the allocation table. Write `rescue` for a
+rescue, and `heavy` for any other heavy or case-sensitive work (`dispatch`,
+section 4). Risk `high` alone is neither: it raises the review. Put the word
+first; a reason may follow in brackets.
 
 **Where to change** is required on a `junior` ticket: small models build, so
 the seat that slices the ticket reads the code and writes the place and the

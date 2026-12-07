@@ -48,10 +48,22 @@ function repo() {
   write('b.txt', 'new file\n');
   const reviewed = commit('the PR');
   const patch = (base) => spawnSync('git', ['patch-id', '--stable'], {
-    input: at('diff', at('merge-base', base, 'pr'), 'pr') + '\n', encoding: 'utf8',
+    cwd: dir, env: ENV, input: at('diff', at('merge-base', base, 'pr'), 'pr') + '\n', encoding: 'utf8',
   }).stdout.split(' ')[0];
   return { dir, at, write, edit, commit, reviewed, patch, approve: `Factory-Review: APPROVE ${reviewed} patch ${patch('main')}` };
 }
+// As in a sandbox: a checkout whose git folder is out of reach.
+const fromBrokenCheckout = (fn) => {
+  const dir = tempDir('broken-checkout-');
+  fs.writeFileSync(path.join(dir, '.git'), `gitdir: ${path.join(dir, 'out-of-reach')}\n`);
+  const was = process.cwd();
+  process.chdir(dir);
+  try { return fn(); } finally { process.chdir(was); }
+};
+test("the tests' own patch id does not depend on the folder they are run from", () => {
+  const r = repo();
+  assert.match(fromBrokenCheckout(() => r.patch('main')), /^[0-9a-f]{40}$/);
+});
 // The base moves: a commit on main that edits line n of a.txt.
 const moveBase = (r, n, s) => { r.at('checkout', '-q', 'main'); r.edit('a.txt', n, s); r.commit('base moved'); r.at('checkout', '-q', 'pr'); };
 const gate = (r, a, env = {}) => {
@@ -508,6 +520,169 @@ test('a mention of a block tag in code, a comment or a table cell opens and clos
     const g = record(r, table('| Voice | Round 1 |', ...rows));
     assert.equal(g.status, 1, rows.join('\n') + g.out);
     assert.match(g.out, /FAIL {2}3\..*Codex.*: "6\/10 send-back"/);
+  }
+});
+
+// Text GitHub shows literally opens no block (issue #256). In each of these an
+// approving table comes first, then the literal text, then a send-back table.
+function literal(r, text) {
+  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
+  const g = record(r, `${ok}\n\n${text}\n\n${send}`);
+  assert.equal(g.status, 1, text + g.out);
+  assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, text);
+}
+// And here the send-back table is inside what `wrap` makes of it: not read.
+function hidden(r, wrap) {
+  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
+  const text = wrap(send);
+  const g = record(r, `${ok}\n\n${text}`);
+  assert.equal(g.status, 0, text + g.out);
+  assert.doesNotMatch(g.out, /no table of voices/, text);
+}
+
+test('a backslash-escaped tag or comment opener opens nothing', () => {
+  const r = repo();
+  for (const text of ['Quotes go in \\<details> blocks.', '\\<details>', 'A \\<!-- opener, closed -\\-> never.', 'Three: \\\\\\<details>']) literal(r, text);
+  // An escaped closer still closes: the script reads more, never less. A
+  // details or summary tag at the start of a line makes the lines up to the
+  // next blank one raw HTML too, a fence among them included.
+  for (const text of ['<details>\n\nIt ends with \\</details> here.', '<details>\nIt ends with \\</details>', '<details>\n```\n```\n\\</details>', '<details>\n\n<div>\n\\</details>']) literal(r, text);
+  hidden(r, (t) => `<summary>s</summary>\nmore \\<details>\n\n${t}`);
+  // An escaped backslash leaves the tag after it a tag, and raw HTML knows no escapes.
+  for (const open of ['Two: \\\\<details>', '<summary>C:\\<details></summary>', '<details>\n```\n```\n\\<details>\n</details>']) hidden(r, (t) => `${open}\n\n${t}`);
+  // A backtick after a backslash still opens a code span, as before: a closer
+  // after it stays where the script read it.
+  literal(r, '> <details>\n\\` x ` </details> `');
+});
+
+test('a comment opener in mid-sentence with no closer on its line is text', () => {
+  const r = repo();
+  for (const text of ['**Approve.** The script took <!-- as an opener.', 'Text <!-- here\nand no closer.', '> quoted <!-- opener']) literal(r, text);
+  // A closer on the line makes it a comment; so does a line that is raw HTML,
+  // also after a fence in it.
+  literal(r, 'Text <!-- <details> --> here.');
+  literal(r, '<!-- a --> <!--\n<details>\n-->');
+  literal(r, '<details>\n```\n```\n</details> <!--\n<details>\n-->');
+  for (const open of ['<!--', '  <!-- note', '<!-- a --> <!--', '<!--\nfirst\n--> <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
+});
+
+test('a fence inside a blockquote is a fence, and ends with the quote', () => {
+  const r = repo();
+  for (const text of [
+    '> ```\n> <details>\n> ```',
+    '> ```html\n> <!--\n> ```',
+    '> > ~~~\n> > <details>\n> > ~~~',
+    '>```\n>\n><details>\n>```',
+    // Unclosed: the fence ends where the quote does, at a line with fewer markers.
+    '> ```\n> code',
+    '> > ```\n> > code\n> done',
+    // A closer in it still closes, and in raw HTML the quoted fence is no fence.
+    '<details>\n\n> ```\n> </details>\n> ```',
+    '<details>\n> ```\n> </details>',
+  ]) literal(r, text);
+  // A line with fewer markers is read as itself, and a quote marker inside an
+  // unquoted fence closes nothing.
+  hidden(r, (t) => `> \`\`\`\n<details>\n\n${t}`);
+  hidden(r, (t) => `\`\`\`\n> \`\`\`\n\n${t}\n\`\`\``);
+});
+
+test('an indented code block is read as text: its tables and its tags', () => {
+  const r = repo();
+  // The skip proved unsafe (issue #256), so the script reads these as before.
+  for (const text of [
+    '<details>\n```\n```\n# h\n    </details>',
+    '<details>\n```\n```\n---\n    </details>',
+    '<details>\n```\n```\n>     </details>',
+    '<details>\n>     </details>',
+    '<details>\n\n    </details>',
+  ]) literal(r, text);
+  hidden(r, (t) => `Code:\n\n    <details>\n\n${t}`);
+  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
+  const g = record(r, `${ok}\n\n${send.replace(/^/gm, '    ')}`);
+  assert.equal(g.status, 1, g.out);
+  assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
+});
+
+test('a comment that starts a list item or a quoted item is a comment: a tag or fence in it hides nothing later', () => {
+  const r = repo();
+  // Each opener below starts an HTML comment on GitHub. The tag or fence
+  // inside it is comment text, so the table after the closer is shown.
+  for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '1) <!--', '  - <!-- note', '   - <!--', '-\t<!-- a', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
+    for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
+  // Spaces and tabs are read in columns, a tab to the next stop of 4: each of
+  // these leads to the item's content, so it is a comment too.
+  for (const open of ['- \t<!-- n', '-\t <!--', '* \t<!--', '1. \t<!--', '   -\t<!-- n', '> \t- <!--', '   >\t<!--', '>\t>\t<!--'])
+    for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
+  // A nested item two or three spaces in, after its parent, is the same.
+  for (const nested of ['- a\n  - <!-- n', '1. a\n   1. <!-- n', '- a\n\n   - <!-- n'])
+    for (const inside of ['<details>', '```']) literal(r, `${nested}\n${inside}\n-->`);
+  // Four columns before the first marker, five or more after an item marker,
+  // or after `>` and its own column four more, are indented code: plain text,
+  // whatever came before.
+  for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '- \t\t<!--', '   -\t <!--', '>\t  <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
+  for (const code of ['\t- <!-- note', '    - <!--', '    > - <!--', '      1. <!--']) literal(r, `# h\n\n${code}\n<details>\n</details>`);
+  for (const text of ['> - item\n\n    - <!-- note', '- item\n\n>     - <!-- note', '- a\n\n      - <!-- note', '- a\n\n\t\t- <!-- note',
+    '-\t\t<!-- note', '- a\n\n text\n\n    - <!-- note', '<!--\n- item\n -->\n\n    - <!-- note']) literal(r, text);
+  // A numbered item that does not start at 1 cannot interrupt a paragraph:
+  // after a line of text it is part of the paragraph, and `<!--` is text.
+  for (const text of ['Some text\n2. <!-- note', 'Some text\n12) <!--', 'Some text\n0. <!-- note', '> Some text\n> 2. <!--']) literal(r, text);
+  // After an item marker, or a quote marker, a numbered item starts a new container.
+  for (const open of ['- 2. <!-- note', '1. 12) <!-- note', '- > 3. <!--', 'Some text\n1. <!-- note', 'Some text\n- <!-- note'])
+    for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
+  // The same comment, as a comment, still hides what it holds.
+  for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
+});
+
+// The record reader of gate.mjs, taken from its source once: the script runs
+// when it is imported. Every line before `function local(` only defines.
+function reader() {
+  const src = fs.readFileSync(GATE, 'utf8');
+  const defs = src.slice(0, src.indexOf('\nfunction local(')).replace(/^#!.*|^import .*$/gm, '');
+  return new Function(`${defs}\nreturn notApproving;`)();
+}
+
+test('whitespace after a list or quote marker is read in columns, as CommonMark reads it', () => {
+  const notApproving = reader();
+  const table = (v) => `| Voice | Round 1 |\n|---|---|\n| Codex | ${v} |`;
+  const reads = (text) => (notApproving(`${table('9/10 approve')}\n\n${text}\n\n${table('6/10 send-back')}`) || []).some((f) => f.includes('6/10 send-back'));
+  // Every run of one to six spaces and tabs.
+  const runs = [''];
+  for (let n = 0; n < 6; n++) runs.push(...runs.filter((w) => w.length === n).flatMap((w) => [w + ' ', w + '\t']));
+  runs.shift();
+  // How many columns `ws` fills after `before`, a tab going to the next stop of 4.
+  const width = (before, ws) => [...ws].reduce((c, ch) => (ch === '\t' ? c + 4 - (c % 4) : c + 1), before.length) - before.length;
+  // After an item marker one to four columns lead to its content, after `>` its
+  // own column and up to three more. A first numbered item is `1.` or `1)` only.
+  const content = (before, ws) => width(before, ws) <= 4;
+  const lines = [];
+  for (const indent of ['', ' ', '  ', '   '])
+    for (const ws of runs) {
+      for (const marks of ['-', '*', '+', '1.', '1)', '12)', '>', '- -', '- >', '> -', '1. >', '> 1.', '- 1.', '> >']) {
+        const before = indent + marks;
+        lines.push([before + ws + '<!--', content(before, ws) && !marks.startsWith('12)')]);
+      }
+      for (const [a, b] of [['-', '-'], ['-', '>'], ['>', '-'], ['1.', '>'], ['>', '>'], ['>', '1.']])
+        lines.push([indent + a + ws + b + ' <!--', content(indent + a, ws)]);
+    }
+  let comments = 0;
+  for (const [line, comment] of lines) {
+    if (comment) {
+      // A comment: the tag or fence in it hides nothing after its closer.
+      comments++;
+      for (const inside of ['<details>', '```']) assert.ok(reads(`${line} note\n${inside}\n-->`), JSON.stringify(line));
+    } else {
+      // Indented code, or text: `<!--` opens nothing, and the tag after it opens.
+      assert.ok(reads(`${line} note`), JSON.stringify(line));
+      assert.ok(!reads(`${line} note\n<details>\n-->`), JSON.stringify(line));
+    }
+  }
+  assert.equal(lines.length, 10080);
+  assert.equal(comments, 684);
+  // Long lines of spaces, tabs and markers are read in a few milliseconds.
+  for (const s of [' ', '\t', '- ', '-\t', '> ', '- \t'].map((u) => u.repeat(Math.ceil(65000 / u.length)))) {
+    const t = performance.now();
+    notApproving(`${s}\n${s}<!--\n${s}`);
+    assert.ok(performance.now() - t < 500, JSON.stringify(s.slice(0, 3)));
   }
 });
 

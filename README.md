@@ -71,7 +71,7 @@ flowchart LR
 | | `handoff` | yes | The note that lets a fresh session continue |
 | | `principles` | no | Short rules that several skills share, one file each |
 
-You type ten skills. Their descriptions total 642 characters. The same ten
+You type ten skills. Their descriptions total 755 characters. The same ten
 are listed to the model, so an agent can call one by name. The rest are read
 by path only, so none is loaded until a step points at it.
 
