@@ -1,8 +1,8 @@
 # Fleet and subagents
 
 How one orchestrator session, its workers, separate threads and more than one
-machine work together. The rules live in `skills/dispatch/`; this
-page explains them.
+machine work together. The rules live in `skills/dispatch/` and the numbers
+the owner tunes in `skills/policy/`; this page explains them.
 
 ## Vocabulary
 
@@ -50,13 +50,15 @@ is never started twice.
 
 ## Caps, and why review is the real limit
 
-The caps are in `skills/dispatch/start-thread.md`, section 2, and for helpers in
+The cap numbers are in `skills/policy/fleet.md`. When they are counted is in
+`skills/dispatch/start-thread.md`, section 2, and for helpers in
 `skills/dispatch/helper-start.md`, "Caps".
 
 Issue threads are cheap to start. Review is not, and a person is usually the
 last reviewer. Threads that finish faster than reviews clear leave a queue of
-stale PRs that conflict with each other. Hence: two PRs waiting for review,
-no new issue thread.
+stale PRs that conflict with each other. Hence the limit on PRs waiting for
+review, after which no new issue thread starts (`skills/policy/fleet.md`,
+`## Limits`).
 
 Adding workers to late work makes it later. Each new worker must be briefed,
 its output integrated, and its PR reviewed.
@@ -83,7 +85,7 @@ With no other provider available, only the owner can waive that, PR by PR.
 ```mermaid
 flowchart LR
   T[Ticket: level and risk] --> TI[Tier from the table]
-  TI --> P{Provider can run it,<br/>quota above 15 percent?}
+  TI --> P{Provider can run it,<br/>quota above the floor?}
   P -- yes --> GO[Start the worker]
   P -- no --> O{Another provider,<br/>same tier?}
   O -- yes --> GO
@@ -92,14 +94,16 @@ flowchart LR
   DR -- no, risky review or spec --> W[Wait, or ask the owner]
 ```
 
-The table is `skills/policy/seniority.md`. It changes only when the run log
-has at least ten rows for a task type and model.
+The table is `skills/policy/seniority.md`, and the quota floor is in
+`skills/policy/models.md`, `## Limits`. The tier table changes only when the
+run log has at least ten rows for a task type and model.
 
 ## Machines
 
 A second machine helps only if an agent can start work on it. In T3 Code it
 must be **linked**, not just paired; until then it is used by hand. A machine
-with under 16 GB of memory runs at most two active workers.
+with little memory runs fewer workers at once; the threshold and the number
+are in `skills/policy/fleet.md`, `## Limits`.
 
 ## Operations
 

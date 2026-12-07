@@ -51,6 +51,11 @@ Procedures may also use each other. Nothing points up. That makes the set a
 tree, not a web, and `scripts/validate.mjs` fails the build if an edge breaks
 it.
 
+`policy` holds no procedure. It holds the values the owner tunes, such as
+caps, tiers, review rows and budgets, one file each, so that a number is
+changed in one place. A project may name its own copy of a file
+(`skills/policy/SKILL.md`).
+
 ## The tree and its subtrees
 
 `factory` is the root. The worker is one subtree for each mode: the mode's
@@ -144,7 +149,8 @@ The core scripts are in `scripts/`. Each file's head says how to run it.
 - `install.mjs` links or copies the skills into a skills folder you name.
 - `measure.mjs` prints the repository's size numbers.
 - `load.mjs` reports, for each thread type, the skill text it is sent to before
-  its first work step, in tokens, against the budgets of issue #271. The set is
+  its first work step, in tokens, against the budgets in
+  `skills/policy/budgets.md` (issue #271). The set is
   the thread's entry file and every file reached by a pointer with no gate. A
   gate is a row of a "Procedures" table or a sentence that says when to read
   the file. So the number is an upper bound from the text, not what one run
@@ -195,7 +201,8 @@ the list is read from under this heading.
 2. **Everything is called by name.** No skill is triggered by a guess from
    its description. Seven skills (the manager, the worker and the typed
    procedures) are listed to the model so an agent can call one by name
-   (the `MODEL_INVOKED` list in `scripts/validate.mjs`); ten of them cost about 285 tokens a session. The rest are read by path
+   (the `MODEL_INVOKED` list in `scripts/validate.mjs`). When ten were listed,
+   they cost about 285 tokens a session. The rest are read by path
    only and cost nothing until read. The first rule came from a measured
    audit, in `research/notes.md`.
 3. **Few doors.** Seven typed skills: the manager, the worker and five
@@ -224,7 +231,7 @@ so two open PRs never compete for the next number.
 ## Open questions
 
 - Does the sizing table route correctly on real tasks? Only the pilot can say.
-- Are the round caps in `skills/review/pattern.md` right? Most are borrowed or
+- Are the round caps in `skills/policy/review.md` right? Most are borrowed or
   the owner's choice, not measured here.
 - Every review needs another provider. On a one-provider machine the owner
   must waive that on every PR. Too strict?
