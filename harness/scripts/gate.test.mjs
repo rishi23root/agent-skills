@@ -609,12 +609,17 @@ test('a comment that starts a list item or a quoted item is a comment: a tag or 
   // inside it is comment text, so the table after the closer is shown.
   for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '1) <!--', '  - <!-- note', '   - <!--', '-\t<!-- a', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
     for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
+  // Spaces and tabs are read in columns, a tab to the next stop of 4: each of
+  // these leads to the item's content, so it is a comment too.
+  for (const open of ['- \t<!-- n', '-\t <!--', '* \t<!--', '1. \t<!--', '   -\t<!-- n', '> \t- <!--', '   >\t<!--', '>\t>\t<!--'])
+    for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
   // A nested item two or three spaces in, after its parent, is the same.
   for (const nested of ['- a\n  - <!-- n', '1. a\n   1. <!-- n', '- a\n\n   - <!-- n'])
     for (const inside of ['<details>', '```']) literal(r, `${nested}\n${inside}\n-->`);
-  // Four spaces or a tab before the first marker, or five spaces or two tabs
-  // after one, are indented code: plain text, whatever came before.
-  for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '> \t- <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
+  // Four columns before the first marker, five or more after an item marker,
+  // or after `>` and its own column four more, are indented code: plain text,
+  // whatever came before.
+  for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '- \t\t<!--', '   -\t <!--', '>\t  <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
   for (const code of ['\t- <!-- note', '    - <!--', '    > - <!--', '      1. <!--']) literal(r, `# h\n\n${code}\n<details>\n</details>`);
   for (const text of ['> - item\n\n    - <!-- note', '- item\n\n>     - <!-- note', '- a\n\n      - <!-- note', '- a\n\n\t\t- <!-- note',
     '-\t\t<!-- note', '- a\n\n text\n\n    - <!-- note', '<!--\n- item\n -->\n\n    - <!-- note']) literal(r, text);
@@ -626,6 +631,59 @@ test('a comment that starts a list item or a quoted item is a comment: a tag or 
     for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
   // The same comment, as a comment, still hides what it holds.
   for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
+});
+
+// The record reader of gate.mjs, taken from its source once: the script runs
+// when it is imported. Every line before `function local(` only defines.
+function reader() {
+  const src = fs.readFileSync(GATE, 'utf8');
+  const defs = src.slice(0, src.indexOf('\nfunction local(')).replace(/^#!.*|^import .*$/gm, '');
+  return new Function(`${defs}\nreturn notApproving;`)();
+}
+
+test('whitespace after a list or quote marker is read in columns, as CommonMark reads it', () => {
+  const notApproving = reader();
+  const table = (v) => `| Voice | Round 1 |\n|---|---|\n| Codex | ${v} |`;
+  const reads = (text) => (notApproving(`${table('9/10 approve')}\n\n${text}\n\n${table('6/10 send-back')}`) || []).some((f) => f.includes('6/10 send-back'));
+  // Every run of one to six spaces and tabs.
+  const runs = [''];
+  for (let n = 0; n < 6; n++) runs.push(...runs.filter((w) => w.length === n).flatMap((w) => [w + ' ', w + '\t']));
+  runs.shift();
+  // How many columns `ws` fills after `before`, a tab going to the next stop of 4.
+  const width = (before, ws) => [...ws].reduce((c, ch) => (ch === '\t' ? c + 4 - (c % 4) : c + 1), before.length) - before.length;
+  // After an item marker one to four columns lead to its content, after `>` its
+  // own column and up to three more. A first numbered item is `1.` or `1)` only.
+  const content = (before, ws) => width(before, ws) <= 4;
+  const lines = [];
+  for (const indent of ['', ' ', '  ', '   '])
+    for (const ws of runs) {
+      for (const marks of ['-', '*', '+', '1.', '1)', '12)', '>', '- -', '- >', '> -', '1. >', '> 1.', '- 1.', '> >']) {
+        const before = indent + marks;
+        lines.push([before + ws + '<!--', content(before, ws) && !marks.startsWith('12)')]);
+      }
+      for (const [a, b] of [['-', '-'], ['-', '>'], ['>', '-'], ['1.', '>'], ['>', '>'], ['>', '1.']])
+        lines.push([indent + a + ws + b + ' <!--', content(indent + a, ws)]);
+    }
+  let comments = 0;
+  for (const [line, comment] of lines) {
+    if (comment) {
+      // A comment: the tag or fence in it hides nothing after its closer.
+      comments++;
+      for (const inside of ['<details>', '```']) assert.ok(reads(`${line} note\n${inside}\n-->`), JSON.stringify(line));
+    } else {
+      // Indented code, or text: `<!--` opens nothing, and the tag after it opens.
+      assert.ok(reads(`${line} note`), JSON.stringify(line));
+      assert.ok(!reads(`${line} note\n<details>\n-->`), JSON.stringify(line));
+    }
+  }
+  assert.equal(lines.length, 10080);
+  assert.equal(comments, 684);
+  // Long lines of spaces, tabs and markers are read in a few milliseconds.
+  for (const s of [' ', '\t', '- ', '-\t', '> ', '- \t'].map((u) => u.repeat(Math.ceil(65000 / u.length)))) {
+    const t = performance.now();
+    notApproving(`${s}\n${s}<!--\n${s}`);
+    assert.ok(performance.now() - t < 500, JSON.stringify(s.slice(0, 3)));
+  }
 });
 
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
