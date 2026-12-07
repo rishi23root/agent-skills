@@ -65,3 +65,7 @@
 - **Machines that may run workers:**
 - **Ports and local databases:** what one builder uses by default, and how a second builder gets its own
 - **Council models**, if a council is used:
+
+## Policy
+
+<!-- To replace a policy file whole, copy it into this project, keep its headings and columns, and add one line here: - **fleet.md:** docs/agents/policy/fleet.md -->
