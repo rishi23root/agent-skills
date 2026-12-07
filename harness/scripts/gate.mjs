@@ -155,8 +155,11 @@ function unquote(line, max = Infinity) {
 // one, and a line cannot tell which. After each marker, five spaces or a second
 // tab are indented code too. A nested item indented four spaces or more is read
 // as before, as plain text, with the comment rule of mid-line openers (#261).
+// A numbered item can start a comment line only as `1.` or `1)` when it comes
+// first: a line after a paragraph line that starts `2.` is part of the paragraph.
 const MARK = String.raw`(?:>(?: {0,4}|\t)|(?:[-+*]|\d{1,9}[.)])(?: {1,4}|\t))`;
-const COMMENT_LINE = new RegExp(String.raw`^ {0,3}${MARK}*<!--`);
+const FIRST = String.raw`(?:>(?: {0,4}|\t)|(?:[-+*]|1[.)])(?: {1,4}|\t))`;
+const COMMENT_LINE = new RegExp(String.raw`^ {0,3}(?:${FIRST}${MARK}*)?<!--`);
 const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|script|search|section|source|style|summary|table|tbody|td|textarea|tfoot|th|thead|title|tr|track|ul)(?=[\s/>]|$)|<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>\s*$)`, 'i');
 // The lines of a record with every line inside or on the edge of a block blank:
 // a fenced block, a <details> block, an HTML comment. A line that holds a whole
