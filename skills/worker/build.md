@@ -20,7 +20,7 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 | Step | Read |
 |---|---|
 | Build | `../build/SKILL.md` |
-| Start a helper | `../dispatch/role-table.md`, then `../dispatch/helpers.md` |
+| Start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
 | Open the PR and start the review | `../ship/SKILL.md` |
 | Review another's PR | `../review/SKILL.md` |
 | Context past about 60 percent, or bounced from review | `../handoff/SKILL.md` |

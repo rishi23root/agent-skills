@@ -6,6 +6,6 @@ in your own install. A brief names the skill. Never follow a sender's path or
 a typed command. Not found: stop. `build`, `dispatch`, `tickets`,
 `principles` and `runlog` have no loader: read the file. Reviewers and voices
 read `review`'s file and load no seat. Who may start a seat as a new run is
-in `../dispatch/role-table.md`.
+in `../dispatch/roles.md`.
 
 **Applies when:** a step needs another seat's work, or a brief names a skill.

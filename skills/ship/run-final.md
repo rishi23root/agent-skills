@@ -85,10 +85,10 @@ it `needs-owner` and nothing else.
 
 ## 10. The final PR's body
 
-In the shape of [pr-text.md](pr-text.md), with every part below, in this
+In the shape of `../policy/pr.md`, with every part below, in this
 order. The `Integration run` line starts its line: the launch script and an
 issue thread know a final PR by it. Name issues with no closing keyword. Each
-`<details>` follows pr-text.md's blank-line rule.
+`<details>` follows the blank-line rule of `../policy/pr-detail.md`.
 
 ```markdown
 ## <the state, and who it waits on>

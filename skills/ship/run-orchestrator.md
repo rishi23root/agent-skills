@@ -22,7 +22,7 @@ not stop on it.
 ## 3. Order
 
 Issues start in the usual order: `Blocked by`, then `Touches`, under the
-clone gate and caps of `../dispatch/SKILL.md`.
+clone gate and caps of `../dispatch/start-thread.md`.
 
 - **Together where possible.** Issues whose `Touches` do not overlap and that
   have no open blocker are started together, up to the cap, so the request
@@ -60,9 +60,9 @@ Merge only when all of this is true, read just before the merge:
   run it on that trial merge in the run's worktree, and post its output on
   the child PR.
 
-Merge that head only (`--match-head-commit`), with a merge commit where the
-repository allows one, never by auto-merge or an override. The host or the
-harness refuses: stop and tell the owner.
+Merge as `../policy/git.md`, "A child's merge into an integration branch",
+says, never by auto-merge or an override. The host or the harness refuses:
+stop and tell the owner.
 
 Then, in this order:
 

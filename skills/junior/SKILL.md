@@ -46,7 +46,7 @@ neither approve nor merge the PR.
 
 ## Limits
 
-- Start only what your role may start in `../dispatch/role-table.md`: as an
+- Start only what your role may start in `../dispatch/role-issue-thread.md`: as an
   issue thread, helpers, such as a locator and the reviewer `ship` calls for.
   Never a builder, a thread or a copy of yourself.
 - Never widen the ticket. A problem outside it: file an issue for it, start

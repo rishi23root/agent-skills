@@ -193,7 +193,7 @@ if (fs.existsSync(pdir)) {
 // carries the override rule itself.
 for (const s of skills) if (s.role === 'policy' && (s.layer !== PROCEDURES || s.requires.length || s.reads.length)) err(s.dir, 'a policy folder is at layer 2 and loads and reads no skill');
 const POLICY_BYTES = 2048;
-const POLICY_LARGER = { 'pr.md': 4096, 'review.md': 5120 };
+const POLICY_LARGER = { 'pr.md': 4096, 'pr-detail.md': 4096, 'review.md': 5120 };
 const OVERRIDE = "A project's profile may name its own copy of this file under `## Policy`; then read that copy instead, whole.";
 const poldir = path.join(SKILLS, 'policy');
 if (fs.existsSync(poldir)) {
@@ -213,7 +213,7 @@ if (fs.existsSync(poldir)) {
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
 // "<path>/" for it to fill in, or writes where a skill sits under a home folder
-// (skills/dispatch/helpers.md, "Naming a skill").
+// (skills/dispatch/helper-start.md, "Naming a skill").
 const SENDER_PATH = /<[^<>]*path[^<>]*>\/|~\/\S*skills\/[a-z0-9-]+\/SKILL\.md/i;
 const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
   const p = path.join(dir, e.name);
@@ -283,7 +283,7 @@ const ARTIFACTS = [
   'Agent brief', 'Calling a seat or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: models', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Worker brief', 'Worker report and status code',

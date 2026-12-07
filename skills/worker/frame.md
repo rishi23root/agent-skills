@@ -35,7 +35,7 @@ A map of the problem and a plan as tickets, on the issue. No PR of code.
 
 | Step | Read |
 |---|---|
-| Start scouts, council members or design drafts | `../dispatch/role-table.md`, then `../dispatch/helpers.md` |
+| Start scouts, council members or design drafts | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
 | Run a council | `../review/SKILL.md` |
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Cut the plan into tickets | `../tickets/SKILL.md` |

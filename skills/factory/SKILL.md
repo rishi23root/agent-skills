@@ -26,7 +26,7 @@ your context was summarised since.
 ## The loop
 
 1. **Intake.** A run another agent started on an issue is its thread,
-   whatever skill its first message names (`../dispatch/role-table.md`):
+   whatever skill its first message names (`../dispatch/roles.md`):
    follow `../dispatch/issue-start.md`, not this loop. The owner typing
    `/factory #N`, or saying "go ahead on #N" at any point in this session,
    makes you the orchestrator: go to "The go-ahead", with no `improve` or
@@ -61,7 +61,7 @@ your context was summarised since.
    (`../spec/SKILL.md`, "The gate", which lists the exemptions). `fog` goes
    to `10x`, which frames it and hands back; then size it again.
 
-4. **Run the seat.** Read `../dispatch/role-table.md` now. As the
+4. **Run the seat.** Read `../dispatch/role-orchestrator.md` now. As the
    orchestrator you build nothing above `trivial`: each approved issue, or
    with no tracker each brief the owner approved here, gets its own thread
    ("The go-ahead"). Your context holds the plan. How you read the owner,
@@ -69,7 +69,7 @@ your context was summarised since.
    [orchestrator.md](orchestrator.md).
    If your brief says to start nothing, start nothing and report.
 
-5. **Check what comes back** as `../dispatch/SKILL.md`, section 7, says. A
+5. **Check what comes back** as `../dispatch/start-thread.md`, section 7, says. A
    "done" is a claim, and someone not the author reviews the work. Start the
    review without asking the owner: `../ship/SKILL.md`, "Start the review",
    says when it is due, for a worker's PR and your own; `../review/SKILL.md`
