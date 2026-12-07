@@ -67,7 +67,8 @@ copies update only when it changes.
 - Behaviour, not tool names. Tool names go in `skills/dispatch/harness.md`.
 - No absolute paths. Siblings are `../<skill>/`. Machine paths come from
   `local.md`, which the installer writes.
-- No model names outside `harness/docs/models.md` and `harness/policy/models.md`.
+- No model names in `skills/`: tiers only. Concrete models are in
+  `harness/policy/models.md`.
 - Under 170 lines per `SKILL.md`. Move detail to a reference file next to it.
 
 ## Do not

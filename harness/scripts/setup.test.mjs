@@ -565,6 +565,38 @@ test('an agent that never ran on this machine is not asked for its plugins', () 
   assert.deepEqual(fs.readdirSync(w.home), [], 'and nothing appeared in the home folder');
 });
 
+const core = (name) => fs.readFileSync(path.join(ROOT, 'skills', 'policy', name), 'utf8');
+const policyProfile = (...lines) => `- **Mode:** steady\n\n## Policy\n\n<!-- how to fill it -->\n${lines.join('\n')}\n`;
+const policyLines = (rows) => rows.filter((r) => r.check.startsWith('Policy'));
+
+test('a stale policy override warns for each row, column and section it lacks', () => {
+  const stale = core('fleet.md').replace(/^\| steady .*\n/m, '').replace('Helpers in flight |', 'Helpers |').replace('## Helper start', '## Start');
+  const w = world({ files: { 'docs/agents/factory.md': policyProfile('- **fleet.md:** docs/agents/policy/fleet.md'), 'docs/agents/policy/fleet.md': stale } });
+  const { code, rows } = w.rows();
+  assert.equal(code, 0, 'a warning, not a required line');
+  const line = find(rows, 'Policy override `fleet.md`');
+  assert.deepEqual([line.state, line.need], ['missing', 'optional']);
+  assert.equal(line.found, 'docs/agents/policy/fleet.md lacks: column "Helpers in flight" in "## Caps"; row "steady" in "## Caps"; section "## Helper start"');
+  assert.match(line.fix, /skills\/policy\/fleet\.md/);
+});
+
+test('a policy override that lacks nothing is ok, with rows of its own; no override, no line', () => {
+  const copy = `${core('seniority.md').replace('| workhorse | medium | medium |', '| fast | low | low |')}\n## Ours\n`;
+  const files = { 'docs/agents/factory.md': policyProfile('- **seniority.md:** own.md'), 'own.md': copy };
+  assert.deepEqual(policyLines(world({ files }).rows().rows).map((r) => [r.state, r.found]), [['ok', 'own.md has every section, column and row of the core file']]);
+  assert.deepEqual(policyLines(world({ files: { 'docs/agents/factory.md': policyProfile() } }).rows().rows), []);
+});
+
+test('an override line launch.mjs would refuse, a file that is not there, and a name no core file has are warned', () => {
+  const files = { 'docs/agents/factory.md': policyProfile('- **fleet.md:** ../fleet.md', '- **seniority.md:** gone.md', '- **fleets.md:** own.md'), 'own.md': '' };
+  const lines = policyLines(world({ files }).rows().rows);
+  assert.deepEqual(lines.map((r) => r.state), ['missing', 'missing', 'missing']);
+  assert.match(lines[0].found, /line 1 under "## Policy" is not/);
+  assert.match(lines[1].found, /gone\.md cannot be read/);
+  assert.match(lines[2].found, /no core file skills\/policy\/fleets\.md/);
+  assert.doesNotMatch(JSON.stringify(lines), /\.\.\/fleet/, 'a refused path is not printed back');
+});
+
 test('the draft profile fills what the repository shows and leaves the rest open', () => {
   const pkg = JSON.stringify({ scripts: { test: 'vitest', lint: 'eslint .', build: 'tsc -b', dev: 'vite' } });
   const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}', 'README.md': '# demo', 'CHANGELOG.md': '' } });
