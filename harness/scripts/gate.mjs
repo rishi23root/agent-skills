@@ -150,16 +150,33 @@ function unquote(line, max = Infinity) {
 // are read as the script read them before escapes, the comment rule and quoted
 // fences: a fence there is tested without unquoting, and a blank line inside
 // one ends the raw lines.
-// The first marker of a comment line comes after at most three spaces: four
-// spaces or a tab are indented code outside a list and a nested item inside
-// one, and a line cannot tell which. After each marker, five spaces or a second
-// tab are indented code too. A nested item indented four spaces or more is read
-// as before, as plain text, with the comment rule of mid-line openers (#261).
-// A numbered item can start a comment line only as `1.` or `1)` when it comes
-// first: a line after a paragraph line that starts `2.` is part of the paragraph.
-const MARK = String.raw`(?:>(?: {0,4}|\t)|(?:[-+*]|\d{1,9}[.)])(?: {1,4}|\t))`;
-const FIRST = String.raw`(?:>(?: {0,4}|\t)|(?:[-+*]|1[.)])(?: {1,4}|\t))`;
+// Whether a line starts a comment, read in columns as CommonMark reads them:
+// each tab goes to the next tab stop of 4, counted from the start of the line,
+// before quote markers are taken off. Only this test reads the expanded line.
+// The first marker comes after at most three columns: four are indented code
+// outside a list and a nested item inside one, and a line cannot tell which.
+// After an item marker, one to four columns lead to its content; five or more
+// make the rest indented code. After `>`, one column is the marker's own and up
+// to three more lead to content. A nested item indented four columns or more
+// is read as before, as plain text, with the comment rule of mid-line openers
+// (#261). A numbered item can start a comment line only as `1.` or `1)` when it
+// comes first: a line after a paragraph line that starts `2.` is part of the
+// paragraph.
+const MARK = String.raw`(?:> {0,4}|(?:[-+*]|\d{1,9}[.)]) {1,4})`;
+const FIRST = String.raw`(?:> {0,4}|(?:[-+*]|1[.)]) {1,4})`;
 const COMMENT_LINE = new RegExp(String.raw`^ {0,3}(?:${FIRST}${MARK}*)?<!--`);
+function columns(line) {
+  if (!line.includes('\t')) return line;
+  let out = '', from = 0, col = 0;
+  for (let i = line.indexOf('\t'); i >= 0; from = i + 1, i = line.indexOf('\t', from)) {
+    col += i - from;
+    const pad = 4 - (col % 4);
+    out += line.slice(from, i) + ' '.repeat(pad);
+    col += pad;
+  }
+  return out + line.slice(from);
+}
+const commentLine = (line) => COMMENT_LINE.test(unquote(columns(line))[0]);
 const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|script|search|section|source|style|summary|table|tbody|td|textarea|tfoot|th|thead|title|tr|track|ul)(?=[\s/>]|$)|<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>\s*$)`, 'i');
 // The lines of a record with every line inside or on the edge of a block blank:
 // a fenced block, a <details> block, an HTML comment. A line that holds a whole
@@ -181,7 +198,7 @@ function outsideBlocks(body) {
       }
       fence = null; // the blockquote that held it ended
     }
-    const raw = comment || html !== null || COMMENT_LINE.test(text);
+    const raw = comment || html !== null || commentLine(line);
     const open = !comment && (raw ? line : text).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
     if (open && !(open[1][0] === '`' && open[2].includes('`'))) {
       fence = { mark: open[1], quote: raw ? 0 : quote };
