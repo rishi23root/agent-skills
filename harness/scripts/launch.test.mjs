@@ -576,6 +576,8 @@ test('a policy table of another shape stops the launch, naming the file and what
   // A row or a column written twice: the first must not win in silence.
   stops(rulesCopy(FLEET, /^(\| steady \|.*\n)/m, '$1$1'), /fleet\.md, "## Caps" has the row "steady" twice/);
   stops(rulesCopy(SENIORITY, /\| Tier \|/, '| Tier | Tier |'), /seniority\.md, "## Levels" has the column "Tier" twice/);
+  stops(rulesCopy(path.join('skills', 'dispatch', 'role-issue-thread.md'), /^(\| \*\*Issue thread\*\* \|.*\n)/m, '$1$1'), /"Issue thread" row of the role table is there twice/);
+  stops(rulesCopy(path.join('harness', 'docs', 't3.md'), /^(\| Fully on its own \|.*\n)/m, '$1$1'), /"Fully on its own" row of the permission mode table is there twice/);
   stops(rulesCopy(FLEET, /^\| steady \|.*\n/m, ''), /fleet\.md, "## Caps" has no row "steady"/);
 });
 
