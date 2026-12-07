@@ -48,7 +48,7 @@ identity, pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`;
 setting it in config is the owner's step.
 
 The main checkout takes only these uncommitted writes: a `trivial` edit
-(`factory`, step 3), the ledger at `.factory/ledger.md`, a dispatcher's
+(`factory` routes it), the ledger at `.factory/ledger.md`, a dispatcher's
 cursor at `.factory/dispatcher-cursor.md`, the profile at
 `docs/agents/factory.md` until the owner commits it, and the project skills
 folders and `local.md` that the setup's project install writes on the

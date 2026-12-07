@@ -154,7 +154,8 @@ The core scripts are in `scripts/`. Each file's head says how to run it.
   the thread's entry file and every file reached by a pointer with no gate. A
   gate is a row of a "Procedures" table or a sentence that says when to read
   the file. So the number is an upper bound from the text, not what one run
-  read. `--check` only warns; `validate.mjs` does not call it yet.
+  read. `--check` fails a thread type over its budget, and `validate.mjs` makes
+  the same check.
 
 ## The contracts between stages
 

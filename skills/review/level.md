@@ -13,7 +13,7 @@ workhorse model, then read at that level by a frontier voice. A `junior`
 ticket built on a frontier model is checked on a frontier model too. A row
 that names a smaller size overrides those floors; the level still sets the
 questions. A model below its row's size is not a review, whatever its brief
-says. None that strong can run: say so in the verdict; gate condition 7 in
+says. None that strong can run: say so in the verdict; the merge gate of
 `ship` is then unmet.
 
 ## Cases the table leaves out

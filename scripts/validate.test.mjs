@@ -273,10 +273,10 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch, factory, ship, spec and worker read the folder, so
+  // The exemption goes with the role. dispatch, factory, review, ship, spec and worker read the folder, so
   // those links are dropped first: with one, the folder is reachable whatever
   // its role.
-  const links = ['dispatch', 'factory', 'ship', 'spec', 'worker'].map((name) => {
+  const links = ['dispatch', 'factory', 'review', 'ship', 'spec', 'worker'].map((name) => {
     const file = path.join(tmp, 'skills', name, 'SKILL.md');
     return { file, kept: fs.readFileSync(file, 'utf8') };
   });
@@ -290,4 +290,85 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
 test('a steps edge that points up the layers fails', () => {
   failsWith(validateChange('skills/worker/SKILL.md', (t) => t.replace('steps: "review ship handoff"', 'steps: "review ship handoff factory"')),
     'worker: steps "factory" (layer 0) from layer 1; edges must point down');
+});
+
+// A probe in a module of its own folder, off every start-up path.
+const PROBE = 'skills/handoff/probe.md';
+const probe = (line) => validateWith(PROBE, `# Probe\n\n${line}\n`);
+const passed = (r) => assert.equal(r.status, 0, r.stderr);
+
+test('a link that quotes another module\'s section by name or number fails', () => {
+  for (const [line, named] of [
+    ['As `../ship/SKILL.md`, "Start the review", says.', 'ship/SKILL.md by name'],
+    ['As [SKILL.md](../ship/SKILL.md), "No such heading", says.', 'ship/SKILL.md by name'],
+    ['The review that `../review/SKILL.md` gives under "Who reviews".', 'review/SKILL.md by name'],
+    ['As `ship` says under "Start the review".', 'ship/ by name'],
+    ['As `../ship/run-final.md`, rule 8, says.', 'ship/run-final.md by number'],
+    ['See section 3 of [start-thread.md](../dispatch/start-thread.md).', 'dispatch/start-thread.md by number'],
+    ['It is unmet (`ship`, gate condition 7).', 'ship/ by number'],
+  ]) failsWith(probe(line), `${PROBE}:3: quotes a section of ${named}`);
+});
+
+test('a name the quoting file also has as a heading still counts', () => {
+  failsWith(probe('## Who reviews\n\nThe review that `../review/SKILL.md` gives under "Who reviews".'), `${PROBE}:5: quotes a section of review/SKILL.md by name`);
+});
+
+test('a whole-file pointer, a section of its own module and a code block pass', () => {
+  passed(probe('Read `../ship/SKILL.md` when you open the PR.'));
+  passed(probe('As [SKILL.md](SKILL.md), step 1, says. Then step 2.'));
+  passed(probe('```\nAs `../ship/run-final.md`, rule 8, says.\n```'));
+});
+
+const FRAME = 'skills/worker/frame.md';
+
+test('a pointer with no gate on a start-up path fails', () => {
+  failsWith(validateChange(FRAME, (t) => `${t}\nSee \`../principles/roles.md\`.\n`),
+    'points to principles/roles.md with no "read when" condition on a start-up path');
+});
+
+test('a gated pointer, a "## Start-up" one and one off every start-up path pass', () => {
+  passed(validateChange(FRAME, (t) => `${t}\nWhen you stop, read \`../principles/roles.md\`.\n`));
+  passed(validateChange(FRAME, (t) => `${t}\n## Start-up\n\nSee \`../principles/roles.md\`.\n`));
+  const r = probe('See `../principles/roles.md`.');
+  passed(r);
+  assert.match(r.stdout, /note: \d+ pointers outside the start-up paths have no "read when" condition/);
+});
+
+test('a listed exception whose pointer is gone fails', () => {
+  failsWith(validateChange('skills/worker/plan.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
+    'UNGATED_ALLOWED lists worker/plan.md -> principles/command-check.md');
+});
+
+test('a policy value restated outside skills/policy/ fails, and the file that owns it is named', () => {
+  const restated = (value, file) => `${PROBE}:3: restates the value ${value} of skills/policy/${file}.md`;
+  failsWith(probe('At most 4 issue threads are open in steady mode.'), restated(4, 'fleet'));
+  failsWith(probe('| steady | 4 issue threads open |'), restated(4, 'fleet'));
+  // A table with one value column needs no column name; a percentage has two forms.
+  for (const to of ['15 percent', '15%']) failsWith(probe(`Keep to the quota floor of ${to}.`), restated('15 percent', 'models'));
+  // A table with one column is named by the column.
+  failsWith(probe('We count 2.6 characters per token.'), restated(2.6, 'budgets'));
+});
+
+test('a number without its row\'s words, in code or in a link passes', () => {
+  passed(probe('A council has 4 voices.'));
+  passed(probe('At most 4 issue threads are open. Stay in steady mode.'));
+  passed(probe('Keep to the quota floor on 15 runs.'));
+  passed(probe('```\nAt most 4 issue threads are open in steady mode.\n```'));
+  passed(probe('See [4 issue threads open in steady mode](SKILL.md) when you are lost.'));
+});
+
+test('the review table\'s rows are not read for restated values', () => {
+  passed(probe('The spec row, for a spec or a decision where the options differ in kind, takes 3 voices.'));
+});
+
+test('a skill in requires that none of its thread types reads at start fails', () => {
+  failsWith(validateChange('skills/factory/SKILL.md', (t) => t.replace('requires: "improve"', 'requires: "improve ship"').replace('steps: "worker spec tickets review ship"', 'steps: "worker spec tickets review"')),
+    'factory: requires "ship", whose SKILL.md is in none of its thread types\' start-up sets');
+  // A skill with no thread type of its own reads nothing at start.
+  failsWith(validateChange('skills/ship/SKILL.md', (t) => t.replace('requires: ""', 'requires: "review"').replace('steps: "review"', 'steps: ""')),
+    'ship: requires "review"');
+});
+
+test('a thread type over its budget fails the build', () => {
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
 });

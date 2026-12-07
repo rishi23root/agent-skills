@@ -52,7 +52,7 @@ so does a label they set. Two exceptions:
   `needs-owner`.
 - Inside a run whose final PR is open, its orchestrator may set the label
   again on an issue it reopens for a follow-up
-  (`../ship/run-orchestrator.md`, rule 6), for work inside that issue's
+  (`../ship/run-orchestrator.md`), for work inside that issue's
   `Touches`, with a link to the go-ahead the issue already has.
 
 **Work found on the way.** Search the open issues. A match gets a comment;
