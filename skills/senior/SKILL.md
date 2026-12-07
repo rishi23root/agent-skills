@@ -73,7 +73,7 @@ finished for you.
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
 | Write the spec and take it through the gate | `../spec/SKILL.md` |
 | Check tickets before they are marked ready | `../tickets/SKILL.md` |
-| Start helpers, or one heavy child, and pick their models | `../dispatch/helpers.md`; the heavy child: `../dispatch/heavy-child.md` |
+| Start helpers, or one heavy child, and pick their models | `../dispatch/helper-start.md`; the heavy child: `../dispatch/heavy-child.md` |
 | Review a mid PR, or brief its reviewer | `../review/SKILL.md` |
 | Confirm the merge gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |

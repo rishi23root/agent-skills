@@ -73,7 +73,7 @@ built change included, and build it yourself.
 |---|---|
 | You are given an issue number or link | `../dispatch/issue-start.md` |
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
-| Start scouts, council members or design drafts | `../dispatch/helpers.md` |
+| Start scouts, council members or design drafts | `../dispatch/helper-start.md` |
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Review as one voice of a council | `../review/SKILL.md` |
 | Hand back | `../handoff/SKILL.md` |

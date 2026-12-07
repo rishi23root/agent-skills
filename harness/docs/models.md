@@ -54,7 +54,7 @@ machine starts an issue thread on, and its peer. The tier and effort come from
 `skills/policy/seniority.md`. An issue thread starts on Antigravity, the
 owner's word of 2026-12-01 (#179), until the owner says otherwise. The script
 prints the first choice as `modelSelection` and the peer as `peerSelection`.
-The caller starts the peer when `helpers.md`, "Choosing a model", skips the
+The caller starts the peer when `choose-model.md`, "Choosing a model", skips the
 first choice (under the quota floor, or the health record rules it out for the
 work) or when it fails to start. The peer passes the same checks. A thread that
 stalls in Antigravity's sandbox: `t3.md`, "Antigravity at auto". Change a row
@@ -89,9 +89,9 @@ How many voices is `skills/review/pattern.md`; how their answers merge is
 On this machine:
 
 - **One model per provider.** Each voice is the strongest model its provider
-  can run at the tier `skills/dispatch/helpers.md` gives that voice. A
+  can run at the tier `skills/dispatch/choose-model.md` gives that voice. A
   provider below the quota floor is not a voice.
-- **Caps.** The voices count against the caps in `skills/dispatch/helpers.md`,
+- **Caps.** The voices count against the caps in `skills/dispatch/helper-start.md`,
   "Caps". In pilot mode three voices is the most that fit: wait for free
   slots rather than start fewer.
 - **A review already written** counts as its provider's answer, so only the
@@ -101,7 +101,7 @@ On this machine:
 
 The run log (`harness/skills/runlog/SKILL.md`) records task type, model,
 effort and outcome: the "measured outcomes" that step 4 of "Choosing a
-model" in `skills/dispatch/helpers.md` puts first.
+model" in `skills/dispatch/choose-model.md` puts first.
 
 - When a task type has at least ten rows for a model, its success rate
   decides for that task type and adjusts the allocation table. Fewer rows is

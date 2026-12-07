@@ -42,7 +42,7 @@ const UNCHECKED = [
   'a review slot is free (point 4, and the review limits in skills/policy/fleet.md)',
   'the helper cap and the machine\'s memory limit (skills/policy/fleet.md)',
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
-  'the model can run now: quota floor and health (skills/dispatch/helpers.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
+  'the model can run now: quota floor and health (skills/dispatch/choose-model.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/roles.md, "Modes")',
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
   'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',

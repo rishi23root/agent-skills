@@ -72,7 +72,7 @@ to set a mode on each start: [harness.md](harness.md).
 Read the provider's mode list from the harness before each start. Every
 provider whose list has `auto` takes this table's mode, with no exception
 for any provider. An issue thread that stops on a quota under the floor
-([helpers.md](helpers.md), "Choosing a model", step 3), fails to start, or
+([choose-model.md](choose-model.md), "Choosing a model", step 3), fails to start, or
 stalls in its sandbox is restarted on another provider. Cancel the stopped
 thread first, even when it looks idle: a thread stopped on a quota can
 resume by itself, and two threads must never work one PR. The new thread
@@ -84,5 +84,5 @@ nothing. A T3 narrow mode pauses for a person; it is not a lock.
 ## Caps and limits
 
 The caps count open issue threads ([start-thread.md](start-thread.md) section 2) and
-helpers ([helpers.md](helpers.md), "Caps"). A run whose brief says to start
+helpers ([helper-start.md](helper-start.md), "Caps"). A run whose brief says to start
 nothing starts nothing and reports.

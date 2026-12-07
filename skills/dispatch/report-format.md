@@ -5,7 +5,7 @@
 Every worker ends with this report. The manager reads its status line and acts
 on it. When the brief asked for a line naming the loaded skill, that line comes
 first, above the status line. A helper replies as its brief says instead
-([helpers.md](helpers.md), "The helper brief").
+([helper-start.md](helper-start.md), "The helper brief").
 
 ```markdown
 **Status:** DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED

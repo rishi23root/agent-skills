@@ -342,12 +342,12 @@ test('validate fails on a skill path written for a receiver, in a skill or the a
   assert.equal(clean.status, 0, clean.stderr);
 
   for (const [file, line] of [
-    ['skills/dispatch/helpers.md', '**Seat:** mid. Read <path>/mid/SKILL.md and work under it.'],
+    ['skills/dispatch/helper-start.md', '**Seat:** mid. Read <path>/mid/SKILL.md and work under it.'],
     ['skills/review/level.md', 'Read <installed path>/review/SKILL.md.'],
     ['harness/docs/t3.md', 'The brief names `<path>/review/SKILL.md`.'],
-    ['skills/dispatch/helpers.md', 'Read <skills-path>/mid/SKILL.md.'],
-    ['skills/dispatch/helpers.md', 'Read <Path to the install>/mid/SKILL.md.'],
-    ['skills/dispatch/helpers.md', '**Seat:** mid. Read ~/.claude/skills/mid/SKILL.md and work under it.'],
+    ['skills/dispatch/helper-start.md', 'Read <skills-path>/mid/SKILL.md.'],
+    ['skills/dispatch/helper-start.md', 'Read <Path to the install>/mid/SKILL.md.'],
+    ['skills/dispatch/helper-start.md', '**Seat:** mid. Read ~/.claude/skills/mid/SKILL.md and work under it.'],
   ]) {
     const abs = path.join(tmp, file);
     const text = fs.readFileSync(abs, 'utf8');
@@ -359,7 +359,7 @@ test('validate fails on a skill path written for a receiver, in a skill or the a
   }
 
   // A placeholder that is not a folder to be completed is fine.
-  const abs = path.join(tmp, 'skills/dispatch/helpers.md');
+  const abs = path.join(tmp, 'skills/dispatch/helper-start.md');
   fs.writeFileSync(abs, `${fs.readFileSync(abs, 'utf8')}\n\`git worktree add <path> origin/<base>\` and \`<path>:<first line>\`.\n`);
   const ok = validate();
   assert.equal(ok.status, 0, ok.stderr);

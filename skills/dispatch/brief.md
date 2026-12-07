@@ -30,4 +30,4 @@ procedure applies.
 ```
 
 Before sending, read "Naming a skill" and "What a brief may carry" in
-[helpers.md](helpers.md).
+[helper-start.md](helper-start.md).

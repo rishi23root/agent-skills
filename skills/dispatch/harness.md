@@ -36,7 +36,7 @@ nobody can answer, or a command fails because the mode's sandbox blocks it
 (no git in a worktree, no network), report the stall. Never raise your own
 mode to get past it. An issue thread is then restarted on another provider,
 as [roles.md](roles.md), "Modes", says; a helper or voice is
-skipped for the next candidate ([helpers.md](helpers.md), "Choosing a
+skipped for the next candidate ([choose-model.md](choose-model.md), "Choosing a
 model", step 5). No run starts at full access. A voice that cannot start at its brief's mode is skipped, with
 the reason in the review; no agent opens a thread of its own to get a
 broader mode.

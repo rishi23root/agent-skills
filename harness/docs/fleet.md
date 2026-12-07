@@ -51,7 +51,7 @@ is never started twice.
 ## Caps, and why review is the real limit
 
 The caps are in `skills/dispatch/start-thread.md`, section 2, and for helpers in
-`skills/dispatch/helpers.md`, "Caps".
+`skills/dispatch/helper-start.md`, "Caps".
 
 Issue threads are cheap to start. Review is not, and a person is usually the
 last reviewer. Threads that finish faster than reviews clear leave a queue of

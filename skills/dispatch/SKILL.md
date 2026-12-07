@@ -18,7 +18,7 @@ metadata:
 
 Starting an issue thread: whether it may start, where, on which model, what it is
 told and what it sends back. Who may start whom is [roles.md](roles.md);
-starting a helper is [helpers.md](helpers.md), which you read too. Any agent may
+starting a helper is [helper-start.md](helper-start.md), which you read too. Any agent may
 still use a seat (`../principles/seat-calls.md`).
 
 ## Procedures
@@ -28,7 +28,9 @@ still use a seat (`../principles/seat-calls.md`).
 | The clone gate, caps, subagent or own thread, waiting, the return | [start-thread.md](start-thread.md) |
 | Model and effort, heavy work, the heavy child | [heavy-child.md](heavy-child.md) |
 | Write the worker brief | [brief.md](brief.md) |
-| Start a helper | [helpers.md](helpers.md) |
+| Start a helper | [helper-start.md](helper-start.md) |
+| Choose a model, or a voice that runs nothing | [choose-model.md](choose-model.md) |
+| An orchestrator's long waits | [waiting-helper.md](waiting-helper.md) |
 | A cap or a limit | `../policy/fleet.md` |
 | A model no run on this machine has confirmed | `../principles/smoke-test.md` |
 | Write a run's row, when `runlog` is installed | [start-thread.md](start-thread.md), section 7 |

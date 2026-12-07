@@ -3,7 +3,7 @@
 ## Model and effort
 
 Choose provider, model and effort in one pass: the tier from
-`../policy/seniority.md`, then [helpers.md](helpers.md), "Choosing a
+`../policy/seniority.md`, then [choose-model.md](choose-model.md), "Choosing a
 model".
 
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or deep:
@@ -26,12 +26,12 @@ the Boundaries line on starting runs: "You are the heavy child of this
 issue's thread. Build your part yourself in your own worktree, for that
 thread's PR. Start helpers only, as `../dispatch/roles.md` says. Start
 no builder and no thread." A reviewer or council voice is not such a child:
-it loads no seat skill, and takes the model [helpers.md](helpers.md) gives a
+it loads no seat skill, and takes the model [choose-model.md](choose-model.md) gives a
 review.
 
 The tier and effort for each seat. Which provider and model fill the tier,
 for an issue thread as for a helper, and the tier of each helper, are
-[helpers.md](helpers.md), "Choosing a model".
+[choose-model.md](choose-model.md), "Choosing a model".
 
 ## Tiers
 
@@ -48,7 +48,7 @@ What its rows cover:
 
 - Manager (`factory`, `senior` when dispatching).
 - `10x`: framing, rescue. A voice on a spec, a decision or a review takes its
-  row in [helpers.md](helpers.md).
+  row in [choose-model.md](choose-model.md).
 - `senior`: spec.
 - `mid`: feature build, diagnosis, ticket slicing.
 - Heavy or case-sensitive work: an issue thread on it, or an issue thread's
@@ -77,6 +77,6 @@ when more than one provider can run:
 The table is `## Families` in `../policy/models.md`.
 
 This table fills what the repo profile's Families line leaves out
-([helpers.md](helpers.md), "Choosing a model", step 4). It is a preference under the quota floor: it never brings in a model below the
+([choose-model.md](choose-model.md), "Choosing a model", step 4). It is a preference under the quota floor: it never brings in a model below the
 floor, never drops a tier, and changes neither how many voices review nor
 which are from another provider.

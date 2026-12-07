@@ -37,7 +37,7 @@ this section comes before anything is built.
    provider, then the next provider, and report each failure with its error.
    A provider that asks before each command can run checks only while the
    owner is at the desk: say so. Unattended, it can only be a voice that runs
-   nothing (`../dispatch/helpers.md`), which is no second provider for
+   nothing (`../dispatch/choose-model.md`), which is no second provider for
    review. The line is `ok` only after a run you saw.
 6. **Codex on Linux.** When the script's Codex sandbox line is `missing`,
    every Codex worker fails before its first command. The fix is one AppArmor
