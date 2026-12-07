@@ -273,10 +273,10 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch, senior and spec read the folder, so
+  // The exemption goes with the role. dispatch, senior, ship and spec read the folder, so
   // those links are dropped first: with one, the folder is reachable whatever
   // its role.
-  const links = ['dispatch', 'senior', 'spec'].map((name) => {
+  const links = ['dispatch', 'senior', 'ship', 'spec'].map((name) => {
     const file = path.join(tmp, 'skills', name, 'SKILL.md');
     return { file, kept: fs.readFileSync(file, 'utf8') };
   });
