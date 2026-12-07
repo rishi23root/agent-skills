@@ -256,13 +256,13 @@ test('a policy file owns "Policy: <its name>", directly under its heading', () =
   failsWith(validateWith('skills/policy/probe.md', `# Probe\n\n**Read when:** never. ${FIXED}\n`), 'policy: probe.md needs "**Owns:** Policy: probe"');
 });
 
-test('a policy file has a size cap, larger for pr.md and review.md', () => {
+test('a policy file has a size cap, larger for the PR files and review.md', () => {
   const sized = (name, bytes) => {
     const file = `skills/policy/${name}.md`;
     const text = `# P\n\n**Read when:** never. ${FIXED}\n`.padEnd(bytes, 'x');
     return fs.existsSync(path.join(tmp, file)) ? validateChange(file, () => text) : validateWith(file, text);
   };
-  for (const [name, cap] of [['probe', 2048], ['pr', 4096], ['review', 5120]]) {
+  for (const [name, cap] of [['probe', 2048], ['pr', 4096], ['pr-detail', 4096], ['review', 5120]]) {
     assert.ok(!sized(name, cap).stderr.includes('bytes (limit'), name);
     failsWith(sized(name, cap + 1), `policy: ${name}.md is ${cap + 1} bytes (limit ${cap})`);
   }
@@ -273,10 +273,10 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch, senior and spec read the folder, so
+  // The exemption goes with the role. dispatch, senior, ship and spec read the folder, so
   // those links are dropped first: with one, the folder is reachable whatever
   // its role.
-  const links = ['dispatch', 'senior', 'spec'].map((name) => {
+  const links = ['dispatch', 'senior', 'ship', 'spec'].map((name) => {
     const file = path.join(tmp, 'skills', name, 'SKILL.md');
     return { file, kept: fs.readFileSync(file, 'utf8') };
   });
