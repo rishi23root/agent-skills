@@ -108,14 +108,14 @@ which is which.
 | A junior starts no builder and does not approve | Its seat lists no `dispatch` or `review`. The one worker it starts, as a top session, is the reviewer `ship` calls for. Nothing stops an agent reading the file anyway | Prose |
 | A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
-| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/role-table.md`) | Prose |
+| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/roles.md`) | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
 | Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/ship/integration-branch.md`) | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
-| No role and no thread runs at full access (decision #155) | `skills/dispatch/role-table.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
+| No role and no thread runs at full access (decision #155) | `skills/dispatch/roles.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 
 ## Turning the prose-only rows into mechanisms
 

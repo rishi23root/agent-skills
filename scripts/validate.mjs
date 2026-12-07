@@ -206,7 +206,7 @@ if (fs.existsSync(poldir)) {
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
 // "<path>/" for it to fill in, or writes where a skill sits under a home folder
-// (skills/dispatch/helpers.md, "Naming a skill").
+// (skills/dispatch/helper-start.md, "Naming a skill").
 const SENDER_PATH = /<[^<>]*path[^<>]*>\/|~\/\S*skills\/[a-z0-9-]+\/SKILL\.md/i;
 const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
   const p = path.join(dir, e.name);

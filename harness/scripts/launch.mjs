@@ -11,11 +11,11 @@
 //
 // No rule is written here that another file owns. Each is read from its owner,
 // and a file that no longer has the expected shape is an error, not a guess:
-//   the first message       skills/dispatch/SKILL.md, section 5
+//   the first message       skills/dispatch/brief.md
 //   the caps                skills/policy/fleet.md, "Caps"
 //   seat to tier and effort skills/policy/seniority.md, "Seats" and "Other runs"
 //   the seats               `role: seat` in each skill's SKILL.md
-//   the role's mode         skills/dispatch/role-table.md
+//   the role's mode         skills/dispatch/role-issue-thread.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
 //   tier to model           harness/policy/models.md, "Thread models"
 //   label names, mode       the project's docs/agents/factory.md
@@ -39,13 +39,13 @@ import { decode, NotThePage, parse } from './html.mjs';
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // What the caller still has to check: this script cannot read it.
 const UNCHECKED = [
-  'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/SKILL.md section 1, point 1)',
+  'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/start-thread.md section 1, point 1)',
   'the ticket has no open question the go-ahead did not answer (point 2)',
   'a review slot is free (point 4, and the review limits in skills/policy/fleet.md)',
   'the helper cap and the machine\'s memory limit (skills/policy/fleet.md)',
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
-  'the model can run now: quota floor and health (skills/dispatch/helpers.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
-  'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
+  'the model can run now: quota floor and health (skills/dispatch/choose-model.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
+  'the caller\'s own mode is not stricter than the printed one (skills/dispatch/roles.md, "Modes")',
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
   'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',
   'an approval label set again on a reopened issue links a go-ahead that still holds (skills/tickets/SKILL.md, "States")',
@@ -139,7 +139,7 @@ function modelFor(tier) {
 }
 
 function threadMode() {
-  const roles = rows(rule('skills/dispatch/role-table.md'));
+  const roles = rows(rule('skills/dispatch/role-issue-thread.md'));
   const head = need(roles.find((c) => c[0] === 'Role'), 'the role table');
   const column = head.indexOf('Mode');
   const thread = need(roles.find((c) => plain(c[0]) === 'Issue thread'), 'the "Issue thread" row of the role table');
@@ -158,7 +158,7 @@ function cap(fleet, copies) {
 // The Seat paragraph and the other lines are the brief's own. Only its blanks
 // are filled, and none of them with the issue's text.
 function firstMessage(seat, url, mode, runtimeMode, base, followUp) {
-  let brief = need(part('skills/dispatch/SKILL.md', '5. The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
+  let brief = need(part('skills/dispatch/brief.md', 'The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
   const fill = (blank, value) => {
     if (!blank.test(brief)) die(`the worker brief lost the blank ${blank}: the script needs updating`);
     brief = brief.replace(blank, () => value);

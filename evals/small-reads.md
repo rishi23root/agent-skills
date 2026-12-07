@@ -1,6 +1,6 @@
 # Small model for small reads, added on 2026-11-30
 
-The rules are `skills/dispatch/helpers.md`, "When work goes to a helper", "The helper brief" and "When a helper returns".
+The rules are `skills/dispatch/helper-start.md`, "When work goes to a helper", "The helper brief" and "When a helper returns".
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

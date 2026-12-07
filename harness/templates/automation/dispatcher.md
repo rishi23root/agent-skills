@@ -46,7 +46,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    in this pass, not what the item or an earlier pass says about them. Then,
    in this order:
    - A follow-up goes to the thread that owns that PR or group, as section 3
-     of skills/dispatch/SKILL.md says. First read that thread's own messages,
+     of skills/dispatch/start-thread.md says. First read that thread's own messages,
      in this pass. If the item's link is already there, it was forwarded on
      an earlier pass: skip it. Otherwise send that thread only the item's
      link, once. Start no new thread for it, write no brief for it, and do

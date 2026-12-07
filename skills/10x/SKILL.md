@@ -44,7 +44,7 @@ Then hand back to the orchestrator with `../handoff/SKILL.md`. It sizes the
 work again and carries it on.
 
 The exception is heavy or case-sensitive work delegated to you
-(`../dispatch/SKILL.md` section 4): leave what its brief's Done when asks, a
+(`../dispatch/heavy-child.md`): leave what its brief's Done when asks, a
 built change included, and build it yourself.
 
 ## How you work
@@ -62,7 +62,7 @@ built change included, and build it yourself.
 ## Limits
 
 - Check each command and write first, as `../principles/command-check.md` says.
-- Start only what your role may start in `../dispatch/role-table.md`: helpers
+- Start only what your role may start in `../dispatch/roles.md`: helpers
   (scouts, council members, design drafts). Never a builder.
 - A council or a design contest costs several times a normal run. Use one
   when the decision is expensive to get wrong, and say so in the report.
@@ -73,7 +73,7 @@ built change included, and build it yourself.
 |---|---|
 | You are given an issue number or link | `../dispatch/issue-start.md` |
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
-| Start scouts, council members or design drafts | `../dispatch/helpers.md` |
+| Start scouts, council members or design drafts | `../dispatch/helper-start.md` |
 | Turn the result into a spec | `../spec/SKILL.md` |
 | Review as one voice of a council | `../review/SKILL.md` |
 | Hand back | `../handoff/SKILL.md` |
