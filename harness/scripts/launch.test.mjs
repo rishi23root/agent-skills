@@ -11,7 +11,7 @@ import { tempDir } from './test-tmp.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'launch.mjs');
 const ROOT = path.join(path.dirname(SCRIPT), '..', '..');
-const MODELS = path.join(ROOT, 'harness', 'docs', 'models.md');
+const MODELS = path.join(ROOT, 'harness', 'policy', 'models.md');
 const REPO = 'https://example.test/someone/project';
 const SECRET = 'ISSUE-TEXT';
 
@@ -137,10 +137,10 @@ test('an issue thread starts on Antigravity, with the table\'s peer beside it', 
 });
 
 test('a model row that lacks a peer cell stops the launch', () => {
-  const script = rulesCopy(path.join('harness', 'docs', 'models.md'), /^(\| workhorse \| `antigravity`.*\|)[^|\n]+\|$/m, '$1 |');
+  const script = rulesCopy(path.join('harness', 'policy', 'models.md'), /^(\| workhorse \| `antigravity`.*\|)[^|\n]+\|$/m, '$1 |');
   const r = launch({ script });
   assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.out.reasons.join('\n'), /workhorse row .* is not complete/);
+  assert.match(r.out.reasons.join('\n'), /policy\/models\.md, "## Thread models", row "workhorse" has no readable "Peer effort option"/);
   assert.ok(!('modelSelection' in r.out));
 });
 

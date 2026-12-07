@@ -17,7 +17,7 @@
 //   the seats               `role: seat` in each skill's SKILL.md
 //   the role's mode         skills/dispatch/role-table.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
-//   tier to model           harness/docs/models.md, "Model for an issue thread"
+//   tier to model           harness/policy/models.md, "Thread models"
 //   label names, mode       the project's docs/agents/factory.md
 //
 // The issue's text is data. Two parts of it reach the first message: the Base
@@ -79,7 +79,6 @@ const part = (file, title) => need(section(rule(file), title), `the "${title}" s
 const cells = (line) => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
 const rows = (text) => text.split('\n').filter((l) => l.trim().startsWith('|')).map(cells);
 const plain = (cell) => cell.replace(/[*`]/g, '').trim();
-const row = (text, first, what) => need(rows(text).find((c) => first(c[0])), what);
 const firstWord = (s) => (s.match(/[A-Za-z0-9-]+/) || [''])[0].toLowerCase();
 
 function seats() {
@@ -109,6 +108,7 @@ function policy(file, heading, key, name, columns) {
 }
 const TIER = /^(frontier|workhorse|fast)$/;
 const EFFORT = /^(low|medium|high|xhigh)$/;
+const ONE = /^\S+$/;
 
 function tierFor(seat, risk, heavy) {
   const [heading, key, name] = heavy ? ['Other runs', 'Run', 'Heavy or case-sensitive'] : ['Seats', 'Seat', seat];
@@ -118,11 +118,8 @@ function tierFor(seat, risk, heavy) {
 }
 
 function modelFor(tier) {
-  const table = part('harness/docs/models.md', 'Model for an issue thread');
-  const r = row(table, (c) => plain(c) === tier, `a model for the ${tier} tier in harness/docs/models.md`);
-  const [, ...found] = r.map(plain);
-  if (found.length !== 6 || !found.every(Boolean)) die(`the ${tier} row of harness/docs/models.md is not complete`);
-  const [instanceId, model, effortOption, peerId, peerModel, peerEffortOption] = found;
+  const [instanceId, model, effortOption, peerId, peerModel, peerEffortOption] = policy('harness/policy/models.md', 'Thread models', 'Tier', tier,
+    ['Provider instance', 'Model', 'Effort option', 'Peer instance', 'Peer model', 'Peer effort option'].map((column) => [column, ONE]));
   return { first: { instanceId, model, effortOption }, peer: { instanceId: peerId, model: peerModel, effortOption: peerEffortOption } };
 }
 
