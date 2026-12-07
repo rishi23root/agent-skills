@@ -88,8 +88,8 @@ in place of the Task line and the `../<skill>/<file>` line. It starts clean
 (`../principles/independent-review.md`). It changes nothing on the branch,
 but may run checks in its own worktree of the PR's head. One that may run in
 a sandbox gets a review pack: its brief names the pack's folder where it
-would name the PR, and asks for the findings and verdict as text (`../review/voice.md`,
-"Reviewing from a pack"). A mode that runs checks alone may allow edits, so
+would name the PR, and asks for the findings and verdict as text (`../review/voice.md` says how a voice
+reviews from a pack). A mode that runs checks alone may allow edits, so
 a verdict for another head and patch than you sent is void.
 
 ## Naming a skill

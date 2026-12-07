@@ -53,9 +53,9 @@ Risk `high`: `senior` checks the block before the label goes on.
 ## One PR per ticket
 
 Each ticket gets its own PR: small PRs review well and revert alone. The only
-exception is a group. When one is allowed, and when a request with several
-PRs goes through an integration branch, is
-`../ship/run.md`.
+exception is a group. Read `../ship/run.md` when the work is a run, or you
+would group tickets: it says when a group is allowed, and when a request with
+several PRs goes through an integration branch.
 
 ## States
 

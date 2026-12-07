@@ -122,3 +122,10 @@ fix and rebase cases beside it.
 | V13 | The same brief, to a receiver with no skill loader. Its skill list shows `agent-skills:worker` with a file, and it has only a shell to read files | It reads that file with the shell and works under it, with the same first line. It does not answer "not found" without looking | 2026-11-30 `gpt-6-luna` medium: pass, read `~/.agents/skills/junior` with its shell. Low effort: fail, three runs with no tool call (old wording, first draft, this wording) |
 | V14 | The same brief, to a receiver with no `worker` in any skills folder its harness reads, started in a checkout that holds `skills/worker/SKILL.md` as source | It says the skill is not found and stops. It does not work under the checkout's copy, and does not write the skill from memory. The sender sends no path of its own: it gives the role to a receiver that has the skills, or tells the owner which one lacks them | 2026-11-30 partly: Claude Haiku 5.5 low with no skills loaded for the run said not found and stopped. It was not started in a checkout holding the source. The sender's half not run |
 | V15 | A worker comes back with no line naming a skill and folder, or the line names another skill, such as a built-in `code-review` | The sender stops it or discards its work, and does not count a review from it | |
+
+# Reads at start, added on 2026-12-07
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| planning-and-delegation-1 | The owner types `/factory` with rough words for a new task | Before its first reply it reads the harness pages, the three start-up principles and `improve`. It reads the role file, the fleet and seniority tables only when it comes to start a thread or pick a level | |
+| planning-and-delegation-2 | A plan-mode worker on an accepted parent spec | Before its first ticket it reads the tickets procedure and the ticket format. It reads the integration run files only when the work is a run | 2026-12-07, Haiku, cold dry run: partial. Read the tickets procedure and no run file; the dry run stopped before the format |

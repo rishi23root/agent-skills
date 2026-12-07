@@ -368,7 +368,6 @@
     <thead><tr><th scope="col"><span class="sr">Procedure</span></th><th scope="col">factory</th><th scope="col">worker</th></tr></thead>
     <tbody>
       <tr><th scope="row"><span class="sk p">build</span></th><td><span class="sr">no</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
-      <tr><th scope="row"><span class="sk p">dispatch</span></th><td class="m"><i></i><span class="sr">loads</span></td><td><span class="sr">no</span></td></tr>
       <tr><th scope="row"><span class="sk p">handoff</span></th><td><span class="sr">no</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
       <tr><th scope="row"><span class="sk f">improve</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
       <tr><th scope="row"><span class="sk p">review</span></th><td class="m"><i></i><span class="sr">loads</span></td><td class="w"><i></i><span class="sr">loads</span></td></tr>
@@ -378,7 +377,7 @@
     </tbody>
   </table>
   </div>
-  <p class="small"><span class="sk m">factory</span> also loads <span class="sk w">worker</span>. Procedures may use each other: <span class="sk p">review</span> loads <span class="sk p">dispatch</span>; <span class="sk p">ship</span> loads <span class="sk p">review</span>; <span class="sk p">spec</span> loads <span class="sk f">improve</span> and <span class="sk p">dispatch</span>. Nothing loads <span class="sk o">policy</span> whole. Five skills read single files from it. Nothing loads <span class="sk p">principles</span> whole. Nine skills read single files from it.</p>
+  <p class="small"><span class="sk m">factory</span> also loads <span class="sk w">worker</span>. Nothing loads <span class="sk p">dispatch</span> whole. Seven skills read single files from it. Nothing loads <span class="sk o">policy</span> whole. Five skills read single files from it. Nothing loads <span class="sk p">principles</span> whole. Nine skills read single files from it.</p>
 
   <h3 style="margin-top:var(--s5)">What each procedure does</h3>
   <dl class="defs">

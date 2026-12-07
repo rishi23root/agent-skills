@@ -1,7 +1,6 @@
 # Choosing a model
 
-Each helper's tier and effort are in `../policy/models.md`,
-`## Helpers`.
+Each helper's tier and effort are in `../policy/models.md`.
 
 This table sets only the tier; which provider reviews is the review
 procedure's. Then, for any run you start:
@@ -16,7 +15,7 @@ procedure's. Then, for any run you start:
    watches. Skip a provider
    that asks before each read outside its workspace for unattended work that
    must read outside it; a review voice need not, as its pack sits in its
-   workspace (`../review/council.md`, "Where a voice reads"). Where the
+   workspace (`../review/council.md` says where a voice reads). Where the
    machine keeps a health record (the `runlog` skill, when installed next to
    this one, says how to read it), skip a candidate it marks down, and
    one it marks limited for work that needs what it lacks. Name each one
@@ -54,7 +53,7 @@ procedure's. Then, for any run you start:
 
 A provider that asks before each shell command is a normal choice, by fit,
 for a council voice on a PR that reads a review pack and returns text
-(`../review/voice.md`, "Reviewing from a pack"), a voice on a spec, and a
+(`../review/voice.md` says how), a voice on a spec, and a
 design draft returned as text. The pack must carry every check's output,
 since this voice runs none: a pack with none is not for this voice. What it
 can count for is in `../review/council.md`. Today that is Antigravity in T3

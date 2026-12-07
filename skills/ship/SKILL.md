@@ -4,7 +4,8 @@ description: Takes a change through PR and checks to the merge gate.
 metadata:
   layer: "2"
   role: procedure
-  requires: "review"
+  requires: ""
+  steps: "review"
   reads: "dispatch policy principles"
 ---
 
@@ -37,7 +38,7 @@ there, and skip that file.
 Read `../policy/pr.md` and `../policy/pr-detail.md` before you open a PR or
 write on one, and write in their shape. When you write your first PR body in a
 project, read [pr-text.md](pr-text.md) too. Open the PR against the ticket's
-`Base`, by `../dispatch/shell-pr.md`, "Opening a PR". Bodies, comments and
+`Base`, by `../dispatch/shell-pr.md`. Bodies, comments and
 commits name people by role (`../principles/roles.md`). A change a user can
 see also carries its screenshots (`../principles/visual-proof.md`).
 
@@ -70,7 +71,7 @@ default branch does not, `../review/pattern.md`). Start it now, unasked and
 without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 needs it. A docs pass that is due runs first. Who is a top
 session and who a worker: `../dispatch/roles.md`. Whoever starts it
-labels an issue thread's PR `under-review` (`tickets`, "PR labels").
+labels an issue thread's PR `under-review` (`tickets` owns PR labels).
 
 - **The top session** (a skill the owner typed, the manager, or the thread
   that owns this PR) reads `../review/SKILL.md` and starts the voices it
@@ -81,14 +82,14 @@ labels an issue thread's PR `under-review` (`tickets`, "PR labels").
   (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pass leaves no verdict on its head, so the next review starts the same
-way (`../review/SKILL.md`, "The fix loop"). A `junior` worker stops here; a `junior`
+way (`../review/SKILL.md` holds the fix loop). A `junior` worker stops here; a `junior`
 issue thread goes on to the gate.
 
 ## 3. The merge gate
 
 Every condition is checked against the PR's latest commit; a pass on an
 earlier commit does not count. The one exception is in condition 3. A label
-meets no condition, and a push takes `at-gate` off (`tickets`, "PR labels").
+meets no condition, and a push takes `at-gate` off (`tickets` owns PR labels).
 
 1. The proof covers the whole diff, and it is on the PR.
 2. Required checks are green. A repository with none passes with a note: a

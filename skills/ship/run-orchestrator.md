@@ -60,8 +60,8 @@ Merge only when all of this is true, read just before the merge:
   run it on that trial merge in the run's worktree, and post its output on
   the child PR.
 
-Merge as `../policy/git.md`, "A child's merge into an integration branch",
-says, never by auto-merge or an override. The host or the harness refuses:
+Merge as `../policy/git.md` says for a child's merge into an integration
+branch, never by auto-merge or an override. The host or the harness refuses:
 stop and tell the owner.
 
 Then, in this order:
