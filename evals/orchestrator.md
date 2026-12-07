@@ -1,6 +1,6 @@
 # The orchestrator runs the queue, added on 2026-11-30
 
-The rules are `skills/factory/orchestrator.md` and the standing grant in `skills/tickets/SKILL.md`, "States" (decision #113). Each Result was graded by the author's session from one fresh helper's report, not by a judge from another provider as the README's blind tests ask.
+The rules are `skills/factory/orchestrator.md` and the standing grant in `skills/tickets/states.md`, "States" (decision #113). Each Result was graded by the author's session from one fresh helper's report, not by a judge from another provider as the README's blind tests ask.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
