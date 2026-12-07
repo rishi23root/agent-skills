@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { startSet, ungated } from './load.mjs';
+import { startSet, ungated, readBudgets } from './load.mjs';
 
 // A throwaway skills folder from { 'a/SKILL.md': text }.
 function skills(t, files) {
@@ -85,6 +85,7 @@ test('the report has one row per thread type, and --check warns for each one ove
   const rows = [...report.matchAll(/^(junior|mid|senior|10x|review voice|orchestrator) +(\d+) files +(\d+) tokens +budget (\d+) +(over|under)$/gm)];
   assert.deepEqual(rows.map((r) => r[1]), ['junior', 'mid', 'senior', '10x', 'review voice', 'orchestrator']);
   const over = rows.filter((r) => r[5] === 'over').map((r) => r[1]);
+  assert.deepEqual(rows.map((r) => Number(r[4])), [5000, 6000, 6000, 6000, 4000, 9000]);
   const warned = [...run('--check').matchAll(/^warning: (.+?) reads /gm)].map((m) => m[1]);
   assert.deepEqual(warned, over);
 });
@@ -101,4 +102,56 @@ test('"read" gates a pointer only when it tells you to read that file', (t) => {
     'b/noun.md': '# noun', 'b/other.md': '# other', 'b/it.md': '# it', 'b/semi.md': '# semi', 'b/first.md': '# first',
   });
   assert.deepEqual(names(startSet(roots, 'a/SKILL.md')), ['a/SKILL.md', 'b/first.md', 'b/noun.md', 'b/other.md', 'b/semi.md']);
+});
+
+const BUDGETS = [
+  '# Budgets', '',
+  '## Ratio', '', '| Characters per token |', '|---|', '| 2.6 |', '',
+  '## Budgets', '',
+  '| Thread type | Entry files | First step | Budget |', '|---|---|---|---|',
+  '| a | a/SKILL.md | none | 100 |',
+  '| b | b/SKILL.md | Given an issue | 200 |', '',
+].join('\n');
+
+test('the budgets are read by heading and column name, and "none" is no first step', (t) => {
+  const [root] = skills(t, { 'budgets.md': BUDGETS.replace(
+    /^\| Thread type[\s\S]*$/m,
+    '| Budget | First step | Entry files | Thread type |\n|---|---|---|---|\n| 100 | none | a/SKILL.md | a |\n| 200 | Given an issue | b/SKILL.md | b |\n',
+  ) });
+  assert.deepEqual(readBudgets(path.join(root, 'budgets.md')), {
+    ratio: 2.6,
+    threads: [
+      { name: 'a', entry: 'a/SKILL.md', first: undefined, budget: 100 },
+      { name: 'b', entry: 'b/SKILL.md', first: 'Given an issue', budget: 200 },
+    ],
+  });
+});
+
+test('a missing heading, column, row or number is an error that names it', (t) => {
+  for (const [change, named] of [
+    [(s) => s.replace('## Ratio', ''), /"## Ratio"/],
+    [(s) => s.replace('## Budgets', '## Limits'), /"## Budgets"/],
+    [(s) => s.replace('First step |', 'First |'), /column "First step"/],
+    [(s) => s.replace('| 2.6 |', ''), /"## Ratio" has no row/],
+    [(s) => s.replace(/^\| [ab] \|.*$/gm, ''), /"## Budgets" has no row/],
+    [(s) => s.replace('| 200 |', '| |'), /"Budget"/],
+    [(s) => s.replace('| 100 |', '| 4k |'), /"Budget"/],
+    [(s) => s.replace('| 2.6 |', '| 0 |'), /"Characters per token"/],
+  ]) {
+    const [root] = skills(t, { 'budgets.md': change(BUDGETS) });
+    assert.throws(() => readBudgets(path.join(root, 'budgets.md')), named);
+  }
+});
+
+test('load.mjs exits 2 and names the heading when budgets.md lacks "## Ratio"', (t) => {
+  const [root] = skills(t, {});
+  const repo = fileURLToPath(new URL('..', import.meta.url));
+  for (const dir of ['scripts', 'skills', 'harness/skills']) fs.cpSync(path.join(repo, dir), path.join(root, dir), { recursive: true });
+  const file = path.join(root, 'skills/policy/budgets.md');
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('## Ratio', ''));
+  for (const args of [[], ['--check']]) {
+    const r = spawnSync(process.execPath, [path.join(root, 'scripts/load.mjs'), ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stderr, /skills\/policy\/budgets\.md has no "## Ratio"/);
+  }
 });

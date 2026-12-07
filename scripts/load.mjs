@@ -23,20 +23,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, SKILLS, HARNESS_SKILLS, parseArgs } from './lib.mjs';
 
-// Characters of skill text per token, as measured in #271.
-const RATIO = 2.6;
-// Budgets from the plan in #271. `first` names the Procedures row of the step
-// every issue thread starts on; junior points to it outside its table. The
-// plan has no row for 10x: it takes the plan-mode budget.
-const ISSUE = 'You are given an issue number or link';
-const THREADS = [
-  { name: 'junior', entry: 'junior/SKILL.md', budget: 4000 },
-  { name: 'mid', entry: 'mid/SKILL.md', first: ISSUE, budget: 6000 },
-  { name: 'senior', entry: 'senior/SKILL.md', first: ISSUE, budget: 6000 },
-  { name: '10x', entry: '10x/SKILL.md', first: ISSUE, budget: 6000 },
-  { name: 'review voice', entry: 'review/SKILL.md', budget: 4000 },
-  { name: 'orchestrator', entry: 'factory/SKILL.md', budget: 8000 },
-];
+// The thread types, their budgets and the ratio are the owner's to tune, so
+// they are tables in a policy file. A table is found by its heading and a value
+// by its column name; any other shape stops the run, so nothing is guessed.
+const BUDGETS = path.join(SKILLS, 'policy', 'budgets.md');
 
 const POINTER = /(?:\.\.\/)+[\w./-]+?\.md\b|(?<=\]\()[\w.-]+\.md\b/g;
 // The verb, not the noun ("each read") and not "read-only".
@@ -51,6 +41,41 @@ const inBrackets = (text, at) => {
 };
 
 const readText = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+
+// The rows under "## <heading>", each as { <column name>: <cell> }.
+function table(text, name, heading, columns) {
+  const lines = text.split('\n');
+  const at = lines.indexOf(`## ${heading}`);
+  if (at < 0) throw new Error(`load: ${name} has no "## ${heading}" heading`);
+  const end = lines.findIndex((l, i) => i > at && /^#+ /.test(l));
+  const [head = [], , ...rows] = lines.slice(at + 1, end < 0 ? lines.length : end)
+    .filter((l) => l.startsWith('|'))
+    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  for (const c of columns) if (!head.includes(c)) throw new Error(`load: ${name}, "## ${heading}" has no column "${c}"`);
+  if (!rows.length) throw new Error(`load: ${name}, "## ${heading}" has no row`);
+  return rows.map((cells) => Object.fromEntries(columns.map((c) => {
+    const value = cells[head.indexOf(c)];
+    if (!value) throw new Error(`load: ${name}, "## ${heading}" has a row with no "${c}"`);
+    return [c, value];
+  })));
+}
+
+export function readBudgets(file) {
+  const name = path.relative(path.resolve(path.dirname(file), '../..'), file).split(path.sep).join('/');
+  const text = readText(file);
+  const number = (value, column, form) => {
+    if (!form.test(value) || !Number(value)) throw new Error(`load: ${name}, "${column}" is not a number above zero: "${value}"`);
+    return Number(value);
+  };
+  const [{ 'Characters per token': ratio }] = table(text, name, 'Ratio', ['Characters per token']);
+  const threads = table(text, name, 'Budgets', ['Thread type', 'Entry files', 'First step', 'Budget']).map((r) => ({
+    name: r['Thread type'],
+    entry: r['Entry files'],
+    first: r['First step'] === 'none' ? undefined : r['First step'],
+    budget: number(r.Budget, 'Budget', /^\d+$/),
+  }));
+  return { ratio: number(ratio, 'Characters per token', /^\d+(\.\d+)?$/), threads };
+}
 
 // A paragraph, list item or table row, with its wrapped lines joined.
 function blocks(text) {
@@ -138,12 +163,12 @@ export function ungated(roots) {
   });
 }
 
-const tokens = (bytes) => Math.round(bytes / RATIO);
-
 function main() {
   const { check } = parseArgs(process.argv.slice(2));
   const roots = [SKILLS, HARNESS_SKILLS];
-  const rows = THREADS.map((t) => {
+  const { ratio, threads } = readBudgets(BUDGETS);
+  const tokens = (bytes) => Math.round(bytes / ratio);
+  const rows = threads.map((t) => {
     const set = startSet(roots, t.entry, t.first);
     return { ...t, set, tokens: tokens(set.reduce((n, f) => n + f.bytes, 0)) };
   });
@@ -172,4 +197,6 @@ function main() {
 }
 
 // realpath: a checkout reached through a symlink must still print.
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { main(); } catch (e) { console.error(e.message); process.exitCode = 2; }
+}

@@ -158,11 +158,13 @@ const visit = (n, trail) => {
 };
 for (const n of byName.keys()) visit(n, []);
 
-// Every procedure must be reachable from the manager.
+// Every procedure must be reachable from the manager. The policy folder is
+// exempt: it holds values, and a skill points at one file of it when a step
+// needs the value.
 const reach = new Set();
 const walk = (n) => { if (reach.has(n)) return; reach.add(n); const s = byName.get(n); for (const d of [...(s?.requires || []), ...(s?.reads || [])]) walk(d); };
 walk('factory');
-for (const s of byName.values()) if (!reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
+for (const s of byName.values()) if (s.role !== 'policy' && !reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
 
 // ---- principles: one rule per file, written once ----------------------------
 const PRINCIPLE_BYTES = 600;
@@ -176,6 +178,28 @@ if (fs.existsSync(pdir)) {
     if (!text.includes('**Applies when:**')) err('principles', `${f} has no "**Applies when:**" line`);
     if (!index.includes(`(${f})`)) err('principles', `${f} is not listed in the index in SKILL.md`);
     if (!skills.some((s) => s.dir !== 'principles' && s.body?.includes(`../principles/${f}`))) err('principles', `${f} is cited by no skill; cite it or delete it`);
+  }
+}
+
+// ---- policy: the values the owner tunes, one file each ----------------------
+// The format is skills/policy/SKILL.md. A thread reads one file alone, so each
+// carries the override rule itself.
+for (const s of skills) if (s.role === 'policy' && (s.layer !== PROCEDURES || s.requires.length || s.reads.length)) err(s.dir, 'a policy folder is at layer 2 and loads and reads no skill');
+const POLICY_BYTES = 2048;
+const POLICY_LARGER = { 'pr.md': 4096, 'review.md': 5120 };
+const OVERRIDE = "A project's profile may name its own copy of this file under `## Policy`; then read that copy instead, whole.";
+const poldir = path.join(SKILLS, 'policy');
+if (fs.existsSync(poldir)) {
+  for (const f of fs.readdirSync(poldir).filter((x) => x.endsWith('.md') && !['SKILL.md', 'local.md'].includes(x))) {
+    const text = fs.readFileSync(path.join(poldir, f), 'utf8').replace(/\r\n/g, '\n');
+    const bytes = Buffer.byteLength(text);
+    const limit = POLICY_LARGER[f] || POLICY_BYTES;
+    if (bytes > limit) err('policy', `${f} is ${bytes} bytes (limit ${limit})`);
+    const owns = `**Owns:** Policy: ${f.slice(0, -3)}`;
+    if (text.split('\n').filter((l) => l.trim())[1]?.trimEnd() !== owns) err('policy', `${f} needs "${owns}" directly under its heading`);
+    // The line may wrap, so its whole paragraph is read as one.
+    const readWhen = text.split(/\n\s*\n/).find((p) => p.startsWith('**Read when:**'));
+    if (!readWhen?.replace(/\s+/g, ' ').includes(OVERRIDE)) err('policy', `${f} needs a "**Read when:**" line with the override sentence, word for word: ${OVERRIDE}`);
   }
 }
 
@@ -252,7 +276,7 @@ const ARTIFACTS = [
   'Agent brief', 'Calling a seat or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Merge relay', 'Owner reply', 'Project check', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Project check', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Worker brief', 'Worker report and status code',
