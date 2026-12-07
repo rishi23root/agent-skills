@@ -135,20 +135,28 @@ function links(roots, file) {
 }
 
 // The files read at start: [{ file, bytes, from }], entry first. `from` is the
-// pointer that first reached the file. `first` is the Step cell of the entry's
-// Procedures row that the thread starts on.
+// pointer that first reached the file. `entry` is one file, or several split by
+// spaces. `first` is the Step cell of the entry's Procedures row that the thread
+// starts on. Several, split by "; ", are choices: a thread takes one, so the
+// largest set counts, not the sum.
 export function startSet(roots, entry, first) {
-  if (!locate(roots, entry)) throw new Error(`load: entry file does not exist: ${entry}`);
-  if (first && !pointers(readText(locate(roots, entry))).some((p) => p.step === first))
-    throw new Error(`load: ${entry} has no Procedures row "${first}" with a pointer`);
-  const from = new Map([[entry, null]]);
-  for (const [file] of from) { // a Map also visits what is added while it runs
-    for (const p of links(roots, file)) {
-      const starts = file === entry && first && p.step === first;
-      if ((!p.gated || starts) && !from.has(p.to)) from.set(p.to, p.from);
+  const entries = entry.split(/\s+/);
+  for (const e of entries) if (!locate(roots, e)) throw new Error(`load: entry file does not exist: ${e}`);
+  const rows = entries.flatMap((e) => pointers(readText(locate(roots, e))));
+  const sets = (first ? first.split(/;\s*/) : [undefined]).map((step) => {
+    if (step && !rows.some((p) => p.step === step))
+      throw new Error(`load: ${entry} has no Procedures row "${step}" with a pointer`);
+    const from = new Map(entries.map((e) => [e, null]));
+    for (const [file] of from) { // a Map also visits what is added while it runs
+      for (const p of links(roots, file)) {
+        const starts = entries.includes(file) && step && p.step === step;
+        if ((!p.gated || starts) && !from.has(p.to)) from.set(p.to, p.from);
+      }
     }
-  }
-  return [...from].map(([file, by]) => ({ file, from: by, bytes: Buffer.byteLength(readText(locate(roots, file))) }));
+    return [...from].map(([file, by]) => ({ file, from: by, bytes: Buffer.byteLength(readText(locate(roots, file))) }));
+  });
+  const size = (set) => set.reduce((n, f) => n + f.bytes, 0);
+  return sets.reduce((a, b) => (size(b) > size(a) ? b : a));
 }
 
 // Every cross-file pointer in the core skills with no "read when" condition.

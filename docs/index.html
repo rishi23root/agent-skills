@@ -352,13 +352,13 @@
 
 <section>
   <h2>Which skill calls which</h2>
-  <p>Fifteen skills in three layers. A skill may load only skills in a layer below it. Nothing points up.</p>
+  <p>Sixteen skills in three layers. A skill may load only skills in a layer below it. Nothing points up.</p>
   <div class="layers">
     <div class="layer"><span class="label">Layer 0: Manager</span>
       <div class="sks"><span class="sk m">/factory</span></div></div>
     <div class="down">loads</div>
     <div class="layer"><span class="label">Layer 1: Seats</span>
-      <div class="sks"><span class="sk s">/junior</span><span class="sk s">/mid</span><span class="sk s">/senior</span><span class="sk s">/10x</span></div></div>
+      <div class="sks"><span class="sk p">/worker</span><span class="sk s">/junior</span><span class="sk s">/mid</span><span class="sk s">/senior</span><span class="sk s">/10x</span></div></div>
     <div class="down">load, one at a time, only when a step needs it</div>
     <div class="layer"><span class="label">Layer 2: Procedures</span>
       <div class="sks"><span class="sk p">build</span><span class="sk p">dispatch</span><span class="sk p">/handoff</span><span class="sk f">/improve</span><span class="sk p">policy</span><span class="sk p">principles</span><span class="sk p">/review</span><span class="sk p">/ship</span><span class="sk p">/spec</span><span class="sk p">tickets</span></div></div>
@@ -381,7 +381,7 @@
     </tbody>
   </table>
   </div>
-  <p class="small"><span class="sk m">factory</span> also loads the four seats. Procedures may use each other: <span class="sk p">review</span> loads <span class="sk p">dispatch</span>; <span class="sk p">ship</span> loads <span class="sk p">review</span>; <span class="sk p">spec</span> loads <span class="sk f">improve</span> and <span class="sk p">dispatch</span>. Nothing loads <span class="sk p">policy</span> whole. Three skills read single files from it. Nothing loads <span class="sk p">principles</span> whole. Twelve skills read single files from it.</p>
+  <p class="small"><span class="sk m">factory</span> also loads the four seats. Procedures may use each other: <span class="sk p">review</span> loads <span class="sk p">dispatch</span>; <span class="sk p">ship</span> loads <span class="sk p">review</span>; <span class="sk p">spec</span> loads <span class="sk f">improve</span> and <span class="sk p">dispatch</span>. Nothing loads <span class="sk p">policy</span> whole. Four skills read single files from it. Nothing loads <span class="sk p">principles</span> whole. Thirteen skills read single files from it.</p>
 
   <h3 style="margin-top:var(--s5)">What each procedure does</h3>
   <dl class="defs">

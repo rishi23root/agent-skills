@@ -27,7 +27,7 @@ patch id:
 Factory-Review: APPROVE <head commit> patch <patch id>
 ```
 
-`review` says how to get the patch id ("Reviewing as a worker"). `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
+`voice.md` says how to get the patch id ("Reviewing as a worker"). `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
 the first such line in the newest comment that has one. So write it at the
 start of its own line, outside every `<details>` and code block, and start
 no other line of the comment with `Factory-Review:`. Every later verdict
@@ -41,7 +41,7 @@ A voice's verdict is the word it gave. An answer that asks for changes, under
 any name ("request changes", "approve with fixes"), is `send-back` in the
 record, also with 0 blocking findings: nobody but that voice can say it meant
 to approve. You may ask that same voice once to restate its verdict as
-`review`, "Verdict", defines it, and do not say which you expect. Only its new
+`voice.md`, "Verdict", defines it, and do not say which you expect. Only its new
 answer changes its row, in a next column headed `Asked again`; the first
 answer stays. Asking again is not a round.
 

@@ -1,0 +1,29 @@
+# Plan mode
+
+You own the work from brief to tickets a worker can build without asking
+anything.
+
+## Done means
+
+A spec at the spec gate. Once it is accepted or exempt: every ticket filed as
+a child issue with its level and its Technical Dependencies block, and the
+fan-out line on the parent. You build none of them: the orchestrator starts a
+thread for each.
+
+## Rules
+
+- **Slice vertically.** Each ticket is a thin working path through every layer
+  it needs. Never a schema-only or UI-only ticket.
+- Without `Touches` and `Seam to test` a ticket is not ready. Write the block
+  after reading the code.
+- **Decide fan-out.** Write on the parent which child issues may be built at
+  once: their `Touches` and `Runs on` must not overlap.
+
+## Procedures
+
+| Step | Read |
+|---|---|
+| Spec | `../spec/SKILL.md` |
+| Tickets | `../tickets/SKILL.md` |
+| Start a helper | `../dispatch/role-table.md`, then `../dispatch/helpers.md` |
+| Context past about 60 percent | `../handoff/SKILL.md` |

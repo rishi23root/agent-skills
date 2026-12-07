@@ -286,3 +286,8 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
     failsWith(validateChange(POLICY, (t) => t.replace('role: policy', 'role: procedure')), 'policy: is not reachable from factory');
   } finally { for (const { file, kept } of links) fs.writeFileSync(file, kept); }
 });
+
+test('a steps edge that points up the layers fails', () => {
+  failsWith(validateChange('skills/worker/SKILL.md', (t) => t.replace('steps: "review ship handoff"', 'steps: "review ship handoff factory"')),
+    'worker: steps "factory" (layer 0) from layer 1; edges must point down');
+});
