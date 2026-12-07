@@ -12,7 +12,7 @@ import { ROOT, HARNESS_SKILLS, loadSkills, parseArgs, posix } from './lib.mjs';
 const REPO = 'https://github.com/rishi23root/agent-skills';
 const OUT = path.join(ROOT, 'docs', 'skill-graph.html');
 const TEMPLATE = path.join(ROOT, 'scripts', 'graph.template.html');
-const KIND = { manager: 'manager', 'front-door': 'front', seat: 'seat', procedure: 'procedure' };
+const KIND = { manager: 'manager', 'front-door': 'front', worker: 'worker', procedure: 'procedure', policy: 'policy' };
 
 const nodes = [];
 const edges = [];
@@ -34,7 +34,6 @@ for (const s of [...core, ...addon]) {
   });
   for (const r of s.requires) edge(s.name, r, 'LOADS');
   for (const r of s.reads) edge(s.name, r, 'READS_FILE_FROM');
-  for (const r of s.escalates) edge(s.name, r, 'ESCALATES_TO');
   // A checkout may lack the add-on; an edge to a missing node would break the page.
   for (const r of s.optional) if (addonNames.has(r)) edge(s.name, r, 'CAN_USE');
 }

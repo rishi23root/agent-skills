@@ -23,7 +23,7 @@ const inline = (v) => (typeof v === 'object' ? v.html : esc(v)
   .replace(/(^|[\s(,])#(\d+)\b/g, `$1<a class="issue-link js-issue-link" href="${REPO}/issues/$2">#$2</a>`));
 // The body as the code host renders it, which is what the script reads. A
 // field set to null is left out.
-const body = ({ level = null, work = null, seat = 'mid', risk = 'normal', weight = null, touches = '`src/a.mjs`', seam = `${SECRET} seam`, runsOn = 'none', blockedBy = 'none', base = 'default branch', onePr = null } = {}) => {
+const body = ({ level = 'mid', work = null, seat = null, risk = 'normal', weight = null, touches = '`src/a.mjs`', seam = `${SECRET} seam`, runsOn = 'none', blockedBy = 'none', base = 'default branch', onePr = null } = {}) => {
   const lines = [['Level', level], ['Mode', work], ['Seat', seat === null ? null : `${seat} ${SECRET}`], ['Risk', `${risk}. ${SECRET}`], ['Weight', weight], ['Touches (expected, confirm when marking ready)', touches],
     ['Must not touch', SECRET], ['Seam to test', seam], ['Runs on', runsOn], ['Blocked by', blockedBy], ['Base', base], ['One PR with', onePr]];
   return `<h2 dir="auto">${SECRET} title</h2>
@@ -113,7 +113,7 @@ function rulesCopy(file, find, put) {
 const SENIORITY = path.join('skills', 'policy', 'seniority.md');
 const FLEET = path.join('skills', 'policy', 'fleet.md');
 const HEAVY = /^(\| Heavy or case-sensitive \|).*$/m;
-// The `mid` row of "## Levels", not the one of the older "## Seats" table.
+// The `mid` row of "## Levels".
 const MID = /^\| mid \| workhorse \| medium \| high \| build.*$/m;
 const midRow = (tier, effort, raised, modes = 'build') => `| mid | ${tier} | ${effort} | ${raised} | ${modes} | one module | senior |`;
 
@@ -167,7 +167,7 @@ test('an issue with no block, or a block missing a line, is refused', () => {
   for (const [field, name] of [['seam', 'Seam to test'], ['runsOn', 'Runs on'], ['blockedBy', 'Blocked by']]) {
     refused({ issues: [ready(body({ [field]: null }))] }, new RegExp(`no ${name} line`));
   }
-  refused({ issues: [ready(body({ seat: 'wizard' }))] }, /no Level line, and no Seat line that names a level/);
+  refused({ issues: [ready(body({ level: null, seat: 'wizard' }))] }, /no Level line, and no Seat line that names a level/);
   refused({ issues: [ready(body({ risk: 'medium' }))] }, /Risk line/);
   refused({ issues: [ready(body({ touches: 'whatever it takes' }))] }, /no Touches paths/);
   refused({ issues: [ready(body({ base: null }))] }, /Base line/);
@@ -443,7 +443,7 @@ test('a Base line that is not one branch name is refused', () => {
 });
 
 test('an issue with Level and Mode lines prints both, with the level\'s row in the message', () => {
-  const o = allowed({ issues: [ready(body({ level: 'senior', work: 'plan', seat: null }))] });
+  const o = allowed({ issues: [ready(body({ level: 'senior', work: 'plan' }))] });
   assert.deepEqual([o.level, o.mode, o.tier, o.effort], ['senior', 'plan', 'frontier', 'high']);
   assert.ok(!('seat' in o));
   assert.match(o.message, /^\*\*Level:\*\* senior\. Load the worker skill and work under it:/);
@@ -454,7 +454,7 @@ test('an issue with Level and Mode lines prints both, with the level\'s row in t
 
 test('an issue with only a Seat line prints its level and no mode', () => {
   for (const [seat, level] of [['junior', 'junior'], ['mid', 'mid'], ['senior', 'senior'], ['10x', 'senior']]) {
-    const o = allowed({ issues: [ready(body({ seat }))] });
+    const o = allowed({ issues: [ready(body({ level: null, seat }))] });
     assert.equal(o.level, level, seat);
     assert.ok(!('mode' in o), seat);
     assert.ok(!('seat' in o), seat);
@@ -482,14 +482,15 @@ test('a Level or Mode line that names none, or a mode the level does not run, is
 test('a Level or Mode named in bold where the block does not hold it is refused', () => {
   for (const name of ['Level', 'Mode']) {
     const stray = `<p dir="auto"><strong>${name}:</strong> build</p>`;
-    refused({ issues: [ready(`${body()}${stray}\n`)] }, new RegExp(`"${name.toLowerCase()}".*not.*Technical Dependencies`, 'i'));
+    // The block holds neither line, only the old Seat line.
+    refused({ issues: [ready(`${body({ level: null, seat: 'mid' })}${stray}\n`)] }, new RegExp(`"${name.toLowerCase()}".*not.*Technical Dependencies`, 'i'));
   }
 });
 
 test('the levels and the old Seat lines are read from seniority.md', () => {
   const renamed = rulesCopy(SENIORITY, /^\| 10x \| senior \|$/m, '| wizard | junior |');
-  assert.equal(allowed({ script: renamed, issues: [ready(body({ seat: 'wizard' }))] }).level, 'junior');
-  refused({ script: renamed, issues: [ready(body({ seat: '10x' }))] }, /no Seat line that names a level/);
+  assert.equal(allowed({ script: renamed, issues: [ready(body({ level: null, seat: 'wizard' }))] }).level, 'junior');
+  refused({ script: renamed, issues: [ready(body({ level: null, seat: '10x' }))] }, /no Seat line that names a level/);
 });
 
 const levelKept = (o, level) => {
@@ -511,21 +512,21 @@ for (const [level, tier, effort] of [['junior', 'workhorse', 'medium'], ['mid', 
 
 for (const weight of ['heavy', 'rescue']) {
   test(`Weight: ${weight} takes the heavy row, at any level and risk`, () => {
-    for (const [seat, risk] of [['junior', 'normal'], ['mid', 'normal'], ['mid', 'high']]) {
-      const o = allowed({ issues: [ready(body({ seat, risk, weight }))] });
+    for (const [level, risk] of [['junior', 'normal'], ['mid', 'normal'], ['mid', 'high']]) {
+      const o = allowed({ issues: [ready(body({ level, risk, weight }))] });
       assert.deepEqual([o.tier, o.effort], ['frontier', 'high']);
-      levelKept(o, seat);
+      levelKept(o, level);
     }
     // The heavy row is the one read: change it, and the launch follows.
     const script = rulesCopy(SENIORITY, HEAVY, '$1 fast | low | low |');
-    const o = allowed({ script, issues: [ready(body({ seat: 'senior', weight }))] });
+    const o = allowed({ script, issues: [ready(body({ level: 'senior', weight }))] });
     assert.deepEqual([o.tier, o.effort], ['fast', 'low']);
   });
 }
 
 test('a Weight line may be quoted or give its reason after the word', () => {
   for (const weight of ['`heavy`', 'Rescue.', 'heavy (a wide rename)', 'rescue: two rounds did not clear', 'heavy, a wide change']) {
-    assert.equal(allowed({ issues: [ready(body({ seat: 'junior', weight }))] }).tier, 'frontier', weight);
+    assert.equal(allowed({ issues: [ready(body({ level: 'junior', weight }))] }).tier, 'frontier', weight);
   }
 });
 
@@ -557,8 +558,8 @@ test('a renamed model heading stops the launch', () => {
 });
 
 test('a policy table of another shape stops the launch, naming the file and what is missing', () => {
-  const stops = (script, why) => {
-    const r = launch({ script });
+  const stops = (script, why, issues) => {
+    const r = launch({ script, ...(issues && { issues }) });
     assert.equal(r.status, 2, r.stdout + r.stderr);
     assert.match(r.out.reasons.join('\n'), why);
     assert.ok(!('modelSelection' in r.out));
@@ -566,8 +567,8 @@ test('a policy table of another shape stops the launch, naming the file and what
   // A column left out of the Levels table, at any risk.
   stops(rulesCopy(SENIORITY, /\| Effort at risk high \| Modes \|/, '| Effort when risky | Modes |'), /seniority\.md, "## Levels" has no column "Effort at risk high"/);
   stops(rulesCopy(SENIORITY, /\| Decides alone \|/, '| Decides |'), /seniority\.md, "## Levels" has no column "Decides alone"/);
-  stops(rulesCopy(SENIORITY, new RegExp(`${MID.source.slice(0, -1)}\n`, 'm'), ''), /seniority\.md, "## Levels" has no row "mid"/);
-  stops(rulesCopy(SENIORITY, /^## Old Seat lines$/m, '## Old'), /"Old Seat lines" section of skills\/policy\/seniority\.md/);
+  stops(rulesCopy(SENIORITY, new RegExp(`${MID.source.slice(0, -1)}\n`, 'm'), ''), /seniority\.md, "## Levels" has no row "mid"/, [ready(body({ level: null, seat: 'mid' }))]);
+  stops(rulesCopy(SENIORITY, /^## Old Seat lines$/m, '## Old'), /"Old Seat lines" section of skills\/policy\/seniority\.md/, [ready(body({ level: null, seat: 'mid' }))]);
   stops(rulesCopy(SENIORITY, MID, midRow('workhorse', 'medium', 'high', 'anything')), /row "mid" has no readable "Modes"/);
   // A cell holds one value: words about risk are not guessed at.
   stops(rulesCopy(SENIORITY, MID, midRow('workhorse', 'medium, or high when risk is high', 'high')), /row "mid" has no readable "Effort"/);
@@ -637,8 +638,8 @@ const edited = (file, find, put) => {
   return text.replace(find, put);
 };
 const own = (which, text) => ({ profileText: named(`- **${which}.md:** ${OWN[which]}`), files: { [OWN[which]]: text } });
-const stopped = (world, why) => {
-  const r = launch(world);
+const stopped = (world, why, issues) => {
+  const r = launch({ ...world, ...(issues && { issues }) });
   assert.equal(r.status, 2, r.stdout + r.stderr);
   assert.match(r.out.reasons.join('\n'), why);
   assert.ok(!('modelSelection' in r.out));
@@ -684,5 +685,5 @@ test('a copy that lacks a section, a column or a row the script needs stops the 
   stopped(own('fleet', edited(FLEET, /Issue threads open/, 'Threads')), /policy\/fleet\.md, "## Caps" has no column "Issue threads open"/);
   stopped(own('fleet', edited(FLEET, /^\| steady \| 4 .*\n/m, '')), /policy\/fleet\.md, "## Caps" has no row "steady"/);
   stopped(own('seniority', edited(SENIORITY, /Effort at risk high \| Modes/, 'Raised | Modes')), /policy\/seniority\.md, "## Levels" has no column "Effort at risk high"/);
-  stopped(own('seniority', edited(SENIORITY, new RegExp(`${MID.source.slice(0, -1)}\n`, 'm'), '')), /policy\/seniority\.md, "## Levels" has no row "mid"/);
+  stopped(own('seniority', edited(SENIORITY, new RegExp(`${MID.source.slice(0, -1)}\n`, 'm'), '')), /policy\/seniority\.md, "## Levels" has no row "mid"/, [ready(body({ level: null, seat: 'mid' }))]);
 });

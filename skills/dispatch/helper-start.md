@@ -1,6 +1,6 @@
 # Starting a helper
 
-**Owns:** Calling a seat or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
+**Owns:** Calling a mode or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
 
 How a thread starts a helper: a reader, a locator, a reviewer, a council
 voice, a diagnosis voice or, for an orchestrator, a waiting helper. To start

@@ -14,11 +14,8 @@ flowchart TD
   subgraph L0["Layer 0: Manager"]
     F[factory]
   end
-  subgraph L1["Layer 1: Seats"]
-    J[junior]
-    M[mid]
-    S[senior]
-    X[10x]
+  subgraph L1["Layer 1: Worker"]
+    W[worker]
   end
   subgraph L2["Layer 2: Procedures"]
     I[improve]
@@ -30,6 +27,7 @@ flowchart TD
     SH[ship]
     H[handoff]
     PR[principles]
+    PO[policy]
   end
   F --> I
   F --> L1
@@ -39,11 +37,11 @@ flowchart TD
 | Layer | Answers the question | Typed by you |
 |---|---|---|
 | 0 Manager | How much process does this task need, and is the result real? | `/factory` |
-| 1 Seats | Who does the work, and what may they decide alone? | `/junior` `/mid` `/senior` `/10x` |
-| 2 Procedures | How is one step done properly? | five of nine: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
+| 1 Worker | Who does the work, at which level and in which mode, and what may it decide alone? | `/worker` |
+| 2 Procedures | How is one step done properly? | five of ten: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
 
 `improve` is the front door: the procedure that answers "what is actually
-being asked, in this project, today?". `factory` and every seat load it when a
+being asked, in this project, today?". `factory` and the worker load it when a
 task arrives as rough words. `review`, `spec`, `ship` and `handoff` can be
 typed too, for one step on work with no ticket. Each says what it does then
 under "Typed by the owner, with no ticket".
@@ -55,33 +53,34 @@ it.
 
 ## The tree and its subtrees
 
-`factory` is the root. Each seat is a subtree: the seat's contract on top,
-and under it only the procedures that seat may run.
+`factory` is the root. The worker is one subtree for each mode: the mode's
+contract on top, and under it only the procedures that mode runs.
 
 ```mermaid
 flowchart TD
   F[factory] --> I[improve]
-  F --> J[junior] & M[mid] & S[senior] & X[10x]
-  J --> J0[improve] & J1[build] & J2[ship: PR, checks, start the review] & J3[handoff]
-  M --> M0[improve] & M1[tickets] & M2[build] & M3[review] & M4[ship] & M5[dispatch: helpers] & M6[handoff]
-  S --> S0[improve] & S1[spec] & S2[tickets] & S3[dispatch] & S4[review] & S5[ship: owns the gate] & S6[handoff]
-  X --> X0[improve] & X1[spec] & X2[dispatch: helpers] & X3[review] & X4[handoff]
+  F --> W[worker]
+  W --> B[build mode] & P[plan mode] & FR[frame mode]
+  B --> B1[build] & B2[ship: PR, checks, start the review] & B3[review] & B4[handoff]
+  P --> P1[spec] & P2[tickets] & P3[dispatch: helpers] & P4[handoff]
+  FR --> F1[spec] & F2[tickets] & F3[dispatch: helpers] & F4[review] & F5[handoff]
 ```
 
 Three things follow from this shape.
 
-1. **You can enter at any node.** `/factory` walks the whole tree. `/mid`
+1. **You can enter at any node.** `/factory` walks the whole tree. `/worker`
    starts at one subtree. `/improve` is a single leaf. Each works alone.
-2. **A subtree shows what a seat is for.** `junior` lists no `dispatch` and
-   no `review`, so starting builders and approving are not among its steps.
-   The one worker a typed `junior` starts is the reviewer `ship` calls for.
-   This is guidance by structure, not a lock: nothing stops an agent reading
-   another file. `validation.md` says which rules are enforced.
-3. **Loading is lazy.** A seat reads a procedure when its step starts, never
-   up front. A `junior` run on a small ticket loads three procedures.
+2. **A subtree shows what a mode is for.** Build mode lists no `spec` and no
+   `tickets`, so planning is not among its steps. A level is not a subtree: it
+   sets the tier and what the worker decides alone
+   (`skills/policy/seniority.md`). This is guidance by structure, not a lock:
+   nothing stops an agent reading another file. `validation.md` says which
+   rules are enforced.
+3. **Loading is lazy.** A worker reads a procedure when its step starts, never
+   up front. A build run on a small ticket loads three procedures.
 
 A second, optional subtree of third-party **extras**, pinned by commit, used
-to hang under each seat. It was withdrawn on 2026-11-29: the run log showed no
+to hang under each seat, before the seats became the worker. It was withdrawn on 2026-11-29: the run log showed no
 extra loaded in 194 runs.
 
 ## The harness add-on
@@ -114,7 +113,7 @@ rule: an `optional` skill must be a harness skill.
 sequenceDiagram
   participant O as Owner
   participant F as factory (orchestrator)
-  participant W as Issue thread (a seat)
+  participant W as Issue thread (a worker)
   participant R as Reviewer (a helper, not the author)
   O->>F: task, any wording
   F->>F: improve: brief, size, risk
@@ -192,15 +191,15 @@ the list is read from under this heading.
 ## Design rules
 
 1. **Scale the process to the task.** The sizing table is the first decision.
-   A trivial task runs no seat at all.
+   A trivial task runs no worker at all.
 2. **Everything is called by name.** No skill is triggered by a guess from
-   its description. Ten skills (the manager, the seats and the typed
+   its description. Seven skills (the manager, the worker and the typed
    procedures) are listed to the model so an agent can call one by name
-   (the `MODEL_INVOKED` list in `scripts/validate.mjs`), at about 285 tokens a session. The rest are read by path
+   (the `MODEL_INVOKED` list in `scripts/validate.mjs`); ten of them cost about 285 tokens a session. The rest are read by path
    only and cost nothing until read. The first rule came from a measured
    audit, in `research/notes.md`.
-3. **Few doors.** Ten typed skills: the manager, four seats and five
-   procedures that make sense as a single step. The other four are reached
+3. **Few doors.** Seven typed skills: the manager, the worker and five
+   procedures that make sense as a single step. The other five are reached
    through them.
 4. **One copy of each rule.** A format or a number lives in one file; others
    link to it. A rule two or more skills rely on is a file in

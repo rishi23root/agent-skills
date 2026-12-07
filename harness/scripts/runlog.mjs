@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The run log: one JSON line per worker run. See harness/skills/runlog/SKILL.md.
 //
-//   node harness/scripts/runlog.mjs add --type feature --size small --seat junior --placement subagent \
+//   node harness/scripts/runlog.mjs add --type feature --size small --level junior --mode build --placement subagent \
 //        --provider anthropic --model <id> --effort medium --status DONE [--ticket <link>] \
 //        [--tokens N] [--minutes N] [--rounds N] [--outcome pending] [--lesson "..."]
 //        [--replies N] [--first-turn N] [--first-worker N] [--end-context N]
@@ -14,6 +14,7 @@
 //   node harness/scripts/runlog.mjs summary
 //   node harness/scripts/runlog.mjs audit
 //
+// Rows written before levels carry `seat` in place of `level` and `mode`.
 // The file is append-only. `close` adds a closing line; it never rewrites a row.
 // `smoke` adds a smoke test line, which is not a run row.
 import fs from 'node:fs';
@@ -26,7 +27,8 @@ const POST_MERGE = ['reverted', 'defect-after-merge'];
 const ENUMS = {
   type: ['bug', 'feature', 'refactor', 'research', 'ops', 'docs', 'search', 'review', 'spec'],
   size: ['trivial', 'small', 'feature', 'project', 'fog'],
-  seat: ['junior', 'mid', 'senior', '10x', 'manager'],
+  level: ['junior', 'mid', 'senior', 'manager'],
+  mode: ['build', 'plan', 'frame'],
   placement: ['here', 'subagent', 'thread'],
   status: ['DONE', 'DONE_WITH_CONCERNS', 'NEEDS_CONTEXT', 'BLOCKED'],
   outcome: ['pending', 'merged', 'sent-back', 'capped', 'abandoned', ...POST_MERGE],
@@ -36,7 +38,7 @@ const LIMITS = ['network', 'code-host', 'git-write', 'outside-write', 'child-pro
 // Failed starts in a row that mark a provider or a model down.
 const DOWN_AFTER = 3;
 const PASSED = ['DONE', 'DONE_WITH_CONCERNS'];
-const REQUIRED = ['type', 'size', 'seat', 'placement', 'provider', 'model', 'effort', 'status'];
+const REQUIRED = ['type', 'size', 'level', 'placement', 'provider', 'model', 'effort', 'status'];
 // One name per provider. A harness or a tool name stands for its provider; any
 // other name is kept, in lower case.
 const PROVIDERS = { claude: 'anthropic', claudeagent: 'anthropic', codex: 'openai', antigravity: 'google' };
@@ -111,18 +113,21 @@ const health = (items) => {
   if (limits.size) return { state: `limited: ${[...limits.keys()].sort().join(', ')}`, last, shown: [...limits.values()].sort((x, y) => y.line - x.line)[0] };
   return { state: 'ok', last, shown: good ?? last };
 };
+// Who ran, for a listing: an old row has a seat and no level.
+const who = (r) => r.level ?? r.seat;
 const checkEnum = (k, v) => { if (!ENUMS[k].includes(v)) die(`--${k} must be one of: ${ENUMS[k].join(', ')}`); };
 
 if (cmd === 'add') {
   for (const k of REQUIRED) if (typeof a[k] !== 'string') die(`missing --${k}`);
   a.outcome ??= 'pending';
-  for (const k of Object.keys(ENUMS)) checkEnum(k, a[k]);
+  // --mode is the one enum a row may leave out: the manager and a helper have none.
+  for (const k of Object.keys(ENUMS)) if (k !== 'mode' || a.mode !== undefined) checkEnum(k, a[k]);
   if (POST_MERGE.includes(a.outcome)) die(`--outcome ${a.outcome} is set by close, on a ticket already closed as merged`);
   if (a['failed-start'] !== undefined && a['failed-start'] !== true) die('--failed-start takes no value');
   if (a['failed-start'] && a.status !== 'BLOCKED') die('--failed-start needs --status BLOCKED');
   if (a['failed-start'] && a.cannot !== undefined) die('a failed start never ran: leave out --cannot');
   const row = {
-    t: new Date().toISOString(), type: a.type, size: a.size, seat: a.seat, placement: a.placement,
+    t: new Date().toISOString(), type: a.type, size: a.size, level: a.level, mode: a.mode ?? null, placement: a.placement,
     provider: provider(a.provider), model: a.model, effort: a.effort, status: a.status, outcome: a.outcome,
     rounds: num(a.rounds, 'rounds'),
     ...Object.fromEntries(Object.entries(MEASURED).map(([flag, field]) => [field, num(a[flag], flag)])),
@@ -206,7 +211,7 @@ if (cmd === 'add') {
     console.log(`${k} | ${g.length} | ${done.length} | ${share} | ${stayed} | ${['tokens', 'firstTurn', 'firstWorker', 'endContext', 'replies'].map((f) => middle(g, f)).join(' | ')} | ${note}`);
   }
   const lessons = rows.filter((r) => r.lesson).slice(-10);
-  if (lessons.length) { console.log('\nLast lessons:'); for (const r of lessons) console.log(`- ${r.t.slice(0, 10)} ${r.type}/${r.seat}: ${r.lesson}`); }
+  if (lessons.length) { console.log('\nLast lessons:'); for (const r of lessons) console.log(`- ${r.t.slice(0, 10)} ${r.type}/${who(r)}: ${r.lesson}`); }
 } else if (cmd === 'audit') {
   const rows = read();
   const old = Date.now() - 14 * 86400000;
@@ -217,7 +222,7 @@ if (cmd === 'add') {
     if (r.status === 'DONE' && r.tokens == null && r.minutes == null) why.push('DONE with no tokens or minutes');
     if (r.outcome === 'pending' && Date.parse(r.t) < old) why.push('pending for more than 14 days');
     if ((wasMerged(r) || ['sent-back', 'capped'].includes(r.outcome)) && r.rounds == null) why.push(`${r.outcome} with no review rounds`);
-    if (why.length) problems.push(`run ${i + 1}  ${String(r.t).slice(0, 10)}  ${r.type}/${r.seat}  ${r.ticket || '-'}: ${why.join('; ')}`);
+    if (why.length) problems.push(`run ${i + 1}  ${String(r.t).slice(0, 10)}  ${r.type}/${who(r)}  ${r.ticket || '-'}: ${why.join('; ')}`);
   });
   console.log(`${rows.length} run row(s) in ${FILE}, ${problems.length} with weak evidence`);
   for (const p of problems) console.log('- ' + p);

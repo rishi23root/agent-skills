@@ -12,7 +12,7 @@ page explains them.
 | **Worker** | An older name for an issue thread or a helper, kept in "worker brief" and "worker report" |
 | **Subagent** | A run inside its parent's session. Its result comes back to the parent |
 | **Own thread** | A separate conversation. An issue thread is one |
-| **Seat** | The level an issue thread works at: junior, mid, senior or 10x |
+| **Level** | The level an issue thread works at: junior, mid or senior |
 | **Fleet** | All issue threads and helpers in flight at one time |
 | **Orchestration layer** | `dispatch`, plus the harness tools it calls |
 
@@ -75,14 +75,14 @@ run in sequence, with a handoff between tickets.
 ## Models
 
 The orchestrator runs on the strongest model, because it holds the plan and
-judges the results. Workers run on the cheapest model that fits their seat and
+judges the results. Workers run on the cheapest model that fits their level and
 risk; search and reading on the fastest. Every review includes a model from
 another provider than the author's (`skills/principles/independent-review.md`).
 With no other provider available, only the owner can waive that, PR by PR.
 
 ```mermaid
 flowchart LR
-  T[Ticket: seat and risk] --> TI[Tier from the table]
+  T[Ticket: level and risk] --> TI[Tier from the table]
   TI --> P{Provider can run it,<br/>quota above 15 percent?}
   P -- yes --> GO[Start the worker]
   P -- no --> O{Another provider,<br/>same tier?}
