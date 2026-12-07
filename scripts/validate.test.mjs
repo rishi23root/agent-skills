@@ -273,10 +273,10 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch, factory, ship, spec and worker read the folder, so
+  // The exemption goes with the role. dispatch, factory, review, ship, spec and worker read the folder, so
   // those links are dropped first: with one, the folder is reachable whatever
   // its role.
-  const links = ['dispatch', 'factory', 'ship', 'spec', 'worker'].map((name) => {
+  const links = ['dispatch', 'factory', 'review', 'ship', 'spec', 'worker'].map((name) => {
     const file = path.join(tmp, 'skills', name, 'SKILL.md');
     return { file, kept: fs.readFileSync(file, 'utf8') };
   });
@@ -355,4 +355,16 @@ test('a number without its row\'s words, in code or in a link passes', () => {
 
 test('the review table\'s rows are not read for restated values', () => {
   passed(probe('The spec row, for a spec or a decision where the options differ in kind, takes 3 voices.'));
+});
+
+test('a skill in requires that none of its thread types reads at start fails', () => {
+  failsWith(validateChange('skills/factory/SKILL.md', (t) => t.replace('requires: "improve"', 'requires: "improve ship"').replace('steps: "worker spec tickets review ship"', 'steps: "worker spec tickets review"')),
+    'factory: requires "ship", whose SKILL.md is in none of its thread types\' start-up sets');
+  // A skill with no thread type of its own reads nothing at start.
+  failsWith(validateChange('skills/ship/SKILL.md', (t) => t.replace('requires: ""', 'requires: "review"').replace('steps: "review"', 'steps: ""')),
+    'ship: requires "review"');
+});
+
+test('a thread type over its budget fails the build', () => {
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
 });

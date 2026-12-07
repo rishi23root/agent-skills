@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs } from './lib.mjs';
-import { POINTER, blocks, sentenceStarts, readBudgets, startPaths, ungated } from './load.mjs';
+import { POINTER, blocks, sentenceStarts, readBudgets, startPaths, ungated, overBudget } from './load.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
@@ -535,11 +535,11 @@ const UNGATED_ALLOWED = {
   'worker/frame.md': ['principles/command-check.md'],
   'worker/plan.md': ['principles/command-check.md'],
 };
-let paths = [];
 try {
-  const { threads } = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));
+  const budgets = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));
+  const { threads } = budgets;
   const roots = [SKILLS, HARNESS_SKILLS];
-  paths = startPaths(roots, threads);
+  const paths = startPaths(roots, threads);
   const entries = new Set(threads.flatMap((t) => t.entry.split(/\s+/)));
   const onPath = new Set(paths.flatMap((p) => p.set.map((f) => f.file)));
   const used = new Set();
@@ -555,6 +555,17 @@ try {
     for (const to of targets) if (!used.has(`${file} ${to}`)) errors.push(`scripts/validate.mjs: UNGATED_ALLOWED lists ${file} -> ${to}, which is no longer an ungated pointer on a start-up path; remove it`);
   }
   if (elsewhere) warn.push(`${elsewhere} pointers outside the start-up paths have no "read when" condition (node scripts/load.mjs lists them)`);
+
+  // `requires` names only what a thread of this skill reads at start; a skill
+  // read at a later step goes in `steps`.
+  for (const s of [...skills, ...harness]) {
+    const sets = paths.filter((p) => p.skill === s.dir);
+    for (const dep of s.requires || []) {
+      if (!sets.some((p) => p.set.some((f) => f.file === `${dep}/SKILL.md`))) err(s.label, `requires "${dep}", whose SKILL.md is in none of its thread types' start-up sets; name it in metadata.steps`);
+    }
+  }
+  // The same check as "node scripts/load.mjs --check".
+  errors.push(...overBudget(roots, budgets));
 } catch (e) { errors.push(e.message); }
 
 // ---- policy values: written in skills/policy/ and nowhere else ---------------

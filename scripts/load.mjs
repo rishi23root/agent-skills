@@ -5,7 +5,8 @@
 // reached file points to with no gate.
 //
 //   node scripts/load.mjs           the rows, each start-up set, ungated pointers
-//   node scripts/load.mjs --check   warnings only; exits 0 even when over budget
+//   node scripts/load.mjs --check   exits 1 when a thread type is over budget,
+//                                   and warns of ungated pointers
 //
 // A pointer is a path to another skill file: `../x/file.md` or [..](file.md).
 // It is gated, so left out, when either (a semicolon outside brackets ends a
@@ -178,6 +179,27 @@ export function startPaths(roots, threads) {
   )));
 }
 
+// The path from the repository root, so an add-on file shows as one.
+const shown = (roots, file) => path.relative(ROOT, locate(roots, file)).split(path.sep).join('/');
+
+// Each thread type with its start-up set and that set's size in tokens.
+function measure(roots, { ratio, threads }) {
+  return threads.map((t) => {
+    const set = startSet(roots, t.entry, t.first);
+    return { ...t, set, tokens: Math.round(set.reduce((n, f) => n + f.bytes, 0) / ratio) };
+  });
+}
+
+// One line for each thread type over its budget: it names the largest file read
+// after the entry, and the pointer that pulled it in.
+export function overBudget(roots, budgets) {
+  return measure(roots, budgets).filter((r) => r.tokens > r.budget).map((r) => {
+    const big = r.set.filter((f) => f.from).sort((a, b) => b.bytes - a.bytes)[0] || r.set[0];
+    const why = big.from ? `largest after its entry: ${big.file} (${Math.round(big.bytes / budgets.ratio)}), from ${big.from}` : `its entry alone: ${big.file}`;
+    return `${r.name} reads ${r.tokens} tokens at start, budget ${r.budget}; ${why}`;
+  });
+}
+
 // Every cross-file pointer in the core skills with no "read when" condition.
 export function ungated(roots) {
   const files = fs.readdirSync(roots[0], { recursive: true })
@@ -193,31 +215,24 @@ export function ungated(roots) {
 function main() {
   const { check } = parseArgs(process.argv.slice(2));
   const roots = [SKILLS, HARNESS_SKILLS];
-  const { ratio, threads } = readBudgets(BUDGETS);
-  const tokens = (bytes) => Math.round(bytes / ratio);
-  const rows = threads.map((t) => {
-    const set = startSet(roots, t.entry, t.first);
-    return { ...t, set, tokens: tokens(set.reduce((n, f) => n + f.bytes, 0)) };
-  });
+  const budgets = readBudgets(BUDGETS);
+  const tokens = (bytes) => Math.round(bytes / budgets.ratio);
   const loose = ungated(roots);
-  // The path from the repository root, so an add-on file shows as one.
-  const shown = (file) => path.relative(ROOT, locate(roots, file)).split(path.sep).join('/');
 
   if (check) {
-    for (const r of rows.filter((r) => r.tokens > r.budget)) {
-      const big = r.set.slice(1).sort((a, b) => b.bytes - a.bytes)[0];
-      const why = big ? `; largest after its entry: ${big.file} (${tokens(big.bytes)}), from ${big.from}` : '';
-      console.log(`warning: ${r.name} reads ${r.tokens} tokens at start, budget ${r.budget}${why}`);
-    }
+    const over = overBudget(roots, budgets);
+    for (const message of over) console.error(`FAIL ${message}`);
+    if (over.length) process.exitCode = 1;
     if (loose.length) console.log(`warning: ${loose.length} cross-file pointers have no "read when" condition (node scripts/load.mjs lists them)`);
     return;
   }
+  const rows = measure(roots, budgets);
 
   for (const r of rows) console.log(`${r.name.padEnd(13)} ${String(r.set.length).padStart(3)} files ${String(r.tokens).padStart(6)} tokens  budget ${r.budget}  ${r.tokens > r.budget ? 'over' : 'under'}`);
   console.log('Each row is what the skill text sends a thread to with no condition: an upper bound, not one run\'s reads.');
   for (const r of rows) {
     console.log(`\n${r.name}: tokens, file, first pointer to it`);
-    for (const f of r.set) console.log(`  ${String(tokens(f.bytes)).padStart(5)}  ${shown(f.file)}  ${f.from ? `<- ${f.from}` : '(entry)'}`);
+    for (const f of r.set) console.log(`  ${String(tokens(f.bytes)).padStart(5)}  ${shown(roots, f.file)}  ${f.from ? `<- ${f.from}` : '(entry)'}`);
   }
   console.log(`\nPointers with no "read when" condition (${loose.length}):`);
   for (const p of loose) console.log(`  ${p.from} -> ${p.to}`);

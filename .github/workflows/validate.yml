@@ -16,5 +16,7 @@ jobs:
         run: |
           node scripts/validate.mjs --write
           cat docs/skill-graph.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Check each thread type's start-up budget
+        run: node scripts/load.mjs --check
       - name: Test the scripts
         run: node --test harness/scripts/*.test.mjs scripts/*.test.mjs
