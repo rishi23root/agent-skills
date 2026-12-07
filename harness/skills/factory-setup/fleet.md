@@ -17,10 +17,10 @@ this section comes before anything is built.
    hint, not the answer.
 2. **Show the candidates as providers**, each with the tiers it can fill.
    Two accounts or setups of one provider are one provider. Tiers and model
-   names are placed by `../dispatch/allocation.md`; write a model name
+   names are placed by `../dispatch/heavy-child.md`; write a model name
    nowhere else.
 3. **Ask one batch:** which provider manages, which builds, which reviews?
-   Recommend the family hint in `allocation.md`: builders on one provider,
+   Recommend the family hint in `heavy-child.md`: builders on one provider,
    reviewers on another. The manager is the session the owner types in.
 4. **Warn plainly when no provider other than the builder's can review.**
    Say: every PR will stop at the merge gate, because its condition 7 needs
@@ -60,7 +60,7 @@ this section comes before anything is built.
    of the project's profile: `manager <provider>, builders <provider>,
    reviewers <provider>`. Providers, not models. Only the builder's provider
    can run: write `reviewers none`, never its name. Change that one line only.
-   `allocation.md` reads it before its own hint.
+   `heavy-child.md` reads it before its own hint.
 
 ## Harness settings
 

@@ -44,7 +44,7 @@ Then hand back to the orchestrator with `../handoff/SKILL.md`. It sizes the
 work again and carries it on.
 
 The exception is heavy or case-sensitive work delegated to you
-(`../dispatch/SKILL.md` section 4): leave what its brief's Done when asks, a
+(`../dispatch/heavy-child.md`): leave what its brief's Done when asks, a
 built change included, and build it yourself.
 
 ## How you work

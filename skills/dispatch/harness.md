@@ -17,7 +17,7 @@ goes into both.
 | Wait for a worker | The tool returns when the agent finishes | Wait call | n/a |
 | Open a PR, edit its body, comment on a PR or an issue | No tool: the shell fallback, "Opening a PR", below | No tool: the shell fallback | No tool: the shell fallback |
 | Watch a PR's checks | `gh pr checks` when asked | `gh pr checks` | `gh pr checks` |
-| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [SKILL.md](SKILL.md)) | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
+| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [start-thread.md](start-thread.md)) | `SendMessage` to the owning agent when this session started it. Otherwise ask the owner to send it in the owning session | Not available. Ask the owner to send it in the owning session | Ask the owner to send it in the owning session |
 | Resume with a clean context | Start a new agent with the handoff note | Start a new agent | New session, read the handoff note |
 | A usage limit is reached | Start a new session from the handoff note | Start a new session from the handoff note | Start a new session from the handoff note |
 | Stop a worker | Stop the agent | Cancel | n/a |

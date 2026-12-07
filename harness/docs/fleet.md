@@ -1,7 +1,7 @@
 # Fleet and subagents
 
 How one orchestrator session, its workers, separate threads and more than one
-machine work together. The rules live in `skills/dispatch/SKILL.md`; this
+machine work together. The rules live in `skills/dispatch/`; this
 page explains them.
 
 ## Vocabulary
@@ -34,13 +34,13 @@ page does not restate it.
 
 ## Subagent or own thread
 
-The test is where the result lands (the table in `skills/dispatch/SKILL.md`,
+The test is where the result lands (the table in `skills/dispatch/start-thread.md`,
 section 3). Unsure means subagent: an own thread pays a full cold start and
 needs its own review slot.
 
 ## The clone gate
 
-The five conditions are in `skills/dispatch/SKILL.md`, section 1. The third,
+The five conditions are in `skills/dispatch/start-thread.md`, section 1. The third,
 nothing else working on the ticket or in its way, is what makes parallel work
 safe. A ticket names the files it may change in `Touches`, and two tickets
 that overlap never run at once. A worktree separates files and nothing else,
@@ -50,7 +50,7 @@ is never started twice.
 
 ## Caps, and why review is the real limit
 
-The caps are in `skills/dispatch/SKILL.md`, section 2, and for helpers in
+The caps are in `skills/dispatch/start-thread.md`, section 2, and for helpers in
 `skills/dispatch/helpers.md`, "Caps".
 
 Issue threads are cheap to start. Review is not, and a person is usually the
@@ -92,7 +92,7 @@ flowchart LR
   DR -- no, risky review or spec --> W[Wait, or ask the owner]
 ```
 
-The table is `skills/dispatch/allocation.md`. It changes only when the run log
+The table is `skills/policy/seniority.md`. It changes only when the run log
 has at least ten rows for a task type and model.
 
 ## Machines
@@ -111,7 +111,7 @@ Running the fleet day to day.
   list short. Prefer a command-line tool, such as `gh`, where one exists: it
   costs nothing while not running.
 - New T3 Code threads start with full access. Lower that default on day one.
-  [dispatch](../../skills/dispatch/SKILL.md) sets the mode each role runs in.
+  [dispatch](../../skills/dispatch/roles.md) sets the mode each role runs in.
 - In T3 Code, set three things:
   - a fallback model on another subscription,
   - auto-resume after a usage limit,

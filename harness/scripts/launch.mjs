@@ -11,7 +11,7 @@
 //
 // No rule is written here that another file owns. Each is read from its owner,
 // and a file that no longer has the expected shape is an error, not a guess:
-//   the first message       skills/dispatch/SKILL.md, section 5
+//   the first message       skills/dispatch/brief.md
 //   the caps                skills/policy/fleet.md, "Caps"
 //   seat to tier and effort skills/policy/seniority.md, "Seats" and "Other runs"
 //   the seats               `role: seat` in each skill's SKILL.md
@@ -37,7 +37,7 @@ import { decode, NotThePage, parse } from './html.mjs';
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // What the caller still has to check: this script cannot read it.
 const UNCHECKED = [
-  'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/SKILL.md section 1, point 1)',
+  'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/start-thread.md section 1, point 1)',
   'the ticket has no open question the go-ahead did not answer (point 2)',
   'a review slot is free (point 4, and the review limits in skills/policy/fleet.md)',
   'the helper cap and the machine\'s memory limit (skills/policy/fleet.md)',
@@ -143,7 +143,7 @@ function cap(fleet) {
 // The Seat paragraph and the other lines are the brief's own. Only its blanks
 // are filled, and none of them with the issue's text.
 function firstMessage(seat, url, mode, runtimeMode, base, followUp) {
-  let brief = need(part('skills/dispatch/SKILL.md', '5. The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
+  let brief = need(part('skills/dispatch/brief.md', 'The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
   const fill = (blank, value) => {
     if (!blank.test(brief)) die(`the worker brief lost the blank ${blank}: the script needs updating`);
     brief = brief.replace(blank, () => value);

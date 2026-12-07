@@ -28,7 +28,7 @@ the comment is the Spec axis, in place of the issue's acceptance.
 ## 2. Check it, take it, build it
 
 A run another agent started on the issue is a started run: its first
-message is a starter's brief ([SKILL.md](SKILL.md) section 5). A session
+message is a starter's brief ([brief.md](brief.md)). A session
 the owner opened with `/<seat> #N` is not.
 
 1. **Taken?** Stop if an open PR is linked to it, or a thread link that is
@@ -47,7 +47,7 @@ the owner opened with `/<seat> #N` is not.
    set that label on your own issue. Stop too while an issue on its
    `Blocked by` line is open, unless its `Base` line names that issue's
    branch. An open PR on that line holds it the same way. Work that then
-   needs that issue's thread to finish waits on it as [SKILL.md](SKILL.md)
+   needs that issue's thread to finish waits on it as [start-thread.md](start-thread.md)
    section 6 says. Each member of a group must be open and approved too, with
    no thread link, no open PR and no open blocker outside the group, unless
    your task is a follow-up.

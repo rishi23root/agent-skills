@@ -66,7 +66,7 @@ procedure's. Then, for any run you start:
    them first. Then the first of these that decides: measured outcomes, when
    a run record holds at least ten runs for this task type and model (one bad
    run moves no model down a tier); for a builder, playtester or copywriter,
-   the family [allocation.md](allocation.md), "Family hint", gives the role;
+   the family [heavy-child.md](heavy-child.md), "Family hint", gives the role;
    and the one with more quota left. Leaderboards place a new model in a
    tier; they do not order a tier.
 5. **On a failed start, take the next.** A model that fails to start, or
@@ -130,7 +130,7 @@ failed or broke its brief.
    costs less.
 2. **On each wake, read yourself every thread you owe a result on**, the ones
    left out too, before you act, report or start another. The helper's word is
-   never a result. Act on what the thread shows ([SKILL.md](SKILL.md),
+   never a result. Act on what the thread shows ([start-thread.md](start-thread.md),
    sections 6 and 7).
 3. **Then start a fresh one** on the threads whose wait would not return at
    once. Two are left out, or helpers would return over and over. One has a
@@ -139,7 +139,7 @@ failed or broke its brief.
    "Modes"). The other is idle with no final result, and its wait does not
    hold until that result: ask the thread, by message, for its final result
    as data, and its wait holds. None left to wait on: start none, and, unless
-   a PR watch runs, say that nothing will wake you ([SKILL.md](SKILL.md),
+   a PR watch runs, say that nothing will wake you ([start-thread.md](start-thread.md),
    section 6).
 4. **Woken by something else** while it runs: let it run. The threads to wait
    on changed: stop it and start a fresh one.

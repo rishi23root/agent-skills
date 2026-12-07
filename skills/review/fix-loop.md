@@ -17,7 +17,7 @@ is not a round.
    `../policy/review.md`, `## Limits`, that did not clear, on a row that still
    has a round left, the fix is a
    rescue: the thread's one heavy child makes it
-   (`../dispatch/allocation.md`), unless the thread already runs on the
+   (`../dispatch/heavy-child.md`), unless the thread already runs on the
    frontier tier. A second rescue on one PR is made by the same heavy child,
    one at a time, never by a second one.
 2. **A fresh round only after a blocking fix, or a round below the bar**

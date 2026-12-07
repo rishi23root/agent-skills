@@ -27,7 +27,7 @@ these two:
 
 - **The heavy child.** An issue thread's one heavy child builds a part of
   that thread's own PR, in its own worktree, under `10x`
-  ([SKILL.md](SKILL.md) section 4). It starts helpers only, and never a
+  ([heavy-child.md](heavy-child.md)). It starts helpers only, and never a
   second one. It opens no PR of its own.
 - **A harness with no threads**, where the "Own thread" row of your
   harness's page ([harness.md](harness.md)) says not available. The issue
@@ -83,6 +83,6 @@ nothing. A T3 narrow mode pauses for a person; it is not a lock.
 
 ## Caps and limits
 
-The caps count open issue threads ([SKILL.md](SKILL.md) section 2) and
+The caps count open issue threads ([start-thread.md](start-thread.md) section 2) and
 helpers ([helpers.md](helpers.md), "Caps"). A run whose brief says to start
 nothing starts nothing and reports.

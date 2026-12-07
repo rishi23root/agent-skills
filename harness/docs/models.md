@@ -51,7 +51,7 @@ The table is `## Thread models` in [../policy/models.md](../policy/models.md).
 
 `harness/scripts/launch.mjs` reads this table: per tier, the model this
 machine starts an issue thread on, and its peer. The tier and effort come from
-`skills/dispatch/allocation.md`. An issue thread starts on Antigravity, the
+`skills/policy/seniority.md`. An issue thread starts on Antigravity, the
 owner's word of 2026-12-01 (#179), until the owner says otherwise. The script
 prints the first choice as `modelSelection` and the peer as `peerSelection`.
 The caller starts the peer when `helpers.md`, "Choosing a model", skips the
@@ -65,12 +65,12 @@ lowest price per token in T3's rate file; it listed no Flash model.
 
 ## Heavy or case-sensitive delegation
 
-The rule is `skills/dispatch/SKILL.md` section 4. On this machine:
+The rule is `skills/dispatch/heavy-child.md`. On this machine:
 
 | What | Value |
 |---|---|
 | Model | Claude Opus 5.5, the strongest frontier model that has run here |
-| Effort | `high`. Not `xhigh`, `max` or `ultrathink`: high is not maximum, and `allocation.md` keeps the maximum off by default |
+| Effort | `high`. Not `xhigh`, `max` or `ultrathink`: high is not maximum, and `heavy-child.md` keeps the maximum off by default |
 | Skill | exact name `10x`, typed as `/10x`. How a child loads it is in `harness/docs/t3.md` |
 
 When Claude Opus 5.5 is under the quota floor or fails to start, take a peer

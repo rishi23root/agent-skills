@@ -40,7 +40,7 @@ finished for you.
   says when a build may start, with the waiver and the exemptions.
 - **Decide fan-out.** Write on the parent which child issues may be built at
   once: their `Touches` and `Runs on` must not overlap. For a clash on
-  `Runs on` alone, `../dispatch/SKILL.md` section 1 says how it clears. The
+  `Runs on` alone, `../dispatch/start-thread.md` section 1 says how it clears. The
   orchestrator starts them inside the caps.
 - **Review what `mid` wrote.** Who reviews, at which level and with how many
   voices: `../review/SKILL.md`, "Who reviews". The risk rating comes from the
@@ -73,7 +73,7 @@ finished for you.
 | The task is rough words, not a ticket or a brief | `../improve/SKILL.md` |
 | Write the spec and take it through the gate | `../spec/SKILL.md` |
 | Check tickets before they are marked ready | `../tickets/SKILL.md` |
-| Start helpers, or one heavy child, and pick their models | `../dispatch/helpers.md`; the heavy child: `../dispatch/SKILL.md` section 4 |
+| Start helpers, or one heavy child, and pick their models | `../dispatch/helpers.md`; the heavy child: `../dispatch/heavy-child.md` |
 | Review a mid PR, or brief its reviewer | `../review/SKILL.md` |
 | Confirm the merge gate | `../ship/SKILL.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |
