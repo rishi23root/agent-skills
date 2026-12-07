@@ -22,11 +22,6 @@ start. An issue still starts as the worker skill says.
 ## Done means
 
 A map of the problem and a plan as tickets, on the issue. No PR of code.
-When the task asks for one of these instead, leave that:
-
-- A **spec** ready for the gate. Read `../spec/SKILL.md` when the task asks
-  for a spec.
-- A **reproduction**: the smallest case that shows the bug, and the cause.
 
 - The **map** holds the decisions to make, in order, each as a ticket of kind
   research, prototype, question or task. What is not yet known is listed as
@@ -34,6 +29,12 @@ When the task asks for one of these instead, leave that:
 - A decision holds the options, the evidence for each (a run where a cheap one
   settles it: read `../principles/be-empirical.md` when you weigh them), the
   choice, and what would make you change it.
+
+When the task asks for one of these in place of the map, leave that:
+
+- A **spec** ready for the gate. Read `../spec/SKILL.md` when the task asks
+  for a spec.
+- A **reproduction**: the smallest case that shows the bug, and the cause.
 
 ## How you work
 
