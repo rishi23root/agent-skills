@@ -29,7 +29,7 @@
 // skills/dispatch/issue-start.md, section 2: the seat is the issue's Seat line
 // as written, at any risk. Only the optional Weight line
 // (skills/tickets/ticket-format.md) takes the heavy row in place of the seat's.
-// An integration branch is skills/ship/integration-branch.md.
+// An integration branch is skills/ship/run.md.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +49,7 @@ const UNCHECKED = [
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
   'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',
   'an approval label set again on a reopened issue links a go-ahead that still holds (skills/tickets/SKILL.md, "States")',
-  'each issue on the One PR with line is open, approved, unlinked, with no open PR of its own, and held by no open blocker outside the group; not for a follow-up (skills/ship/integration-branch.md, rule 1)',
+  'each issue on the One PR with line is open, approved, unlinked, with no open PR of its own, and held by no open blocker outside the group; not for a follow-up (skills/ship/run.md, rule 1)',
 ];
 
 class Unreadable extends Error {}
@@ -422,7 +422,7 @@ function linked(body, comments) {
 }
 
 // The newest FOLLOW-UP: comment after the newest MERGED: one, both written
-// since this run's final PR was opened (skills/ship/integration-branch.md, rule 6).
+// since this run's final PR was opened (skills/ship/run-child.md, rule 6).
 function followUpIn(comments, opened) {
   const said = (comments || []).filter((c) => TRUSTED.includes(c.authorAssociation) && c.createdAt > opened);
   const merged = said.findLastIndex((c) => /^\s*MERGED:/.test(c.body || ''));
