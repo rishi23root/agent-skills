@@ -10,7 +10,7 @@ send-back fix that changes behaviour: run the pass again before the next
 review.
 
 **Who.** When the manager dispatches, a separate worker, on the cheapest
-model that fits (`../dispatch/allocation.md`). That worker is an author too,
+model that fits (`../dispatch/heavy-child.md`). That worker is an author too,
 so at least one voice is from a provider that wrote none of the diff. Give
 the docs worker a provider other than the builder's only if a third can
 still be a voice; with only two, it uses the builder's. A seat working alone

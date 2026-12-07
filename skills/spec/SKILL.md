@@ -86,10 +86,10 @@ on the ticket. The waiver is the record. Use it rarely.
 - For a choice that is expensive to reverse, or where the options differ in
   kind, use a council: the `spec` row of `../review/pattern.md`.
   `../review/council.md` says who starts the voices, through
-  `../dispatch/helpers.md`, and where scores go.
+  `../dispatch/helper-start.md`, and where scores go.
 - Ask the owner open questions in one batch, each with its options and their
   costs. Answer from the code what the code can answer; when that spreads
-  wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
+  wide, follow "Locator fan-out" in `../dispatch/helper-start.md`.
 - Challenge fuzzy terms. Two words for one thing: pick one and fix the
   glossary.
 - The same question survives the rounds in `../policy/review.md`,

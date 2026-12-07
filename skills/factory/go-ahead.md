@@ -14,7 +14,7 @@ the issue, its comments and its linked PRs. You build nothing here.
    no grant, ask "Go ahead on #N?" and start nothing.
 3. **Start.** One request that needs two or more PRs: read
    `../ship/run.md` first. Start one issue thread under the seat
-   on the issue, with the brief of `../dispatch/SKILL.md` section 5, through
+   on the issue, with the brief of `../dispatch/brief.md`, through
    the harness add-on's launch script when it is installed. A `small` issue
    starts once the clone gate passes. A parent's thread writes the spec or map
    and files the children; a child it marks `ready-for-agent` starts the same

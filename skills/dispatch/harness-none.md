@@ -1,0 +1,22 @@
+# Tool names: None: no orchestration tools, or any other harness
+
+The rules for these rows are in [harness.md](harness.md).
+
+| Need | How |
+|---|---|
+| What can run, and options | Nothing to query |
+| Subagent in this session | Do read-only work in this session. A build: ask the owner to open a session ([roles.md](roles.md)) |
+| Separate checkout for a builder | A git worktree you create |
+| Own thread with its own PR (never for a review of a PR) | Ask the owner to open a session |
+| Wait for a worker | n/a |
+| Open a PR, edit its body, comment on a PR or an issue | No tool: the shell fallback, "Opening a PR" in [shell-pr.md](shell-pr.md) |
+| Watch a PR's checks | `gh pr checks` |
+| Follow-up, fix, re-review or rebase on work an open session owns (section 3 of [start-thread.md](start-thread.md)) | Ask the owner to send it in the owning session |
+| Resume with a clean context | New session, read the handoff note |
+| A usage limit is reached | Start a new session from the handoff note |
+| Stop a worker | n/a |
+| Settle an issue's thread after its PR merges | n/a |
+| Another machine | Not available |
+| Set a worker's permission mode on start | n/a |
+| Place work that runs no command on a provider that asks before each command | n/a |
+| A value only the owner has | The owner runs the command in their own terminal |

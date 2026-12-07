@@ -14,7 +14,7 @@ and every spec or decision council, takes a row and names it, with why, in
 one line of its report, so a wrong pick can be seen:
 `Voices: <number>, <row>: <why>`. Each voice is from a different provider,
 and at least one is not the author's. Three or more voices is a council. A
-voice that runs nothing (`../dispatch/helpers.md`) is never the only one from
+voice that runs nothing (`../dispatch/choose-model.md`) is never the only one from
 a provider other than the author's: it proves nothing by a run.
 
 **The ladder**, on the rows that name one. A cheaper voice finds most of what
@@ -46,7 +46,7 @@ replacement.
 
 ## How it runs
 
-The top session starts the voices as `../dispatch/helpers.md` says: for a
+The top session starts the voices as `../dispatch/helper-start.md` says: for a
 PR, as subagents of the thread that owns it, never in a thread started for
 them. A worker starts no voices: it writes the `Voices:` line and its reason
 in its report. A voice that cannot start as its brief asks is skipped, and

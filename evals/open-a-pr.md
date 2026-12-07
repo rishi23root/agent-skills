@@ -1,6 +1,6 @@
 # Opening a PR the same way on every provider, added on 2026-12-07
 
-The rule is `skills/dispatch/harness.md`, "Opening a PR"; the T3 tool names are in `skills/dispatch/harness-t3.md`.
+The rule is `skills/dispatch/shell-pr.md`, "Opening a PR"; the T3 tool names are in `skills/dispatch/harness-t3.md`.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

@@ -49,7 +49,7 @@
 **Weight** is the one line that takes a builder off its seat's tier: the
 thread starts on the heavy row of the allocation table. Write `rescue` for a
 rescue, and `heavy` for any other heavy or case-sensitive work (`dispatch`,
-section 4). Risk `high` alone is neither: it raises the review. Put the word
+`heavy-child.md`). Risk `high` alone is neither: it raises the review. Put the word
 first; a reason may follow in brackets.
 
 **Where to change** is required on a `junior` ticket: small models build, so
