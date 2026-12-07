@@ -46,11 +46,11 @@ answer changes its row, in a next column headed `Asked again`; the first
 answer stays. Asking again is not a round.
 
 The gate script fails condition 3 when the line says `APPROVE` and a row's
-last verdict is not an approval. It reads every table headed `Voice` outside
-a fenced code block, a `<details>` block and an HTML comment (an unclosed
-block runs to the end of the comment). It does not skip an indented code
-block: a table or a tag there is read. It reads each table and each row
-alone:
+last verdict is not an approval. It reads the comment as GitHub renders it:
+every table headed `Voice` on that page, but none inside a `<details>` block
+or a code block. What an HTML comment holds is not on the page. It also fails
+when it cannot read the page, or the page does not show the `APPROVE` line
+outside those blocks. It reads each table and each row alone:
 
 - One table, one row per voice. After `Voice`, and a `Provider` or `Model`
   column if there is one, each column is a round, a check or an `Asked
