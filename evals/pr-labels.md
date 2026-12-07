@@ -1,6 +1,6 @@
 # PR labels
 
-The rule is `skills/tickets/SKILL.md`, "PR labels".
+The rule is `skills/tickets/pr-labels.md`, "PR labels".
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

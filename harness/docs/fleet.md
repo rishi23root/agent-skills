@@ -131,7 +131,7 @@ Running the fleet day to day.
 
 ## What the orchestrator keeps
 
-The ledger (`skills/factory/SKILL.md`, "The ledger"). Not the workers'
+The ledger (`skills/factory/orchestrator.md`, "The ledger"). Not the workers'
 transcripts, and it does not poll. Asked how a worker is doing, it reads that
 worker, then answers.
 

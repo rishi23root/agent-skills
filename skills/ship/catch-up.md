@@ -22,7 +22,7 @@ a tidy-up goes in its own commit after it, where a review can see it.
 - **You resolved files by hand:** the verdict is void for those files only.
   Start a recheck of them (`../review/recheck.md`) at once, unasked, the way
   "Start the review" starts a review. Inside a run, they get the `catch-up`
-  review ([integration-branch.md](integration-branch.md), rule 5). List the files in
+  review ([run-child.md](run-child.md), rule 5). List the files in
   your report and on the PR.
 - **Anything else changed the diff:** a new review of the change is due.
 
@@ -34,7 +34,7 @@ merge in the order that needs the fewest catch-ups. A PR that shares no file
 with the others can go in any order.
 
 An integration branch catches up with the default branch as
-[integration-branch.md](integration-branch.md), rule 6, says.
+[run-orchestrator.md](run-orchestrator.md), rule 6, says.
 
 After a merge, tell the thread that owns each open PR sharing a file with
 the merged one to catch up, through `dispatch`, so its checks run on the new

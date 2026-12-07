@@ -24,14 +24,12 @@ check that failed or did not run (`../principles/evidence.md`), an unmet gate
 condition, a review that fell short of what was called for, and a full
 sentence of warning about risk or an irreversible step all stay on top.
 
-GitHub renders Markdown inside a block only with a blank line after
-`</summary>` and one before `</details>`.
-
 ### Read at a glance
 
 The top part is read in one look, so each piece of it stays small. This section
 is about the PR body's top part and its tables, and verdict and gate comments
-follow their own sections below.
+follow their own sections in
+`pr-detail.md`.
 
 - A sentence of "What this PR does", and any other line or bullet on top, has
   at most 30 words and one fact per subject. Count them. One that runs over
@@ -75,60 +73,8 @@ between them:
 
 Everything else is collapsed.
 
-**Lines a script reads** go in the last block, `Run details`, each in its exact
-form at the start of its line. On top they push the explanation down. When a
-second approval is asked, `Needs second approval: <why>` is such a line. A PR
-with no such line has no such block.
-
-**Closing keywords.** GitHub reads `close`, `fix` or `resolve`, in any of
-their forms, before an issue number or link as an order to close that issue,
-even mid-sentence, in a collapsed table or after a "not". So write one only
-before an issue this PR closes. For any other issue, put other words
-between: "PR #12, still open, is for issue #9". Commit messages follow the
-same rule, because a merged one closes issues too.
-
-Check after you open the PR, after each body edit and again just before a
-merge: `gh pr view <PR> --json closingIssuesReferences` lists only the issues
-this PR is meant to close, and none when there is no such issue. An extra
-one: reword the body and read the list again. It may not show what a commit
-message will close, so read those too before a merge.
-
-A run's final PR has its own outline:
-`../ship/integration-branch.md`, rule 10. Any other PR has
-these blocks, collapsed, in this order:
-
-```markdown
-1. **Problem.** Broken or missing behaviour, plus the ticket link.
-2. **Change.** Behaviour diff as tight bullets, and file notes. Note whether a
-   docs pass ran.
-3. **Proof.** Commands and quoted output (fail then pass for bugs). For UI,
-   what `../principles/visual-proof.md` asks for.
-4. **Merge danger.** Breakage risk and rollback ("None" only after checking).
-5. **Try before merging.** Manual checks for the owner. After a send-back,
-   add what changed since the last round and what is risky in that change.
-6. **Not included.** Expected items left out (omit when none).
-```
-
-## Comments
-
-### Verdict comments
-
-The result comes first, in one or two lines: the verdict, the commit, how many
-findings block, and what happens next. A send-back names what blocks. A
-review that fell short of its `Voices:` or `Level:` line, or ran on the same
-provider as the author, says so here. The round table stays open under the
-result. Everything else is collapsed: `Level:`, `Voices:`, findings with
-their commands and output, `PASS` or `FAIL` for each project check, the
-attack lines, the suspicion count and earlier rounds' findings. The
-`Factory-Review:` line comes last, outside every block.
-
-### Gate and other comments
-
-Every other comment you post on a PR takes the same shape: the result in one
-or two lines, then any evidence collapsed. A gate comment says whether the
-gate is met, names each unmet condition with its reason, and says what the
-owner must do. The per-condition detail and the gate script's output are
-collapsed. A comment of one or two lines needs no block.
+Before you write the collapsed blocks, a closing keyword or any comment on a
+PR, read `pr-detail.md`, next to this file.
 
 ## Draft or ready
 

@@ -11,7 +11,7 @@ import { tempDir } from './test-tmp.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'launch.mjs');
 const ROOT = path.join(path.dirname(SCRIPT), '..', '..');
-const MODELS = path.join(ROOT, 'harness', 'docs', 'models.md');
+const MODELS = path.join(ROOT, 'harness', 'policy', 'models.md');
 const REPO = 'https://example.test/someone/project';
 const SECRET = 'ISSUE-TEXT';
 
@@ -137,10 +137,10 @@ test('an issue thread starts on Antigravity, with the table\'s peer beside it', 
 });
 
 test('a model row that lacks a peer cell stops the launch', () => {
-  const script = rulesCopy(path.join('harness', 'docs', 'models.md'), /^(\| workhorse \| `antigravity`.*\|)[^|\n]+\|$/m, '$1 |');
+  const script = rulesCopy(path.join('harness', 'policy', 'models.md'), /^(\| workhorse \| `antigravity`.*\|)[^|\n]+\|$/m, '$1 |');
   const r = launch({ script });
   assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.out.reasons.join('\n'), /workhorse row .* is not complete/);
+  assert.match(r.out.reasons.join('\n'), /policy\/models\.md, "## Thread models", row "workhorse" has no readable "Peer effort option"/);
   assert.ok(!('modelSelection' in r.out));
 });
 
@@ -321,7 +321,7 @@ test('an open blocker holds the issue unless Base names its branch, as issue-sta
   refused({ issues: [ready(body({ blockedBy: 'the label work', base: '`factory/five`' }))] }, /names no issue number/);
 });
 
-// ---- an integration branch (skills/ship/integration-branch.md) ----
+// ---- an integration branch (skills/ship/run.md) ----
 const RUN = 'feature/run';
 const final = (extra = {}) => ({ number: 50, url: `${REPO}/pull/50`, body: `Needs second approval: no\n\n**Integration run:** \`${RUN}\`\n`, headRefName: RUN, baseRefName: 'main', isCrossRepository: false, createdAt: '2026-12-01T10:00:00Z', files: [], changedFiles: 0, ...extra });
 const inRun = (extra, fields) => ready(body({ base: `\`${RUN}\``, ...fields }), extra);
@@ -495,6 +495,13 @@ test('the effort at risk high is read from its own column of the seat\'s row', (
   const at = (risk) => allowed({ script, issues: [ready(body({ risk }))] });
   assert.deepEqual([at('normal').tier, at('normal').effort], ['fast', 'low']);
   assert.deepEqual([at('high').tier, at('high').effort], ['fast', 'xhigh']);
+});
+
+test('a renamed model heading stops the launch', () => {
+  const r = launch({ script: rulesCopy(path.join('harness', 'policy', 'models.md'), /^## Thread models$/m, '## Other') });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.out.reasons.join('\n'), /"Thread models" section of harness\/policy\/models\.md/);
+  assert.ok(!('modelSelection' in r.out));
 });
 
 test('a policy table of another shape stops the launch, naming the file and what is missing', () => {

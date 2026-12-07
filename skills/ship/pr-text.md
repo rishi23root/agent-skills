@@ -1,7 +1,8 @@
 # A worked example of PR text
 
 Read this only when you write your first PR body in a project. The rules are
-`../policy/pr.md`: this file only shows them applied.
+`../policy/pr.md` and `../policy/pr-detail.md`: this file only shows them
+applied.
 
 ## The PR body
 
