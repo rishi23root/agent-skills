@@ -17,7 +17,6 @@
 ### Out of scope
 
 ### Technical Dependencies
-- **Seat:** junior | mid | senior
 - **Level:** junior | mid | senior
 - **Mode:** build | plan | frame
 - **Risk:** normal | high
@@ -36,11 +35,10 @@
 
 | Line | What goes wrong without it |
 |---|---|
-| Seat | The ticket goes to a model too weak or too expensive for it |
 | Level | The worker starts on the wrong tier, or decides what is not its to decide |
 | Mode | The worker guesses whether to build, plan or frame |
 | Risk | A risky change gets a routine review |
-| Weight | Heavy work or a rescue starts on its seat's tier, which is too weak for it |
+| Weight | Heavy work or a rescue starts on its level's tier, which is too weak for it |
 | Touches | Two builders edit one file and one branch is thrown away |
 | Must not touch | A builder "tidies" a module someone else depends on |
 | Where to change | A small model builds in the wrong place, or searches until its context is full |
@@ -50,16 +48,16 @@
 | Base | A stacked ticket is cut from the wrong branch and cannot merge |
 | One PR with | A group's thread leaves a member unbuilt (`../ship/run.md`) |
 
-**Weight** is the one line that takes a builder off its seat's tier: the
+**Weight** is the one line that takes a builder off its level's tier: the
 thread starts on the heavy row of the allocation table. Write `rescue` for a
 rescue, and `heavy` for any other heavy or case-sensitive work (`dispatch`,
 `heavy-child.md`). Risk `high` alone is neither: it raises the review. Put the word
 first; a reason may follow in brackets.
 
 **Where to change** is required on a `junior` ticket: small models build, so
-the seat that slices the ticket reads the code and writes the place and the
+the worker that slices the ticket reads the code and writes the place and the
 change. It is one line in the block, with no list under it. Leave it out on
-another seat's ticket only when finding the place is the work, as in a bug
+another level's ticket only when finding the place is the work, as in a bug
 with no known cause.
 
 Any overlap in `Touches` with a ticket in flight makes the new ticket wait

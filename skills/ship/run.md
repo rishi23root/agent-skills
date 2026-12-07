@@ -21,7 +21,7 @@ thread reads only the rule another file sends it to.
 - **Child PR:** an issue thread's PR whose base is the integration branch.
 - **Group:** three or more approved issues built as one PR (rule 1).
 - **Orchestrator:** here, the session the owner opened with `factory`, or one
-  handed its run by a handoff note. Never the dispatcher, a seat, a helper or
+  handed its run by a handoff note. Never the dispatcher, a worker, a helper or
   an issue thread.
 
 ## 1. How many PRs, and when a branch
@@ -56,7 +56,7 @@ into the default branch finishes there. An issue is in one run at a time.
 - **Not filed yet:** file one issue.
 - **Filed:** you pick a lead and write `One PR with: #B, #C` on it. Its block
   gets the union of the members' `Touches`, `Must not touch`, `Seam to test`
-  and `Runs on`, and the highest risk and seat. Write `Blocked by: #<lead>` on
+  and `Runs on`, and the highest risk and level. Write `Blocked by: #<lead>` on
   each member, so none starts alone. Note a change to a lead's block on the
   issue.
 - **Thread:** one, started on the lead. It builds every member in the one PR.

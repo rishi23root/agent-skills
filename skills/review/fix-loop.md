@@ -49,7 +49,7 @@ is not a round.
    not cleared. With none left, you start no new round, however sure you are
    of the fix, and go to point 6.
 6. At the cap, stop and tell the owner each open finding and its outcome.
-   The owner decides what follows: the ticket moves up one seat or to a
+   The owner decides what follows: the ticket moves up one level or to a
    stronger model, the scope is cut, or the PR is parked. Record the open
    findings in the ledger (or the owner's report when there is none). The
    manager closes the run's log row with outcome `capped`, not `sent-back`.

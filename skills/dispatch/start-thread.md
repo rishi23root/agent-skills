@@ -88,7 +88,7 @@ issue's `Blocked by` line names:
    record it in the ledger, or in your report when there is none.
 4. `NEEDS_CONTEXT`: answer, or get the owner's answer. Resume the worker.
 5. `BLOCKED`: never retry the same brief on the same model. Change the
-   ticket, the seat or the model, or take it to the owner.
+   ticket, the level or the model, or take it to the owner.
 6. If the `runlog` skill is installed next to this one, write the run's
    row as [helper-start.md](helper-start.md), "When a helper returns", point 4, says.
 

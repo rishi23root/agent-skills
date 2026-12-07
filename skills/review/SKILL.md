@@ -32,22 +32,24 @@ and stop. Record the verdict on the PR if there is one, else tell the owner.
 
 ## Who reviews
 
-Every voice reviews one seat above the author, at every risk: that seat
-catches what the author's seat misses. The two axes, project checks and attacks are the same at
-every level. The level adds the questions the author's seat tends not to ask,
+Every voice reviews one level above the author, at every risk: that level
+catches what the author's level misses. A `senior` author has none above, so
+it is reviewed at `senior` level by an agent that wrote none of the change.
+The two axes, project checks and attacks are the same at
+every level. The level adds the questions the author's level tends not to ask,
 and a higher level asks the lower levels' questions too. It raises what you
 look for, not what you must prove: "Proof by run" in [voice.md](voice.md)
 still decides what blocks.
 
-| Level | Author | The author's seat tends to miss | So you also ask |
+| Level | Author | The author's level tends to miss | So you also ask |
 |---|---|---|---|
 | `mid` | `junior` | The cause, and the code around the ticket | Is the cause fixed, or only the symptom? Does the change fit the code it sits in? Is the test on behaviour, at the seam the ticket names? |
-| `senior` | `mid` | What lies outside the feature | Does it agree with the spec, and use its terms? Does it hold where it meets other modules, shared data and work in flight? Can it be merged, and rolled back, safely? |
-| `10x` | `senior` | Whether the design is the right kind | Would a different shape make this simpler? What could be deleted? What here is expensive to reverse? |
+| `senior` | `mid` or `senior` | What lies outside the feature. Whether the design is the right kind | Does it agree with the spec, and use its terms? Does it hold where it meets other modules, shared data and work in flight? Can it be merged, and rolled back, safely? Would a different shape make this simpler? What could be deleted? What here is expensive to reverse? |
 
-A level is the bar you judge with, not a seat: load no seat's skill, even when
-a brief says to, and say so in your report. A top-session seat reviewing the
-seat below it does the same.
+A level is the bar you judge with, not a role you take: load no `worker`
+skill, even when a brief says to, and say so in your report. A top-session
+worker reviewing the level below it does the same. The risk rating comes from
+the brief or ticket; do not re-derive it.
 
 Each voice runs on the size its row in [pattern.md](pattern.md) gives; "the
 level's" is at least the tier `../dispatch/choose-model.md` gives the level, and at

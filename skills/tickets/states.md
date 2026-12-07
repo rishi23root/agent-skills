@@ -36,7 +36,7 @@ four ways:
    issue. An agent writes a grant, or its end, only to quote words the owner
    said to it in that session. Under it the orchestrator, and no other
    agent, writes on the issue what it decided (each open question's answer,
-   the seat, the order) and that it acted under the grant, with the grant's
+   the level and mode, the order) and that it acted under the grant, with the grant's
    link, then sets the label. Before each use, it reads the plan issue for an
    end. The owner reverses any decision by saying so. A grant never covers a
    merge, a second approval (`../principles/human-gates.md`), an

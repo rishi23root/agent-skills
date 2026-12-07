@@ -20,7 +20,7 @@ then stop. The next session starts clean and reads only the note.
 
 - Context is past about 60 percent and the work is not nearly done. Do not
   wait for the automatic summary: it drops details you would have kept.
-- The work is moving to a different seat.
+- The work is moving to a different level or mode.
 - A PR came back from review and the author's session is already long.
 - You are stopping for the day with work in flight.
 - Your provider's usage is close to its limit and the work will not finish
@@ -49,7 +49,7 @@ it on the work branch, so it travels with the branch.
 **Open questions:** exact wording, who can answer, and your recommended answer.
 **Files in play:** paths, the branch, and where to read its head commit.
 **How to check:** the commands that prove the current state.
-**Next action:** the first thing the next session should do, and which seat does it.
+**Next action:** the first thing the next session should do, and which level and mode do it.
 ```
 
 On a usage limit, write the note before reaching the limit. **State** names
