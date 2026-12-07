@@ -30,7 +30,10 @@ does a run of several PRs reach one final PR?
 
 - `SKILL.md` stays at most 6 KB and keeps its Owns lines.
 - A child's thread reads `run-child.md` only, never the orchestrator's or
-  the final PR's steps.
+  the final PR's steps. Where each section of `integration-branch.md` goes
+  is in [../modules.md](../modules.md).
+- "Never rebase or force-push the integration branch" stays in `run.md`: a
+  safety rule, not a tunable, so no override reaches it.
 - `pr-text.md` keeps a worked example only, read when a thread writes its
   first body in a project. The shape is policy.
 - Confirming the merge gate is a step here, done by the PR's thread. It is
@@ -46,7 +49,7 @@ it. `run-child.md` is at most 4 KB.
 
 - Today: `open-a-pr`, `pr-text`, `pr-labels`, `catch-up`, and the gate rows
   of `proof-and-gates`.
-- New, ticket 3a: a project override of `pr.md` changes the body a thread
-  writes.
+- New, ticket 3b: a project override of `pr.md` changes the body a thread
+  writes, and one of `git.md` changes how it catches up.
 - New, ticket 8: a child's thread finishes its part reading `run-child.md`
   alone.

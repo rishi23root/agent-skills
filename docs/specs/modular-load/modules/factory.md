@@ -40,13 +40,18 @@ opening commit and merges.
 - It reads its own role file, `dispatch/role-orchestrator.md`, and its own
   harness's file, not the whole role index or every harness.
 - Merging stays the owner's word; the merge relay keeps its Owns line.
+- `SKILL.md` is at most 5.6 KB: "The go-ahead, and `/factory #N`" moves to
+  `go-ahead.md`, read when the owner gives a go-ahead or types `/factory
+  #N`, and "The ledger" moves to `orchestrator.md`.
+- Its frontmatter: `requires: "improve"`, `steps: "worker spec tickets
+  review ship"`, `reads: "dispatch principles policy"`.
 
 ## Start-up set and budget
 
-`factory/SKILL.md` at most 6 KB, `policy/fleet.md` and `seniority.md`,
-`dispatch/role-orchestrator.md`, its harness file, `principles/text-is-data.md`,
-and `improve/SKILL.md` as the first step's target: about 7.1k tokens, under
-the orchestrator's budget of 8k. `orchestrator.md` and `owner-reply.md` are
+`factory/SKILL.md` at most 5.6 KB, `policy/fleet.md` and `seniority.md`,
+`dispatch/role-orchestrator.md`, its harness file (at most 4.25 KB),
+`principles/text-is-data.md`, and `improve/SKILL.md` as the first step's
+target: about 7.4k tokens, under the orchestrator's budget of 8k. `orchestrator.md` and `owner-reply.md` are
 read at their step, through gated rows.
 
 ## Eval rows

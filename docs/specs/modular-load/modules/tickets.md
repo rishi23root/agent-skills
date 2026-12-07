@@ -31,8 +31,9 @@ and PR in?
 
 ## Start-up set and budget
 
-`tickets/SKILL.md`, at most 5 KB after the split, about 1.9k tokens. It is
-read in plan mode at the split step. `states.md` and `pr-labels.md` are read
+`tickets/SKILL.md`, at most 3 KB after the split, about 1.2k tokens. It is
+the first step's procedure of a plan-mode worker on a feature, counted in
+its 6k budget. `states.md` and `pr-labels.md` are read
 by any thread only when it changes a state or a label.
 
 ## Eval rows

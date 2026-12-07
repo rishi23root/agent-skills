@@ -23,7 +23,8 @@ that reviews.
 
 ## Policy it reads
 
-- `policy/review.md`, when the PR's thread picks the row.
+- `policy/review.md`, when the PR's thread picks the row, and its
+  `## Limits` when it counts rounds before a rescue.
 - `policy/models.md`, when the PR's thread sizes a voice.
 - `policy/seniority.md`, for the level bar: one level above the author.
 - A voice reads no policy file. Its pack carries its row's bar.

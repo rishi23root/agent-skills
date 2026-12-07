@@ -29,6 +29,11 @@ Each module has a spec in [modules/](modules/README.md).
 Procedures may use each other. Nothing points up. Two additions:
 
 - `policy` and `principles` read no other module. Any module may read them.
+- `requires` names only the skills whose `SKILL.md` is in the start-up set
+  of at least one of the skill's thread types. The skills it reads at a gated step go in a new key,
+  `steps`. The layer rule and the cycle check cover `requires`, `steps` and
+  `reads`, so the graph keeps every edge while `requires` stops implying a
+  load at start.
 - A procedure uses another through an artifact it hands on, or through a
   pointer to a whole file with a gate. It never quotes another module's
   section by name or number. An `**Owns:**` line's brackets are the one
@@ -63,12 +68,12 @@ later ticket says. The ticket numbers are those of [migration.md](migration.md).
 | `SKILL.md` section 2, Caps | `policy/fleet.md` |
 | `SKILL.md` section 4, and "The heavy child" of `allocation.md` | `heavy-child.md` |
 | `SKILL.md` section 5, the worker brief | `brief.md`, which `launch.mjs` reads. Its Owns line moves with it |
-| `allocation.md` | Gone. "Seat to tier" to `policy/seniority.md`; "Tiers", "Family hint" and "Current examples" to `policy/models.md`; "The heavy child" to `heavy-child.md` |
+| `allocation.md` | Gone. "Seat to tier" to `policy/seniority.md`; "Tiers" and "Family hint" to `policy/models.md`; "Current examples", which name models, to `harness/docs/models.md`, a setup doc; "The heavy child" to `heavy-child.md` |
 | `helpers.md` (16 KB) | Gone. "Caps" to `policy/fleet.md`. The tier table and the quota floor to `policy/models.md`. Steps 1 to 6 of "Choosing a model", and "A voice that runs nothing", to `choose-model.md`. "When work goes to a helper", "The helper brief", "Naming a skill", "What a brief may carry" and "When a helper returns" to `helper-start.md`, with their Owns lines. "The waiting helper" to `waiting-helper.md` |
 | `role-table.md` | `roles.md`, an index of at most 2.5 KB (what each role is, "No builder is ever a child", "Modes"), and one file per role: `role-orchestrator.md`, `role-issue-thread.md`, `role-helper.md`, each at most 1 KB with what the role may start, builds and runs in. The Owns line stays on `roles.md` |
 | `harness.md` | An index of at most 1 KB that says how to tell which harness you are on, and one file per harness: `harness-claude-code.md`, `harness-codex.md`, `harness-none.md`. A thread reads its own harness's file only |
-| `harness-t3.md` | Stays, as T3 Code's file. What a run needs from `harness/docs/t3.md` moves here (ticket 8) |
-| `issue-start.md` | Stays. Bounded reads, ticket 9. At most 3 KB |
+| `harness-t3.md` (5.2 KB) | Stays, as T3 Code's file, at most 4.25 KB like every harness file. "The waiting helper" (1.1 KB) moves to `waiting-helper.md`. What a run needs from `harness/docs/t3.md` moves here (ticket 8) and keeps it under the cap, or goes to a gated file of its own |
+| `issue-start.md` (4.9 KB) | Stays, at most 3 KB. Ticket 9 bounds its reads and moves "A follow-up" and "3. After the merge" to gated files: `follow-up.md` (read when a comment starts `FOLLOW-UP:`) and `after-merge.md` (read when you ran the merge) |
 | `report-format.md` | Stays |
 
 ### `review` (voice card, ticket 6; table out, ticket 3)
@@ -89,19 +94,31 @@ later ticket says. The ticket numbers are those of [migration.md](migration.md).
 | `SKILL.md` | Stays, at most 6 KB. "Start the review" stays its section and its Owns |
 | `pr-text.md` (8.2 KB) | The shape of PR text to `policy/pr.md`. A worked example stays in `pr-text.md`, read only when a thread writes its first body in a project |
 | `catch-up.md` | "When" and "How" to `policy/git.md`. "What happens to the approval" and "Several PRs at the gate" stay |
-| `integration-branch.md` (17.6 KB) | `run.md` (terms, when a branch, its Owns line), `run-child.md` (what a child's thread does), `run-orchestrator.md` (start, order, child merge, stuck work, second approval), `run-final.md` (the final PR, its body, run analysis, what the owner hears). A child's thread reads `run-child.md` only |
+| `integration-branch.md` (17.6 KB) | Four files, every section placed below. A child's thread reads `run-child.md` only |
 | `docs-pass.md` | Stays |
+
+Where each section of `integration-branch.md` goes:
+
+| Section | Goes to |
+|---|---|
+| Terms; 1. How many PRs, and when a branch | `run.md`, with the Owns line |
+| 2. Start; 3. Order; 4. Child merge; 7. Stuck work | `run-orchestrator.md`. The merge method of rule 4 goes to `policy/git.md` |
+| 5. Voices on a child | `run-child.md`: the child's thread starts its own review |
+| 6. Conflicts, follow-ups and a moved base | `run-child.md` for a child's catch-up and a follow-up thread's steps; `run-orchestrator.md` for what the orchestrator does. "Never rebase or force-push that branch" is a safety rule of the integration branch, not a tunable: it stays in `run.md`, and no policy file holds it |
+| 8. Second approval; 9. The final PR; 10. The final PR's body; 11. Run analysis; 12. What the owner hears | `run-final.md` |
 
 ### The rest
 
 | Today | Becomes |
 |---|---|
-| `factory/SKILL.md`, `orchestrator.md`, `owner-reply.md` | Stay. Picking who works on an issue reads `policy/seniority.md`, not four seat files |
+| `factory/SKILL.md` (8 KB) | Stays, at most 5.6 KB. "The go-ahead, and `/factory #N`" (1.8 KB) moves to `factory/go-ahead.md`, read when the owner gives a go-ahead or types `/factory #N`. "The ledger" (0.6 KB) moves to `orchestrator.md`. Picking who works on an issue reads `policy/seniority.md`, not four seat files |
+| `orchestrator.md`, `owner-reply.md` | Stay, read at their step |
 | `improve/SKILL.md`, `brief-format.md`, `sizing.md` | Stay. The sizing table's Seat column becomes Level and Mode |
 | `spec/SKILL.md` | Stays. Level names in place of seats; a stuck gate goes as open question 4 decides |
-| `tickets/SKILL.md` | Stays. "States" to `tickets/states.md` and "PR labels" to `tickets/pr-labels.md`, each with its part of the Owns line, since both are read for one section today |
+| `tickets/SKILL.md` (7.1 KB) | Stays, at most 3 KB. "States" (3.3 KB) to `tickets/states.md` and "PR labels" (1.1 KB) to `tickets/pr-labels.md`, each with its part of the Owns line, since both are read for one section today |
 | `tickets/ticket-format.md` | Stays. `Level` and `Mode` lines in place of `Seat` |
-| `build/SKILL.md`, `bugs.md` | Stay |
+| `build/SKILL.md` (4.8 KB) | Stays, at most 3.5 KB: its opening, "Before you write anything", "The loop" and "Stop conditions". "Prove it", "Self-check, then commit" and "Report" (1.6 KB) move to `build/finish.md`, read before the first commit |
+| `bugs.md` | Stays, read only for a bug |
 | `handoff/SKILL.md` | Stays |
 | `principles/*` | Stay. `seat-calls.md` becomes the rule for a step that needs another level's or mode's work, and `roles.md` stays the people's roles |
 | (new) `policy/SKILL.md` and its files | [policy.md](policy.md) |
@@ -111,31 +128,40 @@ later ticket says. The ticket numbers are those of [migration.md](migration.md).
 | Today | Becomes |
 |---|---|
 | `harness/docs/models.md`, "Model for an issue thread" | `harness/policy/models.md`, read by `launch.mjs`. The rest of `models.md` stays a setup doc |
-| `harness/docs/t3.md` | A setup doc only. No skill sends a run there |
+| `harness/docs/t3.md` | A setup doc only. No skill sends a run there. Its "Permission modes" table stays there, and `launch.mjs` keeps reading it |
 | `harness/scripts/runlog.mjs`, field `seat` | `level` and `mode`. Old rows keep their `seat` values |
 | `scripts/measure.mjs`, the hand-kept read lists | Gone; `load.mjs` derives the sets (#276) |
 
 ## Start-up sets and budgets
 
 The budgets are the plan's, in tokens of skill text at 2.6 characters per
-token. The harness floor and the task's own reads are outside them. A file
-cap below is the most that file may weigh so that the set fits.
+token. The harness floor and the task's own reads are outside them. The set
+counts everything read before the first work action, the first work step's
+procedure included. A file cap below is the most that file may weigh so
+that the set fits. Today's sizes, and the moves above that bring each file
+under its cap, are measured on `feature/modular-load` at the time of
+writing.
 
-| Thread type | Entry file | Start-up set, with file caps | Expected | Budget |
-|---|---|---|---|---|
-| Index (always loaded) | the skill list | descriptions of the seven typed skills | under 0.5k | 1k |
-| Worker, build mode | `worker/SKILL.md`, then `worker/build.md` | `worker/SKILL.md` 1.5 KB, `worker/build.md` 2.5 KB, `policy/seniority.md` 1.5 KB, `dispatch/issue-start.md` 3 KB, `principles/text-is-data.md` and `command-check.md` 1.1 KB | 3.7k | 4k |
-| Worker, plan mode | `worker/SKILL.md`, then `worker/plan.md` | the same, with `plan.md` 2.5 KB | 3.7k | 6k |
-| Worker, frame mode | `worker/SKILL.md`, then `worker/frame.md` | the same, with `frame.md` 2.5 KB | 3.7k | 6k |
-| Review voice | `review/voice.md` | `voice.md` 3 KB, `attacks.md` 2 KB, `principles/independent-review.md` and `evidence.md` 1 KB | 2.3k | 4k |
-| Orchestrator | `factory/SKILL.md` | `factory/SKILL.md` 6 KB, `policy/fleet.md` and `seniority.md` 3 KB, `dispatch/role-orchestrator.md` 1 KB, the largest `dispatch/harness-*.md` 3 KB, `principles/text-is-data.md` 0.5 KB, and the first step's target, `improve/SKILL.md` 5 KB | 7.1k | 8k |
+| Thread type | Entry files | First step's target | Start-up set, with file caps | Expected | Budget |
+|---|---|---|---|---|---|
+| Index (always loaded) | the skill list | none | descriptions of the seven typed skills | under 0.5k | 1k |
+| Worker, build mode | `worker/SKILL.md`, `worker/build.md` | `build/SKILL.md` | `worker/SKILL.md` 1 KB, `build.md` 1.5 KB, `dispatch/issue-start.md` 3 KB, `principles/text-is-data.md` and `command-check.md` 1.03 KB, `build/SKILL.md` 3.5 KB: 10.0 KB | 3.9k | 4k |
+| Worker, plan mode | `worker/SKILL.md`, `worker/plan.md` | `spec/SKILL.md` for a project, `tickets/SKILL.md` for a feature | the same, with `plan.md` 1.5 KB and `spec/SKILL.md` 4.5 KB: 11.0 KB | 4.2k | 6k |
+| Worker, frame mode | `worker/SKILL.md`, `worker/frame.md` | `improve/SKILL.md` | the same, with `frame.md` 1.5 KB and `improve/SKILL.md` 5 KB: 11.5 KB | 4.4k | 6k |
+| Review voice | `review/voice.md` | none: the pack | `voice.md` 3 KB, `attacks.md` 2 KB, `principles/independent-review.md` and `evidence.md` 1 KB: 6 KB | 2.3k | 4k |
+| Orchestrator | `factory/SKILL.md` | `improve/SKILL.md` | `factory/SKILL.md` 5.6 KB, `policy/fleet.md` and `seniority.md` 3 KB, `dispatch/role-orchestrator.md` 1 KB, the largest `dispatch/harness-*.md` 4.25 KB, `principles/text-is-data.md` 0.45 KB, `improve/SKILL.md` 5 KB: 19.3 KB | 7.4k | 8k |
 
-Each worker set leaves room in its budget for the procedure of its first
-work step: `build/SKILL.md` before the first edit, `spec/SKILL.md` or
-`tickets/SKILL.md` before the first plan. Those are read at their step,
-through the mode file's Procedures table, and the transcript mode of
-`load.mjs` shows whether real runs stay inside floor plus budget plus task
-reads.
+**An issue thread reads no policy file at start.** `launch.mjs` writes the
+level's row of `policy/seniority.md` into the first message. A worker typed
+by the owner, with no issue, has no `issue-start.md` to read and reads
+`policy/seniority.md` (1.5 KB) and `improve/SKILL.md` instead: 10.0 KB,
+3.9k, inside the build budget.
+
+**The tight row is build mode**, at 3.9k of 4k. Its caps leave no room for
+a file to grow. A ticket that needs more must move a section to a gated
+file, never shorten a sentence. If the transcript mode shows real build runs
+over floor plus budget plus task reads, the owner raises the budget in
+`policy/budgets.md`; this spec does not.
 
 A helper other than a review voice (a reader or a locator) reads its brief
 and what the brief names. It has no entry file and no budget here.

@@ -28,34 +28,38 @@ what the worker may decide alone. The mode sets the kind of work.
 
 ## Policy it reads
 
-- `policy/seniority.md`, at start: its level's row (tier, modes, what it
-  decides alone, where it escalates).
-- Nothing else at start. Other policy files are read by the procedure whose
-  step needs them.
+- None at start on an issue: the first message carries its level's row of
+  `policy/seniority.md` (tier, modes, what it decides alone, where it
+  escalates). Typed by the owner with no issue, it reads that row itself.
+- Other policy files are read by the procedure whose step needs them.
 
 ## Rules that must hold
 
 - `worker/SKILL.md` says what a worker is, has a `## Start-up` section that
   names its mode file and `dispatch/issue-start.md`, and a Procedures table.
-  At most 1.5 KB.
+  At most 1 KB. Its frontmatter: `requires: "build spec tickets improve"`
+  (the first step's procedure of each mode), `steps: "review ship
+  handoff"`, `reads: "dispatch principles policy"`.
 - Each mode file (`build.md`, `plan.md`, `frame.md`) has a "Done means"
   that names an artifact, never a section of another module, and a
-  Procedures table with one gated row per step. At most 2.5 KB each.
+  Procedures table with one gated row per step. At most 1.5 KB each.
 - A level never raises the review: risk does, as today.
 - A worker at a level may run only the modes its row lists. A mode outside
   them is a stop and an escalation to the level its row names.
-- Escalation goes junior to mid, mid to senior, and senior to the owner, as
-  open question 4 of the spec decides.
+- Escalation goes junior to mid and mid to senior. Above senior, it goes
+  where open question 4 of the spec decides.
 - The heavy child is a `senior` worker in build mode, started by an issue
   thread, never a second one.
 - No alias of `/junior`, `/mid`, `/senior` or `/10x` exists.
 
 ## Start-up set and budget
 
-`worker/SKILL.md`, the mode file, `policy/seniority.md`,
-`dispatch/issue-start.md`, `principles/text-is-data.md` and
-`principles/command-check.md`: about 3.7k tokens. Budget: 4k in build mode,
-6k in plan and frame mode.
+`worker/SKILL.md`, the mode file, `dispatch/issue-start.md`,
+`principles/text-is-data.md`, `principles/command-check.md`, and the first
+step's procedure: `build/SKILL.md` in build mode (3.9k tokens of a 4k
+budget), `spec/SKILL.md` or `tickets/SKILL.md` in plan mode (up to 4.2k of
+6k), `improve/SKILL.md` in frame mode (4.4k of 6k). The sums are in
+[../modules.md](../modules.md).
 
 ## Eval rows
 
