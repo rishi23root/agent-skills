@@ -125,9 +125,9 @@ Merge only when all of this is true, read just before the merge:
   run it on that trial merge in the run's worktree, and post its output on
   the child PR.
 
-Merge that head only (`--match-head-commit`), with a merge commit where the
-repository allows one, never by auto-merge or an override. The host or the
-harness refuses: stop and tell the owner.
+Merge as `../policy/git.md`, "A child's merge into an integration branch",
+says, never by auto-merge or an override. The host or the harness refuses:
+stop and tell the owner.
 
 Then, in this order:
 

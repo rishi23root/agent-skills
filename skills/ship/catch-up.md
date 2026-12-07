@@ -5,23 +5,13 @@ that thread, as `dispatch` says for work an open thread owns.
 
 ## When
 
-Catch up when the gate needs it: the branch conflicts with its base, the
-repository requires branches to be up to date, or you are told a merge to
-the base changed files this PR also changes. Not on every move of the base:
-a catch-up that fixes nothing still makes a commit and a check run.
+When to catch up is `../policy/git.md`, "Catch up when".
 
 ## How
 
-By default, merge the fetched base into your branch with a merge commit, and
-push. A merge rewrites nothing and cannot drop a commit, so it needs no
-force-push. Resolve conflicts inside the merge commit and do nothing else
-there: a fix or a tidy-up goes in its own commit after it, where a review can
-see it.
-
-A rebase only where the repository requires one, and only as
-`../principles/command-check.md` allows. It keeps the verdict only when the
-patch id is unchanged, and a base edit next to the change moves the patch id
-even when the change is the same.
+What to catch up with, and when a rebase is allowed, is `../policy/git.md`.
+Resolve conflicts inside the merge commit and do nothing else there: a fix or
+a tidy-up goes in its own commit after it, where a review can see it.
 
 ## What happens to the approval
 
