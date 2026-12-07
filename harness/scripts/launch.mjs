@@ -12,8 +12,8 @@
 // No rule is written here that another file owns. Each is read from its owner,
 // and a file that no longer has the expected shape is an error, not a guess:
 //   the first message       skills/dispatch/SKILL.md, section 5
-//   the caps                skills/dispatch/SKILL.md, section 2
-//   seat to tier and effort skills/dispatch/allocation.md, "Seat to tier"
+//   the caps                skills/policy/fleet.md, "Caps"
+//   seat to tier and effort skills/policy/seniority.md, "Seats" and "Other runs"
 //   the seats               `role: seat` in each skill's SKILL.md
 //   the role's mode         skills/dispatch/role-table.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
@@ -39,8 +39,8 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const UNCHECKED = [
   'a child of a parent: the parent\'s spec is Accepted, waived or exempt (skills/dispatch/SKILL.md section 1, point 1)',
   'the ticket has no open question the go-ahead did not answer (point 2)',
-  'a review slot is free (point 4, and the review limits in section 2)',
-  'the helper cap and the machine\'s memory limit (skills/dispatch/helpers.md, "Caps")',
+  'a review slot is free (point 4, and the review limits in skills/policy/fleet.md)',
+  'the helper cap and the machine\'s memory limit (skills/policy/fleet.md)',
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
   'the model can run now: quota floor and health (skills/dispatch/helpers.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/role-table.md, "Modes")',
@@ -94,15 +94,27 @@ function seats() {
   return found.size ? found : die('no seat skills found under skills/');
 }
 
+// A policy table is found by its heading, and a value by its row's name and its
+// column's, never by position (docs/specs/modular-load/policy.md). Any other
+// shape stops the run.
+function policy(file, heading, key, name, columns) {
+  const [head = [], , ...body] = rows(part(file, heading));
+  const at = (column) => (head.includes(column) ? head.indexOf(column) : die(`${file}, "## ${heading}" has no column "${column}"`));
+  const k = at(key);
+  const found = body.find((c) => plain(c[k]).toLowerCase() === name.toLowerCase()) ?? die(`${file}, "## ${heading}" has no row "${name}"`);
+  return columns.map(([column, form]) => {
+    const value = plain(found[at(column)] || '');
+    return form.test(value) ? value : die(`${file}, "## ${heading}", row "${name}" has no readable "${column}"`);
+  });
+}
+const TIER = /^(frontier|workhorse|fast)$/;
+const EFFORT = /^(low|medium|high|xhigh)$/;
+
 function tierFor(seat, risk, heavy) {
-  const table = part('skills/dispatch/allocation.md', 'Seat to tier');
-  const [start, what] = heavy ? ['Heavy or case-sensitive', 'heavy work'] : [`\`${seat}\`:`, `"${seat}"`];
-  const r = row(table, (c) => c.startsWith(start), `the "Seat to tier" row for ${what}`);
-  const effort = need(r[2], `the effort of the "Seat to tier" row for ${what}`);
-  // A row may raise its effort at risk high. Other words about risk are not guessed at.
-  const raised = effort.match(/\bor ([a-z]+) when risk is high\b/)?.[1];
-  if (!raised && /\brisk\b/i.test(effort)) die(`the effort of the "Seat to tier" row for ${what} speaks of risk in words the script does not read`);
-  return { tier: firstWord(r[1]), effort: risk === 'high' && raised ? raised : firstWord(effort) };
+  const [heading, key, name] = heavy ? ['Other runs', 'Run', 'Heavy or case-sensitive'] : ['Seats', 'Seat', seat];
+  const [tier, effort, raised] = policy('skills/policy/seniority.md', heading, key, name,
+    [['Tier', TIER], ['Effort', EFFORT], ['Effort at risk high', EFFORT]]);
+  return { tier, effort: risk === 'high' ? raised : effort };
 }
 
 function modelFor(tier) {
@@ -128,11 +140,7 @@ function threadMode() {
 }
 
 function cap(fleet) {
-  const table = part('skills/dispatch/SKILL.md', '2. Caps');
-  const column = need(rows(table)[0], 'the caps table').indexOf('Issue threads open');
-  const r = row(table, (c) => plain(c).toLowerCase() === fleet, `the ${fleet} row of the caps table`);
-  const n = Number(r[column]);
-  return Number.isInteger(n) ? n : die('the caps table has no number of issue threads');
+  return Number(policy('skills/policy/fleet.md', 'Caps', 'Fleet mode', fleet, [['Issue threads open', /^\d+$/]])[0]);
 }
 
 // The Seat paragraph and the other lines are the brief's own. Only its blanks

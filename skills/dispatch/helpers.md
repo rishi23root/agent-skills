@@ -21,15 +21,11 @@ runs.
 
 ## Caps
 
-| Mode | Helpers in flight |
-|---|---|
-| **Pilot** | 3 |
-| **Steady** | 6 |
-
-A council counts as one review in flight, and each voice as one helper. A
-machine with under 16 GB of memory runs at most 2 active runs, threads and
-helpers together; the rest wait or run elsewhere. The mode is in the repo
-profile (`docs/agents/factory.md`). No profile, or no mode in it: pilot.
+The numbers are in `../policy/fleet.md`: read it before you start an issue
+thread, a review or a helper. What a council counts as is in its
+`## Helper start` rows, and the memory limit is in its `## Limits` rows. The
+mode is in the repo profile (`docs/agents/factory.md`). No profile, or no mode
+in it: pilot.
 
 ## Choosing a model
 
