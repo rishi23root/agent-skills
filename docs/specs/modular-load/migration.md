@@ -239,7 +239,7 @@ whenever the final PR merges, and a run cut short could merge any prefix.
   `principles/bounded-output.md` says. "A follow-up" moves to
   `dispatch/follow-up.md` and "3. After the merge" to
   `dispatch/after-merge.md`, and step 6, "Stuck", to `dispatch/blocked.md`,
-  all gated, so `issue-start.md` ends at 3.6 KB or less. Step 1 keeps the
+  all gated, so `issue-start.md` ends at 3.75 KB or less. Step 1 keeps the
   "Integration run" definition it now takes from the follow-up text.
 - **Scripts:** none.
 - **Tests:** none; `load.mjs` shows the smaller set.

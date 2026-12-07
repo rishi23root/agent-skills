@@ -248,14 +248,14 @@ owner's answer closes it, and the spec records it under "Decisions".
    already the spec procedure's tool before that point.
 
 5. **The budgets.** Measured after every move this spec names, with every
-   file read before the first work action counted, build mode needs 4.7k
+   file read before the first work action counted, build mode needs 4.75k
    tokens, a worker typed with no issue 6.4k and the orchestrator 8.7k,
    against the plan's 4k and 8k and no plan budget for the typed worker
    ([modules.md](modules.md), "Start-up sets and budgets"). The rest of
    each gap is text a thread needs before that action. (a) Set the
    budgets to build 5k, plan and frame 6k, a worker typed with no issue
    7k, review voice 4k, orchestrator 9k, index 1k. Every set fits, with
-   0.3k to 0.6k of room in the three tight ones. The orchestrator's 9k is
+   0.25k to 0.6k of room in the three tight ones. The orchestrator's 9k is
    above the 4k to 8k range the goal names. (b) Keep 4k and 8k, and close
    the gap by shortening text or by reading text after the step that
    needs it. That breaks the rule against cuts that hurt a small model.
