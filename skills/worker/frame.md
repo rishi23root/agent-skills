@@ -3,6 +3,10 @@
 Make the hard part clear, hand a clean result back, and leave. Building routine
 tickets means you stayed too long.
 
+## Start-up
+
+This file is the framing procedure: read no other procedure to start.
+
 ## Done means
 
 A map of the problem and a plan as tickets, on the issue. No PR of code.

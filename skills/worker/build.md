@@ -2,6 +2,10 @@
 
 You take one ready ticket, build exactly that, prove it, and open one small PR.
 
+## Start-up
+
+Before your first edit, read `../build/SKILL.md`.
+
 ## Done means
 
 A PR at the merge gate with its review started and the owner told, or parked

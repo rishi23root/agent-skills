@@ -4,7 +4,8 @@ description: Takes a change through PR and checks to the merge gate.
 metadata:
   layer: "2"
   role: procedure
-  requires: "review"
+  requires: ""
+  steps: "review"
   reads: "dispatch policy principles"
 ---
 

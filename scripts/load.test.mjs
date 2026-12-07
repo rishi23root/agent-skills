@@ -176,3 +176,27 @@ test('the worker rows resolve against the skill text', () => {
     ['worker/SKILL.md worker/frame.md policy/seniority.md', 'The task is rough words', 'improve/SKILL.md'],
   ]) assert.ok(names(startSet(roots, entry, first)).includes(reached), `${entry}: ${reached}`);
 });
+
+test('a pointer in an entry file\'s "## Start-up" joins the set, unless its sentence names a case', (t) => {
+  const roots = skills(t, {
+    'a/SKILL.md': [
+      '## Start-up', '',
+      'Before your first step, read `../b/first.md`. Read [build.md](build.md) when your mode is build.', '',
+      '## Later', '',
+      'Before you stop, read `../b/later.md`.',
+    ].join('\n'),
+    'a/build.md': '# build',
+    'b/first.md': '## Start-up\n\nBefore you go on, read `../b/deep.md`.\n',
+    'b/later.md': '# later', 'b/deep.md': '# deep',
+  });
+  assert.deepEqual(names(startSet(roots, 'a/SKILL.md')), ['a/SKILL.md', 'b/first.md']);
+});
+
+test('rows joined with " + " are both followed', (t) => {
+  const roots = skills(t, {
+    'a/SKILL.md': '## Procedures\n\n| Step | Read |\n|---|---|\n| Issue | `../b/start.md` |\n| Build | `../b/build.md` |\n',
+    'b/start.md': '# start', 'b/build.md': '# build',
+  });
+  assert.deepEqual(names(startSet(roots, 'a/SKILL.md', 'Issue + Build')), ['a/SKILL.md', 'b/build.md', 'b/start.md']);
+  assert.throws(() => startSet(roots, 'a/SKILL.md', 'Issue + Gone'), /Gone/);
+});

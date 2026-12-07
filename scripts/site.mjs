@@ -91,10 +91,10 @@ function layerBox(n) {
 
 // One row per procedure that the manager or a seat loads; one column each.
 function loadsTable() {
-  const rows = procedures.filter((p) => callers.some((c) => c.requires.includes(p.name)));
+  const rows = procedures.filter((p) => callers.some((c) => c.loads.includes(p.name)));
   const head = callers.map((c) => `<th scope="col">${esc(c.name)}</th>`).join('');
   const body = rows.map((p) => {
-    const cells = callers.map((c) => c.requires.includes(p.name)
+    const cells = callers.map((c) => c.loads.includes(p.name)
       ? `<td class="${KIND[c.role]}"><i></i><span class="sr">loads</span></td>`
       : '<td><span class="sr">no</span></td>').join('');
     return `      <tr><th scope="row">${chip(p)}</th>${cells}</tr>`;
@@ -115,14 +115,14 @@ ${body}
 function alsoLoads() {
   const out = [];
   for (const m of manager) {
-    const s = m.requires.map((r) => byName.get(r)).filter((r) => r?.role === 'seat');
+    const s = m.loads.map((r) => byName.get(r)).filter((r) => r?.role === 'seat');
     if (s.length) out.push(`${chip(m)} also loads the ${word(s.length)} seat${s.length > 1 ? 's' : ''}.`);
   }
-  const each = procedures.filter((p) => p.requires.length)
-    .map((p) => `${chip(p)} loads ${join(p.requires.map((r) => chip(byName.get(r) || { name: r })))}`);
+  const each = procedures.filter((p) => p.loads.length)
+    .map((p) => `${chip(p)} loads ${join(p.loads.map((r) => chip(byName.get(r) || { name: r })))}`);
   if (each.length) out.push(`Procedures may use each other: ${each.join('; ')}.`);
   for (const p of procedures) {
-    if (skills.some((s) => s.requires.includes(p.name))) continue;
+    if (skills.some((s) => s.loads.includes(p.name))) continue;
     const readers = skills.filter((s) => s.reads.includes(p.name)).length;
     out.push(`Nothing loads ${chip(p)} whole.${readers ? ` ${cap(word(readers))} skill${readers > 1 ? 's' : ''} read single files from it.` : ''}`);
   }

@@ -32,7 +32,7 @@ for (const s of [...core, ...addon]) {
     typed: s.typed,
     refs, url: `${REPO}/blob/main/${posix(path.relative(ROOT, s.file))}`,
   });
-  for (const r of s.requires) edge(s.name, r, 'LOADS');
+  for (const r of s.loads) edge(s.name, r, 'LOADS');
   for (const r of s.reads) edge(s.name, r, 'READS_FILE_FROM');
   for (const r of s.escalates) edge(s.name, r, 'ESCALATES_TO');
   // A checkout may lack the add-on; an edge to a missing node would break the page.

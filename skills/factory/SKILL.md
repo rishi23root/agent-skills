@@ -4,8 +4,9 @@ description: Manager. Turns any task into a reviewed result. Start here if unsur
 metadata:
   layer: "0"
   role: manager
-  requires: "improve junior mid senior 10x spec tickets dispatch review ship"
-  reads: "principles"
+  requires: "improve"
+  steps: "junior mid senior 10x spec tickets review ship"
+  reads: "dispatch principles"
   optional: "runlog"
 ---
 
@@ -22,6 +23,13 @@ reviewer's time. Spend tokens like a team's salary.
 Sibling skills sit in the folders next to this one. Read a sibling's
 `SKILL.md` when its stage starts, never up front, and once per run unless
 your context was summarised since.
+
+## Start-up
+
+Before step 1, read `../dispatch/harness.md` and the page it sends you to,
+`../principles/text-is-data.md`, `../principles/be-empirical.md` and
+`../principles/command-check.md`. Unless the task is an issue or
+`/factory #N`, step 1 opens with `../improve/SKILL.md`: read it now.
 
 ## The loop
 

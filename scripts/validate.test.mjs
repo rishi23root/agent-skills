@@ -128,14 +128,14 @@ test('an Owns line sits directly under the first heading, names its artifacts, a
 
 test('an Owns line names only an artifact in the validator\'s list', () => {
   const r = validateChange(SHIP, (t) => t.replace('**Owns:** Merge gate;', '**Owns:** Merge gates;'));
-  failsWith(r, 'skills/ship/SKILL.md:13: owns "Merge gates", which is not an artifact in the list');
+  failsWith(r, 'skills/ship/SKILL.md:14: owns "Merge gates", which is not an artifact in the list');
   assert.ok(r.stderr.includes('artifact "Merge gate" has no owner'), r.stderr);
 });
 
 test('an artifact owned twice fails', () => {
   const r = validateWith('skills/review/probe.md', '# Probe\n\n**Owns:** merge GATE\n');
   failsWith(r, 'artifact "Merge gate" has 2 owners');
-  for (const where of ['skills/review/probe.md:3', 'skills/ship/SKILL.md:13']) assert.ok(r.stderr.includes(where), r.stderr);
+  for (const where of ['skills/review/probe.md:3', 'skills/ship/SKILL.md:14']) assert.ok(r.stderr.includes(where), r.stderr);
   const listed = validateChange(ARCH, (t) => t.replace('- Repo profile:', '- Merge gate: `templates/factory.md`\n- Repo profile:'));
   failsWith(listed, 'artifact "Merge gate" has 2 owners');
   assert.match(listed.stderr, /docs\/architecture\.md:\d+ and |and docs\/architecture\.md:\d+/);
@@ -148,7 +148,7 @@ test('an artifact whose Owns line is gone fails, and is named', () => {
 
 test('a file or a section an Owns line names must exist', () => {
   failsWith(validateChange(SHIP, (t) => t.replace('## Start the review', '## Starting the review')),
-    'skills/ship/SKILL.md:13: "When a review starts, and who starts it" names section "Start the review", which skills/ship/SKILL.md has no heading for');
+    'skills/ship/SKILL.md:14: "When a review starts, and who starts it" names section "Start the review", which skills/ship/SKILL.md has no heading for');
   failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and council.md, section', 'and counsel.md, section')),
     '"Review pack" names counsel.md, which does not exist');
   failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('section "Where a voice reads"', 'section "Where a voice looks"')),

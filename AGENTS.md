@@ -22,7 +22,8 @@ below sends you to them.
    adds one file there. Search `docs/decisions/README.md` for the filename rule.
 3. Keep the layer rule: a skill loads only skills in a layer below it.
    Dependencies are declared in each skill's `metadata` block:
-   - `requires`: skills whose `SKILL.md` this one loads.
+   - `requires`: skills whose `SKILL.md` this one loads at start.
+   - `steps`: skills whose `SKILL.md` it loads at a later step.
    - `reads`: skills whose reference files this one reads.
    - `escalates`: for seats, the seat it hands problems up to.
    - `optional`: harness add-on skills this one reads only when they are

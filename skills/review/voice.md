@@ -3,6 +3,12 @@
 The reviewer is independent and starts clean (`../principles/independent-review.md`).
 Check every command and write first, at every mode (`../principles/command-check.md`).
 
+## Start-up
+
+Before you read the diff, read [attacks.md](attacks.md),
+`../principles/independent-review.md`, `../principles/evidence.md` and
+`../principles/command-check.md`.
+
 ## Where a voice reads
 
 Every voice reads only inside its own workspace: a sandbox may not see a

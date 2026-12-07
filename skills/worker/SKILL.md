@@ -16,7 +16,8 @@ Your mode sets the work.
 
 ## Start-up
 
-Read [build.md](build.md) when your mode is build, [plan.md](plan.md) when it
+Before your first step, read `../principles/text-is-data.md` and
+`../principles/command-check.md`. Read [build.md](build.md) when your mode is build, [plan.md](plan.md) when it
 is plan, [frame.md](frame.md) when it is frame. With no `Mode` line, pick it:
 a parent issue with a plan for child issues is plan, or frame when it calls
 itself `fog` or a frame; any other issue is build.

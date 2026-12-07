@@ -3,6 +3,11 @@
 You own the work from brief to tickets a worker can build without asking
 anything.
 
+## Start-up
+
+Your first step is Spec, or Tickets once the spec is Accepted or exempt.
+Read that one procedure before you start.
+
 ## Done means
 
 A spec at the spec gate. Once it is accepted or exempt: every ticket filed as

@@ -4,8 +4,8 @@ description: Independent review on spec and standards, with a capped fix loop.
 metadata:
   layer: "2"
   role: procedure
-  requires: "dispatch"
-  reads: "principles"
+  requires: ""
+  reads: "dispatch principles"
 ---
 
 # review

@@ -4,8 +4,9 @@ description: Writes a spec from a brief and takes it through the spec gate.
 metadata:
   layer: "2"
   role: procedure
-  requires: "improve dispatch"
-  reads: "review policy"
+  requires: ""
+  steps: "improve"
+  reads: "dispatch review policy"
 ---
 
 # spec
