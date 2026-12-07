@@ -24,6 +24,12 @@ One file per value the owner tunes.
 | `review.md` | tables | 5 KB | picking a row, counting rounds | none |
 | `seniority.md` | tables | 2 KB | picking tier and effort | `launch.mjs` |
 
+## A project's own copy
+
+A project's profile may replace a file here whole, with a line
+`- **<file>.md:** <path inside the project>` under `## Policy`. The copy keeps
+the core file's headings and columns, and its rows may differ.
+
 ## The format of a policy file
 
 Every policy file has these, in this order:
