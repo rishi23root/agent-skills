@@ -42,9 +42,9 @@ commits, name people by role (`../principles/roles.md`). A change a user can
 see also carries its screenshots (`../principles/visual-proof.md`).
 
 One ticket, or a group of them, is one PR. A request that needs two or more
-PRs goes through an integration branch. When each applies, and how its
-orchestrator runs it, is [integration-branch.md](integration-branch.md):
-read it when you plan or merge one. Aim for 100 to 200 changed lines. A
+PRs goes through an integration branch. When each applies is [run.md](run.md),
+and how its orchestrator runs it is [run-orchestrator.md](run-orchestrator.md):
+read them when you plan or merge one. Aim for 100 to 200 changed lines. A
 larger PR needs a reason in the description.
 
 ## 2. Watch it
@@ -116,7 +116,7 @@ its output in your gate comment.
 
 A child PR, whose base is a run's integration branch, is merged by that run's
 orchestrator and by no one else, as
-[integration-branch.md](integration-branch.md) says. Its thread stops here.
+[run-orchestrator.md](run-orchestrator.md) says. Its thread stops here.
 Any other PR:
 
 - **Gate met, no word to merge:** stop. Report the PR ready, with its link.

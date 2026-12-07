@@ -321,7 +321,7 @@ test('an open blocker holds the issue unless Base names its branch, as issue-sta
   refused({ issues: [ready(body({ blockedBy: 'the label work', base: '`factory/five`' }))] }, /names no issue number/);
 });
 
-// ---- an integration branch (skills/ship/integration-branch.md) ----
+// ---- an integration branch (skills/ship/run.md) ----
 const RUN = 'feature/run';
 const final = (extra = {}) => ({ number: 50, url: `${REPO}/pull/50`, body: `Needs second approval: no\n\n**Integration run:** \`${RUN}\`\n`, headRefName: RUN, baseRefName: 'main', isCrossRepository: false, createdAt: '2026-12-01T10:00:00Z', files: [], changedFiles: 0, ...extra });
 const inRun = (extra, fields) => ready(body({ base: `\`${RUN}\``, ...fields }), extra);

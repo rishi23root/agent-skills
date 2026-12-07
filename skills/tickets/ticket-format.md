@@ -44,7 +44,7 @@
 | Runs on | Two builders use one port or local database. A worktree separates files, not ports or data |
 | Blocked by | A ticket is built before the thing it needs exists |
 | Base | A stacked ticket is cut from the wrong branch and cannot merge |
-| One PR with | A group's thread leaves a member unbuilt (`../ship/integration-branch.md`) |
+| One PR with | A group's thread leaves a member unbuilt (`../ship/run.md`) |
 
 **Weight** is the one line that takes a builder off its seat's tier: the
 thread starts on the heavy row of the allocation table. Write `rescue` for a

@@ -87,7 +87,7 @@ one: reword the body and read the list again. It may not show what a commit
 message will close, so read those too before a merge.
 
 A run's final PR has its own outline:
-[integration-branch.md](integration-branch.md), rule 10. Any other PR has
+[run-final.md](run-final.md), rule 10. Any other PR has
 these blocks, collapsed, in this order:
 
 1. **Problem.** Broken or missing behaviour, plus the ticket link.
