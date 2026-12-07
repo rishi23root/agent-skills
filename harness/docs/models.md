@@ -1,11 +1,23 @@
 # Models on this machine
 
-Part of the optional harness add-on. The tiers and current example models
-are in `skills/dispatch/allocation.md`, the only core file that names models,
-and the quota floor is in `skills/dispatch/helpers.md`. This page holds what one machine has shown, the model it uses
+Part of the optional harness add-on. The tiers and the quota floor are in
+`skills/policy/models.md`, and current example models are in "Current
+examples" below. This page holds what one machine has shown, the model it uses
 for heavy or case-sensitive delegation (`harness/docs/t3.md` names it too, in
 the fields a start takes), and how the run log ranks models once it has
 enough rows.
+
+## Current examples
+
+Hints only, checked 2026-11-28. Ask the harness what runs today; never copy
+names from memory. Models in a row are peers.
+
+| Tier | Models |
+|---|---|
+| frontier | Claude Opus 5.5; `gpt-6-luna` at effort high; `gemini-4-neon` |
+| workhorse | Claude Sonnet 5.5; `gpt-6-luna` at effort medium; `gemini-4-carbon`, `gemini-4-argon` |
+| fast | Claude Haiku 5.5; `gemini-3.8-flash` |
+| not placed | `grok-4.7`: place it in a tier before you choose it |
 
 ## What this machine has shown
 
@@ -66,7 +78,7 @@ The rule is `skills/dispatch/SKILL.md` section 4. On this machine:
 | Skill | exact name `10x`, typed as `/10x`. How a child loads it is in `harness/docs/t3.md` |
 
 When Claude Opus 5.5 is under the quota floor or fails to start, take a peer
-from the frontier row of `allocation.md` at effort high. Never a lower tier.
+from the frontier row of "Current examples" at effort high. Never a lower tier.
 
 ## Quota
 

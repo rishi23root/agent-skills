@@ -29,13 +29,8 @@ in it: pilot.
 
 ## Choosing a model
 
-| Helper | Tier | Effort |
-|---|---|---|
-| Read-only search, locating code, a read or a check output sent out below, a waiting helper | fast | low |
-| A review voice whose row in `../review/pattern.md` names a size | that size | medium, or high at risk high |
-| Any other review at risk normal | the tier of the level's seat (workhorse at `mid` level, frontier at `senior` or `10x`), and at least the author's tier | medium |
-| Any other review at risk high | frontier | high |
-| A voice on a spec or decision council | frontier | high |
+The tier and effort of each helper are in `../policy/models.md`,
+`## Helpers`.
 
 This table sets only the tier; which provider reviews is the review
 procedure's. Then, for any run you start:
@@ -58,7 +53,8 @@ procedure's. Then, for any run you start:
    else in your report. No record: skip nothing for health.
 2. **Ask what is left.** Read each candidate's remaining quota when the
    harness shows it. If not, say so in your report and go on.
-3. **Apply the quota floor: 15 percent.** A model below it is skipped. First
+3. **Apply the quota floor in `../policy/models.md`.** A model
+   below it is skipped. First
    switch to another provider's model in the same tier. Only then drop one
    tier, and only if the task tolerates it. Never drop a tier for a
    high-risk review or a spec: wait, or ask the owner.

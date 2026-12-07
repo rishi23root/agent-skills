@@ -5,7 +5,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: "improve dispatch"
-  reads: "review"
+  reads: "review policy"
 ---
 
 # spec
@@ -92,8 +92,8 @@ on the ticket. The waiver is the record. Use it rarely.
   wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
 - Challenge fuzzy terms. Two words for one thing: pick one and fix the
   glossary.
-- The same question survives two rounds: the gate is stuck. Escalate to
-  `10x`.
+- The same question survives the rounds in `../policy/review.md`,
+  `## Limits`: the gate is stuck. Escalate to `10x`.
 
 Once Accepted, the spec changes only by a recorded decision. A builder who
 finds it wrong stops and reports, never quietly builds something else.

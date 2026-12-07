@@ -257,7 +257,11 @@ test('a policy file owns "Policy: <its name>", directly under its heading', () =
 });
 
 test('a policy file has a size cap, larger for pr.md and review.md', () => {
-  const sized = (name, bytes) => validateWith(`skills/policy/${name}.md`, `# P\n\n**Read when:** never. ${FIXED}\n`.padEnd(bytes, 'x'));
+  const sized = (name, bytes) => {
+    const file = `skills/policy/${name}.md`;
+    const text = `# P\n\n**Read when:** never. ${FIXED}\n`.padEnd(bytes, 'x');
+    return fs.existsSync(path.join(tmp, file)) ? validateChange(file, () => text) : validateWith(file, text);
+  };
   for (const [name, cap] of [['probe', 2048], ['pr', 4096], ['review', 5120]]) {
     assert.ok(!sized(name, cap).stderr.includes('bytes (limit'), name);
     failsWith(sized(name, cap + 1), `policy: ${name}.md is ${cap + 1} bytes (limit ${cap})`);
@@ -269,13 +273,16 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch reads the folder, so that link is
-  // dropped first: with it, the folder is reachable whatever its role.
-  const dispatch = path.join(tmp, 'skills', 'dispatch', 'SKILL.md');
-  const kept = fs.readFileSync(dispatch, 'utf8');
-  assert.match(kept, /reads: "policy /);
+  // The exemption goes with the role. dispatch and spec read the folder, so
+  // those links are dropped first: with one, the folder is reachable whatever
+  // its role.
+  const links = ['dispatch', 'spec'].map((name) => {
+    const file = path.join(tmp, 'skills', name, 'SKILL.md');
+    return { file, kept: fs.readFileSync(file, 'utf8') };
+  });
+  for (const { kept } of links) assert.match(kept, /reads: "[^"]*\bpolicy\b/);
   try {
-    fs.writeFileSync(dispatch, kept.replace('reads: "policy ', 'reads: "'));
+    for (const { file, kept } of links) fs.writeFileSync(file, kept.replace(/(reads: "[^"]*?) ?\bpolicy\b ?/, '$1 '));
     failsWith(validateChange(POLICY, (t) => t.replace('role: policy', 'role: procedure')), 'policy: is not reachable from factory');
-  } finally { fs.writeFileSync(dispatch, kept); }
+  } finally { for (const { file, kept } of links) fs.writeFileSync(file, kept); }
 });
