@@ -4,17 +4,19 @@
 A worker starts with nothing but what you send. Send this, and only this:
 
 ```markdown
-**Seat:** <the seat on the issue>. Load the <seat> skill and work under it:
+**Level:** <level>. Load the worker skill and work under it:
 use your skill loader, or read the file your skill list gives for it, by any
-means, a shell command included. Neither: find `<seat>/SKILL.md` in a skills
+means, a shell command included. Neither: find `worker/SKILL.md` in a skills
 folder your harness reads, not in your checkout's source. A prefix such as
 `agent-skills:` may come before the name. Not found: say so and stop; never
 work from memory. Begin your first reply, and your report, with one line: the
 skill you loaded and its folder, your home folder written `~`. A
 `../<skill>/<file>` below is relative to that folder.
+**Mode:** <mode>
+**Your level's row:** <the level's row>
 **Ticket:** <link or path>   **Spec:** <link to the section>   **Base:** <branch>
 **Objective:** <one sentence, the outcome>
-**Mode:** <the Mode column of [role-issue-thread.md](role-issue-thread.md) for this role>
+**Permission mode:** <the Mode column of [role-issue-thread.md](role-issue-thread.md) for this role>
 **Boundaries:** Touches <...>. Must not touch <...>. Seam to test <...>.
 You are this issue's thread and own its PR. Start helpers (its review,
 council voices, locators) as subagents here, and at most one heavy child, as
@@ -24,7 +26,7 @@ another PR: file an issue for it and start nothing.
 `../principles/command-check.md`, a merge, auto-merge. Stop and report
 instead.
 **Done when:** <the acceptance checks>
-**Stop and report when:** a stop condition in your seat or in the build
+**Stop and report when:** a stop condition in your mode file or in the build
 procedure applies.
 **Send back:** a report in the format of `../dispatch/report-format.md`
 ```

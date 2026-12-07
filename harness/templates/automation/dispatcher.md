@@ -66,7 +66,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    the summary.
 6. When `ok` is true, check each line of its `unchecked` list. If none holds
    the issue back, start one new top-level thread for it, in its own
-   checkout, with exactly the message, model, mode and base ref it printed.
+   checkout, with exactly the message, model, permission mode and base ref it printed.
    Start the printed peer in place of the model only when the rule in
    `harness/docs/models.md`, "Model for an issue thread", says so. A stricter
    mode is allowed. Add nothing to the message. A line you cannot check holds
