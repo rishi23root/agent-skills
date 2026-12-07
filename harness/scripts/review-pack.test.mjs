@@ -498,3 +498,12 @@ test('only an attachment on the code host is fetched, and a PR with none has no 
   assert.ok(!fs.existsSync(path.join(dir, 'screenshots')));
   assert.doesNotMatch(read(dir, 'PACK.md'), /screenshots/i);
 });
+
+test('an image that never closes, repeated up to the comment limit, is scanned in seconds', () => {
+  // The old pattern took seconds on one open "![a](" and hours on a repeated one.
+  const f = fixture({ body: '![a](' + 'a'.repeat(65_530), comments: [{ author: { login: 'owner' }, body: '![a](a'.repeat(10_000) }] });
+  const t0 = Date.now();
+  const r = f.pack('7');
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(Date.now() - t0 < 8000, `took ${Date.now() - t0} ms`);
+});

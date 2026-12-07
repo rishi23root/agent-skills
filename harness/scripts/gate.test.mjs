@@ -603,6 +603,31 @@ test('an indented code block is read as text: its tables and its tags', () => {
   assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
 });
 
+test('a comment that starts a list item or a quoted item is a comment: a tag or fence in it hides nothing later', () => {
+  const r = repo();
+  // Each opener below starts an HTML comment on GitHub. The tag or fence
+  // inside it is comment text, so the table after the closer is shown.
+  for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '1) <!--', '  - <!-- note', '   - <!--', '-\t<!-- a', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
+    for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
+  // A nested item two or three spaces in, after its parent, is the same.
+  for (const nested of ['- a\n  - <!-- n', '1. a\n   1. <!-- n', '- a\n\n   - <!-- n'])
+    for (const inside of ['<details>', '```']) literal(r, `${nested}\n${inside}\n-->`);
+  // Four spaces or a tab before the first marker, or five spaces or two tabs
+  // after one, are indented code: plain text, whatever came before.
+  for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '> \t- <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
+  for (const code of ['\t- <!-- note', '    - <!--', '    > - <!--', '      1. <!--']) literal(r, `# h\n\n${code}\n<details>\n</details>`);
+  for (const text of ['> - item\n\n    - <!-- note', '- item\n\n>     - <!-- note', '- a\n\n      - <!-- note', '- a\n\n\t\t- <!-- note',
+    '-\t\t<!-- note', '- a\n\n text\n\n    - <!-- note', '<!--\n- item\n -->\n\n    - <!-- note']) literal(r, text);
+  // A numbered item that does not start at 1 cannot interrupt a paragraph:
+  // after a line of text it is part of the paragraph, and `<!--` is text.
+  for (const text of ['Some text\n2. <!-- note', 'Some text\n12) <!--', 'Some text\n0. <!-- note', '> Some text\n> 2. <!--']) literal(r, text);
+  // After an item marker, or a quote marker, a numbered item starts a new container.
+  for (const open of ['- 2. <!-- note', '1. 12) <!-- note', '- > 3. <!--', 'Some text\n1. <!-- note', 'Some text\n- <!-- note'])
+    for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
+  // The same comment, as a comment, still hides what it holds.
+  for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
+});
+
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
   const r = repo();
   const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };

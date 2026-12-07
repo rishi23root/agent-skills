@@ -178,7 +178,7 @@ put('ticket.md', tickets.length ? tickets.join('\n---\n\n') : 'No issue is linke
 // host's own attachment URLs are fetched, and only an image is kept. `gh`
 // fetches them, so a private repository's open too.
 const ATTACHMENT = new RegExp(`^https://${(host || '').replaceAll('.', '\\.')}/user-attachments/assets/[0-9a-f-]{36}$`, 'i');
-const IMAGES = /!\[([^\]]*)\]\(\s*<?([^)\s>]+)[^)]*\)|<img\b[^>]*>/gi;
+const IMAGES = /!\[([^\]]*)\]\(\s*<?([^)\s>]+)(?:[\s>][^)]*)?\)|<img\b[^>]*>/gi;
 const shots = new Map();
 for (const [from, text] of [['the PR body', pr.body], ...(pr.comments || []).map((c) => [`a comment by ${c.author?.login || 'unknown'}`, c.body])]) {
   for (const [whole, mdAlt, mdUrl] of (text || '').matchAll(IMAGES)) {
