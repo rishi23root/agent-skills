@@ -95,9 +95,10 @@ test('"read" gates a pointer only when it tells you to read that file', (t) => {
       'Skip a tool that asks before each read, since its pack is local (`../b/noun.md`).', '',
       'It covers only some files ([other.md](../b/other.md)): read each resolution.', '',
       'If `../b/it.md` is there, read it.', '',
-      'Skip it when you must read outside; a voice need not (`../b/semi.md`).',
+      'Skip it when you must read outside; a voice need not (`../b/semi.md`).', '',
+      'Read the row in `../b/first.md` before anything else.',
     ].join('\n'),
-    'b/noun.md': '# noun', 'b/other.md': '# other', 'b/it.md': '# it', 'b/semi.md': '# semi',
+    'b/noun.md': '# noun', 'b/other.md': '# other', 'b/it.md': '# it', 'b/semi.md': '# semi', 'b/first.md': '# first',
   });
-  assert.deepEqual(names(startSet(roots, 'a/SKILL.md')), ['a/SKILL.md', 'b/noun.md', 'b/other.md', 'b/semi.md']);
+  assert.deepEqual(names(startSet(roots, 'a/SKILL.md')), ['a/SKILL.md', 'b/first.md', 'b/noun.md', 'b/other.md', 'b/semi.md']);
 });

@@ -12,7 +12,8 @@
 //   - it sits in a table row under a "## Procedures" heading, or
 //   - its own sentence says when to read it: it holds "when", "if", "before",
 //     "only", "once" or "after", and either the verb "read" comes before the
-//     pointer or the sentence says "read it" or "read them".
+//     pointer or the sentence says "read it" or "read them". "Before anything
+//     else" is no condition: it orders the read at once.
 // Frontmatter, fenced blocks and **Owns:** lines hold no pointers. A file
 // reached counts whole, whichever section of it the pointer names. So a number
 // here is what the text sends a thread to with no condition: an upper bound,
@@ -41,7 +42,7 @@ const POINTER = /(?:\.\.\/)+[\w./-]+?\.md\b|(?<=\]\()[\w.-]+\.md\b/g;
 // The verb, not the noun ("each read") and not "read-only".
 const READ = /(?<!\b(?:a|each|every|no|one|the) )\bread\b(?!-)/i;
 const READ_IT = /\bread (it|them)\b/i;
-const WHEN = /\b(when|if|before|only|once|after)\b/i;
+const WHEN = /\b(when|if|before(?! anything\b)|only|once|after)\b/i;
 const SENTENCE_END = /[.?!]["')\]*`]*\s+(?=["'(\[*`]*[A-Z0-9`])|;\s+/g;
 // A semicolon inside brackets, as in "(a.md; in T3, b.md)", ends nothing.
 const inBrackets = (text, at) => {
