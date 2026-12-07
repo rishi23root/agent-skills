@@ -105,7 +105,9 @@ function rulesCopy(file, find, put) {
   fs.writeFileSync(at, text.replace(find, put));
   return path.join(copy, 'harness', 'scripts', 'launch.mjs');
 }
-const ALLOCATION = path.join('skills', 'dispatch', 'allocation.md');
+const SENIORITY = path.join('skills', 'policy', 'seniority.md');
+const FLEET = path.join('skills', 'policy', 'fleet.md');
+const HEAVY = /^(\| Heavy or case-sensitive \|).*$/m;
 
 test('an approved issue prints what its thread starts with', () => {
   const o = allowed();
@@ -447,7 +449,7 @@ for (const [seat, tier, effort] of [['junior', 'workhorse', 'medium'], ['mid', '
   test(`risk high with no Weight line takes the ${seat} row, not the heavy row`, () => {
     // The senior and 10x rows read like the heavy row, so the copy's heavy row
     // is made unlike every seat's: a launch that took it would show.
-    const script = rulesCopy(ALLOCATION, /^(\| Heavy or case-sensitive[^|]*\|)[^|]*\|[^|]*\|$/m, '$1 fast | low |');
+    const script = rulesCopy(SENIORITY, HEAVY, '$1 fast | low | low |');
     const o = allowed({ script, issues: [ready(body({ seat, risk: 'high' }))] });
     assert.deepEqual([o.tier, o.effort], [tier, effort]);
     assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: effort }]);
@@ -463,7 +465,7 @@ for (const weight of ['heavy', 'rescue']) {
       seatKept(o, seat);
     }
     // The heavy row is the one read: change it, and the launch follows.
-    const script = rulesCopy(ALLOCATION, /^(\| Heavy or case-sensitive[^|]*\|)[^|]*\|[^|]*\|$/m, '$1 fast | low |');
+    const script = rulesCopy(SENIORITY, HEAVY, '$1 fast | low | low |');
     const o = allowed({ script, issues: [ready(body({ seat: 'senior', weight }))] });
     assert.deepEqual([o.tier, o.effort], ['fast', 'low']);
   });
@@ -488,14 +490,27 @@ test('a Weight named in bold where the block does not hold it is refused', () =>
   refused({ issues: [ready(`${stray}\n${body({ weight: 'rescue' })}`)] }, /"weight" in bold more than once/);
 });
 
-test('the effort at risk high is read from the seat\'s row, and other words about risk are an error', () => {
-  const mid = /(\| `mid`:[^|]*\|[^|]*\|)[^|]*\|/;
-  const high = { issues: [ready(body({ risk: 'high' }))] };
-  assert.equal(allowed({ ...high, script: rulesCopy(ALLOCATION, mid, '$1 low, or medium when risk is high |') }).effort, 'medium');
-  const r = launch({ ...high, script: rulesCopy(ALLOCATION, mid, '$1 medium, but high at high risk |') });
-  assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.out.reasons.join('\n'), /effort .* "mid"/);
-  assert.ok(!('modelSelection' in r.out));
+test('the effort at risk high is read from its own column of the seat\'s row', () => {
+  const script = rulesCopy(SENIORITY, /^\| mid \|.*$/m, '| mid | fast | low | xhigh |');
+  const at = (risk) => allowed({ script, issues: [ready(body({ risk }))] });
+  assert.deepEqual([at('normal').tier, at('normal').effort], ['fast', 'low']);
+  assert.deepEqual([at('high').tier, at('high').effort], ['fast', 'xhigh']);
+});
+
+test('a policy table of another shape stops the launch, naming the file and what is missing', () => {
+  const stops = (script, why) => {
+    const r = launch({ script });
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.out.reasons.join('\n'), why);
+    assert.ok(!('modelSelection' in r.out));
+  };
+  // A column left out of the Seats table, at any risk.
+  stops(rulesCopy(SENIORITY, /\| Effort at risk high \|/, '| Effort when risky |'), /seniority\.md, "## Seats" has no column "Effort at risk high"/);
+  stops(rulesCopy(SENIORITY, /^\| mid \|.*\n/m, ''), /seniority\.md, "## Seats" has no row "mid"/);
+  // A cell holds one value: words about risk are not guessed at.
+  stops(rulesCopy(SENIORITY, /^\| mid \|.*$/m, '| mid | workhorse | medium, or high when risk is high | high |'), /row "mid" has no readable "Effort"/);
+  stops(rulesCopy(FLEET, /\| Issue threads open \|/, '| Threads |'), /fleet\.md, "## Caps" has no column "Issue threads open"/);
+  stops(rulesCopy(FLEET, /^\| steady \|.*\n/m, ''), /fleet\.md, "## Caps" has no row "steady"/);
 });
 
 test('the message is the brief of dispatch, with no line of the issue and no path', () => {

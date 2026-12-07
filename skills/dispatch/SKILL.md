@@ -10,7 +10,7 @@ metadata:
   role: procedure
   requires: ""
   optional: "runlog"
-  reads: "principles"
+  reads: "policy principles"
 ---
 
 # dispatch
@@ -41,10 +41,8 @@ Before starting any issue thread, all five must hold. Else the issue waits.
 
 ## 2. Caps
 
-| Mode | Issue threads open | Reviews in flight |
-|---|---|---|
-| **Pilot** | 1 | 1 |
-| **Steady** | 4 | 2 |
+The numbers are in `../policy/fleet.md`: read it before you start an issue
+thread, a review or a helper.
 
 Helpers, memory and where the mode is read: [helpers.md](helpers.md),
 "Caps". Only the owner changes the mode. Stay in pilot in a repository until

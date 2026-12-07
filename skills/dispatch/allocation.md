@@ -17,15 +17,21 @@ harness what runs today and place each model in a tier.
 
 ## Seat to tier
 
-| Work | Tier | Effort |
-|---|---|---|
-| Manager (`factory`, `senior` when dispatching) | frontier | high |
-| `10x`: framing, rescue. A voice on a spec, a decision or a review takes its row in [helpers.md](helpers.md) | frontier | high |
-| `senior`: spec | frontier | high |
-| `mid`: feature build, diagnosis, ticket slicing | workhorse | medium, or high when risk is high |
-| Heavy or case-sensitive work: an issue thread on it, or an issue thread's one heavy child ([SKILL.md](SKILL.md) section 4) | frontier, the strongest that runs. Never dropped a tier | high |
-| `junior`: one ready ticket | workhorse | medium. Use fast for a purely mechanical ticket |
-| Titles, branch names and commit messages the harness writes with its own model | fast | low |
+The tier and effort of each seat and of the other runs are in
+`../policy/seniority.md`: read it when you pick the tier and effort for a run.
+What its rows cover:
+
+- Manager (`factory`, `senior` when dispatching).
+- `10x`: framing, rescue. A voice on a spec, a decision or a review takes its
+  row in [helpers.md](helpers.md).
+- `senior`: spec.
+- `mid`: feature build, diagnosis, ticket slicing.
+- Heavy or case-sensitive work: an issue thread on it, or an issue thread's
+  one heavy child ([SKILL.md](SKILL.md) section 4). The strongest model of its
+  tier that runs. Never dropped a tier.
+- `junior`: one ready ticket.
+- Titles, branch names and commit messages the harness writes with its own
+  model.
 
 **Risk raises the review, not the builder.** The builder's tier comes from
 its seat alone, also at risk `high` and on a rule another skill reads: a
