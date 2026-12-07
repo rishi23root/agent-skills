@@ -30,6 +30,12 @@ A map of the problem and a plan as tickets, on the issue. No PR of code.
   settles it: read `../principles/be-empirical.md` when you weigh them), the
   choice, and what would make you change it.
 
+When the task asks for one of these in place of the map, leave that:
+
+- A **spec** ready for the gate. Read `../spec/SKILL.md` when the task asks
+  for a spec.
+- A **reproduction**: the smallest case that shows the bug, and the cause.
+
 ## How you work
 
 - **Design it twice.** For a fork in kind, have two or three interfaces

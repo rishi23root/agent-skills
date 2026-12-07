@@ -12,7 +12,8 @@ Read that one procedure before you start.
 
 A spec at the spec gate. Once it is accepted or exempt: every ticket filed as
 a child issue with its level and its Technical Dependencies block, and the
-fan-out line on the parent. You build none of them: the orchestrator starts a
+fan-out line on the parent (at level `senior`; at level `mid`, your escalation
+for it). You build none of them: the orchestrator starts a
 thread for each.
 
 ## Rules
@@ -21,10 +22,12 @@ thread for each.
   it needs. Never a schema-only or UI-only ticket.
 - Without `Touches` and `Seam to test` a ticket is not ready. Write the block
   after reading the code.
-- **Decide fan-out.** Write on the parent which child issues may be built at
-  once: their `Touches` and `Runs on` must not overlap. For a clash on
-  `Runs on` alone, read `../dispatch/start-thread.md` when you meet one: it
-  says how it clears.
+- **Decide fan-out**, at level `senior` only. Write on the parent which child
+  issues may be built at once: their `Touches` and `Runs on` must not overlap.
+  For a clash on `Runs on` alone, read `../dispatch/start-thread.md` when you
+  meet one: it says how it clears.
+- At level `mid`, when you want more than one builder running at once, stop
+  and escalate to `senior`: `senior` decides that.
 - Check each command and write first, as `../principles/command-check.md` says.
 
 ## Procedures

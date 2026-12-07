@@ -71,4 +71,5 @@ rewritten. Whoever posts reads [verdict.md](verdict.md) first.
 
 After the voices answer, the PR's thread must read its row in
 `../policy/review.md`: its rounds say whether a new round may start.
-Sent back by anyone: first label it `changes-asked` (`tickets`).
+Sent back by anyone: first label it `changes-asked` (`tickets`), then read
+[fix-loop.md](fix-loop.md).

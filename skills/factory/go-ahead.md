@@ -15,7 +15,8 @@ the issue, its comments and its linked PRs. You build nothing here.
 3. **Start.** One request that needs two or more PRs: read
    `../ship/run.md` first. Start one issue thread at the level and mode
    on the issue, with the brief of `../dispatch/brief.md`, through
-   the harness add-on's launch script when it is installed. A `small` issue
+   the harness add-on's launch script when it is installed. With no launch
+   script, copy the level's row from `../policy/seniority.md` into the brief. A `small` issue
    starts once the clone gate passes. A parent's thread writes the spec or map
    and files the children; a child it marks `ready-for-agent` starts the same
    way, with no go-ahead of its own. A gate or cap that does not pass leaves

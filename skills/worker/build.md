@@ -20,6 +20,9 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 - **Delete first.** In a rescue, ask what can be removed before what to add.
 - A fact you need is not in the ticket, the spec or the code: write the exact
   question on the ticket and stop. Never pick a likely answer.
+- At level `junior`, stop and escalate to `mid` when the fix needs a new
+  abstraction, a new dependency, a schema change or a change to a public
+  interface.
 
 ## Procedures
 

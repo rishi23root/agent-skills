@@ -49,7 +49,7 @@
 | One PR with | A group's thread leaves a member unbuilt (read `../ship/run.md` before you write this line) |
 
 **Weight** is the one line that takes a builder off its level's tier: the
-thread starts on the heavy row of the allocation table. Write `rescue` for a
+thread starts on the heavy row of the seniority policy. Write `rescue` for a
 rescue, and `heavy` for any other heavy or case-sensitive work (`dispatch`,
 `heavy-child.md`). Risk `high` alone is neither: it raises the review. Put the word
 first; a reason may follow in brackets.
