@@ -64,8 +64,13 @@ else if (a === 'api' && args.at(-1).startsWith('repos/{owner}/{repo}/issues/') &
 } else process.exit(1);
 `;
 
-function launch({ issues = [ready()], prs = [], mode = 'steady', profileText, script = SCRIPT } = {}, args = ['7']) {
+function launch({ issues = [ready()], prs = [], mode = 'steady', profileText, files = {}, links = {}, script = SCRIPT } = {}, args = ['7']) {
   const dir = tempDir('launch-');
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(dir, file), text);
+  }
+  for (const [file, target] of Object.entries(links)) fs.symlinkSync(target, path.join(dir, file));
   fs.writeFileSync(path.join(dir, 'gh'), STUB, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, 'world.json'), JSON.stringify({ issues, prs }));
   const text = profileText ?? (mode && `# Factory profile\n\n## Fleet\n\n- **Mode:** ${mode}\n`);
@@ -571,4 +576,63 @@ test('a long run of dots in a Touches line is read at once', () => {
   const t0 = Date.now();
   allowed({ issues: [ready(body({ touches: '`src/a.mjs` ' + '.'.repeat(200_000) + 'x' }))] });
   assert.ok(Date.now() - t0 < 3000, `a long run of dots took ${Date.now() - t0} ms`);
+});
+
+// A project's own copy of a policy file (docs/specs/modular-load/policy.md).
+const named = (...lines) => `# Factory profile\n\n## Fleet\n\n- **Mode:** steady\n\n## Policy\n\n${lines.join('\n')}\n`;
+const OWN = { fleet: 'policy/fleet.md', seniority: 'policy/seniority.md' };
+const edited = (file, find, put) => {
+  const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  assert.match(text, find, `${file} no longer holds what the test edits`);
+  return text.replace(find, put);
+};
+const own = (which, text) => ({ profileText: named(`- **${which}.md:** ${OWN[which]}`), files: { [OWN[which]]: text } });
+const stopped = (world, why) => {
+  const r = launch(world);
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.out.reasons.join('\n'), why);
+  assert.ok(!('modelSelection' in r.out));
+};
+
+test('a profile\'s copy of fleet.md changes the cap', () => {
+  const issues = [ready(), busy(12, '`src/other.mjs`')];
+  allowed({ issues });
+  refused({ issues, ...own('fleet', edited(FLEET, /^\| steady \| 4 \|/m, '| steady | 1 |')) }, /cap reached.*steady mode allows 1/);
+});
+
+test('a profile\'s copy of seniority.md changes the tier and the effort', () => {
+  const copy = own('seniority', edited(SENIORITY, /^\| mid \|.*$/m, '| mid | frontier | low | xhigh |'));
+  const o = allowed(copy);
+  assert.deepEqual([o.tier, o.effort], ['frontier', 'low']);
+  const high = allowed({ issues: [ready(body({ risk: 'high' }))], ...copy });
+  assert.deepEqual([high.tier, high.effort], ['frontier', 'xhigh']);
+});
+
+test('a Policy section that names nothing changes nothing', () => {
+  const plain = allowed();
+  const template = fs.readFileSync(path.join(ROOT, 'templates', 'factory.md'), 'utf8').match(/^## Policy\n[\s\S]*?(?=\n## |(?![\s\S]))/m);
+  assert.ok(template, 'templates/factory.md has no ## Policy section');
+  const filled = allowed({ profileText: `## Fleet\n\n- **Mode:** steady\n\n${template[0]}\n` });
+  assert.deepEqual(filled, plain);
+});
+
+test('a path that is not a plain one inside the project stops the launch', () => {
+  for (const bad of ['/etc/hostname', '../fleet.md', 'policy/../../fleet.md', 'my policy/fleet.md', '`policy/fleet.md`', '$(id).md', 'C:\\fleet.md', '-fleet.md', '']) {
+    stopped({ profileText: named(`- **fleet.md:** ${bad}`) }, /line 1 under "## Policy" is not/);
+  }
+  stopped({ profileText: named('- fleet.md: policy/fleet.md') }, /line 1 under "## Policy" is not/);
+  stopped({ profileText: named('- **fleet.md:** a.md', '- **fleet.md:** b.md') }, /names fleet\.md twice/);
+  stopped({ profileText: named('- **fleet.md:** policy/fleet.md') }, /cannot read policy\/fleet\.md/);
+});
+
+test('a copy that leads outside the project through a link stops the launch', { skip: process.platform === 'win32' }, () => {
+  stopped({ profileText: named('- **fleet.md:** fleet.md'), links: { 'fleet.md': path.join(ROOT, FLEET) } }, /fleet\.md.*leads outside the project/);
+});
+
+test('a copy that lacks a section, a column or a row the script needs stops the launch and says which', () => {
+  stopped(own('fleet', edited(FLEET, /^## Caps$/m, '## Limit')), /"Caps" section of policy\/fleet\.md/);
+  stopped(own('fleet', edited(FLEET, /Issue threads open/, 'Threads')), /policy\/fleet\.md, "## Caps" has no column "Issue threads open"/);
+  stopped(own('fleet', edited(FLEET, /^\| steady \| 4 .*\n/m, '')), /policy\/fleet\.md, "## Caps" has no row "steady"/);
+  stopped(own('seniority', edited(SENIORITY, /Effort at risk high/, 'Raised')), /policy\/seniority\.md, "## Seats" has no column "Effort at risk high"/);
+  stopped(own('seniority', edited(SENIORITY, /^\| mid \|.*\n/m, '')), /policy\/seniority\.md, "## Seats" has no row "mid"/);
 });

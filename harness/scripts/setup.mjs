@@ -347,6 +347,7 @@ else {
   add('Project', `Profile \`${PROFILE}\``, 'optional', mode ? 'ok' : 'missing', mode ? `present, mode ${mode}` : 'present, but its Mode line is not filled in',
     mode ? '' : `Set the Mode line in ${PROFILE} to \`pilot\`. Only the owner moves it to \`steady\``);
 }
+if (profile !== null) policyOverrides(profile);
 add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a script does not run a project\'s commands',
   'The factory-setup skill runs them on a yes: "Verification" in harness/skills/factory-setup/project.md');
 
@@ -474,6 +475,64 @@ const logged = slug ? logLines.filter((l) => { try { const r = JSON.parse(l); re
 add('Test run', 'A factory run is logged for this repository', 'optional', logged ? 'ok' : slug ? 'missing' : 'unknown',
   logged ? `${logged} logged run${logged > 1 ? 's' : ''} for ${slug}` : slug ? 'none in the run log' : 'the repository could not be read',
   logged ? '' : `In a fresh session, type: ${TEST_TASK}`);
+
+// ---- the project's policy overrides ------------------------------------------
+// A project's copy of a policy file goes stale when the core file gains a
+// section, a column or a row (docs/specs/modular-load/policy.md). The lines are
+// read as launch.mjs reads them. Only names from the core file are printed.
+function policyOverrides(profileText) {
+  // Each heading of a Markdown file with the lines under it.
+  const parts = (md) => {
+    const out = [{ level: 0, title: '', lines: [] }];
+    let fenced = false;
+    for (const line of md.split('\n')) {
+      if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+      const h = !fenced && line.match(/^(#+)\s+(.*?)\s*$/);
+      if (h) out.push({ level: h[1].length, title: h[2], lines: [] });
+      else out.at(-1).lines.push(line);
+    }
+    return out;
+  };
+  const table = (part) => {
+    const [head = [], , ...body] = part.lines.filter((l) => l.trim().startsWith('|'))
+      .map((l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim()));
+    return { head, names: body.map((c) => c[0].replace(/[*`]/g, '').trim()) };
+  };
+  const all = parts(profileText.replace(/<!--[\s\S]*?-->/g, ''));
+  const from = all.findIndex((p) => p.title === 'Policy');
+  if (from < 0) return;
+  const lines = [...all[from].lines];
+  // A deeper heading is part of the section, and is not an override line.
+  for (let i = from + 1; i < all.length && all[i].level > all[from].level; i++) lines.push('#', ...all[i].lines);
+  lines.map((l) => l.trim()).filter(Boolean).forEach((line, i) => {
+    const [, name, file] = line.match(/^- \*\*([A-Za-z0-9_-]+\.md):\*\* +([A-Za-z0-9_.][A-Za-z0-9_./-]*)$/) || [];
+    if (!name || file.includes('..')) return add('Project', 'Policy override line', 'optional', 'missing', `line ${i + 1} under "## Policy" is not an override line: launch.mjs stops on it`,
+      `In ${PROFILE}, write it as - **<file>.md:** <path inside the project>`);
+    const check = `Policy override \`${name}\``;
+    const base = readText(path.join(ROOT, 'skills', 'policy', name));
+    if (base === null) return add('Project', check, 'optional', 'missing', `no core file skills/policy/${name}, so nothing reads this line`, `Name a file of ${repoPath}/skills/policy, or remove the line`);
+    let copy = null;
+    try {
+      const [root, at] = [project, path.join(project, file)].map((p) => fs.realpathSync(p));
+      if (at.startsWith(path.join(root, path.sep))) copy = readText(at);
+    } catch { /* not there */ }
+    if (copy === null) return add('Project', check, 'optional', 'missing', `${file} cannot be read inside the project`, `Copy ${repoPath}/skills/policy/${name} to that path, or remove the line`);
+    const theirs = parts(copy);
+    const lacks = parts(base).filter((p) => p.level === 2).flatMap((p) => {
+      const found = theirs.find((t) => t.title === p.title);
+      if (!found) return [`section "## ${p.title}"`];
+      const [want, have] = [table(p), table(found)];
+      const rowsHere = have.names.map((n) => n.toLowerCase());
+      return [
+        ...want.head.filter((c) => !have.head.includes(c)).map((c) => `column "${c}" in "## ${p.title}"`),
+        ...want.names.filter((n) => !rowsHere.includes(n.toLowerCase())).map((n) => `row "${n}" in "## ${p.title}"`),
+      ];
+    });
+    add('Project', check, 'optional', lacks.length ? 'missing' : 'ok',
+      lacks.length ? `${file} lacks: ${lacks.join('; ')}` : `${file} has every section, column and row of the core file`,
+      lacks.length ? `Add them to ${file} from ${repoPath}/skills/policy/${name}` : '');
+  });
+}
 
 // ---- the AppArmor profile for Codex's sandbox --------------------------------
 // The path is found on this machine, never written in the repository. Version
