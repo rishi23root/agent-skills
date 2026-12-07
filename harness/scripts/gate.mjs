@@ -145,12 +145,16 @@ const textOf = (node) => {
   return ['del', 's', 'strike'].includes(node.tag) ? `~~${inner}~~` : inner;
 };
 // Returns each row whose verdict is no approval, or null when it reads no
-// verdict. Throws when the page cannot be read: also when it does not show the
-// APPROVE line in the open, because something above it then hides or quotes
-// part of the record, and a table may be in that part.
-function notApproving(html) {
+// verdict. Throws when the page cannot be read: also when it does not show, in
+// the open, the APPROVE line the gate counts (`counted`, its VERDICT match),
+// because something above it then hides or quotes part of the record, and a
+// table may be in that part. GitHub shortens a commit id it links.
+function notApproving(html, [, , reviewed, patch]) {
   const page = parse(html);
-  if (!/Factory-Review:\s*APPROVE\b/.test(outside(page))) throw new Error('the page does not show the APPROVE line outside a <details> or code block');
+  const shown = [...outside(page).matchAll(new RegExp(VERDICT, 'gm'))];
+  if (!shown.some(([, kind, sha, id]) => kind === 'APPROVE' && reviewed.startsWith(sha) && id === patch)) {
+    throw new Error('the page does not show the APPROVE line outside a <details> or code block');
+  }
   const failed = [];
   let read = 0;
   for (const table of tables(page)) {
@@ -194,7 +198,7 @@ if (!d) { console.error('could not read the PR: ' + (view.stderr || view.error?.
 // text is sent anywhere. The `full` form gives the text beside the HTML, which shows an edit
 // made since `gh pr view` read the comment. Returns { against } as
 // `notApproving` gives it, or { why } when the record cannot be read.
-function readRecord({ url = '', body }) {
+function readRecord({ url = '', body, line }) {
   const at = /^https:\/\/([^/]+)\/([^/]+\/[^/]+)\/(?:pull|issues)\/\d+#issuecomment-(\d+)$/.exec(url);
   if (!at) return { why: 'the comment has no address this script can read' };
   const [, host, repo, id] = at;
@@ -203,7 +207,7 @@ function readRecord({ url = '', body }) {
   if (!c) return { why: `GitHub did not return it (${lines(r.stderr)[0] || r.error?.message || 'no readable answer'})` };
   if (c.body !== body) return { why: 'the comment changed while the gate ran: run it again' };
   if (!c.body_html) return { why: 'GitHub returned no rendered HTML' };
-  try { return { against: notApproving(c.body_html) }; } catch (e) { return { why: `its HTML could not be read: ${e.message}` }; }
+  try { return { against: notApproving(c.body_html, line) }; } catch (e) { return { why: `its HTML could not be read: ${e.message}` }; }
 }
 
 const head = d.headRefOid;

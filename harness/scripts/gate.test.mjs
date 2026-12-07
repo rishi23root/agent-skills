@@ -228,8 +228,8 @@ test('a verdict on the head holds; a send-back does not; bad input exits 2', () 
 // with this repository's commits, no required checks, and the PR's diff, and
 // `api` with the text and the rendered HTML of the comment asked for.
 const COMMENT = 'https://github.com/octo/demo/pull/7#issuecomment-';
-const LINE_HTML = '<p dir="auto">Factory-Review: APPROVE 86c98a0 patch 44a6f2a8</p>';
-const comments = (...list) => list.map(({ body, html = LINE_HTML }, i) => ({ authorAssociation: 'OWNER', url: `${COMMENT}${i + 1}`, body, body_html: html }));
+const para = (html) => `<p dir="auto">${html}</p>`;
+const comments = (...list) => list.map(({ body, html = para(body.match(/^Factory-Review:.*$/m)[0]) }, i) => ({ authorAssociation: 'OWNER', url: `${COMMENT}${i + 1}`, body, body_html: html }));
 function stubGh(r, head, url = 'https://github.com/octo/demo/pull/7') {
   const bin = tempDir('gate-bin-');
   const view = {
@@ -301,6 +301,8 @@ test('the PR form fetches the commits it lacks, and says so when it cannot', () 
 // the evidence collapsed, the verdict line last and outside every block. The
 // example is read from that file, so it cannot drift from what the gate reads.
 const FIXTURES = JSON.parse(fs.readFileSync(path.join(ROOT, 'harness', 'scripts', 'gate.fixtures.json'), 'utf8'));
+// A saved page, its stand-in verdict line filled with the record's own.
+const saved = (name, r) => FIXTURES[name].html.replaceAll('Factory-Review: APPROVE HEAD patch ID', r.approve);
 const SHAPES = fs.readFileSync(path.join(ROOT, 'skills', 'ship', 'pr-text.md'), 'utf8');
 const example = (heading) => SHAPES.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0].match(/^````markdown\n([\s\S]*?)\n````$/m)?.[1];
 const verdictComment = (kind, sha, patch) => example('Verdict comments')
@@ -320,7 +322,7 @@ test('the PR form reads a verdict from a comment in the collapsed shape', () => 
   const file = path.join(env.PATH.split(path.delimiter)[0], 'view.json');
   const post = (...bodies) => {
     const view = JSON.parse(fs.readFileSync(file, 'utf8'));
-    view.comments = comments(...bodies.map((body) => ({ body, html: FIXTURES['the example in pr-text.md'].html })));
+    view.comments = comments(...bodies.map((body) => ({ body, html: saved('the example in pr-text.md', r) })));
     fs.writeFileSync(file, JSON.stringify(view));
     return gate(r, ['7'], env);
   };
@@ -343,10 +345,10 @@ test('the PR form reads a verdict from a comment in the collapsed shape', () => 
 // approval fails condition 3 (docs/decisions/gh-209.md). The gate reads the
 // HTML GitHub renders for the comment (docs/decisions/gh-263.md). `record` is
 // the gate's answer to a PR whose one comment renders as this HTML.
-function record(r, html, { kind = 'APPROVE', view = {}, comment = {}, line = LINE_HTML } = {}) {
+function record(r, html, { kind = 'APPROVE', view = {}, comment = {}, line = para(r.approve) } = {}) {
   const env = stubGh(r, r.reviewed);
   const file = path.join(env.PATH.split(path.delimiter)[0], 'view.json');
-  const [posted] = comments({ body: `**Approve.**\n\n${r.approve.replace('APPROVE', kind)}`, html: html + line });
+  const [posted] = comments({ body: `**Approve.**\n\n${r.approve.replace('APPROVE', kind)}`, html: `${html}\n${line}` });
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), comments: [{ ...posted, ...comment }], ...view }));
   return gate(r, ['7'], env);
 }
@@ -451,7 +453,10 @@ test('each table and each row is judged alone', () => {
 // text once: `gh api markdown -f mode=gfm -f context=<owner>/<repo> -f text=…`.
 // Where a record has a send-back table, an approving table comes before it,
 // and a verdict line ends every record.
-const page = (name) => record(repo(), FIXTURES[name].html, { line: '' });
+const page = (name) => {
+  const r = repo();
+  return record(r, saved(name, r), { line: '' });
+};
 const names = (start) => Object.keys(FIXTURES).filter((n) => n.startsWith(start));
 // GitHub shows nothing after these, the verdict line included, or shows that
 // line only inside a collapsed or code block.
@@ -483,6 +488,23 @@ test('a record whose verdict line GitHub does not show in the open fails closed'
   for (const name of NO_LINE) fails(page(name), name, /could not be read as GitHub renders it.*does not show the APPROVE line/);
 });
 
+test('the page must show the very line the gate counts', () => {
+  const r = repo();
+  const ok = one('9/10 approve');
+  const [, sha, patch] = r.approve.match(/APPROVE (\w+) patch (\w+)/);
+  // GitHub links a commit id and shows seven characters of it.
+  passes(record(r, ok, { line: para(`Factory-Review: APPROVE <a class="commit-link" href="x"><tt>${sha.slice(0, 7)}</tt></a> patch ${patch}`) }), 'linked');
+  for (const line of [
+    // Prose that only mentions the line, with the line itself gone or quoted.
+    para('<code>Factory-Review: APPROVE</code> comes below.'),
+    `${para('<code>Factory-Review: APPROVE</code> comes later.')}\n<pre><code>${r.approve}\n</code></pre>`,
+    // Another commit's line, another patch's, and one not at the start of a line.
+    para(r.approve.replace(sha, 'f'.repeat(40))),
+    para(r.approve.replace(patch, 'f'.repeat(40))),
+    para(`Round 1: ${r.approve}`),
+  ]) fails(record(r, ok, { line }), line, /does not show the APPROVE line/);
+});
+
 test('a cell is read as GitHub shows it', () => {
   const g = page('cells');
   assert.equal(g.status, 1, g.out);
@@ -500,9 +522,9 @@ test('a record that cannot be read as GitHub renders it fails, with the reason',
     [/no address this script can read/, { comment: { url: '' } }],
     [/returned no rendered HTML/, { comment: { body_html: undefined } }],
     [/returned no rendered HTML/, { comment: { body_html: '' } }],
-    [/could not be read: an unclosed <table>/, { comment: { body_html: `${LINE_HTML}<table>` } }],
-    [/could not be read: an end tag <\/div>/, { comment: { body_html: `${LINE_HTML}</div>` } }],
-    [/could not be read: a `<` that is no tag/, { comment: { body_html: `${LINE_HTML}<table` } }],
+    [/could not be read: an unclosed <table>/, { comment: { body_html: '<p></p><table>' } }],
+    [/could not be read: an end tag <\/div>/, { comment: { body_html: '<p></p></div>' } }],
+    [/could not be read: a `<` that is no tag/, { comment: { body_html: '<p></p><table' } }],
   ]) {
     // No approval on GitHub hides it.
     for (const extra of [{}, { view }]) fails(record(r, ok, { ...options, ...extra }), String(why), why);
