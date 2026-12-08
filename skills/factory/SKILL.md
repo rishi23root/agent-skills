@@ -31,10 +31,11 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
 `../principles/command-check.md`. Unless the task is an issue or
 `/factory #N`, step 1 opens with `../improve/SKILL.md`: read it now.
 
-When the main checkout has a `.factory`, read its `## Switches` and
-`## Notes` before step 1 (which copy: `../dispatch/dot-factory.md`). If it says `Project on hold: yes`, read `../dispatch/switches.md` before you
-act. A locator and a council voice are subagents, so step 1 starts none, and
-step 2 files no issue. Say the project is on hold and stop.
+When the main checkout has a `.factory`, read its `## Switches` and `## Notes`
+before step 1 (which copy: `../dispatch/dot-factory.md`). If it says `Project
+on hold: yes`, read `../dispatch/switches.md` before you act. A locator and a
+council voice are subagents, so step 1 starts none, and step 2 files no issue.
+Say the project is on hold and stop.
 
 ## The loop
 
