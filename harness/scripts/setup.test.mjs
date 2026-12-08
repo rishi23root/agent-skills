@@ -720,16 +720,31 @@ test('the settings file line: missing, the old folder with its move command, pre
   assert.equal(line({ '.factory': '## Notes\n', '.gitignore': '.factory\n' }).state, 'ok');
 });
 
-test('a .factory that git neither ignores nor tracks is reported; ignored or committed is ok', () => {
+test('a .factory the project neither ignores nor tracks is reported; ignored or committed is ok', () => {
   const w = world({ files: { '.factory': '## Notes\n' } });
   const line = () => find(w.rows().rows, 'Settings file');
   assert.equal(line().state, 'missing');
   assert.match(line().fix, /\.gitignore/);
+  // A rule kept on this machine does not count: a global exclude, or the
+  // repository's local exclude file.
+  const global = path.join(w.home, 'ignore-everywhere');
+  fs.writeFileSync(global, '.factory\n');
+  sh('git', ['config', 'core.excludesFile', global], { cwd: w.proj, env: w.env });
+  sh('git', ['check-ignore', '-q', '.factory'], { cwd: w.proj, env: w.env });
+  assert.equal(line().state, 'missing', 'a global exclude');
+  sh('git', ['config', '--unset', 'core.excludesFile'], { cwd: w.proj, env: w.env });
+  fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
+  fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
+  assert.equal(line().state, 'missing', 'the local exclude file');
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n!.factory\n');
+  assert.equal(line().state, 'missing', 'a rule taken back');
   fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n');
   assert.equal(line().state, 'ok');
   fs.rmSync(path.join(w.proj, '.gitignore'));
+  fs.rmSync(path.join(w.proj, '.git', 'info', 'exclude'));
   sh('git', ['add', '.factory'], { cwd: w.proj, env: w.env });
   assert.equal(line().state, 'ok');
+  assert.match(line().found, /committed/);
 });
 
 test('the harness line is one unknown line that points at the settings table', () => {

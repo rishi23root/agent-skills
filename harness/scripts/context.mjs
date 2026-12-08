@@ -12,7 +12,7 @@
 // second starts a seat from its definition file. The third measures in an
 // empty folder, with one item of the provider's list off at a time, and prints
 // what each saves. The model is --model, else the junior row of the project's
-// .factory.
+// .factory, in its main checkout.
 //
 // Exit code 0: every measurement is under its budget. 1: one is over. 2: bad
 // usage, or nothing could be measured.
@@ -26,6 +26,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, parseArgs } from '../../scripts/lib.mjs';
+import { readSettings } from './dot-factory.mjs';
 
 // `factory` is the provider's name in a .factory file.
 export const PROVIDERS = {
@@ -105,7 +106,7 @@ export function readPage(provider) {
 // The model and reasoning of a seat, from the project's .factory: the junior's
 // first row for this provider, or the council pool's row for a review voice.
 export function seatModel(project, provider, seat) {
-  const md = readText(path.join(project, '.factory'));
+  const { text: md } = readSettings(project);
   if (md === null) return null;
   const { factory } = PROVIDERS[provider];
   const rows = seat === 'review-voice' ? tableUnder(md, 'Councils') : tableUnder(md, 'Models').filter((r) => r.Seat === seat);

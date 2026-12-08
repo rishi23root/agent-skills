@@ -100,6 +100,22 @@ test('seat models come from .factory; a blank or default model is none', () => {
   assert.equal(seatModel(proj, 'codex', 'review-voice'), null);
 });
 
+test('from a worktree, a seat model comes from the main checkout\'s .factory', () => {
+  const { proj } = world();
+  const tree = path.join(tempDir('context-tree-'), 'tree');
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  git(proj, 'init', '-q', '-b', 'main');
+  git(proj, 'add', '.factory');
+  git(proj, 'commit', '-qm', 'main');
+  git(proj, 'worktree', 'add', '-q', '-b', 'other', tree);
+  fs.writeFileSync(path.join(tree, '.factory'), FACTORY.replace('small-codex', 'branch-codex'));
+  git(tree, 'commit', '-qam', 'branch');
+  assert.equal(seatModel(tree, 'codex', 'junior').model, 'small-codex');
+});
+
 test('a TOML key is read with its table, and text inside a string or array is not a key', () => {
   const { keys, headers } = readToml('a = 1\nlist = [\n  "[x]",\n]\ns = """\nb = 2\n"""\n[t.u] # c\nv = "w" # d\n');
   assert.deepEqual([...keys.keys()], ['a', 'list', 's', 't.u.v']);
