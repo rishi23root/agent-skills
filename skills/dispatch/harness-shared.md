@@ -15,7 +15,9 @@ the reason in the review; no agent opens a thread of its own to get a
 broader mode.
 
 - **Builders always get a separate checkout.** Two in one working tree
-  overwrite each other. Helpers at or below their parent's mode need no
+  overwrite each other. One exception: the builder of a piece works in its
+  lead's checkout, where the lead writes nothing meanwhile
+  ([builder.md](builder.md)). Helpers at or below their parent's mode need no
   worktree.
 - **New top-level threads** only for an approved issue, started by the
   orchestrator ([roles.md](roles.md)), or when the owner asks for

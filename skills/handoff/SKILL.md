@@ -5,7 +5,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: ""
-  reads: "principles"
+  reads: "dispatch principles"
 ---
 
 # handoff
@@ -25,6 +25,9 @@ then stop. The next session starts clean and reads only the note.
 - You are stopping for the day with work in flight.
 - Your provider's usage is close to its limit and the work will not finish
   first.
+
+A piece of a PR that moves to another subagent of the same thread takes a
+shorter note: read `../dispatch/builder.md` when you move one.
 
 ## Typed by the owner, with no ticket
 

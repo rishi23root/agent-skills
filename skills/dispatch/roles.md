@@ -17,13 +17,17 @@ Read the file of the role you need: what it may start, builds and runs in.
 | **Issue thread** | One approved issue, or one group of them, and its one PR, at the level and mode on the issue | [role-issue-thread.md](role-issue-thread.md) |
 | **Helper** | A read-only subagent: a junior on an errand, a reviewer or a council voice | [role-helper.md](role-helper.md) |
 
-## No builder is ever a child
+## What a child may edit
 
 Work that needs another PR becomes another issue. Whoever finds it files it,
 as `../tickets/states.md` says for work found on the way, and starts nothing
 for it. An issue thread that needs such work files the issue; a helper says
-so in its report. Two runs edit without being an issue thread, and only
-these two:
+so in its report. Three runs edit without being an issue thread, and only
+these three:
+
+- **A piece's builder.** A junior an issue thread starts to build a piece of
+  that thread's own PR, or the mid subagent that takes the piece over
+  ([builder.md](builder.md)).
 
 - **The heavy child.** An issue thread's one heavy child builds a part of
   that thread's own PR, in its own worktree, as a `senior` worker in build mode
@@ -32,7 +36,7 @@ these two:
 - **A harness with no threads**, where the "Own thread" row of your
   harness's page ([harness.md](harness.md)) says not available. The issue
   runs as one subagent of the orchestrator, in its own checkout. This is the
-  one case where a builder is a child. In all else it is the issue thread,
+  one case where a whole issue is built in a child. In all else it is the issue thread,
   but where its harness lets a subagent start nothing, it reports its review
   as due and the orchestrator starts the review. With no subagents either,
   the orchestrator asks the owner to open a session for the issue, and

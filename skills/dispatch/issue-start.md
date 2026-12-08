@@ -54,7 +54,7 @@ the owner opened with `/worker #N` is not.
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
    tell you your link: post that a session under `worker` took it, with
    the date.
-4. **Build** at the level and in the mode on the issue's `Level` and `Mode`
+4. **Work** at the level and in the mode on the issue's `Level` and `Mode`
    lines, under `worker` and its mode file. When the issue has a `Seat` line
    and no `Level` line, read the old Seat lines in `../policy/seniority.md`.
    Do not run `improve` or `factory`, and do not size it again: the issue's

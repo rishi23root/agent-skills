@@ -6,6 +6,7 @@ The rules for these rows are in [harness.md](harness.md).
 |---|---|
 | What can run, and options | Nothing to query |
 | Subagent in this session | Do read-only work in this session. A build: ask the owner to open a session ([roles.md](roles.md)) |
+| Continue a subagent | n/a: there is no subagent. A harness that has them but cannot continue one: a new one with a handoff note |
 | Separate checkout for a builder | A git worktree you create |
 | Own thread with its own PR (never for a review of a PR) | Ask the owner to open a session |
 | Wait for a worker | n/a |

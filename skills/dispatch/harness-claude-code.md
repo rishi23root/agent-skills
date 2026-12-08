@@ -6,6 +6,7 @@ The rules for these rows are in [harness.md](harness.md).
 |---|---|
 | What can run, and options | The Agent tool's listed agent types and models |
 | Subagent in this session | Agent tool |
+| Continue a subagent | `SendMessage` to the agent's name or id. No such tool: a new agent with a handoff note |
 | Separate checkout for a builder | `isolation: "worktree"` on the Agent tool |
 | Own thread with its own PR (never for a review of a PR) | Not available. Use a subagent, or ask the owner to open a session |
 | Wait for a worker | The tool returns when the agent finishes |

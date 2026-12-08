@@ -28,7 +28,7 @@ metadata:
    - If you are the top session and nobody has written them, read the code
      the change needs and write them into the brief before your first edit.
    - If you are a worker and they are missing, stop with `NEEDS_CONTEXT`.
-3. Work in a worktree cut from the ticket's `Base`, or from the default
+3. Work where your brief says, or in a worktree cut from the ticket's `Base`, or from the default
    branch when there is no ticket. Never build on the default branch itself.
    Check every command and write first (`../principles/command-check.md`).
    For a project rule in an index, doc or eval, search its heading or row
@@ -37,8 +37,6 @@ metadata:
    Read other files in full when you must follow, edit or judge.
    Never open the decision record (`decisions.md`) to build, not even to check;
    only a hunt for a regression's cause searches it.
-   Above `junior` you are a lead: a junior finds your files and runs your
-   errands. Read `../dispatch/helper-start.md` before the first.
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).

@@ -43,8 +43,8 @@ queue. Two PRs waiting for review: start no issue thread.
 | The work is read-only: search, review, research, a council voice | It needs nothing unpublished from this session |
 | You must integrate the output before anything is pushed | It should keep running while this session does other work |
 
-Unsure: subagent, which is cheaper and easier to observe. Only a heavy
-child, or the no-threads case, edits as a subagent.
+Unsure: subagent, which is cheaper and easier to observe. Which subagents may
+edit: [roles.md](roles.md), read before you start one that edits.
 
 A thread that owns a ticket owns its PR, and that PR's work only. It works
 in a worktree cut from the ticket's `Base`, pushes its own branch, opens the

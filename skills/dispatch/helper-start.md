@@ -32,13 +32,16 @@ thread, a review or a helper. What a council counts as is in its
 mode is in the repo profile (`docs/agents/factory.md`). No profile, or no mode
 in it: pilot.
 
+A junior that builds a piece is not a helper: it edits. Read
+[builder.md](builder.md) before you start one; the briefs below are not for it.
+
 ## When work goes to a helper
 
 An errand is a junior's job. As a lead (`mid`, `senior`, `10x`), send it to a
 junior: finding a file or where something is done, a web search, and the reads
 and check outputs below. Do not search for it yourself. Read in place what you
 must follow, edit or judge, at any size (`../principles/bounded-output.md`),
-a single edit, one command on a path you already know, and any text of 20 KB or
+a single edit that is no part of a piece you hand out, one command on a path you already know, and any text of 20 KB or
 under. When no helper can run (no subagents, no model in the tier, caps full,
 no second provider for a diagnosis), work in place. A helper starts nothing,
 so it works in place.
