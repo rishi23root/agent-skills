@@ -508,10 +508,15 @@ add('Test run', 'A factory run is logged for this repository', 'optional', logge
 function settingsFile(main) {
   const found = main && fs.lstatSync(path.join(main, '.factory'), { throwIfNoEntry: false });
   const folder = found?.isDirectory();
-  add('Project', 'Settings file `.factory`', 'optional', found && !folder ? 'ok' : 'missing',
-    folder ? 'the old state folder holds the name' : found ? 'present' : 'none: each seat runs on the model of the session that starts it',
+  // git ignores it by default. A committed one is the owner's choice to share.
+  const git = (...a) => run('git', a, { cwd: main }).ok;
+  const loose = found && !folder && git('rev-parse', '--git-dir')
+    && !git('ls-files', '--error-unmatch', '.factory') && !git('check-ignore', '-q', '.factory');
+  add('Project', 'Settings file `.factory`', 'optional', found && !folder && !loose ? 'ok' : 'missing',
+    folder ? 'the old state folder holds the name' : loose ? 'present, but git does not ignore it' : found ? 'present' : 'none: each seat runs on the model of the session that starts it',
     folder ? `node ${repoPath}/harness/scripts/setup.mjs --move-state --project ${projectPath}`
-      : found ? '' : `Copy ${repoPath}/templates/dot-factory.md to \`.factory\` and name your models`);
+      : loose ? 'Add the line `.factory` to `.gitignore`. To share the file instead, commit it'
+        : found ? '' : `Copy ${repoPath}/templates/dot-factory.md to \`.factory\`, name your models, and add the line \`.factory\` to \`.gitignore\``);
 }
 
 // Moves, never overwrites: a file already in the new folder stays, and its old

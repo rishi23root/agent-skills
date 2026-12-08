@@ -5,6 +5,10 @@
 One file, `.factory`, in the project root. Never a folder. Only the owner
 edits it. It names the models; no skill does.
 
+Git ignores it by default: whoever creates it adds the line `.factory` to the
+project's `.gitignore`. An owner who wants to share it removes that line and
+commits the file.
+
 ## Which copy
 
 Read the copy in the **main checkout**, the first line of `git worktree list`,

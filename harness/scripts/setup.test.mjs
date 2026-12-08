@@ -717,7 +717,19 @@ test('the settings file line: missing, the old folder with its move command, pre
   assert.equal(line({}).state, 'missing');
   assert.match(line({}).fix, /templates\/dot-factory\.md/);
   assert.match(line({ '.factory/ledger.md': 'x\n' }).fix, /--move-state/);
-  assert.equal(line({ '.factory': '## Notes\n' }).state, 'ok');
+  assert.equal(line({ '.factory': '## Notes\n', '.gitignore': '.factory\n' }).state, 'ok');
+});
+
+test('a .factory that git neither ignores nor tracks is reported; ignored or committed is ok', () => {
+  const w = world({ files: { '.factory': '## Notes\n' } });
+  const line = () => find(w.rows().rows, 'Settings file');
+  assert.equal(line().state, 'missing');
+  assert.match(line().fix, /\.gitignore/);
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n');
+  assert.equal(line().state, 'ok');
+  fs.rmSync(path.join(w.proj, '.gitignore'));
+  sh('git', ['add', '.factory'], { cwd: w.proj, env: w.env });
+  assert.equal(line().state, 'ok');
 });
 
 test('the harness line is one unknown line that points at the settings table', () => {
