@@ -4,7 +4,9 @@ Harness-specific names go on this line, never in the block: in T3 Code, create i
 
 ```text
 Daily triage of this project's repository. Nobody is watching this run.
-A skill is named below by its name: find it by name in your installed skills.
+Every skill named below is the factory's own, never a provider's skill of the
+same name. A phrase such as "factory review" is in that skill's description.
+Find each one in your installed skills.
 "The principles skill's roles.md" is a file in that skill's folder. Script and
 docs paths are from the root of the agent-skills repository (or your installed
 copy of it). Read each file named.
@@ -26,7 +28,7 @@ Check every command and write first, as the principles skill's command-check.md 
      PR's record shows it. A passing script alone is not enough.
    - sent back and waiting for its author
    - no review yet: no verdict covers what the PR holds now (verdicts are
-     described in the review skill)
+     described in the "factory review" skill)
    - blocked by something else: say what, and on whom
 3. Run the audit and summary commands as the runlog skill
    gives them, and the health command as health.md next to it gives it, and
@@ -37,7 +39,7 @@ Check every command and write first, as the principles skill's command-check.md 
    log with no rows: something you could not check, not a clean log.
    Also find the capped runs: each run a cap stopped, shown by outcome
    `capped` in the log or by the PR's record. The caps belong to
-   the review skill's pattern.md and section 2 of the dispatch skill's start-thread.md. For
+   the "factory review" skill's pattern.md and section 2 of the dispatch skill's start-thread.md. For
    the log's outcome, read the log file itself too;
    the runlog skill says where it is and what the outcome
    means. A capped run is not done.
