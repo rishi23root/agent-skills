@@ -22,9 +22,11 @@ below sends you to them.
    adds one file there. Search `docs/decisions/README.md` for the filename rule.
 3. Keep the layer rule: a skill loads only skills in a layer below it.
    Dependencies are declared in each skill's `metadata` block:
-   - `requires`: skills whose `SKILL.md` this one loads.
+   - `requires`: skills whose `SKILL.md` is in the start-up set of at least one
+     of this one's thread types. It loads nothing by itself: the `## Start-up`
+     section and the Procedures tables say what a thread reads, and when.
+   - `steps`: skills whose `SKILL.md` it loads only at a later step.
    - `reads`: skills whose reference files this one reads.
-   - `escalates`: for seats, the seat it hands problems up to.
    - `optional`: harness add-on skills this one reads only when they are
      installed next to it.
 4. Do not add a skill when a section or a reference file will do. A new typed
@@ -64,10 +66,13 @@ copies update only when it changes.
 - Second person, present tense, short sentences.
 - Say what must be true and why. A rule with its reason is followed more
   reliably than a rule in capitals.
-- Behaviour, not tool names. Tool names go in `skills/dispatch/harness.md`.
+- Behaviour, not tool names. Tool names go in the harness pages,
+  `skills/dispatch/harness*.md`; `harness.md` says which page is which.
 - No absolute paths. Siblings are `../<skill>/`. Machine paths come from
   `local.md`, which the installer writes.
-- No model names outside `skills/dispatch/allocation.md`.
+- No model names in `skills/`: tiers only. Concrete model names go in the
+  harness add-on: the thread models in `harness/policy/models.md`, examples
+  per tier in `harness/docs/models.md`.
 - Under 170 lines per `SKILL.md`. Move detail to a reference file next to it.
 
 ## Do not

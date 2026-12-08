@@ -128,14 +128,14 @@ test('an Owns line sits directly under the first heading, names its artifacts, a
 
 test('an Owns line names only an artifact in the validator\'s list', () => {
   const r = validateChange(SHIP, (t) => t.replace('**Owns:** Merge gate;', '**Owns:** Merge gates;'));
-  failsWith(r, 'skills/ship/SKILL.md:13: owns "Merge gates", which is not an artifact in the list');
+  failsWith(r, 'skills/ship/SKILL.md:14: owns "Merge gates", which is not an artifact in the list');
   assert.ok(r.stderr.includes('artifact "Merge gate" has no owner'), r.stderr);
 });
 
 test('an artifact owned twice fails', () => {
   const r = validateWith('skills/review/probe.md', '# Probe\n\n**Owns:** merge GATE\n');
   failsWith(r, 'artifact "Merge gate" has 2 owners');
-  for (const where of ['skills/review/probe.md:3', 'skills/ship/SKILL.md:13']) assert.ok(r.stderr.includes(where), r.stderr);
+  for (const where of ['skills/review/probe.md:3', 'skills/ship/SKILL.md:14']) assert.ok(r.stderr.includes(where), r.stderr);
   const listed = validateChange(ARCH, (t) => t.replace('- Repo profile:', '- Merge gate: `templates/factory.md`\n- Repo profile:'));
   failsWith(listed, 'artifact "Merge gate" has 2 owners');
   assert.match(listed.stderr, /docs\/architecture\.md:\d+ and |and docs\/architecture\.md:\d+/);
@@ -148,7 +148,7 @@ test('an artifact whose Owns line is gone fails, and is named', () => {
 
 test('a file or a section an Owns line names must exist', () => {
   failsWith(validateChange(SHIP, (t) => t.replace('## Start the review', '## Starting the review')),
-    'skills/ship/SKILL.md:13: "When a review starts, and who starts it" names section "Start the review", which skills/ship/SKILL.md has no heading for');
+    'skills/ship/SKILL.md:14: "When a review starts, and who starts it" names section "Start the review", which skills/ship/SKILL.md has no heading for');
   failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and council.md, section', 'and counsel.md, section')),
     '"Review pack" names counsel.md, which does not exist');
   failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('section "Where a voice reads"', 'section "Where a voice looks"')),
@@ -238,4 +238,137 @@ for (const [how, change] of [
 test('the contracts heading passes with CRLF', () => {
   const r = validateChange(ARCH, (t) => t.replace(/\r?\n/g, '\r\n'));
   assert.equal(r.status, 0, r.stderr);
+});
+
+const BUDGETS = 'skills/policy/budgets.md';
+const FIXED = "A project's profile may name its own copy of this file under `## Policy`; then read that copy instead, whole.";
+
+test('a policy file needs the fixed override sentence on its "Read when" line', () => {
+  const missing = 'policy: budgets.md needs a "**Read when:**" line with the override sentence';
+  failsWith(validateChange(BUDGETS, (t) => t.replace('instead, whole', 'instead')), missing);
+  failsWith(validateChange(BUDGETS, (t) => t.replace('**Read when:**', 'Read when:')), missing);
+});
+
+test('a policy file owns "Policy: <its name>", directly under its heading', () => {
+  const owns = 'policy: budgets.md needs "**Owns:** Policy: budgets" directly under its heading';
+  failsWith(validateChange(BUDGETS, (t) => t.replace('**Owns:** Policy: budgets\n', '')), owns);
+  failsWith(validateChange(BUDGETS, (t) => t.replace('**Owns:** Policy: budgets', '**Owns:** Merge gate')), owns);
+  failsWith(validateWith('skills/policy/probe.md', `# Probe\n\n**Read when:** never. ${FIXED}\n`), 'policy: probe.md needs "**Owns:** Policy: probe"');
+});
+
+test('a policy file has a size cap, larger for the PR files and review.md', () => {
+  const sized = (name, bytes) => {
+    const file = `skills/policy/${name}.md`;
+    const text = `# P\n\n**Read when:** never. ${FIXED}\n`.padEnd(bytes, 'x');
+    return fs.existsSync(path.join(tmp, file)) ? validateChange(file, () => text) : validateWith(file, text);
+  };
+  for (const [name, cap] of [['probe', 2048], ['pr', 4096], ['pr-detail', 4096], ['review', 5120]]) {
+    assert.ok(!sized(name, cap).stderr.includes('bytes (limit'), name);
+    failsWith(sized(name, cap + 1), `policy: ${name}.md is ${cap + 1} bytes (limit ${cap})`);
+  }
+});
+
+test('the policy folder is at layer 2 and loads and reads nothing', () => {
+  const POLICY = 'skills/policy/SKILL.md';
+  const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
+  failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
+  failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
+  // The exemption goes with the role. dispatch, factory, review, ship, spec and worker read the folder, so
+  // those links are dropped first: with one, the folder is reachable whatever
+  // its role.
+  const links = ['dispatch', 'factory', 'review', 'ship', 'spec', 'worker'].map((name) => {
+    const file = path.join(tmp, 'skills', name, 'SKILL.md');
+    return { file, kept: fs.readFileSync(file, 'utf8') };
+  });
+  for (const { kept } of links) assert.match(kept, /reads: "[^"]*\bpolicy\b/);
+  try {
+    for (const { file, kept } of links) fs.writeFileSync(file, kept.replace(/(reads: "[^"]*?) ?\bpolicy\b ?/, '$1 '));
+    failsWith(validateChange(POLICY, (t) => t.replace('role: policy', 'role: procedure')), 'policy: is not reachable from factory');
+  } finally { for (const { file, kept } of links) fs.writeFileSync(file, kept); }
+});
+
+test('a steps edge that points up the layers fails', () => {
+  failsWith(validateChange('skills/worker/SKILL.md', (t) => t.replace('steps: "review ship handoff"', 'steps: "review ship handoff factory"')),
+    'worker: steps "factory" (layer 0) from layer 1; edges must point down');
+});
+
+// A probe in a module of its own folder, off every start-up path.
+const PROBE = 'skills/handoff/probe.md';
+const probe = (line) => validateWith(PROBE, `# Probe\n\n${line}\n`);
+const passed = (r) => assert.equal(r.status, 0, r.stderr);
+
+test('a link that quotes another module\'s section by name or number fails', () => {
+  for (const [line, named] of [
+    ['As `../ship/SKILL.md`, "Start the review", says.', 'ship/SKILL.md by name'],
+    ['As [SKILL.md](../ship/SKILL.md), "No such heading", says.', 'ship/SKILL.md by name'],
+    ['The review that `../review/SKILL.md` gives under "Who reviews".', 'review/SKILL.md by name'],
+    ['As `ship` says under "Start the review".', 'ship/ by name'],
+    ['As `../ship/run-final.md`, rule 8, says.', 'ship/run-final.md by number'],
+    ['See section 3 of [start-thread.md](../dispatch/start-thread.md).', 'dispatch/start-thread.md by number'],
+    ['It is unmet (`ship`, gate condition 7).', 'ship/ by number'],
+  ]) failsWith(probe(line), `${PROBE}:3: quotes a section of ${named}`);
+});
+
+test('a name the quoting file also has as a heading still counts', () => {
+  failsWith(probe('## Who reviews\n\nThe review that `../review/SKILL.md` gives under "Who reviews".'), `${PROBE}:5: quotes a section of review/SKILL.md by name`);
+});
+
+test('a whole-file pointer, a section of its own module and a code block pass', () => {
+  passed(probe('Read `../ship/SKILL.md` when you open the PR.'));
+  passed(probe('As [SKILL.md](SKILL.md), step 1, says. Then step 2.'));
+  passed(probe('```\nAs `../ship/run-final.md`, rule 8, says.\n```'));
+});
+
+const FRAME = 'skills/worker/frame.md';
+
+test('a pointer with no gate on a start-up path fails', () => {
+  failsWith(validateChange(FRAME, (t) => `${t}\nSee \`../principles/roles.md\`.\n`),
+    'points to principles/roles.md with no "read when" condition on a start-up path');
+});
+
+test('a gated pointer, a "## Start-up" one and one off every start-up path pass', () => {
+  passed(validateChange(FRAME, (t) => `${t}\nWhen you stop, read \`../principles/roles.md\`.\n`));
+  passed(validateChange(FRAME, (t) => `${t}\n## Start-up\n\nSee \`../principles/roles.md\`.\n`));
+  const r = probe('See `../principles/roles.md`.');
+  passed(r);
+  assert.match(r.stdout, /note: \d+ pointers outside the start-up paths have no "read when" condition/);
+});
+
+test('a listed exception whose pointer is gone fails', () => {
+  failsWith(validateChange('skills/worker/plan.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
+    'UNGATED_ALLOWED lists worker/plan.md -> principles/command-check.md');
+});
+
+test('a policy value restated outside skills/policy/ fails, and the file that owns it is named', () => {
+  const restated = (value, file) => `${PROBE}:3: restates the value ${value} of skills/policy/${file}.md`;
+  failsWith(probe('At most 4 issue threads are open in steady mode.'), restated(4, 'fleet'));
+  failsWith(probe('| steady | 4 issue threads open |'), restated(4, 'fleet'));
+  // A table with one value column needs no column name; a percentage has two forms.
+  for (const to of ['15 percent', '15%']) failsWith(probe(`Keep to the quota floor of ${to}.`), restated('15 percent', 'models'));
+  // A table with one column is named by the column.
+  failsWith(probe('We count 2.6 characters per token.'), restated(2.6, 'budgets'));
+});
+
+test('a number without its row\'s words, in code or in a link passes', () => {
+  passed(probe('A council has 4 voices.'));
+  passed(probe('At most 4 issue threads are open. Stay in steady mode.'));
+  passed(probe('Keep to the quota floor on 15 runs.'));
+  passed(probe('```\nAt most 4 issue threads are open in steady mode.\n```'));
+  passed(probe('See [4 issue threads open in steady mode](SKILL.md) when you are lost.'));
+});
+
+test('the review table\'s rows are not read for restated values', () => {
+  passed(probe('The spec row, for a spec or a decision where the options differ in kind, takes 3 voices.'));
+});
+
+test('a skill in requires that none of its thread types reads at start fails', () => {
+  failsWith(validateChange('skills/factory/SKILL.md', (t) => t.replace('requires: "improve"', 'requires: "improve ship"').replace('steps: "worker spec tickets review ship"', 'steps: "worker spec tickets review"')),
+    'factory: requires "ship", whose SKILL.md is in none of its thread types\' start-up sets');
+  // A skill with no thread type of its own reads nothing at start.
+  failsWith(validateChange('skills/ship/SKILL.md', (t) => t.replace('requires: ""', 'requires: "review"').replace('steps: "review"', 'steps: ""')),
+    'ship: requires "review"');
+});
+
+test('a thread type over its budget fails the build', () => {
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
 });

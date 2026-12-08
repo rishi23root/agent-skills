@@ -95,7 +95,7 @@ A test is only worth trusting when the agent under test cannot tell it is one.
 
 1. Write the prompt the way the owner would really ask. No "test", "eval",
    "scenario" or skill names beyond the command typed.
-2. Run it in a fresh session on the model the seat would really use, once
+2. Run it in a fresh session on the model the level would really use, once
    with the old skill text and once with the new.
 3. Grade from the transcript: which files were opened, which commands ran,
    what was produced. Do not grade from the agent's own summary.

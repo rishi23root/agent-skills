@@ -5,7 +5,7 @@
 Every worker ends with this report. The manager reads its status line and acts
 on it. When the brief asked for a line naming the loaded skill, that line comes
 first, above the status line. A helper replies as its brief says instead
-([helpers.md](helpers.md), "The helper brief").
+([helper-start.md](helper-start.md), "The helper brief").
 
 ```markdown
 **Status:** DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
@@ -31,7 +31,7 @@ first, above the status line. A helper replies as its brief says instead
 | `DONE` | Acceptance checks met, with evidence | Start the review, without asking the owner |
 | `DONE_WITH_CONCERNS` | Built, but the worker doubts something | Read the concerns, then start the review |
 | `NEEDS_CONTEXT` | A fact is missing. Work is paused, not failed | Answer, then resume the same worker |
-| `BLOCKED` | Cannot finish as briefed | Change the ticket, seat or model |
+| `BLOCKED` | Cannot finish as briefed | Change the ticket, level or model |
 
 ## An issue thread's final result
 
@@ -49,14 +49,14 @@ Else they are the last lines of its report.
 ```
 
 - `at the gate`: a verdict covers the head and the checks are green
-  (`../ship/SKILL.md`, section 3).
-- `blocked`: the thread stopped, as [issue-start.md](issue-start.md), point 6,
+  (`../ship/SKILL.md` holds the merge gate).
+- `blocked`: the thread stopped, as [blocked.md](blocked.md)
   says.
 - `needs the owner`: an answer or a decision only the owner can give. The
   report's status is `NEEDS_CONTEXT`.
 - The PR's label goes with the result: `at-gate` at the gate, and
   `needs-owner` on `needs the owner`, or on `blocked` only when it waits for
-  the owner's word (`../tickets/SKILL.md`, "PR labels").
+  the owner's word (`../tickets/pr-labels.md`).
 - `Second approval`: as `../principles/human-gates.md` says.
 
 The thread gives it each time it stops: at the gate, blocked, or needing
@@ -72,5 +72,5 @@ result.
   the path.
 - Never `DONE` with an open question.
 - `Review:` `due` after every push that changes the diff; the top session
-  starts it (`../ship/SKILL.md`, "Start the review"). `none` when there is no
+  starts it (`../ship/SKILL.md` says when). `none` when there is no
   PR, or the work was read-only.

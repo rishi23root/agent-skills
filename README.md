@@ -19,19 +19,20 @@ You usually type one of two commands.
   asking, checks it against the project as it is today, writes a clear brief
   for the next agent, and stops.
 - **`/factory <task>`** manages everything. It runs `improve`, files the work
-  as issues on the tracker, each with its size, risk, seat and open questions,
+  as issues on the tracker, each with its size, risk, level and open questions,
   and stops to ask for your go-ahead. Nothing is built before it. When you say
-  "go ahead on #N", it starts one thread for that issue under the right seat;
+  "go ahead on #N", it starts one worker thread for that issue at the right level;
   that thread has the work reviewed by someone who did not write it and takes
   it to the merge gate. A trivial request is answered or done at once.
   `/factory #N` starts the thread for an issue you already approved.
-- **`/<seat> #N`** (`/junior #12`) runs one approved issue in this session,
-  under the seat named on the issue, to one PR that closes it.
+- **`/worker #N`** (`/worker #12`) runs one approved issue in this session,
+  at the level and mode named on the issue, to one PR that closes it.
 
-Behind those are four **seats** you can also call directly (`/junior`, `/mid`,
-`/senior`, `/10x`) and nine **procedures** the seats load one at a time, only
-when a step needs them. `improve` is one of the nine: a seat loads it when you
-hand it rough words. Whichever door you use, a PR's review starts by itself
+Behind those is one **worker**, which you can also call directly. Its level
+(`junior`, `mid` or `senior`) sets what it decides alone, and its mode
+(`build`, `plan` or `frame`) sets the kind of work. It loads the
+**procedures** one at a time, only when a step needs them. `improve` is one of
+them: the worker loads it when you hand it rough words. Whichever door you use, a PR's review starts by itself
 once its checks settle, without asking you first.
 
 ```mermaid
@@ -40,13 +41,11 @@ flowchart LR
   I --> S{size and risk}
   S -- trivial --> H[done in the session]
   S -- larger --> F[issues filed<br/>wait for your go-ahead]
-  F -- small --> J[junior]
-  F -- feature --> M[mid]
-  F -- project --> SE[senior]
-  F -- fog --> X[10x] --> SE
+  F -- small --> J[worker: build]
+  F -- feature or project --> M[worker: plan]
+  F -- fog --> X[worker: frame] --> M
   M -. leaf tickets .-> J
-  SE -. dispatches .-> M
-  J & M & SE --> R[review<br/>not the author]
+  J --> R[review<br/>not the author]
   R -- send back, capped --> J
   R --> G[ship<br/>merge gate]
   G -. lesson .-> I
@@ -57,10 +56,7 @@ flowchart LR
 | Layer | Skill | You type it | What it is |
 |---|---|---|---|
 | 0 Manager | `factory` | yes | Runs the whole loop and owns the ledger |
-| 1 Seats | `junior` | yes | One ready ticket, one small PR |
-| | `mid` | yes | Owns a feature's spec and tickets; builds small issues that need judgment; reviews junior PRs |
-| | `senior` | yes | Spec gate, fan-out, mid review, merge gate |
-| | `10x` | yes | Unblocks: fog, design forks, council, rescue |
+| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid or senior |
 | 2 Procedures | `improve` | yes | The front door. Rough words in, agent brief out. Stops |
 | | `spec` | yes | The spec and its gate |
 | | `tickets` | no | Vertical slices with file ownership |
@@ -70,8 +66,9 @@ flowchart LR
 | | `ship` | yes | PR, checks, review start, merge gate |
 | | `handoff` | yes | The note that lets a fresh session continue |
 | | `principles` | no | Short rules that several skills share, one file each |
+| | `policy` | no | The values the owner tunes, one file each |
 
-You type ten skills. Their descriptions total 755 characters. The same ten
+You type seven skills. Their descriptions total 500 characters. The same seven
 are listed to the model, so an agent can call one by name. The rest are read
 by path only, so none is loaded until a step points at it.
 
@@ -80,12 +77,12 @@ by path only, so none is loaded until a step points at it.
 | You type | Reads at once | Upper bound if it loaded everything |
 |---|---|---|
 | `/improve` | about 2,300 tokens | about 2,300 |
-| `/junior` | about 600, plus the procedures it uses | about 8,100 |
+| `/worker` | about 500, plus the procedures it uses | about 5,600 in build mode |
 | `/factory` | about 1,600, plus one stage at a time | about 19,500 |
 
 The table's figures are bytes divided by 4, not measurements. The standing
-cost is measured: the ten listed skills add about 285 tokens to every Claude
-Code session (2026-11-29). `claude plugin details` reports an always-on cost
+cost is measured: the ten skills listed then added about 285 tokens to every
+Claude Code session (2026-11-29). `claude plugin details` reports an always-on cost
 for all the skills, but it counts every description and ignores
 `disable-model-invocation`. Run `/context` in a session for the real cost.
 
@@ -164,7 +161,7 @@ To install into one folder only, name it: `--target <skills dir>`.
 
 Two limits. "Read by path only" is a frontmatter flag
 (`disable-model-invocation`) that Claude Code, Cursor, Copilot and OpenCode
-honour; the ten listed skills leave it out. Codex, Antigravity, Gemini CLI and
+honour; the seven listed skills leave it out. Codex, Antigravity, Gemini CLI and
 Windsurf do not document it, so there the model may load any skill from its
 description. And an agent that reads both folders (Cursor) may list each skill
 twice.
@@ -182,6 +179,7 @@ Your own rules for a reviewer to apply to every diff go in the project's
 | `scripts/validate.mjs` | Checks every skill against the rules and fails on a broken graph. With `--write`, also writes `docs/skill-graph.md` to read; it is not committed. Runs in CI |
 | `scripts/graph.mjs` | Builds `docs/skill-graph.html`, an interactive graph of the skills. [Published here](https://rishi23root.github.io/agent-skills/skill-graph.html) from `main` |
 | `scripts/site.mjs` | Builds `docs/index.html`, the first page of the [site](https://rishi23root.github.io/agent-skills/), from `scripts/site.template.html` |
+| `scripts/load.mjs` | Reports, for each thread type, the skill text it is sent to at start against its budget. With `--check`, fails when one is over. Runs in CI |
 | `scripts/install.mjs` | Links or copies the skills into a skills folder you name. Refuses to overwrite anything it did not install |
 
 The harness add-on's six scripts are under
@@ -197,7 +195,7 @@ as files beside the core.
 |---|---|
 | `harness/skills/factory-setup` | `/factory-setup`, the first-run interview: checks a machine and a project, asks for what it cannot detect, and writes only on a yes |
 | `harness/skills/runlog` | One row per run, the lesson, and how a lesson becomes a change. `dispatch` and `factory` read it when it is installed next to them (their `optional` metadata) |
-| `harness/scripts/launch.mjs` | Prints whether an issue may start its thread, and its seat, tier, model, mode, base ref and first message. Starts nothing. The dispatcher template runs it |
+| `harness/scripts/launch.mjs` | Prints whether an issue may start its thread, and its level, work mode, tier, model, permission mode, base ref and first message. Starts nothing. The dispatcher template runs it |
 | `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `ship` runs it when it is installed and checks by hand either way |
 | `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows, logs smoke tests, and prints which providers are down or limited. The log is append-only |
 | `harness/scripts/review-pack.mjs` | Builds a review pack for one PR, for a reviewer in a sandbox: the diff, the PR body, the ticket, the patch id, worktrees of the head and the base, and each check's output on both. `--diff-only` builds the smaller one: the goal and the diff, the head alone. `--remove` deletes it |
@@ -205,6 +203,7 @@ as files beside the core.
 | `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
 | `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
+| `harness/policy/` | The models this machine starts a thread on, per tier. `launch.mjs` reads it |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:
@@ -228,7 +227,7 @@ leave them out.
 | A machine and a project have what a factory run needs | Checked by `harness/scripts/setup.mjs`, once it is run. Its tests run in CI against stub commands. The interview itself is **not yet tested**: scenarios J1 to J23 in `harness/evals/harness-sections.md` |
 | The core runs with no harness add-on | Enforced in part: `validate.mjs` fails if a core skill references `harness/`. The run itself is **not yet tested**: scenarios S1 to S4 in `evals/planning-and-delegation.md` |
 | The whole loop produces a good PR from a rough task | **Not yet tested.** The pilot is the next step |
-| The sizing table sends tasks to the right seat | **Not yet tested.** See `evals/planning-and-delegation.md` |
+| The sizing table sends tasks to the right level and mode | **Not yet tested.** See `evals/planning-and-delegation.md` |
 
 ## Credits
 

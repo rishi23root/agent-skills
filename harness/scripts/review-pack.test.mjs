@@ -304,7 +304,7 @@ test('--skills copies review and every skill its files link to, as files, and th
     assert.ok(!fs.lstatSync(path.dirname(p)).isSymbolicLink(), `skills/${file} is a copy, not a link out of the pack`);
   }
   assert.ok(!fs.existsSync(path.join(dir, 'skills', 'unrelated')), 'a skill nothing links to stays out');
-  assert.match(read(dir, 'PACK.md'), /`review\/`, `principles\/`, `dispatch\/`\. Read `skills\/review\/SKILL\.md` here, not in your install, and no file outside this pack\./);
+  assert.match(read(dir, 'PACK.md'), /`review\/`, `principles\/`, `dispatch\/`\. Read `skills\/review\/voice\.md` here, not in your install, and no file outside this pack\./);
   assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '');
 });
 

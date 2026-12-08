@@ -43,9 +43,9 @@ issues and "PR labels" for PRs.
 | Install | none: no dependencies, Node 22 only |
 | Type check | none |
 | Lint | `node scripts/validate.mjs` |
-| Unit tests | `node --test harness/scripts/setup.test.mjs` |
+| Unit tests | `node --test harness/scripts/*.test.mjs scripts/*.test.mjs` |
 | One test file | `node --test <file>` |
-| Full suite | `node scripts/validate.mjs && node --test harness/scripts/setup.test.mjs` |
+| Full suite | `node scripts/validate.mjs && node --test harness/scripts/*.test.mjs scripts/*.test.mjs` |
 | Run the app | none: open `docs/index.html` or `docs/skill-graph.html` in a browser |
 | Run the app on another port | none |
 | Build | `node scripts/validate.mjs --write` (writes `docs/skill-graph.md` to read; it is ignored by git, never commit it) |
@@ -59,13 +59,13 @@ and `scripts/site.mjs`, which write the graph and site pages.
 - **Never touch:** the generated files by hand (`docs/skill-graph.html`, `docs/index.html`); `skills/*/local.md`, `harness/skills/*/local.md` and `docs/skill-graph.md`, which are not in git; any user-level skills folder
 - **High risk here:** `skills/review/`, `skills/ship/` and `harness/scripts/gate.mjs` (the merge gate); `scripts/validate.mjs`; `.github/workflows/`; `.claude-plugin/plugin.json`
 - **Merge method:** merge
-- **Early reviews:** while issue #254 is open, a PR whose review took the `early` row (`skills/review/pattern.md`) adds its numbers there, as that issue says
+- **Early reviews:** while issue #254 is open, a PR whose review took the `early` row (`skills/policy/review.md`) adds its numbers there, as that issue says
 - **Release note:** raise `version` in `.claude-plugin/plugin.json`; installed plugin copies update only when it changes. A merge to `main` also republishes the site from `docs/`
 
 ## Fleet
 
 - **Mode:** steady
-- **Families:** manager Claude, builders on Antigravity for now (the owner's word, 2026-12-01; models and the peer per tier: `harness/docs/models.md`, "Model for an issue thread"), reviewers from another provider than the builder's, chosen as `skills/dispatch/allocation.md` says. The families are peers
+- **Families:** manager Claude, builders on Antigravity for now (the owner's word, 2026-12-01; models and the peer per tier: `harness/docs/models.md`, "Model for an issue thread"), reviewers from another provider than the builder's, chosen as `skills/dispatch/choose-model.md` says. The families are peers
 - **Machines that may run workers:** the owner's machine
 - **Ports and local databases:** none
 - **Council models**, if a council is used: not set

@@ -72,7 +72,8 @@
   :root {
     /* The colour of each kind of skill, as on the graph page. */
     --manager: #F79767; --manager-e: #D9743F; --front: #57C7E3; --front-e: #2FA3C2;
-    --seat: #6DCE9E; --seat-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
+    --worker: #6DCE9E; --worker-e: #43A877; --procedure: #C990C0; --procedure-e: #A9689F;
+    --policy: #A5ABB6; --policy-e: #848B99;
     --ink: #151a23;
     /* Spacing and type, each on one scale. */
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
@@ -122,7 +123,8 @@
   }
   .sk.m { background: var(--manager); border-color: var(--manager-e); }
   .sk.f { background: var(--front); border-color: var(--front-e); }
-  .sk.s { background: var(--seat); border-color: var(--seat-e); }
+  .sk.w { background: var(--worker); border-color: var(--worker-e); }
+  .sk.o { background: var(--policy); border-color: var(--policy-e); }
   .sk.any { background: var(--chip); border-color: var(--edge); color: var(--text); }
   .sks { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
@@ -179,7 +181,7 @@
   thead th { font-size: var(--t-xs); font-weight: 600; }
   tbody th { text-align: left; padding-left: var(--s4); padding-right: var(--s3); }
   thead th:first-child, tbody th { position: sticky; left: 0; background: var(--panel); width: 1%; }
-  td i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--seat); border: 2px solid var(--seat-e); vertical-align: middle; }
+  td i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--worker); border: 2px solid var(--worker-e); vertical-align: middle; }
   td.m i { background: var(--manager); border-color: var(--manager-e); }
 
   /* What each procedure does */
@@ -265,14 +267,14 @@
   <div class="two">
     <div class="card" style="--c:var(--manager)">
       {{cmd:factory <task>}}
-      <p>The manager. It works out what you are asking, decides how much process the task deserves, gives the work to the right seat, has it reviewed by someone who did not write it, and brings back a pull request for you to merge.</p>
+      <p>The manager. It works out what you are asking, decides how much process the task deserves, gives the work to a worker at the right level, has it reviewed by someone who did not write it, and brings back a pull request for you to merge.</p>
     </div>
     <div class="card" style="--c:var(--front)">
       {{cmd:improve <task>}}
       <p>The front door only. It works out what you are asking, checks it against the project as it is today, and writes a brief: a short, clear statement of the task for the next agent. Then it stops. It writes no code.</p>
     </div>
   </div>
-  <p class="small">A seat is a role on the team, like a job. You can also call a seat directly: {{typed:seats}}.</p>
+  <p class="small">A worker does the work. Its level (junior, mid or senior) sets how much it decides alone, and its mode (build, plan or frame) sets the kind of work. You can also call one directly: {{cmd:worker}}.</p>
   <p class="small">To run one step by itself, on work you already have, type {{typed:procedures}}.</p>
 </section>
 
@@ -288,13 +290,13 @@
     </li>
     <li style="--c:var(--manager)">
       <span class="n">2</span><h3>Hand over</h3>
-      <p>The manager gives the work to the smallest seat that can do it well. A trivial change is made on the spot, with no seat.</p>
-      <div class="sks">{{skill:factory}}<span class="sk any">a seat</span></div>
+      <p>The manager gives the work to a worker at the lowest level that can do it well. A trivial change is made on the spot, with no worker.</p>
+      <div class="sks">{{skill:factory}}{{skill:worker}}</div>
     </li>
-    <li style="--c:var(--seat)">
+    <li style="--c:var(--worker)">
       <span class="n">3</span><h3>Build</h3>
-      <p>The seat does the work and reports back with proof that it ran. A claim without evidence does not count as done.</p>
-      <div class="sks"><span class="sk any">a seat</span>{{skill:tickets}}{{skill:build}}</div>
+      <p>The worker does the work and reports back with proof that it ran. A claim without evidence does not count as done.</p>
+      <div class="sks">{{skill:worker}}{{skill:tickets}}{{skill:build}}</div>
     </li>
     <li style="--c:var(--procedure)">
       <span class="n">4</span><h3>Review</h3>
@@ -312,31 +314,26 @@
 
 <section>
   <h2>Who does which job</h2>
-  <p>One manager, {{count:seats}} seats, a reviewer, and you. A ticket is one small piece of work that ends in one pull request.</p>
+  <p>One manager, one worker, a reviewer, and you. A ticket is one small piece of work that ends in one pull request.</p>
   <div class="jobs">
     <div class="card" style="--c:var(--manager)">
       <h3>The manager {{skill:factory}}</h3>
-      <p>Decides how much process a task needs, picks the seat, checks what comes back, and reports to you in plain words.</p>
+      <p>Decides how much process a task needs, picks the level, checks what comes back, and reports to you in plain words.</p>
     </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3>{{skill:junior}}</h3>
+    <div class="card" style="--c:var(--worker)">
+      <h3>{{skill:worker}} in build mode</h3>
       <p>Builds one ready ticket, proves it works, and opens one small pull request.</p>
-      <p class="gets">Gets: a small task.</p>
+      <p class="gets">Gets: a small task, or a rescue.</p>
     </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3>{{skill:mid}}</h3>
-      <p>Owns a feature from start to finish. Slices it into tickets and files each as a child issue with the seat that fits, mostly {{skill:junior}}. It builds none of those itself, only a small issue that needs judgment when given one. It reviews the {{skill:junior}} pull requests that come back.</p>
-      <p class="gets">Gets: a feature of two to six tickets.</p>
+    <div class="card" style="--c:var(--worker)">
+      <h3>{{skill:worker}} in plan mode</h3>
+      <p>Owns the written plan for a feature or a project. Slices it into tickets, files each as a child issue with the level that fits, and says which may be built at once. It builds none of them.</p>
+      <p class="gets">Gets: a feature or a project.</p>
     </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3>{{skill:senior}}</h3>
-      <p>Owns the written plan for a project, decides when work may run in parallel, and decides who reviews a {{skill:mid}} pull request and at what level. The reviewers run as helpers of that pull request's own thread.</p>
-      <p class="gets">Gets: a project.</p>
-    </div>
-    <div class="card" style="--c:var(--seat)">
-      <h3>{{skill:10x}}</h3>
+    <div class="card" style="--c:var(--worker)">
+      <h3>{{skill:worker}} in frame mode</h3>
       <p>Steps in only when the team is blocked or nobody can yet say what done looks like. Frames the problem and leaves.</p>
-      <p class="gets">Gets: unclear scope, or a rescue.</p>
+      <p class="gets">Gets: unclear scope.</p>
     </div>
     <div class="card" style="--c:var(--procedure)">
       <h3>The reviewer</h3>
@@ -347,7 +344,7 @@
       <p>You give the task, answer questions when the manager stops to ask, and say &ldquo;merge&rdquo;. No agent merges its own work.</p>
     </div>
   </div>
-  <div class="chain"><span>A seat that is stuck hands the problem up:</span> {{escalation}}</div>
+  <div class="chain"><span>A worker that is stuck hands the problem up:</span> <span class="sk any">junior</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk any">mid</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk any">senior</span> <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr"> then </span> <span class="sk any">you</span></div>
 </section>
 
 <section>

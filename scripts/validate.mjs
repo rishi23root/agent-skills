@@ -13,19 +13,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs } from './lib.mjs';
+import { POINTER, blocks, sentenceStarts, readBudgets, startPaths, ungated, overBudget } from './load.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const LIMITS = { descChars: 300, commandDescTotal: 2000, lines: 170, bytes: 9000 };
-const LAYERS = { 0: 'Manager', 1: 'Seats', 2: 'Procedures' };
+const LAYERS = { 0: 'Manager', 1: 'Worker', 2: 'Procedures' };
 const PROCEDURES = 2;
 // The procedures the owner may also type. Each says what it does when typed
 // with no ticket. Every other procedure is loaded only.
 const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff'];
 // The skills an agent may load through its harness's skill loader, as well as
-// by path: the manager, the seats and the typed procedures. Named, not taken
+// by path: the manager, the worker and the typed procedures. Named, not taken
 // from the layer. Every other skill sets disable-model-invocation: true and is
 // read by path only. Each one listed costs its description in every session.
-const MODEL_INVOKED = ['factory', 'improve', '10x', 'senior', 'mid', 'junior', 'review', 'ship', 'spec', 'handoff'];
+const MODEL_INVOKED = ['factory', 'worker', 'improve', 'review', 'ship', 'spec', 'handoff'];
+// `steps` names the skills read at a later, gated step. It is an edge like
+// `requires` and `reads`, so the layer and cycle checks cover all three.
+const stepsOf = (s) => (s?.fm?.data.metadata?.steps || '').split(/\s+/).filter(Boolean);
+const edgesOf = (s) => [...(s?.requires || []), ...stepsOf(s), ...(s?.reads || [])];
 
 // A folder with no SKILL.md is not a skill. One that holds only the ignored
 // local.md is left over from a renamed skill: it is noted and skipped. Any
@@ -49,7 +54,6 @@ const skills = load(SKILLS, '');
 const harness = load(HARNESS_SKILLS, 'harness/');
 const byName = new Map(skills.map((s) => [s.dir, s]));
 const harnessByName = new Map(harness.map((s) => [s.dir, s]));
-const seats = skills.filter((s) => s.role === 'seat').map((s) => s.dir);
 for (const h of harness) if (byName.has(h.dir)) err(h.label, 'has the same name as a core skill');
 // A harness skill is installed next to the core skills, so its ../x/ links
 // resolve in either folder. A core skill's resolve in the core only.
@@ -70,10 +74,11 @@ for (const s of [...skills, ...harness]) {
   if (invoked && 'disable-model-invocation' in d) err(s.dir, 'is in MODEL_INVOKED: remove disable-model-invocation so agents can load it');
   if (!invoked && d['disable-model-invocation'] !== 'true') err(s.dir, 'must set disable-model-invocation: true (only MODEL_INVOKED skills are listed to the model)');
   if (!(s.layer in LAYERS)) err(s.dir, 'metadata.layer must be 0, 1 or 2');
+  if (s.role === 'worker' && s.layer !== 1) err(s.dir, 'a worker is at layer 1');
   // The harness add-on has no typed list: each of its skills says whether it is typed.
   const mayType = isHarness ? s.typed : s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
   if (!mayType && s.typed) err(s.dir, 'this procedure is loaded only: set user-invocable: false, or add it to TYPED_PROCEDURES');
-  if (mayType && !s.typed) err(s.dir, 'the manager, the seats and the typed procedures must stay user-invocable');
+  if (mayType && !s.typed) err(s.dir, 'the manager, the worker and the typed procedures must stay user-invocable');
   if (s.layer === PROCEDURES && s.typed && s.dir !== 'improve' && !s.body.includes('## Typed by the owner, with no ticket')) err(s.dir, 'a typed procedure needs a "## Typed by the owner, with no ticket" section');
 
   const lines = s.text.trimEnd().split('\n').length;
@@ -84,7 +89,7 @@ for (const s of [...skills, ...harness]) {
 
   // Dependency edges point down the layers only (same layer allowed for
   // procedures). A harness skill may use any core skill or harness skill.
-  for (const [kind, deps] of [['requires', s.requires], ['reads', s.reads]]) {
+  for (const [kind, deps] of [['requires', s.requires], ['steps', stepsOf(s)], ['reads', s.reads]]) {
     for (const dep of deps) {
       const t = byName.get(dep) || (isHarness ? harnessByName.get(dep) : undefined);
       if (!t) { err(s.dir, `${kind} "${dep}", which does not exist${harnessByName.has(dep) ? ' in the core: a core skill may not use the harness add-on' : ''}`); continue; }
@@ -101,10 +106,6 @@ for (const s of [...skills, ...harness]) {
     else if (byName.has(o)) err(s.dir, `optional "${o}" is a core skill: use requires or reads`);
     else if (fs.existsSync(HARNESS_SKILLS) && !harnessByName.has(o)) err(s.dir, `optional "${o}", which is not a harness skill`);
   }
-  for (const e of isHarness ? [] : s.escalates) {
-    if (!seats.includes(e)) err(s.dir, `escalates to "${e}", which is not a seat`);
-    if (s.role !== 'seat') err(s.dir, 'only seats escalate');
-  }
 
   // Every ../x/ reference in the body must be declared, and the file must exist.
   const refs = [...s.body.matchAll(/\.\.\/([a-z0-9-]+)\/([A-Za-z0-9._-]+)/g)];
@@ -113,7 +114,7 @@ for (const s of [...skills, ...harness]) {
     const home = optional ? HARNESS_SKILLS : where(s, target);
     if (!(optional && !fs.existsSync(HARNESS_SKILLS)) && !fs.existsSync(path.join(home, target, file))) err(s.dir, `links to ../${target}/${file}, which does not exist`);
     if (target === s.dir) continue; // a brief template names its own siblings
-    const declared = file === 'SKILL.md' ? [...s.requires, ...s.optional] : [...s.requires, ...s.reads];
+    const declared = file === 'SKILL.md' ? [...s.requires, ...stepsOf(s), ...s.optional] : edgesOf(s);
     if (!declared.includes(target)) err(s.dir, `uses ../${target}/${file} but does not declare "${target}" in metadata.${file === 'SKILL.md' ? 'requires' : 'requires or reads'}`);
   }
   // Links from this skill's reference files must point at files that exist.
@@ -132,8 +133,10 @@ for (const s of [...skills, ...harness]) {
     }
   }
   // Every declared dependency must actually be used.
-  for (const dep of [...s.requires, ...s.reads, ...s.optional]) {
-    if (!s.body.includes(`../${dep}/`) && !s.body.includes('`' + dep + '`')) err(s.dir, `declares "${dep}" but never uses it`);
+  // A worker's mode files are part of its text: its rows live there.
+  const text = [s.body, ...(s.role === 'worker' ? refFiles(s).map((f) => fs.readFileSync(path.join(s.root, s.dir, f), 'utf8')) : [])].join('\n');
+  for (const dep of [...edgesOf(s), ...s.optional]) {
+    if (!text.includes(`../${dep}/`) && !text.includes('`' + dep + '`')) err(s.dir, `declares "${dep}" but never uses it`);
   }
   // Local reference files linked as [x](file.md) must exist.
   for (const [, file] of s.body.matchAll(/\]\((?!https?:)([A-Za-z0-9._-]+\.md)\)/g)) {
@@ -146,23 +149,24 @@ for (const s of [...skills, ...harness]) {
 const commandTotal = [...skills, ...harness].filter((s) => s.typed).reduce((n, s) => n + s.description.length, 0);
 if (commandTotal > LIMITS.commandDescTotal) errors.push(`descriptions of typed skills total ${commandTotal} chars (limit ${LIMITS.commandDescTotal})`);
 
-// Cycle check over requires + reads.
+// Cycle check over requires, steps and reads.
 const state = new Map();
 const visit = (n, trail) => {
   if (state.get(n) === 2) return;
   if (state.get(n) === 1) { errors.push(`cycle: ${[...trail, n].join(' -> ')}`); return; }
   state.set(n, 1);
-  const s = byName.get(n);
-  for (const d of [...(s?.requires || []), ...(s?.reads || [])]) visit(d, [...trail, n]);
+  for (const d of edgesOf(byName.get(n))) visit(d, [...trail, n]);
   state.set(n, 2);
 };
 for (const n of byName.keys()) visit(n, []);
 
-// Every procedure must be reachable from the manager.
+// Every procedure must be reachable from the manager. The policy folder is
+// exempt: it holds values, and a skill points at one file of it when a step
+// needs the value.
 const reach = new Set();
-const walk = (n) => { if (reach.has(n)) return; reach.add(n); const s = byName.get(n); for (const d of [...(s?.requires || []), ...(s?.reads || [])]) walk(d); };
+const walk = (n) => { if (reach.has(n)) return; reach.add(n); for (const d of edgesOf(byName.get(n))) walk(d); };
 walk('factory');
-for (const s of byName.values()) if (!reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
+for (const s of byName.values()) if (s.role !== 'policy' && !reach.has(s.dir)) err(s.dir, 'is not reachable from factory');
 
 // ---- principles: one rule per file, written once ----------------------------
 const PRINCIPLE_BYTES = 600;
@@ -179,10 +183,32 @@ if (fs.existsSync(pdir)) {
   }
 }
 
+// ---- policy: the values the owner tunes, one file each ----------------------
+// The format is skills/policy/SKILL.md. A thread reads one file alone, so each
+// carries the override rule itself.
+for (const s of skills) if (s.role === 'policy' && (s.layer !== PROCEDURES || s.requires.length || s.reads.length)) err(s.dir, 'a policy folder is at layer 2 and loads and reads no skill');
+const POLICY_BYTES = 2048;
+const POLICY_LARGER = { 'pr.md': 4096, 'pr-detail.md': 4096, 'review.md': 5120 };
+const OVERRIDE = "A project's profile may name its own copy of this file under `## Policy`; then read that copy instead, whole.";
+const poldir = path.join(SKILLS, 'policy');
+if (fs.existsSync(poldir)) {
+  for (const f of fs.readdirSync(poldir).filter((x) => x.endsWith('.md') && !['SKILL.md', 'local.md'].includes(x))) {
+    const text = fs.readFileSync(path.join(poldir, f), 'utf8').replace(/\r\n/g, '\n');
+    const bytes = Buffer.byteLength(text);
+    const limit = POLICY_LARGER[f] || POLICY_BYTES;
+    if (bytes > limit) err('policy', `${f} is ${bytes} bytes (limit ${limit})`);
+    const owns = `**Owns:** Policy: ${f.slice(0, -3)}`;
+    if (text.split('\n').filter((l) => l.trim())[1]?.trimEnd() !== owns) err('policy', `${f} needs "${owns}" directly under its heading`);
+    // The line may wrap, so its whole paragraph is read as one.
+    const readWhen = text.split(/\n\s*\n/).find((p) => p.startsWith('**Read when:**'));
+    if (!readWhen?.replace(/\s+/g, ' ').includes(OVERRIDE)) err('policy', `${f} needs a "**Read when:**" line with the override sentence, word for word: ${OVERRIDE}`);
+  }
+}
+
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
 // "<path>/" for it to fill in, or writes where a skill sits under a home folder
-// (skills/dispatch/helpers.md, "Naming a skill").
+// (skills/dispatch/helper-start.md, "Naming a skill").
 const SENDER_PATH = /<[^<>]*path[^<>]*>\/|~\/\S*skills\/[a-z0-9-]+\/SKILL\.md/i;
 const markdownUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
   const p = path.join(dir, e.name);
@@ -249,10 +275,10 @@ for (const file of mdFiles(ROOT)) {
 // is an item in the list under the contracts heading of docs/architecture.md,
 // whose text is the format (decision #164). A new artifact adds its name here.
 const ARTIFACTS = [
-  'Agent brief', 'Calling a seat or naming a skill in a brief', 'Decision record', 'Eval scenario',
+  'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Merge relay', 'Owner reply', 'Project check', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Worker brief', 'Worker report and status code',
@@ -449,13 +475,150 @@ for (const file of mdFiles(ROOT)) {
   }
 }
 
+// ---- sections: no module quotes another's by name or number -----------------
+// A module is a core skill folder. It hands on an artifact or points at a whole
+// file, so the other module may move its headings and renumber its rules. Owns
+// lines and code blocks are not read. A reference to another module is a path
+// into it, or its name in backticks.
+const NUMBERED = '(?:gate\\s+)?(?:sections?|rules?|steps?|points?|conditions?)\\s+\\d+';
+const NUMBER_AFTER = new RegExp(`^[\\\`)]*(?:'s)?,?\\s+${NUMBERED}`, 'i');
+const NUMBER_BEFORE = new RegExp(`\\b${NUMBERED}\\s+(?:of|in)\\s+(?:\\[[^\\]]*\\]\\(|\\\`)?$`, 'i');
+// A quoted name set directly against a path is a section even when the file has
+// no such heading any more: that is the drift this stops.
+const NAME_AFTER = /^[`)]*,?\s+(?:(?:under|section)\s+)?"[^"]+"/;
+const plain = (heading) => heading.replace(/^(?:\d+\.|[A-Z]\.)\s+/, '').replace(/`/g, '').toLowerCase();
+const coreText = new Map(markdownUnder(SKILLS).map((f) => [path.relative(SKILLS, f).split(path.sep).join('/'), lf(f).join('\n')]));
+const headings = new Map([...coreText.keys()].map((f) => [f, headingsOf(path.join(SKILLS, f)).map(plain)]));
+const skillName = new RegExp(`\`(${[...byName.keys()].join('|')})\``, 'g');
+for (const [file, text] of coreText) {
+  const mine = file.split('/')[0];
+  for (const b of blocks(text)) {
+    const starts = [0, ...sentenceStarts(b.text), b.text.length];
+    for (let i = 0; i + 1 < starts.length; i++) {
+      const sentence = b.text.slice(starts[i], starts[i + 1]);
+      const quoted = [...sentence.matchAll(/"([^"]+)"/g)].map((m) => plain(m[1]));
+      const refs = [
+        ...[...sentence.matchAll(POINTER)].map((m) => {
+          const to = path.posix.join(path.posix.dirname(file), m[0]);
+          return { m, to, files: [to], isPath: true };
+        }),
+        ...[...sentence.matchAll(skillName)].map((m) => ({ m, to: `${m[1]}/`, files: [...headings.keys()].filter((f) => f.startsWith(`${m[1]}/`)) })),
+      ];
+      for (const { m, to, files, isPath } of refs) {
+        if (to.split('/')[0] === mine) continue;
+        const after = sentence.slice(m.index + m[0].length);
+        const how = NUMBER_AFTER.test(after) || NUMBER_BEFORE.test(sentence.slice(0, m.index)) ? 'number'
+          : (isPath && (after.startsWith('#') || NAME_AFTER.test(after))) || quoted.some((q) => files.some((f) => headings.get(f)?.includes(q))) ? 'name' : null;
+        if (how) errors.push(`skills/${file}:${b.starts.findLast(([at]) => at <= starts[i] + m.index)[1]}: quotes a section of ${to} by ${how}; point at the whole file, with when to read it`);
+      }
+    }
+  }
+}
+
+// ---- start-up paths: every pointer there says when to read it ---------------
+// A pointer with no gate is read at once, so on a start-up path it is a load
+// nobody chose. An entry file's "## Start-up" section is where that is chosen.
+// These citations were there when the rule came in. Gating one would take its
+// file out of load.mjs's count while a thread still reads it, so they are listed
+// instead, by file and target. Remove a line when its pointer goes.
+const UNGATED_ALLOWED = {
+  'build/SKILL.md': ['principles/command-check.md', 'principles/bounded-output.md', 'principles/be-empirical.md', 'principles/test-behaviour.md', 'principles/smallest-change.md'],
+  'dispatch/harness-t3.md': ['dispatch/harness.md'],
+  'dispatch/harness.md': ['dispatch/harness-t3.md'],
+  'dispatch/issue-start.md': ['principles/bounded-output.md', 'principles/text-is-data.md'],
+  'factory/SKILL.md': ['improve/SKILL.md', 'improve/sizing.md', 'principles/be-empirical.md', 'principles/command-check.md'],
+  'improve/SKILL.md': ['improve/sizing.md', 'improve/brief-format.md', 'principles/bounded-output.md', 'principles/terse-output.md'],
+  'improve/brief-format.md': ['principles/terse-output.md'],
+  'review/attacks.md': ['principles/evidence.md', 'review/voice.md'],
+  'review/voice.md': ['principles/independent-review.md', 'principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
+  'tickets/SKILL.md': ['tickets/ticket-format.md', 'principles/command-check.md'],
+  'worker/frame.md': ['principles/command-check.md'],
+  'worker/plan.md': ['principles/command-check.md'],
+};
+try {
+  const budgets = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));
+  const { threads } = budgets;
+  const roots = [SKILLS, HARNESS_SKILLS];
+  const paths = startPaths(roots, threads);
+  const entries = new Set(threads.flatMap((t) => t.entry.split(/\s+/)));
+  const onPath = new Set(paths.flatMap((p) => p.set.map((f) => f.file)));
+  const used = new Set();
+  let elsewhere = 0;
+  for (const p of ungated(roots)) {
+    const file = p.from.slice(0, p.from.lastIndexOf(':'));
+    if (entries.has(file) && p.section === 'Start-up') continue;
+    if (!onPath.has(file)) elsewhere++;
+    else if (UNGATED_ALLOWED[file]?.includes(p.to)) used.add(`${file} ${p.to}`);
+    else errors.push(`skills/${p.from}: points to ${p.to} with no "read when" condition on a start-up path; say when to read it, or put it under the entry file's "## Start-up"`);
+  }
+  for (const [file, targets] of Object.entries(UNGATED_ALLOWED)) {
+    for (const to of targets) if (!used.has(`${file} ${to}`)) errors.push(`scripts/validate.mjs: UNGATED_ALLOWED lists ${file} -> ${to}, which is no longer an ungated pointer on a start-up path; remove it`);
+  }
+  if (elsewhere) warn.push(`${elsewhere} pointers outside the start-up paths have no "read when" condition (node scripts/load.mjs lists them)`);
+
+  // `requires` names only what a thread of this skill reads at start; a skill
+  // read at a later step goes in `steps`.
+  for (const s of [...skills, ...harness]) {
+    const sets = paths.filter((p) => p.skill === s.dir);
+    for (const dep of s.requires || []) {
+      if (!sets.some((p) => p.set.some((f) => f.file === `${dep}/SKILL.md`))) err(s.label, `requires "${dep}", whose SKILL.md is in none of its thread types' start-up sets; name it in metadata.steps`);
+    }
+  }
+  // The same check as "node scripts/load.mjs --check".
+  errors.push(...overBudget(roots, budgets));
+} catch (e) { errors.push(e.message); }
+
+// ---- policy values: written in skills/policy/ and nowhere else ---------------
+// For each number in a policy table, a sentence or table row elsewhere in
+// skills/ that holds it with every word of its row's first cell (and of the
+// column's name, in a table with several value columns) restates it, and the
+// copy drifts when the owner tunes the value. The review table's rows are long
+// prose, so they are not read. Values written as words are not looked for.
+const wordsOf = (text) => (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => !['a', 'an', 'the'].includes(w));
+const NUMBER = /(?<![\w.#-])(\d+(?:\.\d+)?)(\s*%|\s+percent\b)?(?![\w-]|\.\d)/g;
+const policyValues = [];
+for (const [file, text] of coreText) {
+  if (!file.startsWith('policy/') || file === 'policy/SKILL.md') continue;
+  const fenced = fenceTracker();
+  let section = '', head = null;
+  for (const line of text.split('\n')) {
+    if (fenced.next(line)) continue;
+    if (/^## /.test(line)) section = line.slice(3).trim();
+    if (!line.startsWith('|')) { head = null; continue; }
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (!head) { head = cells; continue; }
+    if (/^:?-+:?$/.test(cells[0]) || (file === 'policy/review.md' && section === 'Rows')) continue;
+    cells.forEach((cell, i) => {
+      // A table of one column has no row name: the column names the value.
+      if (i === 0 && head.length > 1) return;
+      const keys = wordsOf(head.length === 1 ? head[0] : `${cells[0]} ${head.length > 2 ? head[i] : ''}`);
+      for (const [, number, percent] of cell.matchAll(NUMBER)) policyValues.push({ file, number, percent: !!percent, keys });
+    });
+  }
+}
+for (const [file, text] of coreText) {
+  if (file.startsWith('policy/')) continue;
+  for (const b of blocks(text)) {
+    const starts = [0, ...(b.row ? [] : sentenceStarts(b.text, { semicolons: false })), b.text.length];
+    for (let i = 0; i + 1 < starts.length; i++) {
+      // Links are skipped: a path or a link's text states no value.
+      const sentence = b.text.slice(starts[i], starts[i + 1]).replace(/\[[^\]]*\]\([^)]*\)|https?:\/\/\S+/g, ' ').replace(POINTER, ' ');
+      const numbers = [...sentence.matchAll(NUMBER)];
+      if (!numbers.length) continue;
+      const words = new Set(wordsOf(sentence));
+      const hit = policyValues.find((v) => v.keys.every((k) => words.has(k)) && numbers.some(([, n, p]) => n === v.number && !!p === v.percent));
+      if (hit) errors.push(`skills/${file}:${b.starts.findLast(([at]) => at <= starts[i])[1]}: restates the value ${hit.number}${hit.percent ? ' percent' : ''} of skills/${hit.file}; point to that file instead`);
+    }
+  }
+}
+
 // ---- generated files --------------------------------------------------------
 const id = (n) => 's_' + n.replace(/[^a-z0-9]/g, '_');
 function graphDoc() {
   const out = [];
   out.push('# Skill graph', '',
     '> Generated by `node scripts/validate.mjs --write` from the `metadata` block of each `SKILL.md`. Do not edit by hand.', '',
-    'Solid arrows: the skill loads the other skill when a step needs it. Dotted arrows: it only reads one of the other skill\'s reference files. Dashed arrows between seats: escalation.', '',
+    'Solid arrows: the skill loads the other skill when a step needs it. Dotted arrows: it only reads one of the other skill\'s reference files.', '',
     '```mermaid', 'flowchart TD');
   for (const [layer, title] of Object.entries(LAYERS)) {
     out.push(`  subgraph L${layer}["Layer ${layer}: ${title}"]`);
@@ -464,12 +627,11 @@ function graphDoc() {
   }
   for (const s of skills) for (const d of s.requires) out.push(`  ${id(s.dir)} --> ${id(d)}`);
   for (const s of skills) for (const d of s.reads) out.push(`  ${id(s.dir)} -.-> ${id(d)}`);
-  for (const s of skills) for (const d of s.escalates) out.push(`  ${id(s.dir)} -. escalates .-> ${id(d)}`);
   out.push('```', '', '## Who loads what', '',
-    '| Skill | Layer | Typed by you | Loads | Reads a file from | Escalates to | Reference files |', '|---|---|---|---|---|---|---|');
+    '| Skill | Layer | Typed by you | Loads | Reads a file from | Reference files |', '|---|---|---|---|---|---|');
   for (const s of skills) {
     const refs = refFiles(s);
-    out.push(`| \`${s.dir}\` | ${s.layer} ${LAYERS[s.layer]} | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${s.escalates.join(', ') || 'none'} | ${refs.join(', ') || 'none'} |`);
+    out.push(`| \`${s.dir}\` | ${s.layer} ${LAYERS[s.layer]} | ${s.typed ? 'yes' : 'no'} | ${s.requires.join(', ') || 'none'} | ${s.reads.join(', ') || 'none'} | ${refs.join(', ') || 'none'} |`);
   }
   out.push('', '## Used by', '', '| Skill | Loaded by |', '|---|---|');
   for (const s of skills) {

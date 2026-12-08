@@ -17,7 +17,7 @@ edit the product. You start no workers, except that a top session may start
 the read-only locators in step 3.
 
 Typed alone (`/improve`): show the brief and stop; file nothing. Called by
-`factory`, a seat or `spec`: return the brief to it. The caller does not build
+`factory`, a worker or `spec`: return the brief to it. The caller does not build
 past an open question: a top session asks the owner; a worker reports the
 question and stops.
 
@@ -38,8 +38,9 @@ question and stops.
 3. **Read the context, with a budget.** At most ten reads; a search or a
    locator reply counts as one. This skill's reference files do not count. You
    learn the ground; you do not design. Bound each command's output
-   (`../principles/bounded-output.md`). Grounding spread wide: follow "Locator
-   fan-out" in `../dispatch/helpers.md`.
+   (`../principles/bounded-output.md`). When
+   grounding spreads wide, read `../dispatch/helper-start.md` and follow its
+   locator fan-out.
    - `docs/agents/factory.md` if it exists: the per-repo profile (tracker,
      labels, test and run commands, where the spec and glossary live, any
      outside notes folder).
@@ -73,10 +74,10 @@ question and stops.
    never into the goal.
 
 7. **Size it and rate the risk** with [sizing.md](sizing.md). State the size,
-   the risk and the seat the table points to. It is a recommendation:
-   `factory` or the owner decides. A seat that called you builds the brief
-   only when the table points at that seat or a smaller one; otherwise it
-   escalates with the brief attached.
+   the risk and the level and mode the table points to. It is a
+   recommendation: `factory` or the owner decides. A worker that called you
+   builds the brief only when the table points at its level or a lower one;
+   otherwise it escalates with the brief attached.
 
 8. **Leave holes open.** A missing fact that would change the design goes
    under Open questions, each with a recommended answer drawn from this

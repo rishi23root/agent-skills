@@ -15,6 +15,7 @@
 // but git objects and FETCH_HEAD: it fetches the PR's head and base when they
 // are missing here, and `git merge-tree` stores the merges it redoes.
 import { spawnSync } from 'node:child_process';
+import { parse } from './html.mjs';
 
 const BIG = 256 * 1024 * 1024;
 // Git never prompts for a login here: a fetch that needs one fails instead.
@@ -82,160 +83,61 @@ function judge(last, { head, getBase, patchNow }) {
   return { ok: false, detail: `${was}: ${s.why}, and ${pid}` };
 }
 
-// The record's tables of voices, as skills/review/verdict.md shapes them: every
-// table headed `Voice` outside a fenced code block, a `<details>` block and an
-// HTML comment (an unclosed block runs to the end; a fence in a blockquote ends
-// with the quote), one row per voice, then one column per round, oldest first;
-// a provider or model column is not a round. An indented code block is not
-// skipped: its tables and tags are read (issue #256). Each table is judged
-// alone and each row alone: a row's verdict is the last cell that says the
-// voice gave one (a cell that says it did not run, and why, gave none, unless
-// a score or a send-back is in it too), and only a score and `approve` make
-// an approval. Nothing carries from one row or table to another.
-// Returns each row whose verdict is no approval, or null when it reads no
-// verdict.
+// The record's tables of voices, read from the HTML GitHub renders for the
+// comment, so the script sees what the page shows (docs/decisions/gh-263.md).
+// It reads every table headed `Voice` outside a <details> and a <pre> element,
+// which every code block is; GitHub has already dropped HTML comments.
+// skills/review/verdict.md shapes the table: one row per voice, then one column
+// per round, oldest first; a provider or model column is not a round. Each
+// table is judged alone and each row alone: a row's verdict is the last cell
+// that says the voice gave one (a cell that says it did not run, and why, gave
+// none, unless a score or a send-back is in it too), and only a score and
+// `approve` make an approval. Nothing carries from one row or table to another.
 const NO_VERDICT = /^(?:[-—–]?$|(?:not (?:re-?)?run|not asked|did not (?:run|start)|skipped|cancell?ed)(?: again)?\s*(?:$|[:;,.(—–-])(?!.*(?:\/10|sen[dt][- ]?back|request\w* changes|changes (?:requested|asked|needed))))/i;
 const APPROVED = /^approved?$/i;
 const SCORE = /\b(?:no score|spec|standards|and)\b|[\d\s.,;:·/()"'“”–—-]/gi;
-// What a line holds, read left to right as CommonMark does: a backslash and the
-// character it escapes, a code span (a run of n backticks closes at the next run
-// of exactly n; with none it is text), an HTML comment, and <details> tags. In
-// a line of text a comment opens only when its closer is on that line. A `raw`
-// line, which GitHub may pass through as HTML, has no escapes, and a comment on
-// it may run on. A backtick after a backslash still starts a code span, so no
-// closer moves into one. With `opens` false the line opens nothing. A closing
-// tag always closes, escaped too: where GitHub shows it as text, the script
-// reads more of the record, never less. Returns each tag as true for a closing
-// one, and whether a comment is still open at the end of the line.
-const DETAILS = /^<(\/?)details(?=[\s/>])[^>]*>/i;
-function scan(line, inComment, raw, opens = true) {
-  const tags = [];
-  for (let i = 0; i < line.length;) {
-    if (inComment) {
-      const end = line.indexOf('-->', i);
-      if (end < 0) return { tags, inComment };
-      inComment = false;
-      i = end + 3;
-    } else if (line[i] === '\\' && line[i + 1] !== '`' && !raw) {
-      const close = /^<\/details(?=[\s/>])[^>]*>/i.exec(line.slice(i + 1));
-      if (close) tags.push(true);
-      i += close ? close[0].length + 1 : 2;
-    } else if (line[i] === '`') {
-      let j = i;
-      while (line[j] === '`') j++;
-      const close = new RegExp(`(?<!\`)\`{${j - i}}(?!\`)`).exec(line.slice(j));
-      i = close ? j + close.index + (j - i) : j;
-    } else if (line.startsWith('<!--', i) && opens && (raw || line.indexOf('-->', i + 2) >= 0)) {
-      const empty = /^<!---?>/.exec(line.slice(i)); // `<!-->` and `<!--->` are whole comments
-      inComment = !empty;
-      i += empty ? empty[0].length : 4;
-    } else {
-      const tag = DETAILS.exec(line.slice(i));
-      if (tag && (opens || tag[1])) tags.push(Boolean(tag[1]));
-      i += tag ? tag[0].length : 1;
-    }
+const QUOTING = ['details', 'pre']; // what these hold is quoted, not said
+const elements = (node) => node.kids.filter((k) => k.text === undefined);
+const tables = (node) => elements(node).filter((k) => !QUOTING.includes(k.tag))
+  .flatMap((k) => [...(k.tag === 'table' ? [k] : []), ...tables(k)]);
+const rowsOf = (node) => elements(node).flatMap((k) => (k.tag === 'tr' ? [k] : k.tag === 'table' ? [] : rowsOf(k)));
+const outside = (node) => (node.text !== undefined ? node.text : QUOTING.includes(node.tag) ? '' : node.kids.map(outside).join(''));
+// A cell's text as the page shows it. Struck-through text and a picture stay
+// marked, so neither passes as part of an approval.
+const textOf = (node) => {
+  if (node.text !== undefined) return node.text;
+  if (node.tag === 'br') return ' ';
+  if (node.tag === 'img') return '[image]';
+  const inner = node.kids.map(textOf).join('');
+  return ['del', 's', 'strike'].includes(node.tag) ? `~~${inner}~~` : inner;
+};
+// Returns each row whose verdict is no approval, or null when it reads no
+// verdict. Throws when the page cannot be read: also when it does not show, in
+// the open, the APPROVE line the gate counts (`counted`, its VERDICT match),
+// because something above it then hides or quotes part of the record, and a
+// table may be in that part. GitHub shortens a commit id it links.
+function notApproving(html, [, , reviewed, patch]) {
+  const page = parse(html);
+  const shown = [...outside(page).matchAll(new RegExp(VERDICT, 'gm'))];
+  if (!shown.some(([, kind, sha, id]) => kind === 'APPROVE' && reviewed.startsWith(sha) && id === patch)) {
+    throw new Error('the page does not show the APPROVE line outside a <details> or code block');
   }
-  return { tags, inComment };
-}
-// A line without its first `max` blockquote markers, and how many it had.
-function unquote(line, max = Infinity) {
-  let n = 0;
-  for (let m; n < max && (m = /^ {0,3}> ?/.exec(line)); n++) line = line.slice(m[0].length);
-  return [line, n];
-}
-// A line GitHub may pass through as raw HTML. A comment makes one from its
-// first line to its closer; item and quote markers may come first. A line that
-// starts with a block tag, or holds one tag alone, makes one up to the next
-// blank line or the end of its quote; an item marker may come first. Such lines
-// are read as the script read them before escapes, the comment rule and quoted
-// fences: a fence there is tested without unquoting, and a blank line inside
-// one ends the raw lines.
-// Whether a line starts a comment, read in columns as CommonMark reads them:
-// each tab goes to the next tab stop of 4, counted from the start of the line,
-// before quote markers are taken off. Only this test reads the expanded line.
-// The first marker comes after at most three columns: four are indented code
-// outside a list and a nested item inside one, and a line cannot tell which.
-// After an item marker, one to four columns lead to its content; five or more
-// make the rest indented code. After `>`, one column is the marker's own and up
-// to three more lead to content. A nested item indented four columns or more
-// is read as before, as plain text, with the comment rule of mid-line openers
-// (#261). A numbered item can start a comment line only as `1.` or `1)` when it
-// comes first: a line after a paragraph line that starts `2.` is part of the
-// paragraph.
-const MARK = String.raw`(?:> {0,4}|(?:[-+*]|\d{1,9}[.)]) {1,4})`;
-const FIRST = String.raw`(?:> {0,4}|(?:[-+*]|1[.)]) {1,4})`;
-const COMMENT_LINE = new RegExp(String.raw`^ {0,3}(?:${FIRST}${MARK}*)?<!--`);
-function columns(line) {
-  if (!line.includes('\t')) return line;
-  let out = '', from = 0, col = 0;
-  for (let i = line.indexOf('\t'); i >= 0; from = i + 1, i = line.indexOf('\t', from)) {
-    col += i - from;
-    const pad = 4 - (col % 4);
-    out += line.slice(from, i) + ' '.repeat(pad);
-    col += pad;
-  }
-  return out + line.slice(from);
-}
-const commentLine = (line) => COMMENT_LINE.test(unquote(columns(line))[0]);
-const HTML_LINE = new RegExp(String.raw`^\s*(?:(?:[-+*]|\d{1,9}[.)])\s+)*(?:<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|pre|script|search|section|source|style|summary|table|tbody|td|textarea|tfoot|th|thead|title|tr|track|ul)(?=[\s/>]|$)|<\/?[a-z][\w-]*(?:\s[^<>]*)?\/?>\s*$)`, 'i');
-// The lines of a record with every line inside or on the edge of a block blank:
-// a fenced block, a <details> block, an HTML comment. A line that holds a whole
-// <details> element is a line of text with its tags removed, as in a table cell.
-// A fence in a blockquote opens nothing, but a closing tag in it still closes.
-function outsideBlocks(body) {
-  let fence = null, depth = 0, comment = false; // the open fence's marker and quote level; open <details>; inside a comment
-  let html = null; // the quote level of the open raw HTML lines of a tag
-  const closes = (line) => { depth = Math.max(0, depth - scan(line, false, true, false).tags.length); };
-  return body.split(/\r?\n/).map((line) => {
-    const [text, quote] = unquote(line);
-    if (html !== null && (quote < html || !unquote(line, html)[0].trim())) html = null;
-    if (fence) {
-      const [rest, level] = unquote(line, fence.quote);
-      if (level === fence.quote) {
-        if (new RegExp(`^ {0,3}${fence.mark[0]}{${fence.mark.length},}\\s*$`).test(rest)) fence = null;
-        else if (level) closes(line);
-        return '';
-      }
-      fence = null; // the blockquote that held it ended
-    }
-    const raw = comment || html !== null || commentLine(line);
-    const open = !comment && (raw ? line : text).match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (open && !(open[1][0] === '`' && open[2].includes('`'))) {
-      fence = { mark: open[1], quote: raw ? 0 : quote };
-      if (fence.quote) closes(line);
-      return '';
-    }
-    if (!comment && html === null && HTML_LINE.test(text)) html = quote;
-    const was = { depth, comment };
-    const found = scan(line, comment, raw || html !== null);
-    comment = found.inComment;
-    for (const close of found.tags) depth = Math.max(0, depth + (close ? -1 : 1));
-    const inside = was.comment || was.depth > 0 || found.tags.length > 0 || comment;
-    if (!inside) return line;
-    return !was.comment && was.depth === 0 && depth === 0 && !comment ? line.replace(/<\/?details(?=[\s/>])[^>]*>/gi, '') : '';
-  });
-}
-function notApproving(body) {
-  const rows = outsideBlocks(body);
-  const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/[*_`]/g, '').trim());
   const failed = [];
   let read = 0;
-  for (let top = 0; top < rows.length; top++) {
-    if (!(rows[top].includes('|') && /^voices?\b/i.test(cells(rows[top])[0]) && /^[\s|:]*-[\s|:-]*$/.test(rows[top + 1] || ''))) continue;
-    const head = cells(rows[top]);
-    let end = top + 2;
-    for (; end < rows.length; end++) {
-      const l = rows[end];
-      if (/^\s*(?:$|[<>#]|```|~~~|[-+*] |\d+[.)] )/.test(l)) break; // where GitHub ends a table
-      const row = cells(l);
-      const said = row.filter((c, i) => i > 0 && i < head.length && !/^(?:provider|model)/i.test(head[i]) && !NO_VERDICT.test(c)).pop();
+  for (const table of tables(page)) {
+    const cells = rowsOf(table).map((tr) => elements(tr).filter((c) => c.tag === 'th' || c.tag === 'td'));
+    const [head = [], ...rows] = cells.map((row) => row.map((c) => textOf(c).replace(/\s+/g, ' ').trim()));
+    if (!/^voices?\b/i.test(head[0] || '')) continue;
+    // A merged cell moves the columns, and the script does not follow it.
+    if (cells.flat().some((c) => /\b(?:col|row)span\b/i.test(c.attrs))) failed.push('a table of voices with merged cells');
+    for (const row of rows) {
+      const said = row.filter((c, i) => i > 0 && !/^(?:provider|model)/i.test(head[i] || '') && !NO_VERDICT.test(c)).pop();
       if (!said) continue;
       read++;
       if (!APPROVED.test(said.replace(SCORE, ''))) failed.push(`${row[0]}: "${said}"`);
     }
-    top = end;
   }
-  return read ? failed : null;
+  return read || failed.length ? failed : null;
 }
 
 function local([base, head, line]) {
@@ -258,6 +160,22 @@ const fields = 'number,url,isDraft,state,author,headRefOid,baseRefOid,baseRefNam
 const view = gh('pr', 'view', pr, '--json', fields);
 const d = json(view);
 if (!d) { console.error('could not read the PR: ' + (view.stderr || view.error?.message || '').trim()); process.exit(2); }
+
+// The record as GitHub renders it, from the comment's own API, so no record
+// text is sent anywhere. The `full` form gives the text beside the HTML, which shows an edit
+// made since `gh pr view` read the comment. Returns { against } as
+// `notApproving` gives it, or { why } when the record cannot be read.
+function readRecord({ url = '', body, line }) {
+  const at = /^https:\/\/([^/]+)\/([^/]+\/[^/]+)\/(?:pull|issues)\/\d+#issuecomment-(\d+)$/.exec(url);
+  if (!at) return { why: 'the comment has no address this script can read' };
+  const [, host, repo, id] = at;
+  const r = gh('api', '--hostname', host, '-H', 'Accept: application/vnd.github.full+json', `repos/${repo}/issues/comments/${id}`);
+  const c = r.status === 0 ? json(r) : null;
+  if (!c) return { why: `GitHub did not return it (${lines(r.stderr)[0] || r.error?.message || 'no readable answer'})` };
+  if (c.body !== body) return { why: 'the comment changed while the gate ran: run it again' };
+  if (!c.body_html) return { why: 'GitHub returned no rendered HTML' };
+  try { return { against: notApproving(c.body_html, line) }; } catch (e) { return { why: `its HTML could not be read: ${e.message}` }; }
+}
 
 const head = d.headRefOid;
 const author = d.author?.login;
@@ -290,17 +208,18 @@ if (Array.isArray(required) && required.length) {
 // patch id (`gh pr diff | git patch-id --stable`), or only catch-up merges
 // git resolved alone since the reviewed commit. Checks are still read on the
 // new head by condition 2. `notApproving` compares an APPROVE line with the
-// table of voices above it.
+// table of voices above it, and a record that cannot be read fails.
 const TRUSTED = ['OWNER', 'MEMBER', 'COLLABORATOR'];
 const approval = (d.reviews || []).find((r) => r.state === 'APPROVED' && r.author?.login !== author && r.commit?.oid === head);
 const verdicts = (d.comments || [])
   .filter((c) => TRUSTED.includes(c.authorAssociation))
-  .map((c) => ({ body: c.body || '', line: (c.body || '').match(VERDICT) }))
+  .map((c) => ({ url: c.url, body: c.body || '', line: (c.body || '').match(VERDICT) }))
   .filter((c) => c.line);
-const { body: record = '', line: last } = verdicts[verdicts.length - 1] || {};
+const record = verdicts[verdicts.length - 1];
+const last = record?.line;
 // An APPROVE line over a voice that did not approve is a false record, and no
 // other approval hides it (docs/decisions/gh-209.md).
-const against = last?.[1] === 'APPROVE' ? notApproving(record) : [];
+const { against, why: unread } = last?.[1] === 'APPROVE' ? readRecord(record) : { against: [] };
 // The commits must be here to redo the merges. `judge` asks only when the
 // patch id did not settle it; they are fetched by name when missing.
 const getBase = () => {
@@ -315,8 +234,9 @@ const patchNow = () => { const r = gh('pr', 'diff', pr); return r.status === 0 ?
 const j = approval ? null : judge(last, { head, getBase, patchNow });
 const SAME = 'from an account with write access. GitHub cannot show that the reviewer was a different agent from the author';
 const noTable = against ? '' : '. Its comment has no table of voices this script can read';
-check(3, 'independent approval of this commit', against?.length ? false : approval ? true : j.ok,
-  against?.length ? `the line says APPROVE, but the table of voices does not: ${against.join('; ')}. See skills/review/verdict.md`
+check(3, 'independent approval of this commit', unread || against?.length ? false : approval ? true : j.ok,
+  unread ? `the line says APPROVE, but the record could not be read as GitHub renders it: ${unread}`
+    : against?.length ? `the line says APPROVE, but the table of voices does not: ${against.join('; ')}. See skills/review/verdict.md`
     : approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}${noTable}` : j.detail);
 
 // 5. No person has requested changes.
@@ -331,7 +251,7 @@ check(6, 'open, not a draft, no conflicts', mergeOk, `state ${d.state}${d.isDraf
 
 console.log(`Merge gate for #${d.number} at ${short(head)}  ${d.url}`);
 for (const r of results) console.log(`  ${r.ok ? 'PASS' : 'FAIL'}  ${r.n}. ${r.name}: ${r.detail}`);
-console.log('  ----  1, 4 and 7 are confirmed by the seat that owns the gate: proof covers the diff, no open findings, other-provider review at the level one seat above the author, and every voice the review called for.');
+console.log('  ----  1, 4 and 7 are confirmed by the thread that owns the gate: proof covers the diff, no open findings, other-provider review at the level one above the author, and every voice the review called for.');
 const ok = results.every((r) => r.ok);
 console.log(ok ? 'Checked conditions hold. This script does not merge.' : 'Gate not met. Leave the PR open.');
 process.exit(ok ? 0 : 1);

@@ -225,23 +225,35 @@ test('a verdict on the head holds; a send-back does not; bad input exits 2', () 
 });
 
 // The PR form reads the same rule through `gh`. The stub answers `pr view`
-// with this repository's commits, no required checks, and the PR's diff.
+// with this repository's commits, no required checks, and the PR's diff, and
+// `api` with the text and the rendered HTML of the comment asked for.
+const COMMENT = 'https://github.com/octo/demo/pull/7#issuecomment-';
+const para = (html) => `<p dir="auto">${html}</p>`;
+const comments = (...list) => list.map(({ body, html = para(body.match(/^Factory-Review:.*$/m)[0]) }, i) => ({ authorAssociation: 'OWNER', url: `${COMMENT}${i + 1}`, body, body_html: html }));
 function stubGh(r, head, url = 'https://github.com/octo/demo/pull/7') {
   const bin = tempDir('gate-bin-');
   const view = {
     number: 7, url, isDraft: false, state: 'OPEN',
     author: { login: 'octo' }, headRefOid: head, baseRefOid: r.at('rev-parse', 'main'), baseRefName: 'main',
     mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN', reviewDecision: '', reviews: [], latestReviews: [],
-    statusCheckRollup: [], comments: [{ authorAssociation: 'OWNER', body: `Looks right.\n\n${r.approve}` }],
+    statusCheckRollup: [], comments: comments({ body: `Looks right.\n\n${r.approve}` }),
   };
   fs.writeFileSync(path.join(bin, 'view.json'), JSON.stringify(view));
   fs.writeFileSync(path.join(bin, 'diff'), r.at('diff', r.at('merge-base', 'main', 'pr'), 'pr') + '\n');
   fs.writeFileSync(path.join(bin, 'gh'), `#!/usr/bin/env node
 const fs = require('fs'), path = require('path');
 const [, , a, b] = process.argv, dir = __dirname;
+const api = () => {
+  const args = process.argv.slice(3).join(' ');
+  const id = /^--hostname github\\.com -H Accept: application\\/vnd\\.github\\.full\\+json repos\\/octo\\/demo\\/issues\\/comments\\/(\\d+)$/.exec(args);
+  const c = id && JSON.parse(fs.readFileSync(path.join(dir, 'view.json'))).comments[id[1] - 1];
+  if (!c) process.exit(1);
+  fs.writeSync(1, JSON.stringify({ body: c.body, body_html: c.body_html }));
+};
 if (a === 'pr' && b === 'view') fs.writeSync(1, fs.readFileSync(path.join(dir, 'view.json')));
 else if (a === 'pr' && b === 'checks') fs.writeSync(1, '[]');
 else if (a === 'pr' && b === 'diff') fs.writeSync(1, fs.readFileSync(path.join(dir, 'diff')));
+else if (a === 'api') api();
 else process.exit(1);
 `, { mode: 0o755 });
   return { PATH: `${bin}${path.delimiter}${process.env.PATH}` };
@@ -288,6 +300,9 @@ test('the PR form fetches the commits it lacks, and says so when it cannot', () 
 // The verdict comment as skills/ship/pr-text.md shows it: the result first,
 // the evidence collapsed, the verdict line last and outside every block. The
 // example is read from that file, so it cannot drift from what the gate reads.
+const FIXTURES = JSON.parse(fs.readFileSync(path.join(ROOT, 'harness', 'scripts', 'gate.fixtures.json'), 'utf8'));
+// A saved page, its stand-in verdict line filled with the record's own.
+const saved = (name, r) => FIXTURES[name].html.replaceAll('Factory-Review: APPROVE HEAD patch ID', r.approve);
 const SHAPES = fs.readFileSync(path.join(ROOT, 'skills', 'ship', 'pr-text.md'), 'utf8');
 const example = (heading) => SHAPES.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0].match(/^````markdown\n([\s\S]*?)\n````$/m)?.[1];
 const verdictComment = (kind, sha, patch) => example('Verdict comments')
@@ -305,77 +320,82 @@ test('the PR form reads a verdict from a comment in the collapsed shape', () => 
     .replace('</details>', `- Round 1: \`Factory-Review: SEND-BACK ${r.reviewed}\`\n\n</details>`);
   const env = stubGh(r, r.reviewed);
   const file = path.join(env.PATH.split(path.delimiter)[0], 'view.json');
-  const comments = (...bodies) => {
+  const post = (...bodies) => {
     const view = JSON.parse(fs.readFileSync(file, 'utf8'));
-    view.comments = bodies.map((body) => ({ authorAssociation: 'OWNER', body }));
+    view.comments = comments(...bodies.map((body) => ({ body, html: saved('the example in pr-text.md', r) })));
     fs.writeFileSync(file, JSON.stringify(view));
     return gate(r, ['7'], env);
   };
-  let g = comments(approve);
+  let g = post(approve);
   assert.equal(g.status, 0, g.out);
   assert.match(g.out, /PASS {2}3\..*verdict comment for this commit/);
   // CRLF line ends, as a comment edited in the browser has them.
-  g = comments(approve.replaceAll('\n', '\r\n'));
+  g = post(approve.replaceAll('\n', '\r\n'));
   assert.equal(g.status, 0, g.out);
   // A later send-back in the same shape wins. A gate comment after it, with
   // the script's output collapsed, is not read as a verdict.
   const sendBack = verdictComment('SEND-BACK', r.reviewed, patch);
   const gateComment = `**Gate not met:** condition 3.\n\n<details>\n<summary>Gate output</summary>\n\n\`\`\`\n  FAIL  3. independent approval of this commit: last verdict is APPROVE\n\`\`\`\n\n</details>`;
-  g = comments(approve, sendBack, gateComment);
+  g = post(approve, sendBack, gateComment);
   assert.equal(g.status, 1, g.out);
   assert.match(g.out, /FAIL {2}3\..*last verdict is SEND-BACK/);
 });
 
 // The record's table of voices. A verdict under an APPROVE line that is not an
-// approval fails condition 3 (docs/decisions/gh-209.md). `record` is the
-// gate's answer to a PR whose one comment is this table and an APPROVE line.
-function record(r, table, { kind = 'APPROVE', view = {} } = {}) {
+// approval fails condition 3 (docs/decisions/gh-209.md). The gate reads the
+// HTML GitHub renders for the comment (docs/decisions/gh-263.md). `record` is
+// the gate's answer to a PR whose one comment renders as this HTML.
+function record(r, html, { kind = 'APPROVE', view = {}, comment = {}, line = para(r.approve) } = {}) {
   const env = stubGh(r, r.reviewed);
   const file = path.join(env.PATH.split(path.delimiter)[0], 'view.json');
-  const body = `**Approve.**\n\n${table}\n\n<details>\n<summary>Voice 1</summary>\n\n| Check | Result |\n|---|---|\n| a | fail |\n\n</details>\n\n${r.approve.replace('APPROVE', kind)}`;
-  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), comments: [{ authorAssociation: 'OWNER', body }], ...view }));
+  const [posted] = comments({ body: `**Approve.**\n\n${r.approve.replace('APPROVE', kind)}`, html: `${html}\n${line}` });
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), comments: [{ ...posted, ...comment }], ...view }));
   return gate(r, ['7'], env);
 }
-const table = (head, ...rows) => [head, head.replace(/[^|]+/g, '---'), ...rows].join('\n');
+// A table in the shape GitHub renders one. A cell is HTML.
+const row = (tag, cells) => `<tr>\n${cells.map((c) => `<${tag}>${c}</${tag}>`).join('\n')}\n</tr>`;
+const table = (head, ...rows) => `<markdown-accessiblity-table><table role="table">\n<thead>\n${row('th', head)}\n</thead>\n<tbody>\n${rows.map((c) => row('td', c)).join('\n')}\n</tbody>\n</table></markdown-accessiblity-table>\n`;
+const one = (verdict) => table(['Voice', 'Round 1'], ['Codex', verdict]);
+const passes = (g, why) => {
+  assert.equal(g.status, 0, why + g.out);
+  assert.match(g.out, /PASS {2}3\..*verdict comment for this commit/, why);
+};
+const fails = (g, why, said = /Codex: "6\/10 send-back"/) => {
+  assert.equal(g.status, 1, why + g.out);
+  assert.match(g.out, /FAIL {2}3\./, why);
+  assert.match(g.out, said, why);
+};
 
 test('a record whose voices all approve passes', () => {
   const r = repo();
   for (const t of [
     // PR #222: a check of the fix by one voice.
-    table('| Voice | Round 1 (87c8b26) | Check of the fix (5afea18), not a round |',
-      '| Codex, gpt-6-luna at high | 8/10 approve | 8/10 approve |',
-      '| Antigravity, gemini-4-neon at high | 9/10 approve | not run |',
-      '| Claude, Opus 5.5, fresh session | 8/10 approve | not run |'),
-    // PR #218, stage 2.
-    table('| Voice | Stage 2 |', '| Codex, gpt-6-luna at high | 8/10 approve |',
-      '| Antigravity, gemini-4-neon at high | 9/10 approve |', '| Claude, Opus 5.5 at high | 9/10 approve |'),
+    table(['Voice', 'Round 1 (87c8b26)', 'Check of the fix (5afea18), not a round'],
+      ['Codex, gpt-6-luna at high', '8/10 approve', '8/10 approve'],
+      ['Antigravity, gemini-4-neon at high', '9/10 approve', 'not run'],
+      ['Claude, Opus 5.5, fresh session', '8/10 approve', 'not run']),
     // PRs #219, #220 and #221: a provider column, a skipped voice, a cleared send-back.
-    table('| Voice | Provider, model | Round 1 |', '| 1 | Codex, gpt-6-luna | 9/10, approve |', '| 2 | Cursor, grok-4.7 | skipped (failed to start) |'),
-    table('| Voice | Round 1 | Check 1 | Check 2 |', '| Codex | 7/10 send-back | 9/10 approve | 10/10 approve |', '| Claude | 7/10 approve | not asked | not run again: the diff did not change |', '| Antigravity | 8/10 approve | not re-run (its notes were fixed) | — |'),
-    // A reason may speak of changes, and a block may follow with no blank line.
-    table('| Voice | Round 1 | Round 2 |', '| Claude | 9/10 approve | not run: no changes since round 1 |', '| Codex | 8/10 approve | skipped (only doc changes) |'),
-    table('| Voice | Round 1 |', '| Codex | 9/10 approve |', '<details>', '| Check | Result |', '|---|---|', '| lint | fail |', '</details>'),
-    table('| Voice | Round 1 |', '| Codex | 9/10 approve |', '### Checks', '- `gh pr diff 7 | git patch-id`'),
+    table(['Voice', 'Provider, model', 'Round 1'], ['1', 'Codex, gpt-6-luna', '9/10, approve'], ['2', 'Cursor, grok-4.7', 'skipped (failed to start)']),
+    table(['Voice', 'Round 1', 'Check 1', 'Check 2'], ['Codex', '7/10 send-back', '9/10 approve', '10/10 approve'], ['Claude', '7/10 approve', 'not asked', 'not run again: the diff did not change'], ['Antigravity', '8/10 approve', 'not re-run (its notes were fixed)', '—']),
+    // A reason may speak of changes.
+    table(['Voice', 'Round 1', 'Round 2'], ['Claude', '9/10 approve', 'not run: no changes since round 1'], ['Codex', '8/10 approve', 'skipped (only doc changes)']),
     // A voice asked again, in its own column, and the score's other forms.
-    table('| Voice | Round 1 | Asked again |', '| Codex | 7/10 send-back | no score, APPROVE |', '| Claude | spec 9/10, standards 9.5/10: **Approve** | not asked |'),
+    table(['Voice', 'Round 1', 'Asked again'], ['Codex', '7/10 send-back', 'no score, APPROVE'], ['Claude', 'spec 9/10, standards 9.5/10: <strong>Approve</strong>', 'not asked']),
   ]) {
-    for (const body of [t, t.replaceAll('\n', '\r\n')]) {
-      const g = record(r, body);
-      assert.equal(g.status, 0, t + g.out);
-      assert.match(g.out, /PASS {2}3\..*verdict comment for this commit/);
-      assert.doesNotMatch(g.out, /no table of voices/);
-    }
-  }
-  for (const t of ['No table here.', table('| Voice | Model |', '| Codex | gpt |')]) {
     const g = record(r, t);
-    assert.equal(g.status, 0, g.out);
+    passes(g, t);
+    assert.doesNotMatch(g.out, /no table of voices/);
+  }
+  for (const t of ['<p dir="auto">No table here.</p>', table(['Voice', 'Model'], ['Codex', 'gpt']), table(['Check', 'Result'], ['lint', 'fail'])]) {
+    const g = record(r, t);
+    passes(g, t);
     assert.match(g.out, /PASS {2}3\..*no table of voices/);
   }
 });
 
 test('a verdict that is not an approval fails an APPROVE line, and is named', () => {
   const r = repo();
-  const voice = (...cells) => table(`| Voice | ${cells.map((_, i) => `Round ${i + 1}`).join(' | ')} |`, '| Claude | 9/10 approve |', `| Codex | ${cells.join(' | ')} |`);
+  const voice = (...cells) => table(['Voice', ...cells.map((_, i) => `Round ${i + 1}`)], ['Claude', '9/10 approve'], ['Codex', ...cells]);
   for (const t of [
     voice('6/10 send-back, 1 blocking', '7/10, 0 blocking'), // PR #202, as first written
     voice('7/10 request changes, 0 blocking'),
@@ -395,304 +415,134 @@ test('a verdict that is not an approval fails an APPROVE line, and is named', ()
     voice('8/10 approve', 'cancelled, then answered 6/10 send-back'),
     voice('8/10 approve', 'not run: it requested changes'),
     voice('8/10 approve', 'not run: changes asked for'),
-    voice('~~9/10 approve~~'),
+    voice('<del>9/10 approve</del>'),
+    voice('<s>9/10</s> approve'),
     voice('9/10 approve?'),
+    voice('9/10 approve*'),
     voice('9/10 approve ❌'),
-    table('| Voice (provider, model) | Round 1 |', '| Codex | 7/10 send-back |'),
-    '| Voice | Round 1 |\n|---|---|\nClaude\n| Codex | 7/10 send-back |', // GitHub keeps a row without pipes
-    table('| **Voice** | Model | Round 1 |', '| Codex | gpt \\| high | 7/10 send-back |'),
-    'Voice | Round 1\n--- | :---:\nCodex | 7/10 send-back',
+    voice('9/10 approve<br>send-back'),
+    voice('9/10 approve <a href="x"><img src="x" alt="no"></a>'),
+    voice('9/10 approve &lt;not&gt;'),
+    voice('9/10 approve <details><summary>but</summary>send-back</details>'),
+    table(['Voice (provider, model)', 'Round 1'], ['Codex', '7/10 send-back']),
+    table(['<strong>Voice</strong>', 'Model', 'Round 1'], ['Codex', 'gpt | high', '7/10 send-back']),
+    // A raw HTML table shows a cell past its head, and may have no <thead>.
+    table(['Voice', 'Round 1'], ['Codex', '9/10 approve', '7/10 send-back']),
+    `<table>\n<tbody>\n${row('td', ['Voice', 'Round 1'])}\n${row('td', ['Codex', '7/10 send-back'])}\n</tbody>\n</table>`,
   ]) {
     const g = record(r, t);
-    assert.equal(g.status, 1, t + g.out);
-    assert.match(g.out, /FAIL {2}3\..*Codex: "/, t);
+    fails(g, t, /Codex: "/);
     assert.doesNotMatch(g.out, /Claude: "/);
   }
+  // Merged cells move the columns, so the script does not guess at them.
+  const merged = table(['Voice', 'Round 1'], ['Codex', '9/10 approve']).replace('<td>Codex', '<td rowspan="2">Codex');
+  fails(record(r, merged), merged, /merged cells/);
 });
 
-test('every table headed Voice is read: a send-back in a later stage fails an APPROVE line', () => {
+test('each table and each row is judged alone', () => {
   const r = repo();
-  const stage = (n, ...rows) => table(`| Voice | Stage ${n} |`, ...rows);
-  const g = record(r, [stage(1, '| Claude | 9/10 approve |', '| Codex | 9/10 approve |'), '', 'Then the second stage:', '', stage(2, '| Codex | 6/10 send-back |')].join('\n'));
-  assert.equal(g.status, 1, g.out);
-  assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
-  const ok = record(r, [stage(1, '| Codex | 9/10 approve |'), '', stage(2, '| Codex | 9/10 approve |')].join('\n'));
-  assert.equal(ok.status, 0, ok.out);
-});
-
-test('no verdict carries from one table to another: a later approval does not clear an earlier send-back', () => {
-  const r = repo();
-  for (const t of [
-    // A fresh voice of the same provider, with the same first cell.
-    [table('| Voice | Stage 1 |', '| Codex | 7/10 send-back |'), '', table('| Voice | Stage 2 |', '| Codex | 9/10 approve |')],
-    // A different voice under the same row number.
-    [table('| Voice | Provider, model | Stage 1 |', '| 1 | Codex, gpt-6-luna | 6/10 send-back |'), '', table('| Voice | Provider, model | Stage 2 |', '| 1 | Claude, Opus 5.5 | 9/10 approve |')],
-    // The other direction: a later send-back is not hidden by an earlier approval.
-    [table('| Voice | Stage 1 |', '| Codex | 9/10 approve |'), '', table('| Voice | Stage 2 |', '| Codex | 6/10 send-back |')],
-  ]) {
-    const g = record(r, t.join('\n'));
-    assert.equal(g.status, 1, t.join('\n') + g.out);
-    assert.match(g.out, /FAIL {2}3\..*(?:Codex|1): "[67]\/10 send-back"/);
-  }
+  const stage = (n, verdict) => table(['Voice', `Stage ${n}`], ['Codex', verdict]);
+  for (const t of [stage(1, '9/10 approve') + stage(2, '6/10 send-back'), stage(1, '6/10 send-back') + '<p>Then:</p>' + stage(2, '9/10 approve')]) fails(record(r, t), t);
+  passes(record(r, stage(1, '9/10 approve') + stage(2, '9/10 approve')), 'two stages');
   // A send-back is cleared in its own row, by a later column.
-  const own = record(r, table('| Voice | Round 1 | Round 2 |', '| Codex | 6/10 send-back | 9/10 approve |'));
-  assert.equal(own.status, 0, own.out);
+  passes(record(r, table(['Voice', 'Round 1', 'Round 2'], ['Codex', '6/10 send-back', '9/10 approve'])), 'own row');
 });
 
-test('a Voice table inside a <details> or fenced block is a quotation, not the record', () => {
+// Synthetic records and the HTML GitHub rendered for them, saved in
+// gate.fixtures.json, so no test calls the network. To add one, render its
+// text once: `gh api markdown -f mode=gfm -f context=<owner>/<repo> -f text=…`.
+// Where a record has a send-back table, an approving table comes before it,
+// and a verdict line ends every record.
+const page = (name) => {
   const r = repo();
-  const send = table('| Voice | Round 1 |', '| Codex | 6/10 send-back |');
-  const ok = table('| Voice | Round 1 |', '| Codex | 9/10 approve |');
-  const blocks = {
-    details: (t) => `<details>\n<summary>Codex's report</summary>\n\n${t}\n\n</details>`,
-    'details with attributes, upper case': (t) => `<DETAILS open>\n\n${t}\n\n</DETAILS>`,
-    fence: (t) => '```\n' + t + '\n```',
-    'fence with an info string': (t) => '```markdown\n' + t + '\n```',
-    'tilde fence': (t) => '~~~\n' + t + '\n~~~',
-    'long fence, a shorter line inside': (t) => '````\n```\n' + t + '\n````',
-    'unclosed details': (t) => `<details>\n\n${t}`,
-    'unclosed fence': (t) => '```\n' + t,
-    'nested details': (t) => `<details>\n<details>\n\n</details>\n\n${t}\n\n</details>`,
-    'details in a fence in details': (t) => `<details>\n\n\`\`\`\n</details>\n\`\`\`\n\n${t}\n\n</details>`,
-  };
-  for (const [name, wrap] of Object.entries(blocks)) {
-    // The record's own table says send-back; the quotation says approve.
-    let g = record(r, `${send}\n\n${wrap(ok)}`);
-    assert.equal(g.status, 1, name + g.out);
-    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, name);
-    // The record's own table approves; the quotation says send-back.
-    g = record(r, `${ok}\n\n${wrap(send)}`);
-    assert.equal(g.status, 0, name + g.out);
+  return record(r, saved(name, r), { line: '' });
+};
+const names = (start) => Object.keys(FIXTURES).filter((n) => n.startsWith(start));
+// GitHub shows nothing after these, the verdict line included, or shows that
+// line only inside a collapsed or code block.
+const NO_LINE = [
+  '261 an unclosed comment in a list item', '261 an unclosed comment in a quote', '261 a details left open in a quote after a list marker',
+  '258 round 2, a task item', 'in an unclosed details', 'in an unclosed fence', 'in an unclosed comment',
+];
+const HIDDEN = ['in details', 'in a fence', 'in a comment', 'in a pre element', 'in indented code'];
+const SHOWN = [...names('261 '), ...names('258 '), ...names('256 '), 'a bare code tag mid-sentence', 'in a quote'].filter((n) => !NO_LINE.includes(n));
+
+test('every saved record is judged by one of these tests', () => {
+  assert.deepEqual([...SHOWN, ...NO_LINE, ...HIDDEN, 'cells', 'the example in pr-text.md'].sort(), Object.keys(FIXTURES).sort());
+  assert.equal(SHOWN.length, 35);
+});
+
+test('a table GitHub shows is read, whatever markdown comes before it (#261, #258, #256)', () => {
+  for (const name of SHOWN) fails(page(name), name);
+});
+
+test('a table inside <details>, a code block or a comment is not read', () => {
+  for (const name of HIDDEN) {
+    const g = page(name);
+    passes(g, name);
     assert.doesNotMatch(g.out, /no table of voices/, name);
   }
-  // Only a block hides a table: one after a closed block is the record's own,
-  // and a mention of `<details>` in code or prose does not open one.
-  for (const t of [`${blocks.details(ok)}\n\n${send}`, `${blocks.fence(ok)}\n\n${send}`, `Quotes go in \`<details>\`.\n\n${send}`]) {
-    const g = record(r, t);
-    assert.equal(g.status, 1, t + g.out);
-    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
-  }
-  // A record whose only table is in a block has no table this script can read.
-  const none = record(r, blocks.details(send));
-  assert.equal(none.status, 0, none.out);
-  assert.match(none.out, /no table of voices/);
 });
 
-test('a mention of a block tag in code, a comment or a table cell opens and closes nothing', () => {
-  const r = repo();
-  const send = table('| Voice | Round 1 |', '| Codex | 6/10 send-back |');
-  const ok = table('| Voice | Round 1 |', '| Codex | 9/10 approve |');
-  // Outside a block: the send-back table after the mention is the record's own.
-  for (const mention of [
-    'Quotes go in ``<details>``.',
-    'Quotes go in ````<details>````.',
-    'Fixed `` ``` `` and `<details>`.',
-    'A <details-menu> element.',
-    'A comment <!-- <details> --> here.',
-    '<!--\n<details>\n-->',
-    // Where a comment, a code span and a tag meet on one line.
-    '</details> <!-- start\nend -->',
-    '<!--\nmulti-line\n--> </details>',
-    '<!--\nfirst\n--> <!--\n<details>\n-->',
-    '<!-- note ` --> and `code`',
-    '<!-->',
-    '<!--->',
-  ]) {
-    const g = record(r, `${ok}\n\n${mention}\n\n${send}`);
-    assert.equal(g.status, 1, mention + g.out);
-    assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, mention);
-  }
-  // Inside a block: the closing tag in a mention does not end it.
-  for (const mention of ['<details> <!-- start\nend -->', '<!--\nmulti-line\n--> <details>', 'Checks ``</details>``.', 'Checked `` ``` `` and `</details>`.', '<!-- </details> -->', 'See </details-menu>.']) {
-    const g = record(r, `${ok}\n\n<details>\n\n${mention}\n\n${send}\n\n</details>`);
-    assert.equal(g.status, 0, mention + g.out);
-  }
-  // A comment that opens or closes on a line with a tag does not change what the tag does.
-  for (const open of ['<details> <!-- start\nend -->', '<!--\nmulti-line\n--> <details>']) {
-    const g = record(r, `${ok}\n\n${open}\n\n${send}\n\n</details>`);
-    assert.equal(g.status, 0, open + g.out);
-  }
-  // A table row that holds a whole <details> element is still a row.
-  for (const rows of [
-    ['| Claude | 9/10 approve |', '| Codex (<details><summary>log</summary>ok</details>) | 6/10 send-back |'],
-    ['| Claude | 9/10 approve |', '| Gemini (<details><summary>log</summary>ok</details>) | 9/10 approve |', '| Codex | 6/10 send-back |'],
-  ]) {
-    const g = record(r, table('| Voice | Round 1 |', ...rows));
-    assert.equal(g.status, 1, rows.join('\n') + g.out);
-    assert.match(g.out, /FAIL {2}3\..*Codex.*: "6\/10 send-back"/);
-  }
+test('a record whose verdict line GitHub does not show in the open fails closed', () => {
+  for (const name of NO_LINE) fails(page(name), name, /could not be read as GitHub renders it.*does not show the APPROVE line/);
 });
 
-// Text GitHub shows literally opens no block (issue #256). In each of these an
-// approving table comes first, then the literal text, then a send-back table.
-function literal(r, text) {
-  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
-  const g = record(r, `${ok}\n\n${text}\n\n${send}`);
-  assert.equal(g.status, 1, text + g.out);
-  assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/, text);
-}
-// And here the send-back table is inside what `wrap` makes of it: not read.
-function hidden(r, wrap) {
-  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
-  const text = wrap(send);
-  const g = record(r, `${ok}\n\n${text}`);
-  assert.equal(g.status, 0, text + g.out);
-  assert.doesNotMatch(g.out, /no table of voices/, text);
-}
-
-test('a backslash-escaped tag or comment opener opens nothing', () => {
+test('the page must show the very line the gate counts', () => {
   const r = repo();
-  for (const text of ['Quotes go in \\<details> blocks.', '\\<details>', 'A \\<!-- opener, closed -\\-> never.', 'Three: \\\\\\<details>']) literal(r, text);
-  // An escaped closer still closes: the script reads more, never less. A
-  // details or summary tag at the start of a line makes the lines up to the
-  // next blank one raw HTML too, a fence among them included.
-  for (const text of ['<details>\n\nIt ends with \\</details> here.', '<details>\nIt ends with \\</details>', '<details>\n```\n```\n\\</details>', '<details>\n\n<div>\n\\</details>']) literal(r, text);
-  hidden(r, (t) => `<summary>s</summary>\nmore \\<details>\n\n${t}`);
-  // An escaped backslash leaves the tag after it a tag, and raw HTML knows no escapes.
-  for (const open of ['Two: \\\\<details>', '<summary>C:\\<details></summary>', '<details>\n```\n```\n\\<details>\n</details>']) hidden(r, (t) => `${open}\n\n${t}`);
-  // A backtick after a backslash still opens a code span, as before: a closer
-  // after it stays where the script read it.
-  literal(r, '> <details>\n\\` x ` </details> `');
+  const ok = one('9/10 approve');
+  const [, sha, patch] = r.approve.match(/APPROVE (\w+) patch (\w+)/);
+  // GitHub links a commit id and shows seven characters of it.
+  passes(record(r, ok, { line: para(`Factory-Review: APPROVE <a class="commit-link" href="x"><tt>${sha.slice(0, 7)}</tt></a> patch ${patch}`) }), 'linked');
+  for (const line of [
+    // Prose that only mentions the line, with the line itself gone or quoted.
+    para('<code>Factory-Review: APPROVE</code> comes below.'),
+    `${para('<code>Factory-Review: APPROVE</code> comes later.')}\n<pre><code>${r.approve}\n</code></pre>`,
+    // Another commit's line, another patch's, and one not at the start of a line.
+    para(r.approve.replace(sha, 'f'.repeat(40))),
+    para(r.approve.replace(patch, 'f'.repeat(40))),
+    para(`Round 1: ${r.approve}`),
+  ]) fails(record(r, ok, { line }), line, /does not show the APPROVE line/);
 });
 
-test('a comment opener in mid-sentence with no closer on its line is text', () => {
-  const r = repo();
-  for (const text of ['**Approve.** The script took <!-- as an opener.', 'Text <!-- here\nand no closer.', '> quoted <!-- opener']) literal(r, text);
-  // A closer on the line makes it a comment; so does a line that is raw HTML,
-  // also after a fence in it.
-  literal(r, 'Text <!-- <details> --> here.');
-  literal(r, '<!-- a --> <!--\n<details>\n-->');
-  literal(r, '<details>\n```\n```\n</details> <!--\n<details>\n-->');
-  for (const open of ['<!--', '  <!-- note', '<!-- a --> <!--', '<!--\nfirst\n--> <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
-});
-
-test('a fence inside a blockquote is a fence, and ends with the quote', () => {
-  const r = repo();
-  for (const text of [
-    '> ```\n> <details>\n> ```',
-    '> ```html\n> <!--\n> ```',
-    '> > ~~~\n> > <details>\n> > ~~~',
-    '>```\n>\n><details>\n>```',
-    // Unclosed: the fence ends where the quote does, at a line with fewer markers.
-    '> ```\n> code',
-    '> > ```\n> > code\n> done',
-    // A closer in it still closes, and in raw HTML the quoted fence is no fence.
-    '<details>\n\n> ```\n> </details>\n> ```',
-    '<details>\n> ```\n> </details>',
-  ]) literal(r, text);
-  // A line with fewer markers is read as itself, and a quote marker inside an
-  // unquoted fence closes nothing.
-  hidden(r, (t) => `> \`\`\`\n<details>\n\n${t}`);
-  hidden(r, (t) => `\`\`\`\n> \`\`\`\n\n${t}\n\`\`\``);
-});
-
-test('an indented code block is read as text: its tables and its tags', () => {
-  const r = repo();
-  // The skip proved unsafe (issue #256), so the script reads these as before.
-  for (const text of [
-    '<details>\n```\n```\n# h\n    </details>',
-    '<details>\n```\n```\n---\n    </details>',
-    '<details>\n```\n```\n>     </details>',
-    '<details>\n>     </details>',
-    '<details>\n\n    </details>',
-  ]) literal(r, text);
-  hidden(r, (t) => `Code:\n\n    <details>\n\n${t}`);
-  const [ok, send] = ['9/10 approve', '6/10 send-back'].map((v) => table('| Voice | Round 1 |', `| Codex | ${v} |`));
-  const g = record(r, `${ok}\n\n${send.replace(/^/gm, '    ')}`);
+test('a cell is read as GitHub shows it', () => {
+  const g = page('cells');
   assert.equal(g.status, 1, g.out);
-  assert.match(g.out, /FAIL {2}3\..*Codex: "6\/10 send-back"/);
+  const named = [...g.out.matchAll(/(?:: |; )([a-z ]+): "/g)].map((m) => m[1]);
+  assert.deepEqual(named, ['escaped pipe', 'struck', 'shortcode', 'picture'], g.out);
 });
 
-test('a comment that starts a list item or a quoted item is a comment: a tag or fence in it hides nothing later', () => {
+test('a record that cannot be read as GitHub renders it fails, with the reason', () => {
   const r = repo();
-  // Each opener below starts an HTML comment on GitHub. The tag or fence
-  // inside it is comment text, so the table after the closer is shown.
-  for (const open of ['- <!-- note', '* <!--', '+ <!-- a', '1. <!-- note', '1) <!--', '  - <!-- note', '   - <!--', '-\t<!-- a', '- - <!-- note', '> - <!-- note', '- > <!-- note', '> 1. <!--', '   1.   <!-- n'])
-    for (const inside of ['<details>', '```', '~~~', '<details>\n```']) literal(r, `${open}\n${inside}\n-->`);
-  // Spaces and tabs are read in columns, a tab to the next stop of 4: each of
-  // these leads to the item's content, so it is a comment too.
-  for (const open of ['- \t<!-- n', '-\t <!--', '* \t<!--', '1. \t<!--', '   -\t<!-- n', '> \t- <!--', '   >\t<!--', '>\t>\t<!--'])
-    for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
-  // A nested item two or three spaces in, after its parent, is the same.
-  for (const nested of ['- a\n  - <!-- n', '1. a\n   1. <!-- n', '- a\n\n   - <!-- n'])
-    for (const inside of ['<details>', '```']) literal(r, `${nested}\n${inside}\n-->`);
-  // Four columns before the first marker, five or more after an item marker,
-  // or after `>` and its own column four more, are indented code: plain text,
-  // whatever came before.
-  for (const text of ['\t- <!-- note', '    - <!--', '    > <!--', '-     <!--', '\t1. <!-- x', '- \t\t<!--', '   -\t <!--', '>\t  <!--', '\t- <!-- note\n<details>\n</details>']) literal(r, text);
-  for (const code of ['\t- <!-- note', '    - <!--', '    > - <!--', '      1. <!--']) literal(r, `# h\n\n${code}\n<details>\n</details>`);
-  for (const text of ['> - item\n\n    - <!-- note', '- item\n\n>     - <!-- note', '- a\n\n      - <!-- note', '- a\n\n\t\t- <!-- note',
-    '-\t\t<!-- note', '- a\n\n text\n\n    - <!-- note', '<!--\n- item\n -->\n\n    - <!-- note']) literal(r, text);
-  // A numbered item that does not start at 1 cannot interrupt a paragraph:
-  // after a line of text it is part of the paragraph, and `<!--` is text.
-  for (const text of ['Some text\n2. <!-- note', 'Some text\n12) <!--', 'Some text\n0. <!-- note', '> Some text\n> 2. <!--']) literal(r, text);
-  // After an item marker, or a quote marker, a numbered item starts a new container.
-  for (const open of ['- 2. <!-- note', '1. 12) <!-- note', '- > 3. <!--', 'Some text\n1. <!-- note', 'Some text\n- <!-- note'])
-    for (const inside of ['<details>', '```']) literal(r, `${open}\n${inside}\n-->`);
-  // The same comment, as a comment, still hides what it holds.
-  for (const open of ['- <!--', '1. <!-- note', '> - <!--']) hidden(r, (t) => `${open}\n\n${t}\n\n-->`);
-});
-
-// The record reader of gate.mjs, taken from its source once: the script runs
-// when it is imported. Every line before `function local(` only defines.
-function reader() {
-  const src = fs.readFileSync(GATE, 'utf8');
-  const defs = src.slice(0, src.indexOf('\nfunction local(')).replace(/^#!.*|^import .*$/gm, '');
-  return new Function(`${defs}\nreturn notApproving;`)();
-}
-
-test('whitespace after a list or quote marker is read in columns, as CommonMark reads it', () => {
-  const notApproving = reader();
-  const table = (v) => `| Voice | Round 1 |\n|---|---|\n| Codex | ${v} |`;
-  const reads = (text) => (notApproving(`${table('9/10 approve')}\n\n${text}\n\n${table('6/10 send-back')}`) || []).some((f) => f.includes('6/10 send-back'));
-  // Every run of one to six spaces and tabs.
-  const runs = [''];
-  for (let n = 0; n < 6; n++) runs.push(...runs.filter((w) => w.length === n).flatMap((w) => [w + ' ', w + '\t']));
-  runs.shift();
-  // How many columns `ws` fills after `before`, a tab going to the next stop of 4.
-  const width = (before, ws) => [...ws].reduce((c, ch) => (ch === '\t' ? c + 4 - (c % 4) : c + 1), before.length) - before.length;
-  // After an item marker one to four columns lead to its content, after `>` its
-  // own column and up to three more. A first numbered item is `1.` or `1)` only.
-  const content = (before, ws) => width(before, ws) <= 4;
-  const lines = [];
-  for (const indent of ['', ' ', '  ', '   '])
-    for (const ws of runs) {
-      for (const marks of ['-', '*', '+', '1.', '1)', '12)', '>', '- -', '- >', '> -', '1. >', '> 1.', '- 1.', '> >']) {
-        const before = indent + marks;
-        lines.push([before + ws + '<!--', content(before, ws) && !marks.startsWith('12)')]);
-      }
-      for (const [a, b] of [['-', '-'], ['-', '>'], ['>', '-'], ['1.', '>'], ['>', '>'], ['>', '1.']])
-        lines.push([indent + a + ws + b + ' <!--', content(indent + a, ws)]);
-    }
-  let comments = 0;
-  for (const [line, comment] of lines) {
-    if (comment) {
-      // A comment: the tag or fence in it hides nothing after its closer.
-      comments++;
-      for (const inside of ['<details>', '```']) assert.ok(reads(`${line} note\n${inside}\n-->`), JSON.stringify(line));
-    } else {
-      // Indented code, or text: `<!--` opens nothing, and the tag after it opens.
-      assert.ok(reads(`${line} note`), JSON.stringify(line));
-      assert.ok(!reads(`${line} note\n<details>\n-->`), JSON.stringify(line));
-    }
+  const ok = one('9/10 approve');
+  const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };
+  for (const [why, options] of [
+    // The API call fails: the stub knows no comment 9.
+    [/GitHub did not return it/, { comment: { url: `${COMMENT}9` } }],
+    [/no address this script can read/, { comment: { url: '' } }],
+    [/returned no rendered HTML/, { comment: { body_html: undefined } }],
+    [/returned no rendered HTML/, { comment: { body_html: '' } }],
+    [/could not be read: an unclosed <table>/, { comment: { body_html: '<p></p><table>' } }],
+    [/could not be read: an end tag <\/div>/, { comment: { body_html: '<p></p></div>' } }],
+    [/could not be read: a `<` that is no tag/, { comment: { body_html: '<p></p><table' } }],
+  ]) {
+    // No approval on GitHub hides it.
+    for (const extra of [{}, { view }]) fails(record(r, ok, { ...options, ...extra }), String(why), why);
   }
-  assert.equal(lines.length, 10080);
-  assert.equal(comments, 684);
-  // Long lines of spaces, tabs and markers are read in a few milliseconds.
-  for (const s of [' ', '\t', '- ', '-\t', '> ', '- \t'].map((u) => u.repeat(Math.ceil(65000 / u.length)))) {
-    const t = performance.now();
-    notApproving(`${s}\n${s}<!--\n${s}`);
-    assert.ok(performance.now() - t < 500, JSON.stringify(s.slice(0, 3)));
-  }
+  // The comment was edited between the two reads: `api` answers with other text.
+  const env = stubGh(r, r.reviewed);
+  const stub = path.join(env.PATH.split(path.delimiter)[0], 'gh');
+  fs.writeFileSync(stub, fs.readFileSync(stub, 'utf8').replace('body: c.body,', "body: c.body + ' edited',"));
+  fails(gate(r, ['7'], env), 'edited', /changed while the gate ran/);
+  // Only an APPROVE line is checked against its table.
+  const g = record(r, ok, { view, kind: 'SEND-BACK', comment: { url: '' } });
+  assert.equal(g.status, 0, g.out);
 });
 
 test('a GitHub approval does not hide a false APPROVE line; an honest send-back beside one is as before', () => {
   const r = repo();
   const view = { reviews: [{ state: 'APPROVED', author: { login: 'other' }, commit: { oid: r.reviewed } }] };
-  const t = table('| Voice | Round 1 |', '| Codex | 7/10 send-back |');
-  let g = record(r, t, { view });
-  assert.equal(g.status, 1, g.out);
-  assert.match(g.out, /FAIL {2}3\..*Codex: "7\/10 send-back"/);
-  g = record(r, t, { view, kind: 'SEND-BACK' });
+  fails(record(r, one('7/10 send-back'), { view }), 'approved on GitHub', /Codex: "7\/10 send-back"/);
+  const g = record(r, one('7/10 send-back'), { view, kind: 'SEND-BACK' });
   assert.equal(g.status, 0, g.out);
 });

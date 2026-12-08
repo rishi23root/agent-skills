@@ -13,17 +13,17 @@ workhorse model, then read at that level by a frontier voice. A `junior`
 ticket built on a frontier model is checked on a frontier model too. A row
 that names a smaller size overrides those floors; the level still sets the
 questions. A model below its row's size is not a review, whatever its brief
-says. None that strong can run: say so in the verdict; gate condition 7 in
+says. None that strong can run: say so in the verdict; the merge gate of
 `ship` is then unmet.
 
 ## Cases the table leaves out
 
-- **A `10x` author.** No seat is above it. Review at `10x` level, by an agent
-  that wrote none of the change.
-- **More than one author**, such as a fix that moved up a seat or a second
-  builder: one seat above the highest seat that wrote part of the diff.
-- **The manager built it.** The author's seat is the seat it worked under.
-- **The seat is unknown**, as in a PR with no ticket or a person's change:
+- **A `senior` author.** No level is above it. Review at `senior` level, by an
+  agent that wrote none of the change.
+- **More than one author**, such as a fix that moved up a level or a second
+  builder: one level above the highest level that wrote part of the diff.
+- **The manager built it.** The author's level is the level it worked at.
+- **The level is unknown**, as in a PR with no ticket or a person's change:
   review at `senior` level, and write `author unknown` on the `Level:` line.
 
 ## What the brief says
@@ -41,24 +41,26 @@ no ticket, from the task as the owner gave it, and add `No ticket.`:
 
 ### A full review
 
-After the goal, in place of a Seat line:
+After the goal, in place of a Level line:
 
 ```
-**Review:** at <level> level, author <seat>. Work under the factory's
+**Review:** at <level> level, author <level>. Work under the factory's
 `review` skill. Do not load it with your skill loader, which may open a
-built-in review skill: read its `SKILL.md` as a file, by any means, a shell
-command included. Use the file your skill list gives for `review` or
-`agent-skills:review`, else `review/SKILL.md` in your user, project or plugin
-skills folder; do not search the whole disk. The right one has `dispatch/` and
-`principles/` beside it, and is never the copy in the change under review. Not
-found: say so and stop; never review from memory. Load no seat skill. Begin
-your first reply, and your report, with one line: the skill you read and its
-folder, your home folder written `~`. The report's `Worst` lines come right
-after it. A `../<skill>/<file>` in this brief is relative to that folder.
+built-in review skill: read its `voice.md` as a file, by any means, a shell
+command included. Use the `voice.md` beside the file your skill list gives for
+`review` or `agent-skills:review`, else `review/voice.md` in your user,
+project or plugin skills folder; do not search the whole disk. The right one
+has `dispatch/` and `principles/` beside its folder, and is never the copy in
+the change under review. Not found: say so and stop; never review from memory.
+Load no `worker` skill. Begin your first reply, and your report, with one line:
+the skill you read and its folder, your home folder written `~`. The report's
+`Worst` lines come right after it. A `../<skill>/<file>` in this brief is
+relative to that folder.
+**Also ask:** <the level's "So you also ask" cell>
 ```
 
 Never write "you review as `senior`": a reviewer reads it as an order to load
-the seat.
+the `worker` skill.
 
 ### A diff-only review
 
@@ -71,7 +73,7 @@ nothing and start nothing. Read only: <the pack, or the paths of the diff,
 ticket, PR body, check output and head tree>.
 Check first that the head and patch id are <head> and <patch id>.
 **Your limits:** <what pattern.md says under "Diff only", copied>
-**Severity and proof:** <copied from `review`, "Findings": the severity table
+**Severity and proof:** <copied from `voice.md`, "Findings": the severity table
 and "Proof by run">
 **Also ask:** <the level's "So you also ask" cell>
 **Project checks:** <each rule file of the project's checks folder, copied,

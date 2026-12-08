@@ -9,19 +9,20 @@ code and which only by instruction.
 flowchart BT
   J[junior] -- escalates --> M[mid]
   M -- escalates --> S[senior]
-  S -- escalates --> X[10x]
-  X -- hands back a map, decision or spec --> S
-  S -- stops for --> O[Owner]
-  M -- reviews --> J
-  S -- reviews --> M
+  S -- escalates --> O[Owner]
+  M -. "level its review is at" .-> J
+  S -. "level its review is at" .-> M
 ```
 
-| Seat | Decides alone | Must ask |
+A level is how much one worker decides alone. The mode (build, plan or frame)
+is the kind of work. Both come from `skills/policy/seniority.md`, which owns
+the values below.
+
+| Level | Decides alone | Must ask |
 |---|---|---|
-| junior | How to implement inside `Touches` | Anything outside the ticket, any missing fact |
-| mid | Ticket slicing, file ownership, review of junior PRs | High-risk changes, running builders in parallel |
-| senior | Spec waivers for tiny fixes, fan-out, whether the gate is met | Open design questions, and the word to merge |
-| 10x | How to frame a hard problem | Nothing routine. It hands back and leaves |
+| junior | How to build what the ticket says | Anything outside the ticket, any missing fact, a new abstraction, dependency, schema or public interface |
+| mid | Design inside one module, and how a feature splits into tickets | Design across modules |
+| senior | Design across modules, and which issues may be built at once | Open design questions, and the word to merge |
 | owner | Accepting a spec, answering design questions, merging | n/a |
 
 Escalation moves the problem up with the evidence attached. It is not a
@@ -38,7 +39,7 @@ flowchart LR
   D -->|independent review| E[Approved commit]
   E -->|merge gate| F[Gate met]
   F -->|"on the owner's word"| G[Merged]
-  F -.->|"child PR of a run (skills/ship/integration-branch.md)"| H["Merged into the run's integration branch"]
+  F -.->|"child PR of a run (skills/ship/run-orchestrator.md)"| H["Merged into the run's integration branch"]
 ```
 
 | Check | Question | Fails when |
@@ -60,7 +61,7 @@ the spec section and the diff. It reviews two axes separately: does the diff
 do what was asked, and is it sound. It reports findings with a severity and a
 concrete case, skips style, and gives one verdict. How many voices, on which
 model, what each is given and the bar come from one table,
-`skills/review/pattern.md`: a small PR gets a cheap first read of the diff,
+`skills/policy/review.md`, read as `skills/review/pattern.md` says: a small PR gets a cheap first read of the diff,
 and anything bound for the default branch gets a full review by several voices
 from different providers. Voices run as subagents in the thread that owns the
 PR, each from a clean brief (`skills/review/council.md`). That thread weighs
@@ -101,21 +102,21 @@ which is which.
 | An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
-| A review is at the level one seat above the author, and the reviewer loads no seat skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
+| A review is at the level one above the author (a `senior` author is reviewed at `senior`), and the reviewer loads no `worker` skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
 | Project rules are applied to every diff | The project's `checks/` folder, read by the reviewer | Prose, with a fixed PASS or FAIL output |
 | A skill is changed only after three matching lessons and the owner's yes | `harness/skills/runlog/reflect.md` | Prose |
 | Required checks green, approval on the head commit, no changes requested, no conflicts | `harness/scripts/gate.mjs` reads the PR, when the add-on is installed. Without it, `ship` checks each by hand | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
-| A junior starts no builder and does not approve | Its seat lists no `dispatch` or `review`. The one worker it starts, as a top session, is the reviewer `ship` calls for. Nothing stops an agent reading the file anyway | Prose |
+| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "No builder is ever a child", and `skills/worker/build.md`. It starts helpers, the reviewer `ship` calls for among them. The one exception, a heavy child, is in `roles.md`. Nothing stops an agent that ignores the files | Prose |
 | A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
-| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/role-table.md`) | Prose |
+| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/roles.md`) | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
-| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/ship/integration-branch.md`) | Instruction in `ship` | **Prose only** |
+| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/ship/run-orchestrator.md`) | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
-| No role and no thread runs at full access (decision #155) | `skills/dispatch/role-table.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
+| No role and no thread runs at full access (decision #155) | `skills/dispatch/roles.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 
 ## Turning the prose-only rows into mechanisms
 

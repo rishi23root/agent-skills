@@ -46,7 +46,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    in this pass, not what the item or an earlier pass says about them. Then,
    in this order:
    - A follow-up goes to the thread that owns that PR or group, as section 3
-     of skills/dispatch/SKILL.md says. First read that thread's own messages,
+     of skills/dispatch/start-thread.md says. First read that thread's own messages,
      in this pass. If the item's link is already there, it was forwarded on
      an earlier pass: skip it. Otherwise send that thread only the item's
      link, once. Start no new thread for it, write no brief for it, and do
@@ -57,7 +57,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    what others added. File the brief in the tracker: on the item if it is an
    issue there, else as a new issue naming the item. Put no secret in it.
    Label it needs-owner. Never set ready-for-agent: only the owner approves
-   (skills/tickets/SKILL.md, "States").
+   (skills/tickets/states.md, "States").
 5. For each open issue labelled ready-for-agent and not in-progress, one at a
    time, run `node harness/scripts/launch.mjs <issue>`: the script is in the
    agent-skills repository, and the working folder is the project's main
@@ -66,7 +66,7 @@ Check every command and write first, as skills/principles/command-check.md says.
    the summary.
 6. When `ok` is true, check each line of its `unchecked` list. If none holds
    the issue back, start one new top-level thread for it, in its own
-   checkout, with exactly the message, model, mode and base ref it printed.
+   checkout, with exactly the message, model, permission mode and base ref it printed.
    Start the printed peer in place of the model only when the rule in
    `harness/docs/models.md`, "Model for an issue thread", says so. A stricter
    mode is allowed. Add nothing to the message. A line you cannot check holds

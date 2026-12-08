@@ -4,8 +4,9 @@ description: Writes a spec from a brief and takes it through the spec gate.
 metadata:
   layer: "2"
   role: procedure
-  requires: "improve dispatch"
-  reads: "review"
+  requires: ""
+  steps: "improve"
+  reads: "dispatch review policy"
 ---
 
 # spec
@@ -18,8 +19,8 @@ builder who meets a hole fills it with a guess, and guesses compound.
 
 ## Typed by the owner, with no ticket
 
-A spec starts from a brief. With no accepted brief, read
-`../improve/SKILL.md`, write the brief and show it. Go on only when the owner
+A spec starts from a brief. When there is no accepted
+brief, read `../improve/SKILL.md`, write the brief and show it. Go on only when the owner
 accepts it and the size needs a spec. `trivial` or `small`: the brief is the
 spec; say so and stop.
 
@@ -49,7 +50,7 @@ Superseded by <link>`, then these sections in order:
 
 ## The gate
 
-The gate holds at `feature` and `project` size. The seat that owns the work
+The gate holds at `feature` and `project` size. The level that owns the work
 (`mid` for a `feature`, `senior` for a `project`) writes the spec, shows it
 to the owner and builds nothing until it is Accepted. A feature spans several
 tickets, so a wrong contract costs several builds.
@@ -84,16 +85,18 @@ on the ticket. The waiver is the record. Use it rarely.
 ## Getting to Accepted
 
 - For a choice that is expensive to reverse, or where the options differ in
-  kind, use a council: the `spec` row of `../review/pattern.md`.
-  `../review/council.md` says who starts the voices, through
-  `../dispatch/helpers.md`, and where scores go.
+  kind, use a council. Read
+  the `spec` row of `../review/pattern.md`, and `../review/council.md`, when
+  the spec needs a council: the second says who starts the voices and where
+  scores go. Read `../dispatch/helper-start.md` before you start a voice.
 - Ask the owner open questions in one batch, each with its options and their
   costs. Answer from the code what the code can answer; when that spreads
-  wide, follow "Locator fan-out" in `../dispatch/helpers.md`.
+  wide, read `../dispatch/helper-start.md` and follow its locator fan-out.
 - Challenge fuzzy terms. Two words for one thing: pick one and fix the
   glossary.
-- The same question survives two rounds: the gate is stuck. Escalate to
-  `10x`.
+- When a question comes back unanswered, read `../policy/review.md` for the
+  round limit. The same question survives those rounds: the gate is stuck.
+  Escalate to the owner, with a frame-mode map of the options.
 
 Once Accepted, the spec changes only by a recorded decision. A builder who
 finds it wrong stops and reports, never quietly builds something else.

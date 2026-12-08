@@ -64,8 +64,9 @@ export function loadSkills(root = SKILLS) {
         role: meta.role,
         typed: fm?.data['user-invocable'] !== 'false',
         requires: list(meta.requires),
+        // Every skill it loads, at start (`requires`) or at a later step.
+        loads: [...list(meta.requires), ...list(meta.steps)],
         reads: list(meta.reads),
-        escalates: list(meta.escalates),
         // Add-on skills this one reads only when they are installed next to it.
         optional: list(meta.optional),
         body: fm?.body || '',

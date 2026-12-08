@@ -18,7 +18,7 @@ never a new comment per round. It holds:
   ([council.md](council.md), "Independence").
 
 The record and any other comment take the shape
-[../ship/pr-text.md](../ship/pr-text.md) gives: the result first, the
+`../policy/pr.md` and `../policy/pr-detail.md` give: the result first, the
 evidence collapsed. These stay exact: `Level:`, `Voices:`, `PASS`/`FAIL`,
 the suspicion count and the final line, with the commit reviewed and its
 patch id:
@@ -27,7 +27,7 @@ patch id:
 Factory-Review: APPROVE <head commit> patch <patch id>
 ```
 
-`review` says how to get the patch id ("Reviewing as a worker"). `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
+`voice.md` says how to get the patch id ("Reviewing as a worker"). `SEND-BACK` or `COMMENT` replace `APPROVE` as needed. The merge gate reads
 the first such line in the newest comment that has one. So write it at the
 start of its own line, outside every `<details>` and code block, and start
 no other line of the comment with `Factory-Review:`. Every later verdict
@@ -41,16 +41,16 @@ A voice's verdict is the word it gave. An answer that asks for changes, under
 any name ("request changes", "approve with fixes"), is `send-back` in the
 record, also with 0 blocking findings: nobody but that voice can say it meant
 to approve. You may ask that same voice once to restate its verdict as
-`review`, "Verdict", defines it, and do not say which you expect. Only its new
+`voice.md`, "Verdict", defines it, and do not say which you expect. Only its new
 answer changes its row, in a next column headed `Asked again`; the first
 answer stays. Asking again is not a round.
 
 The gate script fails condition 3 when the line says `APPROVE` and a row's
-last verdict is not an approval. It reads every table headed `Voice` outside
-a fenced code block, a `<details>` block and an HTML comment (an unclosed
-block runs to the end of the comment). It does not skip an indented code
-block: a table or a tag there is read. It reads each table and each row
-alone:
+last verdict is not an approval. It reads the comment as GitHub renders it:
+every table headed `Voice` on that page, but none inside a `<details>` block
+or a code block. What an HTML comment holds is not on the page. It also fails
+when it cannot read the page, or the page does not show the `APPROVE` line
+outside those blocks. It reads each table and each row alone:
 
 - One table, one row per voice. After `Voice`, and a `Provider` or `Model`
   column if there is one, each column is a round, a check or an `Asked

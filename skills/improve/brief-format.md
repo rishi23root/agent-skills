@@ -44,7 +44,7 @@ Places to look, not files to edit.
 
 ## Next step
 
-Seat and stage this should go to, from the sizing table.
+Level, mode and stage this should go to, from the sizing table.
 ```
 
 ## Rules

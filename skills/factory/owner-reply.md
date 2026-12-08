@@ -6,6 +6,11 @@ For every reply `factory` sends the owner, on any project.
 Keep it short, as `../principles/terse-output.md` says, in whole sentences
 and plain words: the owner finds clipped lines dry.
 
+**The final report** holds done, proof, open items (with owner) and cost
+(workers, models, tokens or time). A change a user can see shows before and
+after screenshots inline: read `../principles/visual-proof.md` when it does.
+No internal labels.
+
 **In every reply, link every PR and issue number**, each time you write it:
 `[#12](<its URL on the tracker>)`. A bare number makes the owner go and look
 for it. Say what it is in a few words too. With no URL, write the number
@@ -37,7 +42,7 @@ block. **A status update or a merge ask** takes this shape:
 - **Last line:** when something waits for approval, the exact reply that
   approves: `merge 12`, or `go ahead on #14`. A merge reply holds PR numbers
   only, and names each second approval a final PR needs: `merge 200, second
-  approval 186` (`../ship/integration-branch.md`, rule 8). Several PRs ready:
+  approval 186` (`../ship/run-final.md`). Several PRs ready:
   one reply for all, `merge 12, 15`, and say whether
   their order matters.
 
@@ -67,4 +72,5 @@ Reply `merge 12`.
 When fewer voices ran, the review line counts those that did, and the gap line
 names what is missing and why: "Gaps: two of three voices ran; the third
 provider was under the quota floor." Make your call as the merge gate says
-(`../ship/SKILL.md`, section 3, condition 7).
+(`../ship/SKILL.md` holds its conditions;
+this one is the second approval).

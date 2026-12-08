@@ -1,18 +1,18 @@
 # Fleet and subagents
 
 How one orchestrator session, its workers, separate threads and more than one
-machine work together. The rules live in `skills/dispatch/SKILL.md`; this
-page explains them.
+machine work together. The rules live in `skills/dispatch/` and the numbers
+the owner tunes in `skills/policy/`; this page explains them.
 
 ## Vocabulary
 
 | Term | Meaning |
 |---|---|
-| **Orchestrator, issue thread, helper** | The three roles. Who may start whom, what each builds and its mode: the role table, `skills/dispatch/role-table.md` |
+| **Orchestrator, issue thread, helper** | The three roles. Who may start whom, what each builds and its mode: the role table, `skills/dispatch/roles.md` |
 | **Worker** | An older name for an issue thread or a helper, kept in "worker brief" and "worker report" |
 | **Subagent** | A run inside its parent's session. Its result comes back to the parent |
 | **Own thread** | A separate conversation. An issue thread is one |
-| **Seat** | The level an issue thread works at: junior, mid, senior or 10x |
+| **Level** | The level an issue thread works at: junior, mid or senior |
 | **Fleet** | All issue threads and helpers in flight at one time |
 | **Orchestration layer** | `dispatch`, plus the harness tools it calls |
 
@@ -29,18 +29,18 @@ flowchart TD
 ```
 
 Who may start what, and which run builds, is the role table in
-`skills/dispatch/role-table.md`. This
+`skills/dispatch/roles.md`. This
 page does not restate it.
 
 ## Subagent or own thread
 
-The test is where the result lands (the table in `skills/dispatch/SKILL.md`,
+The test is where the result lands (the table in `skills/dispatch/start-thread.md`,
 section 3). Unsure means subagent: an own thread pays a full cold start and
 needs its own review slot.
 
 ## The clone gate
 
-The five conditions are in `skills/dispatch/SKILL.md`, section 1. The third,
+The five conditions are in `skills/dispatch/start-thread.md`, section 1. The third,
 nothing else working on the ticket or in its way, is what makes parallel work
 safe. A ticket names the files it may change in `Touches`, and two tickets
 that overlap never run at once. A worktree separates files and nothing else,
@@ -50,13 +50,15 @@ is never started twice.
 
 ## Caps, and why review is the real limit
 
-The caps are in `skills/dispatch/SKILL.md`, section 2, and for helpers in
-`skills/dispatch/helpers.md`, "Caps".
+The cap numbers are in `skills/policy/fleet.md`. When they are counted is in
+`skills/dispatch/start-thread.md`, section 2, and for helpers in
+`skills/dispatch/helper-start.md`, "Caps".
 
 Issue threads are cheap to start. Review is not, and a person is usually the
 last reviewer. Threads that finish faster than reviews clear leave a queue of
-stale PRs that conflict with each other. Hence: two PRs waiting for review,
-no new issue thread.
+stale PRs that conflict with each other. Hence the limit on PRs waiting for
+review, after which no new issue thread starts (`skills/policy/fleet.md`,
+`## Limits`).
 
 Adding workers to late work makes it later. Each new worker must be briefed,
 its output integrated, and its PR reviewed.
@@ -75,15 +77,15 @@ run in sequence, with a handoff between tickets.
 ## Models
 
 The orchestrator runs on the strongest model, because it holds the plan and
-judges the results. Workers run on the cheapest model that fits their seat and
+judges the results. Workers run on the cheapest model that fits their level and
 risk; search and reading on the fastest. Every review includes a model from
 another provider than the author's (`skills/principles/independent-review.md`).
 With no other provider available, only the owner can waive that, PR by PR.
 
 ```mermaid
 flowchart LR
-  T[Ticket: seat and risk] --> TI[Tier from the table]
-  TI --> P{Provider can run it,<br/>quota above 15 percent?}
+  T[Ticket: level and risk] --> TI[Tier from the table]
+  TI --> P{Provider can run it,<br/>quota above the floor?}
   P -- yes --> GO[Start the worker]
   P -- no --> O{Another provider,<br/>same tier?}
   O -- yes --> GO
@@ -92,14 +94,16 @@ flowchart LR
   DR -- no, risky review or spec --> W[Wait, or ask the owner]
 ```
 
-The table is `skills/dispatch/allocation.md`. It changes only when the run log
-has at least ten rows for a task type and model.
+The table is `skills/policy/seniority.md`, and the quota floor is in
+`skills/policy/models.md`, `## Limits`. The tier table changes only when the
+run log has at least ten rows for a task type and model.
 
 ## Machines
 
 A second machine helps only if an agent can start work on it. In T3 Code it
 must be **linked**, not just paired; until then it is used by hand. A machine
-with under 16 GB of memory runs at most two active workers.
+with little memory runs fewer workers at once; the threshold and the number
+are in `skills/policy/fleet.md`, `## Limits`.
 
 ## Operations
 
@@ -111,7 +115,7 @@ Running the fleet day to day.
   list short. Prefer a command-line tool, such as `gh`, where one exists: it
   costs nothing while not running.
 - New T3 Code threads start with full access. Lower that default on day one.
-  [dispatch](../../skills/dispatch/SKILL.md) sets the mode each role runs in.
+  [dispatch](../../skills/dispatch/roles.md) sets the mode each role runs in.
 - In T3 Code, set three things:
   - a fallback model on another subscription,
   - auto-resume after a usage limit,
@@ -131,7 +135,7 @@ Running the fleet day to day.
 
 ## What the orchestrator keeps
 
-The ledger (`skills/factory/SKILL.md`, "The ledger"). Not the workers'
+The ledger (`skills/factory/orchestrator.md`, "The ledger"). Not the workers'
 transcripts, and it does not poll. Asked how a worker is doing, it reads that
 worker, then answers.
 
