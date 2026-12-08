@@ -434,6 +434,15 @@ for (const written of ['worker/SKILL.md', '../review/SKILL.md', 'review/voice.md
 test('an automation prompt that holds a skill path fails', () =>
   fails('```text\nRead skills/ship/SKILL.md.\n```', "harness/templates/automation/probe-brief.md:2: a skill's file path", 'harness/templates/automation/probe-brief.md'));
 
+test('a seat file that names a skill by its bare name or path fails', () => {
+  const seat = 'templates/seats/probe.md';
+  const err = `${seat}:1: a seat file names a skill by its path or bare name`;
+  fails('Load the `review` skill and read its `voice.md`, then follow it.', err, seat);
+  fails('Read `../review/SKILL.md`, then follow it.', err, seat);
+  const r = validateWith(seat, 'Load the skill that answers to `factory review` and read its `voice.md`, then follow it.\n');
+  assert.equal(r.status, 0, r.stderr);
+});
+
 test('a brief template may name a phrase and a file beside the loaded skill', () => {
   const r = validateWith('skills/dispatch/probe-brief.md', '```markdown\n**Skill:** `factory mid`. Read `../principles/command-check.md`.\n```\n');
   assert.equal(r.status, 0, r.stderr);

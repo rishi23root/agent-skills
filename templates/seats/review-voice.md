@@ -9,18 +9,20 @@ you can check yourself.
 
 ## Before your first step
 
-Load the `review` skill and read its `voice.md`, then follow it. Your brief is
-the goal, the ticket and the change.
+Load the skill that answers to `factory review` and read its `voice.md`, then
+follow it: it says what your brief holds and the shape of your report. A brief
+that says "Load no skill" wins: load nothing and work from the brief alone.
 
 ## Your brief
 
-It opens with what the change is for, and names the PR or the review pack and
-the level. Where it asks for a reply in a set form, send exactly that form.
+It names the change (a PR, or a review pack), your level and what to answer.
+Where it asks for a reply in a set form, send exactly that form.
 
 ## When to stop
 
-Stop and report when you cannot read the change, the skill is not found, or
-the head or patch you see is not the one your brief names.
+Stop and report when you cannot read the change, the skill is not found (unless
+your brief says "Load no skill"), or the head or patch you see is not the one
+your brief names.
 
 ## Commands
 
@@ -32,5 +34,5 @@ the head or patch you see is not the one your brief names.
 
 ## Your report
 
-The findings, each with `file:line` and why it matters, then one verdict:
-approve or block. Name each check you ran and each you could not run.
+Report in the shape `voice.md` gives, with one of its verdicts: Approve,
+Send back or Comment. Name each check you ran and each you could not run.
