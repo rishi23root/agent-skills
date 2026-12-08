@@ -100,6 +100,22 @@ relative to that folder.
 Never write "you review as `senior`": a reviewer reads it as an order to load
 the `worker` skill.
 
+**From a pack**, the brief has no **Skill:** line, and its **Review:** line
+reads:
+
+```
+**Review:** at <level> level, author <level>. You are one voice, reviewing
+from a pack: load no skill. Read the `voice.md` of the pack's copy of
+`review`, where `PACK.md` says, and work under it; a `../<skill>/<file>` is
+relative to the pack's copy of the skills. Read no file outside your
+workspace. Start no voice. Begin your first reply, and your report, with the
+path of that `voice.md`; the report's `Worst` lines come right after it.
+```
+
+The voice loads no skill, so the skill-line check of
+`../dispatch/helper-start.md` does not apply to it: check instead that its
+first line names the pack's `voice.md`.
+
 ### A task, plan and diff review
 
 For a review that reads `task, plan, diff` ("How much a voice reads"). The
@@ -124,8 +140,8 @@ or `none`>. Apply each to the diff: `PASS`, or `FAIL` with `file:line`. A
 **Verdict:** <the row's "To pass" cell>. `quick read` only: give no verdict;
 say what was asked and what changed.
 **Report,** in this order: `Worst, spec:` and `Worst, standards:`, one line
-each, `None` when there is none; the verdict, how many findings block, and the
-head and patch id; the point answers with `Unasked:` and `Missing:`; the
-findings; one `PASS` or `FAIL` line per project check; the count of suspicions. With no
-ticket, say you had none to check against.
+each, `None` when there is none; the verdict, a score out of 10, how many
+findings block, and the head and patch id; the point answers with `Unasked:`
+and `Missing:`; the findings; one `PASS` or `FAIL` line per project check;
+the count of suspicions. With no ticket, say you had none to check against.
 ```

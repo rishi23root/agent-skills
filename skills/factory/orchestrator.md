@@ -1,7 +1,5 @@
 # Running the queue
 
-**Owns:** Merge relay (section "5. Relaying the merge word")
-
 For `factory`, when you are the orchestrator and hold issues, threads and
 PRs at once (decision #113). You build nothing. A rule another file owns is
 cited here, not repeated: read that file when the step comes.
@@ -108,25 +106,17 @@ Otherwise, write the ask as [owner-reply.md](owner-reply.md) says.
 
 The owner types no hash, so you pin the head. Before you send the ask, write
 down the full head commit you checked for each PR in it. A reply approves
-that head only. Relay it as the approved head (section 5), and say that the
-merge must use `--match-head-commit <that commit>`. A merge you run yourself
-uses it too. If the head has moved, or you no longer know which one the ask
-covered, never pin the current one in its place: relay nothing, check the PR
-again as above, and ask again.
+that head only: merge it yourself (section 5) with
+`--match-head-commit <that commit>`. If the head has moved, or you no longer
+know which one the ask covered, never pin the current one in its place:
+merge nothing, check the PR again as above, and ask again.
 
-## 5. Relaying the merge word
+## 5. Who merges
 
-The owner's word goes to the thread that owns the PR. Send each thread only
-its own PR, with:
-
-- what you told the owner about that PR, word for word;
-- the owner's whole reply, word for word, not the part you think applies.
-  A fragment can read as approval of something it was not;
-- the head commit the owner approved;
-- "Stop and report if the head, the checks or the verdict moved."
-
-The thread merges as `../ship/SKILL.md` says. If its harness
-refuses a relayed word, the same section says who merges then.
+You do. Who merges is a rule of `../dispatch/switches.md` that no switch
+removes (decision #358): read it before your first merge. An issue thread you
+started never merges, so it gets no merge word from you. Merge as
+`../ship/SKILL.md` says for a PR at the gate, then go to section 6.
 
 ## 6. After a merge
 

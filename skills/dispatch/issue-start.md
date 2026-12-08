@@ -46,14 +46,14 @@ the owner opened with `/worker #N` is not.
    set that label on your own issue. Stop too while an issue on its
    `Blocked by` line is open, unless its `Base` line names that issue's
    branch. An open PR on that line holds it the same way. Work that then
-   needs that issue's thread to finish waits on it: read section 6 of
+   needs that issue's thread to finish waits on it: read section 4 of
    [start-thread.md](start-thread.md) when that happens. Each member of a group must be open and approved too, with
    no thread link, no open PR and no open blocker outside the group, unless
    your task is a follow-up.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
    tell you your link: post that a session under `worker` took it, with
-   the date. Before your first edit, read [signals.md](signals.md).
+   the date. Before you plan or edit, read [signals.md](signals.md).
 4. **Work** at the level and in the mode on the issue's `Level` and `Mode`
    lines, under `worker` and its mode file. When the issue has a `Seat` line
    and no `Level` line, read the old Seat lines in `../policy/seniority.md`.

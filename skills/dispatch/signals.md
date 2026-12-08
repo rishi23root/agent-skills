@@ -8,7 +8,7 @@ Read your own section.
 
 ## The thread
 
-**Before your first edit,** comment on the issue: the line naming your skill
+**Before you plan or edit,** comment on the issue: the line naming your skill
 and its folder, what you will do, what you will not do, and any problem you
 found. Where the code shows the issue is incomplete, sharpen its text and say
 in that comment what you changed. Its scope and its Technical Dependencies
@@ -17,7 +17,8 @@ block change only on the owner's word.
 **At each change of state, in this order:**
 
 1. **Label first.** Set the issue's one state label in place of the old one,
-   then the PR's ([pr-labels.md](../tickets/pr-labels.md)): `in-progress`,
+   then the matching PR label, where the PR has one
+   ([pr-labels.md](../tickets/pr-labels.md)): `in-progress`,
    `under-review`, `changes-asked`, `at-gate`, `blocked`, `paused` or
    `ready-for-human`, as `../tickets/states.md` defines them. The repository
    lacks it: create none, set `ready-for-human` and name the state in a
@@ -40,7 +41,8 @@ by` line names.
 
 **Wait on labels, never on a thread.** A thread's turn ends many times while
 its work is not done, so a turn that ended is no state. Run the harness
-add-on's wait script, `wait.mjs`, once for everything you have running:
+add-on's wait script, `wait.mjs`, once for everything you have
+running (`../principles/locations.md` says where the add-on is):
 
 ```
 node <harness add-on>/scripts/wait.mjs <issue>=<state> <issue>=<state> <PR>=at-gate
@@ -55,7 +57,7 @@ node <harness add-on>/scripts/wait.mjs <issue>=<state> <issue>=<state> <PR>=at-g
 
 | Result | Do |
 |---|---|
-| `changed` | Read that issue's label and newest comments, and its PR. Not its thread. Act, then wait again |
+| `changed` | Read that issue's label and newest comments, and its PR. Not its thread. Act as [start-thread.md](start-thread.md), section 5, says, then wait again |
 | `stalled` | One working label has stood past the stall time, a row in `../policy/fleet.md`. Read that one thread, find why, tell it what to do next, then wait again |
 | `timeout` | Wait again. Read nothing and report nothing |
 | `error` | Say what it says. Read the labels yourself before you try again |

@@ -88,6 +88,15 @@ test('a provider with no way to measure it, or a run that reports nothing, is no
   assert.match(r.out, /not measured/);
 });
 
+test('--attribute with no model stops, and leaves no temporary folder behind', { skip }, () => {
+  const tmp = tempDir('context-tmpdir-');
+  const w = world({ TMPDIR: tmp });
+  fs.rmSync(path.join(w.proj, '.factory'));
+  const r = w.run('--provider', 'claude', '--attribute');
+  assert.notEqual(r.code, 0, r.out);
+  assert.deepEqual(fs.readdirSync(tmp).filter((n) => n.startsWith('context-')), []);
+});
+
 test('every provider page has a list or says there is no known way, with a date', () => {
   for (const p of ['claude', 'codex']) assert.ok(readPage(p).items.length, p);
   for (const p of ['cursor', 'antigravity']) assert.match(readPage(p).none, /^No known way\. Checked \d+ \w+ \d{4}\./, p);

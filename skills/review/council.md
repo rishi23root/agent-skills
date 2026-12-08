@@ -16,7 +16,9 @@ one line of its report, so a wrong pick can be seen:
 `Voices: <number>, <row>: <why>`. Each voice is from a different provider,
 and at least one is not the author's. Three or more voices is a council. A
 voice that runs nothing (`../dispatch/choose-model.md`) is never the only one from
-a provider other than the author's: it proves nothing by a run.
+a provider other than the author's: it proves nothing by a run. Each
+voice's model comes from the `## Councils` pool of the project's `.factory`
+when it has one: read `../dispatch/dot-factory.md` before you pick.
 
 **The ladder**, on the rows that name one. A cheaper voice finds most of what
 is wrong before the scarce tier reads.
@@ -101,14 +103,14 @@ it:
   pack built by hand holds the same parts: the goal, the diff, the patch id,
   the PR body, the ticket if there is one, the head tree, the check output,
   the screenshots and an index. Its brief is the matching one in [level.md](level.md).
-- **The brief** of a full review says, after the lines in
-  [level.md](level.md): "Reviewing
-  from a pack: load no skill. The pack holds a copy of `review`: read its
-  `voice.md` where `PACK.md` says; a `../<skill>/<file>` is relative to the
-  pack's copy of the skills. Read no file outside your workspace."
+- **The brief** of a full review from a pack is the pack variant in
+  [level.md](level.md), "A full review": it loads no skill and names the
+  pack's `voice.md` in place of a skill line.
 - **A voice that waits on a person is cancelled.** Look for a pending
   approval soon after each voice starts, then every 5 minutes while it runs
-  (the harness page says how). An approval still pending 5 minutes after you
+  (as your harness page's row says; a page with no row for it has nothing
+  to look at, and this is the one timed look `../dispatch/helper-start.md`
+  allows). An approval still pending 5 minutes after you
   first saw it cancels the voice. Never answer it for the voice, and never
   raise its mode. Start another provider's voice in its place when one can
   run, and name it as the replacement; else the `Voices:` line records the

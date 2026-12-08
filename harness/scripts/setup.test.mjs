@@ -1102,6 +1102,15 @@ test('trim: nothing is written to a user-level folder, through a link, or over a
   assert.equal(at(broken, '.claude/settings.json'), '{ // mine\n}');
 });
 
+test('trim: a provider with no project file to trim is never run', () => {
+  const w = trimWorld();
+  // Cursor has no project file to trim, so its CLI must not be run at all.
+  const marker = path.join(w.tmp, 'cursor-ran');
+  fs.writeFileSync(path.join(w.tmp, 'bin', 'cursor-agent'), `#!/usr/bin/env node\nrequire('fs').writeFileSync(${JSON.stringify(marker)}, 'ran');\n`, { mode: 0o755 });
+  trimRun(w);
+  assert.ok(!fs.existsSync(marker), 'cursor-agent was run by --trim');
+});
+
 test('trim: its options are refused outside it, and a --keep that names nothing stops', () => {
   const w = trimWorld();
   for (const a of [['--apply'], ['--keep', 'Artifact'], ['--trim', '--keep', 'Artefact'], ['--trim', '--provider', 'pi']]) {
@@ -1264,6 +1273,22 @@ test('init: the file holds the accepted rows and no other, and the seats read ba
   const md = at(w, '.factory').replace(/<!--[\s\S]*?-->/g, '');
   assert.deepEqual(tableUnder(md, 'Models').map((r) => [r.Seat, r.Model]), [['junior', 'a-small'], ['mid', ''], ['senior', ''], ['10x', '']]);
   assert.deepEqual(tableUnder(md, 'Councils').map((r) => r.Model), ['']);
+});
+
+test('init: in a worktree it says where .factory goes, and in the main checkout it does not', () => {
+  const w = initWorld();
+  sh('git', ['commit', '--quiet', '--allow-empty', '-m', 'base'], { cwd: w.proj, env: w.env });
+  const wt = path.join(w.tmp, 'wt');
+  sh('git', ['worktree', 'add', '--quiet', '-b', 'side', wt], { cwd: w.proj, env: w.env });
+  const main = fs.realpathSync(w.proj);
+  const base = ['--init', '--report', w.input('report.json', REPORT), '--choices', w.input('choices.json', CHOICES)];
+  const inWorktree = node([SETUP, '--project', wt, ...base], { env: w.env });
+  assert.equal(inWorktree.status, 0, inWorktree.stderr);
+  assert.match(inWorktree.stdout, /This is a worktree\./);
+  assert.ok(inWorktree.stdout.includes(main), 'the note names the main checkout');
+  const inMain = w.init();
+  assert.equal(inMain.code, 0, inMain.err);
+  assert.doesNotMatch(inMain.out, /This is a worktree\./);
 });
 
 test('init: an AGENTS.md that exists is not written, and a folder of records stays as it is', () => {

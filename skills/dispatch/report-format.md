@@ -28,10 +28,14 @@ first, above the status line. A helper replies as its brief says instead
 
 | Code | Meaning | Manager's next move |
 |---|---|---|
-| `DONE` | Acceptance checks met, with evidence | Start the review, without asking the owner |
-| `DONE_WITH_CONCERNS` | Built, but the worker doubts something | Read the concerns, then start the review |
+| `DONE` | Acceptance checks met, with evidence | Start the review, without asking the owner, unless a verdict covers the head (`../ship/SKILL.md` says when a review is due) |
+| `DONE_WITH_CONCERNS` | Built, but the worker doubts something | Read the concerns, then as `DONE` |
 | `NEEDS_CONTEXT` | A fact is missing. Work is paused, not failed | Answer, then resume the same worker |
 | `BLOCKED` | Cannot finish as briefed | Change the ticket, level or model |
+
+An issue thread sends no status code: its starter reads its label
+([start-thread.md](start-thread.md), section 5). Its `at-gate` comes after
+its own review.
 
 ## An issue thread's final result
 

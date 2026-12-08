@@ -159,6 +159,7 @@ function main() {
   const modelOf = (provider, seat) => { try { return seatModel(project, provider, seat); } catch (e) { console.error(e.message); process.exit(2); } };
   let over = 0, measured = 0;
   const empty = args.attribute ? fs.mkdtempSync(path.join(os.tmpdir(), 'context-')) : null;
+  if (empty) process.on('exit', () => fs.rmSync(empty, { recursive: true, force: true }));
   console.log(args.attribute ? '| Off | First turn | Saved |\n|---|---|---|' : '| Seat | Provider | Model | First turn | Budget | State |\n|---|---|---|---|---|---|');
   for (const provider of args.provider ? [args.provider] : ['claude', 'codex']) {
     const model = args.model || modelOf(provider, 'junior')?.model;
@@ -184,7 +185,6 @@ function main() {
     if (r.tokens) { measured++; if (budget && r.tokens > budget) over++; }
     console.log(`| ${seat} | ${provider} | ${used || ''} | ${r.tokens ?? r.why} | ${budget ?? 'none'} | ${!r.tokens ? 'not measured' : !budget ? 'no budget' : r.tokens > budget ? 'over' : 'ok'} |`);
   }
-  if (empty) fs.rmSync(empty, { recursive: true, force: true });
   process.exit(!measured ? 2 : over ? 1 : 0);
 }
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

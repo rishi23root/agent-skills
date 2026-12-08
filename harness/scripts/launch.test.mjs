@@ -173,6 +173,11 @@ test('with no file, or no row for the seat, it starts on the session\'s model an
   }
 });
 
+test('reasoning asked for with no row to set it on is said, not dropped', () => {
+  const o = allowed({}, ['7', '--reasoning', 'high']);
+  assert.match(o.notices.join('\n'), /--reasoning high not used: there is no row to set it on/);
+});
+
 test('the old state folder is read as no file, and the move is named', () => {
   const o = allowed({ files: { '.factory/ledger.md': 'x\n' } });
   assert.ok(!('modelSelection' in o));
@@ -280,7 +285,12 @@ test('Threads at most takes the place of the fleet cap', () => {
 });
 
 test('a switch table the script cannot read stops it, and an unknown name is said', () => {
-  assert.match(said(allowed(withRows(switched(['Projct on hold', 'yes'])))), /"projct on hold" is not a switch/);
+  for (const [row, why] of [[['Projct on hold', 'yes'], /"projct on hold" is not a switch/], [['On hold', 'yes'], /"on hold" is not a switch/]]) {
+    const r = launch(withRows(switched(row)));
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.out.reasons.join('\n'), why);
+    assert.ok(!('modelSelection' in r.out) && !('message' in r.out), 'an unknown switch must stop the launch before anything starts');
+  }
   for (const [text, why] of [
     [switched(['Project on hold', 'no'], ['Project on hold', 'yes']), /"project on hold" twice/],
     [`${switched(['Start work', 'auto'])}\n## Switches\n`, /"## Switches" twice/],

@@ -19,7 +19,9 @@ for a question, a report, research, a docs-only change, a rename, anything
 replace the spec gate (`../spec/SKILL.md`).
 
 The `requirements` row of `../policy/review.md` sets the number: one voice for
-`small`, three for `feature`, `project` or risk `high`. "The author" in
+`small`, three for `feature`, `project` or risk `high`. Each voice's model
+comes from the `## Councils` pool of the project's `.factory` when it has
+one: read `../dispatch/dot-factory.md` before you pick. "The author" in
 [council.md](council.md) is you, the writer of the draft. No head, pack or
 verdict is involved, and a gap in voices is written in the comment, not held
 at a gate.
