@@ -18,6 +18,10 @@ Before starting any issue thread, all five must hold. Else the issue waits.
 4. A review slot is free.
 5. The run stays inside the caps. Helpers need only this point.
 
+A hot file (one most changes edit, such as a route list, a schema or a
+changelog) is overlap for every ticket that names it, even when each adds only
+its own lines: start those one after the other.
+
 ## 2. Caps
 
 The numbers are in `../policy/fleet.md`: read it before you start an issue

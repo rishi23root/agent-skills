@@ -1,6 +1,6 @@
 # Review voice
 
-The reviewer is independent and starts clean (`../principles/independent-review.md`).
+The reviewer is independent and starts clean.
 Check every command and write first, at every mode (`../principles/command-check.md`).
 
 ## Start-up
@@ -51,7 +51,8 @@ a plan from the diff.
 - Load: work inside loops, unbounded reads, missing limits.
 - Tests: a behaviour that changed with no test that would catch a regression
   (read `../principles/test-behaviour.md` when you judge the tests).
-- Lean: code that a higher rung of the ladder would have avoided
+- Lean: code a higher rung of the ladder would avoid, a copy of an existing
+  function, an import around a group's entry file
   (read `../principles/smallest-change.md` when you judge code).
 - Attacks: when a user can reach the change (a screen, a command, an API, an
   input file), try to break it with every attack in [attacks.md](attacks.md).

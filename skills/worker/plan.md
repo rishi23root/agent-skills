@@ -26,6 +26,11 @@ thread for each.
   issues may be built at once: their `Touches` and `Runs on` must not overlap.
   For a clash on `Runs on` alone, read `../dispatch/start-thread.md` when you
   meet one: it says how it clears.
+- **Interface first.** When two features need each other, one small ticket
+  lands the shared interface, and both are `Blocked by` it: each then builds
+  against code that is there, not against a guess.
+- **Name shared files.** A file most features edit (a route list, a schema, a
+  changelog) goes in `Touches` by its path, so the overlap is seen.
 - At level `mid`, when you want more than one builder running at once, stop
   and escalate to `senior`: `senior` decides that.
 - Search the project's decision record, never reading it whole, for the files

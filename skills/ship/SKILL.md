@@ -38,8 +38,8 @@ settles the decision record before the review: read that file's last part.
 Read `../policy/pr.md` and `../policy/pr-detail.md` before you open a PR or
 write on one, and write in their shape. When you write your first PR body in a
 project, read [pr-text.md](pr-text.md) too. Open the PR against the ticket's
-`Base`, by `../dispatch/shell-pr.md`. Bodies, comments and
-commits name people by role (`../principles/roles.md`). A change a user can
+`Base`, by `../dispatch/shell-pr.md`, after you catch up with that base
+([catch-up.md](catch-up.md)). Bodies, comments and commits name people by role (`../principles/roles.md`). A change a user can
 see also carries its screenshots (`../principles/visual-proof.md`).
 
 One ticket, or a group of them, is one PR. A request that needs two or more

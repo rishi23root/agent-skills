@@ -46,6 +46,8 @@ cited here, not repeated: read that file when the step comes.
   and which PRs you merge yourself.
 - Order ready issues by their `Blocked by` lines first, then by `Touches`:
   two issues that touch one file run one after the other.
+- **Two features that need each other:** the shared interface lands first, as
+  one small issue and PR, and both features are `Blocked by` it.
 - Each brief's Boundaries line names the files the thread must not touch
   and, for each, the open PR that owns it. Read the open PRs' files from the
   tracker as you write the brief, not from memory: they move.

@@ -58,7 +58,8 @@ the two input files in a temporary folder, never in the project.
 7. **Commit nothing.** The owner reads the diff first.
 
 - **An existing `AGENTS.md`:** write nothing to it. Read it, and say which of
-  the three facts it does not state.
+  the three facts it does not state. With no layout rules in it, show the
+  "Layout" section of `<repo>/templates/agents.md` for the owner to paste.
 - **An existing `.factory`:** the script lists what is missing and each row
   that cannot run now. Propose a replacement for each, as fleet.md says. The
   owner edits the file.
@@ -148,6 +149,22 @@ first, so its facts are not guessed again each run. Its template is
    edit, after one ticket has gone the whole way.
 7. **Show the whole file, then write on a yes,** as an uncommitted change in
    the project. Do not commit or push it: the owner reads the diff first.
+
+## Hot files
+
+A hot file is one that most changes edit, so threads that run at once meet
+there. The check script reads them from the git history and prints one line
+each, with the usual fix.
+
+- **Report and propose.** Show each line, then open the file and say whether
+  the proposed fix suits it: the script guesses from the name.
+- **Change no code.** Each fix the owner wants is a task they can give
+  `/factory`.
+- **Import rules in CI.** Where the project's language has a tool that fails a
+  check on a wrong import (such as `dependency-cruiser` for JavaScript,
+  `import-linter` for Python, `depguard` for Go), offer it once, with the rules
+  it would hold: imports go through a group's entry file, and only to a layer
+  below. On a yes, that too is a task for `/factory`. Setup adds no tool.
 
 ## Decision record
 
