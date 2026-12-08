@@ -22,6 +22,12 @@ reaches the main checkout.
 the start of a task, and follow it. Read at most the first 1500 characters of
 the section. Put the notes in the brief of each agent you start.
 
+## Switches
+
+`## Switches` says what you may do in this project without asking. Read
+[switches.md](switches.md) before you start an agent, file an issue, start a
+review or merge. `Project on hold: yes` stops all four.
+
 ## A seat's model
 
 `## Models` lists, for each seat (`junior`, `mid`, `senior`, `10x`), the

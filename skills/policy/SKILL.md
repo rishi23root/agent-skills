@@ -26,6 +26,7 @@ One file per value the owner tunes.
 | `pr.md` | prose | 4 KB | opening a PR or writing on one | none |
 | `review.md` | tables | 5 KB | picking a row, counting rounds | none |
 | `seniority.md` | tables | 2 KB | picking tier and effort | `launch.mjs` |
+| `switches.md` | table | 2 KB | reading a project's switches | `launch.mjs` |
 
 ## A project's own copy
 

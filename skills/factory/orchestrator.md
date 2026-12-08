@@ -20,7 +20,8 @@ cited here, not repeated: read that file when the step comes.
   levels without asking, and record each decision as that section says. A
   grant never lets you merge, give a second approval
   (`../principles/human-gates.md`), change an account-wide setting or change
-  the merge rule. Ask for those each time.
+  the merge rule. Ask for those each time; only a `.factory` switch gives a
+  merge's word ahead (section 4).
 - **A new standing instruction** from the owner (how to report, what never
   to do, which models) is saved at once where the next session reads it at
   its start: your harness's memory, outside the repository. You edit no
@@ -33,6 +34,9 @@ cited here, not repeated: read that file when the step comes.
 
 - The caps and the clone gate are in `../dispatch/start-thread.md`.
   Use those numbers; do not set your own.
+- **The project's switches:** read `../dispatch/switches.md` before your first
+  start. `Project on hold` may stop it, `Start work` says whether you ask
+  first, and `Threads at most` may replace the cap.
 - **Each thread's model** is its seat's row in the project's `.factory`: read
   `../dispatch/dot-factory.md` before your first start, when the main checkout
   has that file.
@@ -87,9 +91,9 @@ that context is large by now. What only you add:
 
 ## 4. Asking the owner to merge
 
-A child PR of your run has no ask: you merge it
-(`../ship/run-orchestrator.md`). Any other PR, the run's final PR
-included:
+A child PR of your run has no ask unless the integration switch says `ask`:
+you merge it (`../ship/run-orchestrator.md`). Any other PR, the run's final
+PR included:
 
 Offer a PR for merge only when all of these hold now:
 
@@ -102,7 +106,12 @@ yourself (`../ship/SKILL.md` holds the gate). A thread's report is
    conflict, the ask says which must go first and that the other catches up
    after.
 
-Write the ask as [owner-reply.md](owner-reply.md) says.
+The `Merge into a protected branch` switch, or for any other branch the
+integration row, may give the owner's word ahead: read
+`../dispatch/switches.md` before you write an ask. When it covers this PR, make
+the checks above, merge it yourself pinned to that head, and report it.
+
+Otherwise, write the ask as [owner-reply.md](owner-reply.md) says.
 
 The owner types no hash, so you pin the head. Before you send the ask, write
 down the full head commit you checked for each PR in it. A reply approves

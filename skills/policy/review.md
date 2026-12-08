@@ -10,7 +10,8 @@ instead, whole.
 
 Take the first row that fits. A small PR into the default branch takes two
 rows in turn: `early`, and once that clears, `main`. `quick read` is an extra
-you may add, never in place of another row.
+you may add, never in place of another row. For a code review with a verdict,
+the project's `Review` switch takes the place of "Given".
 
 | Row | When | Voices | Model | Given | To pass | Rounds, at most | Why |
 |---|---|---|---|---|---|---|---|

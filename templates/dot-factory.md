@@ -44,6 +44,40 @@ Whoever starts a voice picks from it.
 |---|---|---|---|
 | | | | |
 
+## Switches
+
+<!--
+What the factory may do here without asking. These are the defaults; a row you
+remove takes its default. A word that is not listed reads as the most careful
+one. A note may follow a value, in brackets or after a semicolon.
+
+- File issues: off, draft or ready. Work an agent finds on the way: report it
+  only, file it for you, or file it approved.
+- Start work: ask or auto. Who starts the thread of an approved issue.
+- Owner questions: ask or decide. A question only you can answer.
+- Merge into an integration branch: ask or auto. A part's PR into the branch of
+  its task, and any branch that is not protected.
+- Review: full or diff. How much a code review reads. A run's final PR and a
+  change at risk high are always read in full.
+- Merge into a protected branch: ask, small or all. A change at risk high, or
+  one that cannot be rolled back, always asks you.
+- Protected branches: names split by commas. The default branch is always one.
+- Threads at most: a number, or fleet for the factory's own cap.
+- Project on hold: yes stops every start, merge and new issue.
+-->
+
+| Switch | Value |
+|---|---|
+| File issues | draft |
+| Start work | ask |
+| Owner questions | ask |
+| Merge into an integration branch | auto |
+| Review | full |
+| Merge into a protected branch | ask |
+| Protected branches | default |
+| Threads at most | fleet |
+| Project on hold | no |
+
 ## Notes
 
 <!--

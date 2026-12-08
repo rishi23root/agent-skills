@@ -223,6 +223,88 @@ test('long notes are named', () => {
 
 // A repository with one worktree. Both copies of the file are committed, and
 // the branch's differs.
+// A `.factory` with these switch rows, each [name, value].
+const switched = (...list) => `${TWO}
+## Switches
+
+| Switch | Value |
+|---|---|
+${list.map(([k, v]) => `| ${k} | ${v} |`).join('\n')}
+`;
+const said = (o) => (o.notices || []).join('\n');
+
+test('a project on hold starts nothing, from any word it cannot read as "no"', () => {
+  refused(withRows(switched(['Project on hold', 'yes'])), /Project on hold/);
+  for (const value of ['', 'No, until Friday', 'false', 'later']) {
+    const o = refused(withRows(switched(['Project on hold', value])), /Project on hold/);
+    assert.match(said(o), /"Project on hold" is not one of yes, no: read as yes/, value);
+  }
+  for (const value of ['no', '**No**', 'no (a release is near)']) {
+    assert.ok(!said(allowed(withRows(switched(['Project on hold', value])))).includes('Project on hold'), value);
+  }
+  // The heading's case does not hide the hold.
+  refused(withRows(switched(['Project on hold', 'yes']).replace('## Switches', '## switches')), /Project on hold/);
+});
+
+test("the owner's word to start this one lifts the hold, once, and nothing else", () => {
+  const held = switched(['Project on hold', 'yes']);
+  const o = allowed(withRows(held), ['7', '--owner-said-start']);
+  assert.match(said(o), /on hold: started on the owner's word/);
+  const r = launch(withRows(held, { issues: [issue(7, [], body())] }), ['7', '--owner-said-start']);
+  assert.equal(r.status, 1);
+  assert.match(r.out.reasons.join('\n'), /no approval label/);
+});
+
+test('Start work is ask unless the file says auto, and the caller is told to check', () => {
+  const asks = /Start work is ask/;
+  for (const text of [TWO, switched(['Start work', 'ask'])]) {
+    const o = allowed(withRows(text));
+    assert.equal(o.startWork, 'ask');
+    assert.match(o.unchecked.join('\n'), asks);
+  }
+  const auto = allowed(withRows(switched(['Start work', 'auto'])));
+  assert.equal(auto.startWork, 'auto');
+  assert.doesNotMatch(auto.unchecked.join('\n'), asks);
+  const odd = allowed(withRows(switched(['Start work', 'always'])));
+  assert.equal(odd.startWork, 'ask');
+  assert.match(said(odd), /"Start work" is not one of ask, auto: read as ask/);
+});
+
+test('Threads at most takes the place of the fleet cap', () => {
+  const two = [ready(), busy(8, '`b.mjs`'), busy(9, '`c.mjs`')];
+  refused(withRows(switched(['Threads at most', '2']), { issues: two }), /cap reached: 2 .*\.factory allows 2/);
+  allowed(withRows(switched(['Threads at most', '3']), { issues: two, mode: 'pilot' }));
+  refused(withRows(switched(['Threads at most', 'fleet']), { issues: two, mode: 'pilot' }), /pilot mode allows 1/);
+  const o = refused(withRows(switched(['Threads at most', 'lots']), { issues: [ready(), busy(8, '`b.mjs`')] }), /\.factory allows 1/);
+  assert.match(said(o), /read as 1/);
+});
+
+test('a switch table the script cannot read stops it, and an unknown name is said', () => {
+  assert.match(said(allowed(withRows(switched(['Projct on hold', 'yes'])))), /"projct on hold" is not a switch/);
+  for (const [text, why] of [
+    [switched(['Project on hold', 'no'], ['Project on hold', 'yes']), /"project on hold" twice/],
+    [`${switched(['Start work', 'auto'])}\n## Switches\n`, /"## Switches" twice/],
+    ['## Switches\n\n| Switch | Setting |\n|---|---|\n', /no column "Value"/],
+  ]) {
+    const r = launch(withRows(text));
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.out.reasons.join('\n'), why);
+  }
+});
+
+test("the template holds every switch at its default, and this repository's own file reads", () => {
+  const table = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').split(/^## Switches$/m)[1].split(/^## /m)[0]
+    .split('\n').filter((l) => l.startsWith('|')).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/`/g, '').trim()));
+  const defaults = table('skills/policy/switches.md').map(([name, , usual]) => [name, usual]);
+  assert.equal(defaults.length, 9);
+  assert.deepEqual(table('templates/dot-factory.md'), defaults);
+  for (const file of ['templates/dot-factory.md', '.factory']) {
+    const o = allowed(withRows(fs.readFileSync(path.join(ROOT, file), 'utf8')));
+    assert.equal(o.startWork, 'ask', file);
+    assert.doesNotMatch(said(o), /Switches/, file);
+  }
+});
+
 test('from a worktree, the main checkout\'s copy counts, not the branch\'s', () => {
   const root = tempDir('launch-git-');
   const main = path.join(root, 'main'), tree = path.join(root, 'tree');
