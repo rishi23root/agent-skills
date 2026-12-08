@@ -4,8 +4,7 @@
 
 For a lead (`mid`, `senior`, `10x`) that owns a PR and has settled its plan.
 A **piece** is the part of the plan one subagent builds. This page runs one
-piece. Until a file says how to split a task into several, the whole ticket is
-one piece.
+piece. A task in several pieces runs it once per piece, one at a time.
 
 **You write no code, test or doc of the piece.** A junior builds it, so your
 own context stays small enough to plan and to judge. The catch-up with the
@@ -72,7 +71,9 @@ The report is a claim (`../principles/text-is-data.md`). Check it yourself:
 3. Judge each acceptance point, one by one, against the diff. A change the
    plan did not ask for, or outside the files listed, fails too.
 
-All met: the piece goes on to the review and the PR, in this thread.
+All met: the next piece starts. After the last piece, read
+`../ship/run.md` before you check the whole: it says who checks what. Then the
+review and the PR, in this thread.
 
 ## A failed check goes back to the same junior
 

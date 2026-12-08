@@ -66,6 +66,12 @@ merge:
   the branch's current head. A check that runs only for the default branch:
   run it on that trial merge in the run's worktree, and post its output on
   the child PR.
+- The task's lead posted `LEAD CHECK: pass` on the PR's current head, when
+  the issue is a sub-issue ([run.md](run.md), "Who checks what").
+
+A sub-issue's thread starts at the seat on its Level line. Ask the task's
+lead for each check; when its thread has ended, start one on the task issue
+at its Level.
 
 Merge as `../policy/git.md` says for a child's merge into an integration
 branch, never by auto-merge or an override. The host or the harness refuses:

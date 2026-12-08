@@ -22,7 +22,7 @@ asking anything and without colliding with another builder.
 1. **Vertical.** Each ticket delivers one thin behaviour through every layer
    it needs, checkable alone. Never a schema-only, API-only or UI-only ticket.
 2. **One sitting.** Aim for 100 to 200 changed lines and one PR. Cut a bigger
-   slice by behaviour, not by layer.
+   slice by behaviour, not by layer, into pieces built inside one thread.
 3. **Skeleton first.** The first ticket makes the thinnest end-to-end path
    work. Later ones widen it.
 4. **Blocking edges.** Name what blocks each ticket, with native links when

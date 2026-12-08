@@ -36,6 +36,11 @@ bar or rounds, and not which diff a later round reads. `spec` and
 
 ## Cases the table leaves out
 
+- **Built in pieces** by subagents under a lead: the author's level is the
+  lead's, since it planned and checked every piece; this takes the place of
+  "More than one author". A sub-issue's PR is its own lead's. The review
+  comes after the lead's checks and never stands in for one (read
+  `../ship/run.md` when you need who checks what).
 - **A `senior` or `10x` author.** Review at `senior` level, by an agent that
   wrote none of the change. The model floor is the frontier tier at most: no
   review needs the apex tier.
