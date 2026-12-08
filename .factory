@@ -72,6 +72,7 @@ Every row is at its most careful value except the one marked.
 ## Notes
 
 - Standard speed everywhere: no fast mode.
-- The Fable model runs only at the 10x seat. Never the pi provider.
+- The Fable model runs only at the 10x seat.
+- Never the pi provider.
 - Every PR of a multi-PR task targets its integration branch, never `main`.
 - Until the new flow is built (#328, #331), a builder thread runs on the mid row, not the junior row.

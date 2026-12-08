@@ -5,6 +5,8 @@
 // project's checkout.
 //
 //   node harness/scripts/launch.mjs <issue number or URL>
+//     [--down <provider>[/<model>]]...  a row that cannot run now: take the next
+//     [--reasoning <level>]             raise it, up to the row's highest
 //
 // Prints one JSON object. Exit code 0: `ok` is true. 1: the issue must not
 // start, and `reasons` says why. 2: the issue, the tracker or a rule file
@@ -18,7 +20,9 @@
 //     effort and work modes   lines" and "Other runs"
 //   the role's mode         skills/dispatch/role-issue-thread.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
-//   tier to model           harness/policy/models.md, "Thread models"
+//   seat to model           the project's .factory, "Models", in its main
+//                             checkout (skills/dispatch/dot-factory.md)
+//   reasoning option names  harness/docs/t3.md, "Reasoning option names"
 //   label names, mode       the project's docs/agents/factory.md
 // The caps and the levels come from the project's own copy of that file
 // when its profile names one under "## Policy".
@@ -36,6 +40,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSettings } from './dot-factory.mjs';
 import { decode, NotThePage, parse } from './html.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -46,7 +51,7 @@ const UNCHECKED = [
   'a review slot is free (point 4, and the review limits in skills/policy/fleet.md)',
   'the helper cap and the machine\'s memory limit (skills/policy/fleet.md)',
   'who set the approval label, who wrote the issue, and who edited its body after the approval (skills/tickets/SKILL.md, "States")',
-  'the model can run now: quota floor and health (skills/dispatch/choose-model.md, "Choosing a model"). If it cannot, or it fails to start, check peerSelection the same way and start that',
+  'the model can run now: quota floor and health (skills/dispatch/choose-model.md, "Choosing a model"). If it cannot, or it fails to start, run this again with --down <provider>/<model> and check the next the same way',
   'the caller\'s own mode is not stricter than the printed one (skills/dispatch/roles.md, "Modes")',
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
   'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',
@@ -153,10 +158,77 @@ function levelRow(level, seniority) {
   return { modes, said: `tier ${tier}. Decides alone: ${bare(decides)}. Escalates to: ${bare(escalates)}.` };
 }
 
-function modelFor(tier) {
-  const [instanceId, model, effortOption, peerId, peerModel, peerEffortOption] = policy(core('harness/policy/models.md'), 'Thread models', 'Tier', tier,
-    ['Provider instance', 'Model', 'Effort option', 'Peer instance', 'Peer model', 'Peer effort option'].map((column) => [column, ONE]));
-  return { first: { instanceId, model, effortOption }, peer: { instanceId: peerId, model: peerModel, effortOption: peerEffortOption } };
+// ---- the project's .factory ------------------------------------------------------
+// The rules are skills/dispatch/dot-factory.md. The file is data: a value that
+// is not of the expected shape stops the run.
+const REASONING = ['low', 'medium', 'high', 'xhigh', 'max'];
+const NAME = /^[A-Za-z0-9][A-Za-z0-9._\/:@-]*$/;
+const NOTES_CAP = 1500;
+// The rows of one seat, first choice first. A row with no provider and no model
+// is the template's empty one.
+function seatRows(source, seat) {
+  if (section(source.text, 'Models') === null) return [];
+  const { body, at } = table(source, 'Models');
+  const columns = ['Seat', 'Provider', 'Model', 'Reasoning: default', 'Reasoning: highest'].map(at);
+  const seen = new Set();
+  return body.map((c) => columns.map((i) => plain(c[i] || '')))
+    .filter(([s, provider, model]) => s.toLowerCase() === seat && (provider || model))
+    .map(([, provider, model, usual, highest]) => {
+      const bad = (what) => die(`.factory, "## Models", a row of seat "${seat}" ${what}`);
+      if (!NAME.test(provider) || !NAME.test(model)) bad('has no readable "Provider" and "Model"');
+      const [low, top] = [usual, highest].map((v) => v.toLowerCase());
+      if ((low || top) && !(REASONING.includes(low) && REASONING.indexOf(top) >= REASONING.indexOf(low))) {
+        bad(`needs both reasoning cells from ${REASONING.join(', ')}, the default no higher than the highest, or both empty`);
+      }
+      if (seen.has(`${provider}/${model}`)) bad(`names ${provider}/${model} twice`);
+      seen.add(`${provider}/${model}`);
+      return { provider, model, usual: low, highest: top };
+    });
+}
+
+// The id under which a provider takes the reasoning level, when it has one.
+function reasoningOption(provider) {
+  const file = 'harness/docs/t3.md';
+  const { body, at } = table(core(file), 'Reasoning option names');
+  const [p, o] = [at('Provider instance'), at('Option')];
+  const hits = body.filter((c) => plain(c[p]) === provider);
+  if (hits.length > 1) die(`${file}, "## Reasoning option names" has the row "${provider}" twice`);
+  return hits.length ? plain(hits[0][o]) : '';
+}
+
+// What a seat's thread starts on: the first row that is not down. With no row
+// there is no selection, so the thread runs on the starter's own model.
+// `refusal` is a reasoning level above the row's highest.
+function modelFor(seat, dir, { down, reasoning }) {
+  let settings;
+  try { settings = readSettings(dir); } catch (e) { return die(`cannot read .factory: ${e.message}`); }
+  const { text, folder } = settings;
+  const notices = [];
+  if (folder) notices.push('.factory is still the old state folder: run harness/scripts/setup.mjs --move-state in the project');
+  const notes = text && section(text, 'Notes');
+  if (notes && notes.trim().length > NOTES_CAP) notices.push(`.factory "## Notes" is over ${NOTES_CAP} characters: a thread reads only the first ${NOTES_CAP}`);
+  const listed = text ? seatRows({ file: '.factory', text }, seat) : [];
+  const row = listed.find((r) => !down.includes(r.provider) && !down.includes(`${r.provider}/${r.model}`));
+  if (!row) {
+    const why = listed.length ? `every .factory row for seat ${seat} is down` : `no .factory row for seat ${seat}`;
+    notices.push(`${why}: start on this session's own model, and say so once`);
+    return { notices };
+  }
+  if (reasoning && REASONING.indexOf(reasoning) > REASONING.indexOf(row.highest)) {
+    return { refusal: `reasoning ${reasoning} is above the highest of the row ${row.provider}/${row.model} for seat ${seat} (${row.highest || 'none'})` };
+  }
+  const level = reasoning || row.usual;
+  const id = level && reasoningOption(row.provider);
+  if (level && !id) notices.push(`set reasoning ${level} by hand: harness/docs/t3.md names no option for provider ${row.provider}`);
+  return { notices, effort: level, selection: { instanceId: row.provider, model: row.model, ...(id && { options: [{ id, value: level }] }) } };
+}
+
+// A heavy ticket runs on a seat of the heavy row's tier: its own level's, or
+// else the first level of that tier.
+function seatFor(level, tier, seniority) {
+  const tierOf = (name) => policy(seniority, 'Levels', 'Level', name, [['Tier', TIER]])[0];
+  if (tierOf(level) === tier) return level;
+  return rowNames(seniority, 'Levels', 'Level').find((name) => tierOf(name) === tier) || level;
 }
 
 // The one row a table has under a name: a second one stops the run, so the
@@ -478,14 +550,15 @@ function closes(pr, n, repoUrl) {
   return new RegExp(`\\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?\\s+#${n}\\b`, 'i').test(pr.body || '');
 }
 
-function decide(arg) {
+function decide(arg, options) {
   const repo = gh(['repo', 'view', '--json', 'url,defaultBranchRef']);
   const issue = gh(['issue', 'view', arg, '--json', 'number,url,state,body,labels,comments']);
   if (!Number.isInteger(issue.number) || issue.url !== `${repo.url}/issues/${issue.number}`) {
     die(`${arg} is not an issue of the repository in this folder (${repo.url})`);
   }
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
-  const { labels, fleet, copies } = profile(top.status === 0 ? top.stdout.trim() : process.cwd());
+  const project = top.status === 0 ? top.stdout.trim() : process.cwd();
+  const { labels, fleet, copies } = profile(project);
   const open = all(['issue', 'list', '--state', 'open', '--json', 'number,labels']);
   const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,baseRefName,isCrossRepository,createdAt,closingIssuesReferences,files,changedFiles']);
   const page = rendered(issue.number);
@@ -610,8 +683,9 @@ function decide(arg) {
   if (reasons.length) return { ...head, reasons };
 
   const { tier, effort } = tierFor(level, risk, heavy, seniority);
-  const { first, peer } = modelFor(tier);
-  const selection = ({ instanceId, model, effortOption }) => ({ instanceId, model, options: [{ id: effortOption, value: effort }] });
+  const seat = seatFor(level, tier, seniority);
+  const picked = modelFor(seat, project, options);
+  if (picked.refusal) return { ...head, ok: false, reasons: [picked.refusal] };
   const { mode, runtimeMode } = threadMode();
   return {
     ...head,
@@ -619,9 +693,10 @@ function decide(arg) {
     ...(work && { mode: work }),
     risk,
     tier,
-    effort,
-    modelSelection: selection(first),
-    peerSelection: selection(peer),
+    modelSeat: seat,
+    effort: picked.effort ?? effort,
+    ...(picked.selection && { modelSelection: picked.selection }),
+    ...(picked.notices.length && { notices: picked.notices }),
     permissionMode: mode,
     runtimeMode,
     baseRef: `origin/${base}`,
@@ -630,14 +705,26 @@ function decide(arg) {
   };
 }
 
-const args = process.argv.slice(2);
-const arg = (args[0] || '').replace(/^#/, '');
-if (args.length !== 1 || !/^(\d+|https:\/\/\S+\/issues\/\d+)$/.test(arg)) {
-  console.error('usage: launch.mjs <issue number or URL>');
+// The issue, then the options, each with its value.
+function parseCommand([first = '', ...rest]) {
+  const options = { down: [], reasoning: '' };
+  for (let i = 0; i < rest.length; i += 2) {
+    const [name, value = ''] = [rest[i], rest[i + 1]];
+    if (name === '--down' && NAME.test(value)) options.down.push(value);
+    else if (name === '--reasoning' && !options.reasoning && REASONING.includes(value)) options.reasoning = value;
+    else return null;
+  }
+  const arg = first.replace(/^#/, '');
+  return /^(\d+|https:\/\/\S+\/issues\/\d+)$/.test(arg) ? { arg, options } : null;
+}
+
+const command = parseCommand(process.argv.slice(2));
+if (!command) {
+  console.error('usage: launch.mjs <issue number or URL> [--down <provider>[/<model>]]... [--reasoning low|medium|high|xhigh|max]');
   process.exit(2);
 }
 try {
-  const result = decide(arg);
+  const result = decide(command.arg, command.options);
   console.log(JSON.stringify(result, null, 2));
   process.exitCode = result.ok ? 0 : 1;
 } catch (e) {

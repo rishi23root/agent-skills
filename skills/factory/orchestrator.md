@@ -33,6 +33,9 @@ cited here, not repeated: read that file when the step comes.
 
 - The caps and the clone gate are in `../dispatch/start-thread.md`.
   Use those numbers; do not set your own.
+- **Each thread's model** is its seat's row in the project's `.factory`: read
+  `../dispatch/dot-factory.md` before your first start, when the main checkout
+  has that file.
 - **A request that needs two or more PRs** goes through an integration
   branch: read `../ship/run.md` and
   `../ship/run-orchestrator.md` before its first issue starts. They say how many PRs, when issues may share one, which to start together,
@@ -145,8 +148,8 @@ After a merge into the default branch:
 
 For `feature` size and above, keep a ledger: conversation memory does not
 survive a long run. Put it on the tracker issue when there is one, else in
-`.factory/ledger.md` in the main checkout (not in git; only the manager reads
-it). One line per ticket:
+`.factory-state/ledger.md` in the main checkout (not in git; only the manager
+reads it). One line per ticket:
 
 ```
 <ticket> | <level> | <thread link> | <state> | <PR> | <open findings>

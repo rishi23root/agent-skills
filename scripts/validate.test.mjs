@@ -411,3 +411,17 @@ test('two branches that each append a decision entry merge and rebase with no co
     bothWhole();
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a model named under skills/, harness/policy/ or templates/ fails', () => {
+  fs.mkdirSync(path.join(tmp, 'harness', 'policy'), { recursive: true });
+  for (const [file, line] of [
+    ['skills/dispatch/probe.md', 'Use claude-opus-5-5.'],
+    ['skills/dispatch/probe.md', 'Take Claude Sonnet.'],
+    ['harness/policy/probe.md', '| frontier | `gemini-4-neon` |'],
+    ['templates/probe.md', '| codex | gpt-6-luna |'],
+    ['templates/probe.json', '{ "model": "grok-4.7" }'],
+    ['templates/checks/probe.md', 'Fable only.'],
+  ]) fails(line, `${file}:1: names a model`, file);
+  const r = validateWith('templates/probe.md', 'The codex and claudeAgent providers, Claude Code, a haiku-like note.\n');
+  assert.equal(r.status, 0, r.stderr);
+});

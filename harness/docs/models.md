@@ -47,21 +47,26 @@ this machine.
 
 ## Model for an issue thread
 
-The table is `## Thread models` in [../policy/models.md](../policy/models.md).
+This repository names no thread model. The project's `.factory` does, seat by
+seat (`skills/dispatch/dot-factory.md`): the seat is the ticket's level, and a
+heavy ticket takes the seat of the heavy tier. `harness/scripts/launch.mjs`
+reads the main checkout's copy and prints the seat's first row as
+`modelSelection`. When `choose-model.md`, "Choosing a model", skips that model
+(under the quota floor, or the health record rules it out for the work) or it
+fails to start, run the script again with `--down <provider>/<model>`:
+it prints the next row. `--down <provider>` skips all of a provider.
+`--reasoning <level>` raises the reasoning when the task needs it, and the
+script refuses a level above the row's highest. No `modelSelection` printed: no
+row can be used, so the thread starts on the starter's own model, and the
+starter says once what `notices` says. A thread that stalls in Antigravity's
+sandbox: `t3.md`, "Antigravity at auto".
 
-`harness/scripts/launch.mjs` reads this table: per tier, the model this
-machine starts an issue thread on, and its peer. The tier and effort come from
-`skills/policy/seniority.md`. An issue thread starts on Antigravity, the
-owner's word of 2026-12-01 (#179), until the owner says otherwise. The script
-prints the first choice as `modelSelection` and the peer as `peerSelection`.
-The caller starts the peer when `choose-model.md`, "Choosing a model", skips the
-first choice (under the quota floor, or the health record rules it out for the
-work) or when it fails to start. The peer passes the same checks. A thread that
-stalls in Antigravity's sandbox: `t3.md`, "Antigravity at auto". Change a row
-when the machine's model changes.
+An example of one seat's rows, with names from "Current examples" above:
 
-The fast model is the Gemini model Antigravity listed on 2026-12-01 with the
-lowest price per token in T3's rate file; it listed no Flash model.
+| Seat | Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|---|
+| mid | claudeAgent | claude-sonnet-5-5 | low | medium |
+| mid | antigravity | gemini-4-neon | low | medium |
 
 ## Heavy or case-sensitive delegation
 

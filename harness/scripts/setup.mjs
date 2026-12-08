@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// The checks behind the factory-setup skill (harness/skills/factory-setup/SKILL.md). It only reads:
-// it runs commands that report state and reads files. The skill does the asking
-// and, on the owner's yes, the writing. The one form that writes is --trim
-// with --apply, and it writes inside the project only.
+// The checks behind the factory-setup skill (harness/skills/factory-setup/SKILL.md). The checks only
+// read: they run commands that report state and read files. The skill does the
+// asking and, on the owner's yes, the writing. Two forms write, each inside the
+// project only: --trim with --apply, and --move-state.
 //
 //   node harness/scripts/setup.mjs [--project <dir>] [--require-check <name>]... [--json]
 //   node harness/scripts/setup.mjs --draft-profile [--project <dir>]
 //   node harness/scripts/setup.mjs --codex-apparmor
 //   node harness/scripts/setup.mjs --trim [--apply] [--provider <name>] [--keep <item>]... [--project <dir>]
+//   node harness/scripts/setup.mjs --move-state [--project <dir>]
 //
 // Give --require-check once per check. Each value is one name, taken whole:
 // a matrix job such as `test (ubuntu-latest, 18.x)` holds a comma.
@@ -20,6 +21,9 @@
 // The fourth shows what turns each provider's unused tools and skills off in
 // the project, and writes it with --apply: its settings file and, for Claude
 // Code, one definition file per seat. Give --keep once per item to leave on.
+// The fifth moves the old `.factory/` state folder of the project's main
+// checkout to `.factory-state/`, so the name is free for the settings file, and
+// adds the ignore lines.
 //
 // Exit code 0: no required line is missing. 1: at least one is. 2: bad usage.
 import fs from 'node:fs';
@@ -28,13 +32,14 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
 import { PROVIDERS, readPage, readToml, seatModel } from './context.mjs';
+import { mainCheckout } from './dot-factory.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
 // An option that is misspelled or has no value must not be dropped in silence:
 // the table would then answer a question the owner did not ask.
-const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false, trim: false, apply: false, provider: true, keep: true };
-const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor | --trim [--apply] [--provider <name>] [--keep <item>]...`); process.exit(2); };
+const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false, trim: false, apply: false, provider: true, keep: true, 'move-state': false };
+const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor | --trim [--apply] [--provider <name>] [--keep <item>]... | --move-state [--project <dir>]`); process.exit(2); };
 if (args._.length) usage(`unexpected argument: ${args._[0]}`);
 for (const [name, value] of Object.entries(args)) {
   if (name === '_') continue;
@@ -89,6 +94,7 @@ const json = (r) => { try { return JSON.parse(r.out); } catch { return null; } }
 const uniq = (xs) => [...new Set(xs)];
 const HAS = (provider) => !run(PROVIDERS[provider].cmd, ['--version'], { timeout: 10000 }).gone;
 if (args.trim) { trim(every('--keep')); process.exit(0); }
+if (args['move-state']) process.exit(moveState(mainCheckout(project)));
 
 const rows = [];
 const add = (section, check, need, state, found, fix = '') => rows.push({ section, check, need, state, found, fix });
@@ -367,6 +373,7 @@ else {
     mode ? '' : `Set the Mode line in ${PROFILE} to \`pilot\`. Only the owner moves it to \`steady\``);
 }
 if (profile !== null) policyOverrides(profile);
+settingsFile(mainCheckout(project));
 add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a script does not run a project\'s commands',
   'The factory-setup skill runs them on a yes: "Verification" in harness/skills/factory-setup/project.md');
 
@@ -494,6 +501,48 @@ const logged = slug ? logLines.filter((l) => { try { const r = JSON.parse(l); re
 add('Test run', 'A factory run is logged for this repository', 'optional', logged ? 'ok' : slug ? 'missing' : 'unknown',
   logged ? `${logged} logged run${logged > 1 ? 's' : ''} for ${slug}` : slug ? 'none in the run log' : 'the repository could not be read',
   logged ? '' : `In a fresh session, type: ${TEST_TASK}`);
+
+// ---- the project's .factory ---------------------------------------------------
+// The name is the settings file's (skills/dispatch/dot-factory.md). It was a
+// folder of local state, which moves to .factory-state/.
+function settingsFile(main) {
+  const found = main && fs.lstatSync(path.join(main, '.factory'), { throwIfNoEntry: false });
+  const folder = found?.isDirectory();
+  add('Project', 'Settings file `.factory`', 'optional', found && !folder ? 'ok' : 'missing',
+    folder ? 'the old state folder holds the name' : found ? 'present' : 'none: each seat runs on the model of the session that starts it',
+    folder ? `node ${repoPath}/harness/scripts/setup.mjs --move-state --project ${projectPath}`
+      : found ? '' : `Copy ${repoPath}/templates/dot-factory.md to \`.factory\` and name your models`);
+}
+
+// Moves, never overwrites: a file already in the new folder stays, and its old
+// twin stays where it was, so no ledger is lost.
+function moveState(main) {
+  const old = main && path.join(main, '.factory');
+  if (!old || !fs.lstatSync(old, { throwIfNoEntry: false })?.isDirectory()) {
+    console.log('Nothing to move: there is no `.factory/` folder.');
+    return 0;
+  }
+  const next = path.join(main, '.factory-state');
+  const there = fs.lstatSync(next, { throwIfNoEntry: false });
+  if (there && !there.isDirectory()) { console.error('`.factory-state` exists and is not a folder: nothing was moved.'); return 1; }
+  fs.mkdirSync(next, { recursive: true });
+  const kept = fs.readdirSync(old).filter((name) => {
+    if (fs.lstatSync(path.join(next, name), { throwIfNoEntry: false })) return true;
+    fs.renameSync(path.join(old, name), path.join(next, name));
+    return false;
+  });
+  const ignore = path.join(main, '.gitignore');
+  const before = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8') : '';
+  const lines = ['.factory', '.factory-state/'].filter((l) => !before.split(/\r?\n/).includes(l));
+  if (lines.length) fs.writeFileSync(ignore, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`);
+  if (kept.length) {
+    console.error(`Left in \`.factory/\`, because \`.factory-state/\` has the same name: ${kept.map(text).join(', ')}. Merge them by hand, then run this again.`);
+    return 1;
+  }
+  fs.rmdirSync(old);
+  console.log(`Moved \`.factory/\` to \`.factory-state/\`.${lines.length ? ` Added to .gitignore: ${lines.join(', ')}.` : ''}`);
+  return 0;
+}
 
 // ---- the project's policy overrides ------------------------------------------
 // A project's copy of a policy file goes stale when the core file gains a

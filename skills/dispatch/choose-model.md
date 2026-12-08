@@ -2,6 +2,9 @@
 
 Each helper's tier and effort are in `../policy/models.md`.
 
+Read [dot-factory.md](dot-factory.md) first when the project's main checkout
+has a `.factory` file: its rows name the models, in order.
+
 This table sets only the tier; which provider reviews is the review
 procedure's. Then, for any run you start:
 

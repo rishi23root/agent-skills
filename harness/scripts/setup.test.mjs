@@ -686,6 +686,40 @@ test('the AppArmor profile names the bwrap found on this machine, with version f
   assert.equal(none.stdout, '');
 });
 
+test('--move-state moves the old .factory/ folder, keeps its ledger and ignores the new names', () => {
+  const w = world();
+  const dir = tempDir('move-state-');
+  const at = (...p) => path.join(dir, ...p);
+  const move = () => node([SETUP, '--move-state', '--project', dir], { env: w.env });
+  fs.mkdirSync(at('.factory'));
+  fs.writeFileSync(at('.factory', 'ledger.md'), 'ledger line\n');
+  fs.writeFileSync(at('.factory', 'dispatcher-cursor.md'), 'cursor line\n');
+  fs.writeFileSync(at('.gitignore'), 'node_modules/\n.factory/');
+  const r = move();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
+  assert.equal(fs.readFileSync(at('.factory-state', 'dispatcher-cursor.md'), 'utf8'), 'cursor line\n');
+  assert.ok(!fs.existsSync(at('.factory')), 'the name is free for the settings file');
+  assert.equal(fs.readFileSync(at('.gitignore'), 'utf8'), 'node_modules/\n.factory/\n.factory\n.factory-state/\n');
+  assert.match(move().stdout, /Nothing to move/);
+  // A ledger already in the new folder is never overwritten, and the old one stays.
+  fs.mkdirSync(at('.factory'));
+  fs.writeFileSync(at('.factory', 'ledger.md'), 'second ledger\n');
+  const kept = move();
+  assert.equal(kept.status, 1);
+  assert.match(kept.stderr, /ledger\.md/);
+  assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
+  assert.equal(fs.readFileSync(at('.factory', 'ledger.md'), 'utf8'), 'second ledger\n');
+});
+
+test('the settings file line: missing, the old folder with its move command, present', () => {
+  const line = (files) => find(world({ files }).rows().rows, 'Settings file');
+  assert.equal(line({}).state, 'missing');
+  assert.match(line({}).fix, /templates\/dot-factory\.md/);
+  assert.match(line({ '.factory/ledger.md': 'x\n' }).fix, /--move-state/);
+  assert.equal(line({ '.factory': '## Notes\n' }).state, 'ok');
+});
+
 test('the harness line is one unknown line that points at the settings table', () => {
   const r = find(world().rows().rows, 'Settings the factory relies on');
   assert.equal(r.state, 'unknown');
