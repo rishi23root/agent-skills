@@ -14,8 +14,6 @@ metadata:
 
 # build
 
-One ticket, one branch, one small change, proven.
-
 ## Before you write anything
 
 1. Read the ticket or brief fully. State its title and its acceptance checks
@@ -50,8 +48,8 @@ One ticket, one branch, one small change, proven.
 1. **Red.** Write the check that shows the behaviour is missing, at the
    ticket's `Seam to test` (`../principles/test-behaviour.md`). For a bug,
    this is the reproduction. Run it and watch it fail for the right reason.
-2. **Green.** Make the smallest change that passes, by the ladder in
-   `../principles/smallest-change.md`.
+2. **Green.** Search for a helper before you write one. Make the smallest
+   change that passes (`../principles/smallest-change.md`).
 3. **Refactor** only what you touched, and only while the checks stay green.
 4. Repeat for the next acceptance check.
 

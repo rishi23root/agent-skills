@@ -568,7 +568,7 @@ const UNGATED_ALLOWED = {
   'improve/SKILL.md': ['improve/sizing.md', 'improve/brief-format.md', 'principles/bounded-output.md', 'principles/terse-output.md'],
   'improve/brief-format.md': ['principles/terse-output.md'],
   'review/attacks.md': ['principles/evidence.md', 'review/voice.md'],
-  'review/voice.md': ['principles/independent-review.md', 'principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
+  'review/voice.md': ['principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
   'tickets/SKILL.md': ['tickets/ticket-format.md', 'principles/command-check.md'],
   'worker/frame.md': ['principles/command-check.md'],
   'worker/plan.md': ['principles/command-check.md'],
