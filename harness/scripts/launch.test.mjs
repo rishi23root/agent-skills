@@ -775,7 +775,7 @@ test('a sub-issue starts at the seat on its Level line, into its run\'s branch',
 test('a sub-issue with no Level line, no one task, or a Base outside a run is refused', () => {
   const seat = 'mid';
   refused({ issues: [inRun(undefined, { subOf: '#3', level: null, seat })], prs: [final()] }, /Level line/);
-  for (const subOf of ['none', '#3, #4', '#7']) {
+  for (const subOf of ['none', '#3, #4', '#7', '#0']) {
     refused({ issues: [inRun(undefined, { subOf })], prs: [final()] }, /Sub-issue of line/);
   }
   refused({ issues: [ready(body({ subOf: '#3' }))], prs: [final()] }, /integration branch/);

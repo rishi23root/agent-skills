@@ -606,7 +606,7 @@ function subIssue(mine, number, run) {
   const reasons = [];
   const named = [...new Set([...[mine['sub-issue of'], ...(mine['sub-issue of links'] || [])].join(' ')
     .matchAll(/#(\d+)\b|\/issues\/(\d+)\b/g)].map((m) => Number(m[1] || m[2])))];
-  const one = named.length === 1 && named[0] !== number;
+  const one = named.length === 1 && named[0] > 0 && named[0] !== number;
   if (!one) reasons.push('the Sub-issue of line does not name one other issue: write its task as #<number>');
   if (mine.level === undefined) reasons.push('a sub-issue names its lead\'s seat on a Level line, and it has none');
   if (!run) reasons.push('a sub-issue\'s Base is its run\'s integration branch, the head of an open final PR, and this Base is not');
