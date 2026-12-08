@@ -44,7 +44,8 @@
 // line as written, at any risk, or else what its Seat line maps to. Only the
 // optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
 // place of the level's, and never to a weaker tier.
-// An integration branch is skills/ship/run.md.
+// An integration branch is skills/ship/run.md. A sub-issue's thread starts at the seat on its
+// Level line, and only into its run's integration branch (skills/worker/split.md).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -415,7 +416,7 @@ function profile(dir) {
 // body (not in a fold, a quote or a list), followed at once by a list. Each
 // item of that list is a bold name, then only text, inline code, links and
 // line breaks. Each name the script reads is bold once in the whole body.
-const READ = ['level', 'mode', 'seat', 'risk', 'weight', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base'];
+const READ = ['level', 'mode', 'seat', 'risk', 'weight', 'touches', 'must not touch', 'seam to test', 'runs on', 'blocked by', 'base', 'sub-issue of'];
 const textOf = (n) => (n.text !== undefined ? n.text : n.kids.map(textOf).join(''));
 const blank = (n) => n.text !== undefined && !n.text.trim();
 const elements = (n) => (n.kids || []).flatMap((k) => (k.text !== undefined ? [] : [k, ...elements(k)]));
@@ -500,7 +501,7 @@ function block(html) {
     if (bold(key) > 1) return { unsafe: `the body names "${key}" in bold more than once: a reader and this script could read different ones` };
   }
   // These may be left out, so one shown only elsewhere must not read as left out.
-  for (const key of ['level', 'mode', 'weight']) {
+  for (const key of ['level', 'mode', 'weight', 'sub-issue of']) {
     if (!(key in out) && bold(key)) {
       return { unsafe: `the body names "${key}" in bold, but not as an item of the Technical Dependencies list: a reader may take it as part of the block` };
     }
@@ -669,7 +670,7 @@ function decide(arg, options) {
   const read = block(page.body_html);
   const mine = read?.unsafe ? null : read;
   const main = repo.defaultBranchRef?.name || die('the repository has no default branch');
-  let level = '', work = '', seniority, tiers, row, risk = '', heavy = false, base = '', touches = [], followUp = '';
+  let level = '', work = '', seniority, tiers, row, risk = '', heavy = false, base = '', touches = [], followUp = '', subIssueOf = 0;
   if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
   else {
@@ -720,6 +721,17 @@ function decide(arg, options) {
     if (task) {
       if (new RegExp(`^${issue.url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#issuecomment-\\d+$`).test(task.url || '')) followUp = task.url;
       else refuse('the link of its FOLLOW-UP: comment could not be read');
+    }
+
+    // A sub-issue (skills/tickets/ticket-format.md) names its one task, its
+    // lead's seat on a Level line, and its run's integration branch as Base.
+    if (mine['sub-issue of'] !== undefined) {
+      const named = [...new Set([...[mine['sub-issue of'], ...(mine['sub-issue of links'] || [])].join(' ')
+        .matchAll(/#(\d+)\b|\/issues\/(\d+)\b/g)].map((m) => Number(m[1] || m[2])))];
+      if (named.length !== 1 || named[0] === issue.number) refuse('the Sub-issue of line does not name one other issue: write its task as #<number>');
+      else subIssueOf = named[0];
+      if (mine.level === undefined) refuse('a sub-issue names its lead\'s seat on a Level line, and it has none');
+      if (!run) refuse('a sub-issue\'s Base is its run\'s integration branch, the head of an open final PR, and this Base is not');
     }
 
     // A blocker still open holds the issue, unless Base names that issue's
@@ -787,6 +799,7 @@ function decide(arg, options) {
     ...head,
     title,
     level,
+    ...(subIssueOf && { subIssueOf }),
     ...(work && { mode: work }),
     risk,
     tier,
