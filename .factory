@@ -1,0 +1,55 @@
+# Factory settings for this project
+
+Committed on the owner's word, 8 Dec 2026. Only the owner edits it. The copy
+in the main checkout is the one that counts. Written by hand, before setup can
+write it (#337). No script reads it yet (#329): until then the orchestrator
+reads it and passes the model, the switches and the notes to every thread and
+subagent it starts.
+
+## Models
+
+One row per seat. A seat with no row runs on the model of the session that
+starts it.
+
+| Seat | Provider | Model | Reasoning |
+|---|---|---|---|
+| junior | claudeAgent | claude-haiku-5-5 | medium |
+| mid | claudeAgent | claude-sonnet-5-5 | medium |
+| senior | claudeAgent | claude-opus-5-5 | high |
+| 10x | claudeAgent | claude-opus-5-5 | xhigh |
+
+## Councils
+
+Voices come from other providers than the builders'.
+
+| Council | Voice | Provider | Model | Reasoning |
+|---|---|---|---|---|
+| requirements | 1 | codex | gpt-6-luna | high |
+| requirements | 2 | cursor | default | |
+| requirements | 3 | antigravity | gemini-4-neon | high |
+| code | 1 | codex | gpt-6-luna | high |
+| code | 2 | cursor | default | |
+| code | 3 | antigravity | gemini-4-neon | high |
+
+## Switches
+
+Every row is at its most careful value except the one marked.
+
+| Switch | Value |
+|---|---|
+| File issues | draft |
+| Start work | ask |
+| Owner questions | ask |
+| Merge into an integration branch | auto (as today) |
+| Review | diff (a child PR of a run); the final PR of a run and any change at risk high are always full |
+| Merge into a protected branch | ask |
+| Protected branches | main |
+| Threads at most | 4 |
+| Project on hold | no |
+
+## Notes
+
+- Standard speed everywhere: no fast mode.
+- Never use the Fable model or the pi provider for a worker or a reviewer.
+- Every PR of a multi-PR task targets its integration branch, never `main`.
+- Until the new flow is built (#328, #331), a builder thread runs on the mid row, not the junior row.
