@@ -599,13 +599,13 @@ test('an override line launch.mjs would refuse, a file that is not there, and a 
 
 test('the draft profile fills what the repository shows and leaves the rest open', () => {
   const pkg = JSON.stringify({ scripts: { test: 'vitest', lint: 'eslint .', build: 'tsc -b', dev: 'vite' } });
-  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}', 'README.md': '# demo', 'CHANGELOG.md': '' } });
+  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}', 'README.md': '# demo', 'CHANGELOG.md': '', 'decisions.md': '' } });
   const { code, out } = w.setup('--draft-profile');
   assert.equal(code, 0);
   for (const line of [
     '- **Name:** demo', '- **Default branch:** main', '- **Docs paths:** README.md, CHANGELOG.md', '- **Kind:** GitHub issues',
     '| Install | `npm ci` |', '| Unit tests | `npm run test` |', '| Lint | `npm run lint` |', '| Build | `npm run build` |', '| Run the app | `npm run dev` |',
-    '- **Merge method:** squash', '| Type check | |', '- **Glossary:** path, or none',
+    '- **Decision records:** decisions.md', '- **Merge method:** squash', '| Type check | |', '- **Glossary:** path, or none',
   ]) assert.ok(out.includes(line + '\n'), `draft has the line: ${line}`);
   assert.match(out, /^- \*\*Mode:\*\* pilot\./m);
   assert.doesNotMatch(out, /Copy this file/);

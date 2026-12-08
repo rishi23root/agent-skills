@@ -74,6 +74,22 @@ first, so its facts are not guessed again each run. Its template is
 7. **Show the whole file, then write on a yes,** as an uncommitted change in
    the project. Do not commit or push it: the owner reads the diff first.
 
+## Decision record
+
+Part of the Profile section. `decisions.md` is the project's append-only
+record of why things are as they are.
+
+- **No record** (no `decisions.md` and no folder of records, such as
+  `docs/adr`): offer both writes, and make them on one yes, uncommitted.
+  Copy `<repo>/templates/decision.md` to `decisions.md`, and add the line
+  `decisions.md merge=union` to `.gitattributes`, keeping every line there.
+- **`decisions.md` without that line:** offer the line alone.
+- **A folder of records** stays as it is. Convert nothing.
+- **The profile's `Decision records` line** names the record. In a profile
+  that exists, change only that line and the reading rule under it, as the
+  template words it, and only when the line is missing, empty, `none` or
+  `not set`. Show it first.
+
 ## Verification
 
 A builder learns it is wrong from the project's checks, and a command in the

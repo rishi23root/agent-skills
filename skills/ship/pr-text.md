@@ -44,6 +44,7 @@ Accented names came out garbled (#41).
 
 - Export writes UTF-8.
 - No docs pass: nothing user-facing changed.
+- No decision: the fix only restores what was meant.
 
 </details>
 

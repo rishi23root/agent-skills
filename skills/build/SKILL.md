@@ -37,6 +37,8 @@ One ticket, one branch, one small change, proven.
    and read that section in full, not the rest of the file; the rest adds
    context without helping (`../principles/bounded-output.md`). Bound other output.
    Read other files in full when you must follow, edit or judge.
+   Never open the decision record (`decisions.md`) to build, not even to check;
+   only a hunt for a regression's cause searches it.
    When grounding spans several areas, or you need only a verdict or
    conclusion from a check, CI or eval output or a long text, read
    `../dispatch/helper-start.md` first: it says what goes to a helper.
