@@ -33,7 +33,10 @@ Trusting the project folder, in Codex itself.
 
 - The shell, and the subagent tools: a thread starts helpers.
 - Plugins stay off only where the factory's skills are not installed as a
-  Codex plugin. Where they are, remove the `plugins._default` lines.
+  Codex plugin. Setup leaves the `plugins._default` lines out, and says why,
+  when `codex plugin list` shows the factory's plugin on or gives no clear
+  answer. Where those lines are already in the file and the plugin is on,
+  remove them by hand.
 
 ## Seats
 

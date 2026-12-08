@@ -950,7 +950,13 @@ const FACTORY = `## Models
 |---|---|---|---|
 | claudeAgent | big-model | high | max |
 `;
-const trimWorld = (files = {}, opts = {}) => world({ files: { '.factory': FACTORY, ...files }, ...opts });
+// Codex's plugin list is answered "absent" unless a test says otherwise: a failed
+// answer reads as "unclear", which the trim now treats as a reason to hold plugin lines.
+const trimWorld = (files = {}, { answers = {}, ...opts } = {}) => world({
+  files: { '.factory': FACTORY, ...files },
+  answers: { 'codex plugin list --json': say([]), ...answers },
+  ...opts,
+});
 const at = (w, file) => fs.readFileSync(path.join(w.proj, file), 'utf8');
 const trimRun = (w, ...a) => { const r = w.setup('--trim', ...a); assert.equal(r.code, 0, r.err + r.out); return r.out; };
 const contextLine = (w) => find(w.rows().rows, 'Unused tools and skills off in this project');
@@ -1011,6 +1017,25 @@ test('trim: an existing settings file keeps every line it had, and its own value
   assert.match(toml, /\[plugins\._default\]\nenabled = false/);
   assert.equal(at(w, '.claude/agents/junior.md'), 'my own junior\n');
   assert.match(out, /kept your value of includeGitInstructions/);
+});
+
+test('trim: Codex plugin lines are held while the factory may be a Codex plugin', () => {
+  const plugin = (answer) => ({ answers: { 'codex plugin list --json': answer } });
+  for (const state of ['on', 'unclear']) {
+    const answer = state === 'on' ? say([{ id: 'agent-skills@rishi23root', enabled: true }]) : say('not json');
+    const w = trimWorld({}, plugin(answer));
+    const out = trimRun(w, '--apply', '--provider', 'codex');
+    const toml = at(w, '.codex/config.toml');
+    assert.doesNotMatch(toml, /plugins\._default/, state);
+    assert.match(toml, /\[apps\._default\]\nenabled = false/, state);
+    assert.match(out, new RegExp(`left out plugins\\._default\\.enabled: the factory may be installed as a Codex plugin here \\(\`codex plugin list\` says ${state}\\)`), state);
+    const record = JSON.parse(at(w, 'docs/agents/context-trim.json'));
+    assert.ok(!record.codex.includes('plugins._default.enabled'), state);
+  }
+  const off = trimWorld({}, plugin(say([{ id: 'agent-skills@rishi23root', enabled: false }])));
+  const out = trimRun(off, '--apply', '--provider', 'codex');
+  assert.match(at(off, '.codex/config.toml'), /\[plugins\._default\]\nenabled = false/);
+  assert.doesNotMatch(out, /left out/);
 });
 
 test('trim: a file with Windows line endings keeps them', () => {
