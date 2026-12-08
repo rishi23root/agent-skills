@@ -20,8 +20,8 @@ Each level is a seat. `junior` builds. `mid`, `senior` and `10x` lead.
 - A seat may do whatever a lower seat may: where a file says `senior` may,
   `10x` may too.
 - **A lead builds only on escalation.** A lead that is free may be given
-  another task. No file yet says how a lead hands building to a junior: until
-  one does, a lead builds its ticket itself and sends juniors its errands.
+  another task. For how a lead hands a piece to a junior, and when the piece
+  comes back up, read `../dispatch/builder.md` when you start one.
 
 ## Old Seat lines
 

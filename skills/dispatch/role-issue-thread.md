@@ -5,7 +5,13 @@ shares.
 
 | Role | What it is | May start | Builds | Mode |
 |---|---|---|---|---|
-| **Issue thread** | One approved issue, or one group of them, and its one PR, at the level and mode on the issue | Helpers. At most one heavy child | Its own PR, in its own worktree | Fully on its own |
+| **Issue thread** | One approved issue, or one group of them, and its one PR, at the level and mode on the issue | Helpers. A junior for a piece of its PR. At most one heavy child | Its own PR, in its own worktree. A lead hands the building to a junior | Fully on its own |
+
+## Its junior
+
+A subagent that builds a piece of this thread's PR, in this thread's checkout.
+It starts nothing, opens no PR, and runs in its lead's mode or stricter. Read
+[builder.md](builder.md) before you start one.
 
 ## What an issue thread leaves
 

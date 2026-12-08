@@ -34,3 +34,4 @@ the project's `Review` switch takes the place of "Given".
 |---|---|
 | Rounds that did not clear before a rescue | 2 |
 | Rounds an open question survives before a spec gate is stuck | 2 |
+| Fix rounds a junior gets on a piece before it goes up a seat | 2 |

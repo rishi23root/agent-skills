@@ -29,6 +29,7 @@ still do another mode's work (`../principles/seat-calls.md`).
 | Model and effort, heavy work, the heavy child | [heavy-child.md](heavy-child.md) |
 | Write the worker brief | [brief.md](brief.md) |
 | Start a helper | [helper-start.md](helper-start.md) |
+| A lead hands a piece to a junior and checks it | [builder.md](builder.md) |
 | Choose a model, or a voice that runs nothing | [choose-model.md](choose-model.md) |
 | An orchestrator's long waits | [waiting-helper.md](waiting-helper.md) |
 | A cap or a limit | `../policy/fleet.md` |

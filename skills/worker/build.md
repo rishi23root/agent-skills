@@ -14,6 +14,8 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 
 ## Limits
 
+- Above `junior`, as the PR's owner, you write no code: juniors build and run
+  your errands. Read `../dispatch/builder.md` before your first edit.
 - A ticket with no Technical Dependencies block: do not start; say so.
 - Never widen the ticket. A problem outside it: file it as `.factory`
   allows, start nothing for it, and report it.

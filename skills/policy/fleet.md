@@ -28,5 +28,6 @@ threads and helpers together; the rest wait or run elsewhere.
 | Rule | Value |
 |---|---|
 | A council counts as | one review in flight, and each voice as one helper |
+| A subagent building a piece counts as | one helper in flight, while it runs |
 | A helper's mode | its parent's, or stricter. Read-only by its brief |
 | Fleet mode with no profile, or no mode in it | pilot |

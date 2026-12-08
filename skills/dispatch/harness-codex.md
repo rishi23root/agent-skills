@@ -6,6 +6,7 @@ The rules for these rows are in [harness.md](harness.md).
 |---|---|
 | What can run, and options | `spawn_agent` options |
 | Subagent in this session | `spawn_agent`, then wait |
+| Continue a subagent | `followup_task` or `send_input` to that agent, whichever your session lists, then wait. Neither, or the agent is closed: a new agent with a handoff note |
 | Separate checkout for a builder | A git worktree |
 | Own thread with its own PR (never for a review of a PR) | Not available |
 | Wait for a worker | Wait call |
