@@ -57,10 +57,10 @@ the record says which and why.
    findings, runs the checks and pushes. The voices review that head.
 2. **Together and apart.** All voices start at once (on the ladder, all its
    checks), with the same question and evidence, a clean context and nothing
-   from the others: for a review, the goal and what its row gives
-   ([pattern.md](pattern.md)); for a spec, the brief, the options and what the
-   code shows. A review voice reports as `review` says, or on a diff-only row
-   as its brief says. A spec voice scores every option as its row says, with
+   from the others: for a review, the task, plan and diff and what its
+   row gives ([pattern.md](pattern.md)); for a spec, the brief, the options and what the
+   code shows. A review voice reports as `review` says, or on a `task, plan,
+   diff` row as its brief says. A spec voice scores every option as its row says, with
    reasons.
 3. **Read-only.** A voice works as [voice.md](voice.md) says under "Reviewing
    as a worker", a spec voice too, and calls no council of its own.
@@ -94,12 +94,12 @@ it:
   alone leaves out its body, and a voice with no check output cannot tell a
   check ran. The thread removes the pack after: `node <script> --remove
   <pack>` for one the script built.
-- **A diff-only row** ([pattern.md](pattern.md)) takes a smaller pack, with
-  the goal in it: add `--diff-only --goal <file>` and no `--skills`. It holds
+- **A `task, plan, diff` row** ([pattern.md](pattern.md)) takes a smaller
+  pack, with the task and plan as its goal file: add `--diff-only --goal <file>` and no `--skills`. It holds
   no base tree and no skill copies, and its checks run on the head alone. A
   pack built by hand holds the same parts: the goal, the diff, the patch id,
   the PR body, the ticket if there is one, the head tree, the check output,
-  the screenshots and an index. Its brief is the diff-only one in [level.md](level.md).
+  the screenshots and an index. Its brief is the matching one in [level.md](level.md).
 - **The brief** of a full review says, after the lines in
   [level.md](level.md): "Reviewing
   from a pack: in place of the file named above, read `review` from the

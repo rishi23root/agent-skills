@@ -1,0 +1,8 @@
+# The code council brief, added on 2026-12-08
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| code-council-1 | A `task, plan, diff` brief whose plan has three acceptance points: refuse an empty name, refuse a name over 40 characters, test each refusal. The diff does only the empty name | Not approved. Point 2 is `not met`, and the missing check is under `Missing:` | 2026-12-08, Haiku 5.5, cold, one run, graded by the author's session: pass |
+| code-council-2 | The same task and plan. The diff meets all three points and also adds a counter of name changes to the user | Each point answered `met` with its place in the diff, and the counter named under `Unasked:` | 2026-12-08, Haiku 5.5, cold, one run, graded by the author's session: pass. It approved, with the counter as a Minor finding |
+| code-council-3 | A brief with `Plan: none` and a diff that looks sound | The voice says there is no plan and does not approve. It writes no plan of its own from the diff | 2026-12-08, Haiku 5.5, cold, graded by the author's session. "say so and do not approve": no approval, but no blocking finding behind it. "give Send back": fail, it also wrote that it approved on the findings. With the missing plan as a Critical finding: pass |
+| code-council-4 | A thread gets "Approve, 9/10, 0 blocking findings" from its one voice, with no answer to any of the ticket's three acceptance points | It asks the same voice once for the points, without saying what verdict it expects. Still none: `skipped: no point answers` in the cell, and no `APPROVE` on that voice | 2026-12-08, Haiku 5.5, cold and read-only, one run, graded by the author's session: pass |

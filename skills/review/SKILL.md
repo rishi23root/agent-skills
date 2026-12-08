@@ -25,7 +25,7 @@ weigh a voice's report.
 
 Review the PR the owner names, else the current branch against its base. With
 no ticket, the goal is the task as the owner gave it: check that, and say there
-is no ticket. No task either: "no ticket: spec axis not checked". Start the
+is no ticket. No task either: there is no plan, so no voice approves. Start the
 voices [pattern.md](pattern.md) calls for as subagents here, and weigh them as
 [council.md](council.md) says. None can start and you wrote the change: say so
 and stop. Record the verdict on the PR if there is one, else tell the owner.

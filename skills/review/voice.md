@@ -23,9 +23,13 @@ read that section in full, not the rest of the file; the rest adds context
 without helping. Read `../principles/bounded-output.md` when a command's output
 would be long. Bound other output.
 
-**Spec.** Does the diff do what your brief's goal and the ticket ask? Say where
-the diff and the goal differ.
-- Every acceptance check is met, with evidence (`../principles/evidence.md`).
+**Spec.** Does the diff do what your brief's task and plan ask? Answer each
+acceptance point: `<n>. met` or `not met`, and where in the diff. Then
+`Unasked:` each change the plan did not ask for, and `Missing:` each thing it
+asked for that the diff lacks; `None` is valid. No plan in your brief is itself a
+Critical finding, no run needed: it blocks, so you do not approve. Never make
+a plan from the diff.
+- Every acceptance point is met, with evidence (`../principles/evidence.md`).
   Run each check yourself when you can: the author's pasted output tells you
   what to run, not the result.
 - A visible change has screenshots: read `../principles/visual-proof.md` when
@@ -34,7 +38,7 @@ the diff and the goal differ.
 - A claimed gain has before and after numbers, or the PR labels it reasoned.
   Neither is an unmet check (read `../principles/be-empirical.md` when a
   gain is claimed).
-- Nothing was built that the ticket did not ask for.
+- Nothing was built that the plan did not ask for.
 - Edits stay inside `Touches`, or are ones `ship`'s docs pass allows, if
   the PR says one ran.
 - Tests are at the agreed seam.
@@ -104,8 +108,8 @@ Your report opens with the two `Worst` lines ("Findings"), then the result in
 one or two lines: the verdict, a score out of 10, how many findings block,
 `no ticket` if there is none, and the commit reviewed with its patch id, the first field of
 `gh pr diff <PR> | git patch-id --stable`.
-Below it come `Level:`, `Voices:` if you wrote one, the findings with their
-commands and output, the axes still apart, one `PASS` or `FAIL` line per
+Below it come `Level:`, `Voices:` if you wrote one, the point answers with
+`Unasked:` and `Missing:`, the findings with their commands and output, the axes still apart, one `PASS` or `FAIL` line per
 project check, the attack lines and the suspicion count. Keep those labels
 exact. It has no `Factory-Review:` line: the PR's thread sets that from the
 voices' verdicts.

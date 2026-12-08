@@ -16,6 +16,9 @@ questions. A model below its row's size is not a review, whatever its brief
 says. None that strong can run: say so in the verdict; the merge gate of
 `ship` is then unmet.
 
+Set each voice's reasoning for the task, or take the default of its row in the
+project's settings.
+
 ## Cases the table leaves out
 
 - **A `senior` author.** No level is above it. Review at `senior` level, by an
@@ -28,20 +31,32 @@ says. None that strong can run: say so in the verdict; the merge gate of
 
 ## What the brief says
 
-Every review brief opens with the goal, so no voice has to work it out from
-the diff. Take it from the ticket and the PR body's "What this PR does"; with
-no ticket, from the task as the owner gave it, and add `No ticket.`:
+Every review brief opens with three parts, in this order, so no voice has to
+guess from the diff what the change was for:
 
 ```
-**What this PR is for:**
+**Task:** what was asked, and why.
 - Before: <what was true before>
 - Now: <what is true with this change>
 - Asked: <what the ticket, or the owner, asked for>
+**Plan:** what was to change, and where: <files and places>
+Acceptance points:
+1. <point, as the ticket words it>
+**Diff:** <what was built: the path of the diff, or `gh pr diff <PR>`>, head
+<head>, patch id <patch id>
 ```
+
+Take the task and the plan from the ticket, and its spec if it has one. Copy
+every acceptance point, none merged or reworded. Never write them from the
+diff: such a plan can only agree with it. The PR body may fill in the
+Before and Now lines. With no ticket, take both from the task as the owner
+gave it, and add `No ticket.` No task either: write `Plan: none`. For a run's
+final PR, list the points of every issue it delivers. A later round carries
+the same three parts, and the voice answers each point again.
 
 ### A full review
 
-After the goal, in place of a Level line:
+After the three parts, in place of a Level line:
 
 ```
 **Review:** at <level> level, author <level>. Work under the factory's
@@ -62,17 +77,19 @@ relative to that folder.
 Never write "you review as `senior`": a reviewer reads it as an order to load
 the `worker` skill.
 
-### A diff-only review
+### A task, plan and diff review
 
-For a row whose "Given" is diff only. The voice loads no skill, so the brief
-carries its rules. After the goal:
+For a row whose "Given" is `task, plan, diff`. The voice loads no skill, so
+the brief carries its rules. After the three parts:
 
 ```
-**Review:** diff only, at <level> level. Load no skill. Edit nothing, post
-nothing and start nothing. Read only: <the pack, or the paths of the diff,
+**Review:** task, plan and diff, at <level> level. Load no skill. Edit
+nothing, post nothing and start nothing. Read only: <the pack, or the paths of the diff,
 ticket, PR body, check output and head tree>.
 Check first that the head and patch id are <head> and <patch id>.
-**Your limits:** <what pattern.md says under "Diff only", copied>
+**Your limits:** <what pattern.md says under "Task, plan, diff", copied>
+**Answer each point:** <copied from `voice.md`, "Two axes": the **Spec**
+paragraph>
 **Severity and proof:** <copied from `voice.md`, "Findings": the severity table
 and "Proof by run">
 **Also ask:** <the level's "So you also ask" cell>
@@ -85,7 +102,7 @@ or `none`>. Apply each to the diff: `PASS`, or `FAIL` with `file:line`. A
 say what was asked and what changed.
 **Report,** in this order: `Worst, spec:` and `Worst, standards:`, one line
 each, `None` when there is none; the verdict, how many findings block, and the
-head and patch id; where the diff and the goal differ; the findings; one
-`PASS` or `FAIL` line per project check; the count of suspicions. With no
+head and patch id; the point answers with `Unasked:` and `Missing:`; the
+findings; one `PASS` or `FAIL` line per project check; the count of suspicions. With no
 ticket, say you had none to check against.
 ```
