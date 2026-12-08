@@ -48,4 +48,4 @@ procedure applies.
 
 `<phrase>` is the level's row in the table under "Naming a skill" in
 [helper-start.md](helper-start.md). Before sending, read it and "What a brief may carry" in
-[helper-start.md](helper-start.md).
+[helper-start.md](helper-start.md). Send no `.factory` notes: the worker reads them itself ([dot-factory.md](dot-factory.md), "Notes").

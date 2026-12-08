@@ -20,7 +20,9 @@ reaches the main checkout.
 
 `## Notes` holds the owner's short rules for this project. Read it once, at
 the start of a task, and follow it. Read at most the first 1500 characters of
-the section. Put the notes in the brief of each agent you start.
+the section. Each thread reads them itself, once, from the main checkout's file. A brief
+gives that file's path, never the notes ([helper-start.md](helper-start.md),
+"What a brief may carry"; decision #355).
 
 ## Switches
 

@@ -47,7 +47,7 @@ skill differ, follow this brief.
 **Acceptance points:** <numbered; each can be checked from the diff or a command>
 **Checks to run:** <the exact commands>
 **Commit:** on this branch. Identity: <name and email, only when git has none>
-**Project notes:** <the `.factory` notes, or none>
+**Project notes:** read "## Notes" of <the main checkout's .factory path> yourself, once; or none
 **Forbidden:** a push, a merge, `git config`, a skipped hook, and any command
 that deletes or overwrites work that is not yours.
 **Stop and report when:** the piece is done; a fact or a design choice is not

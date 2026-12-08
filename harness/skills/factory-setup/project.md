@@ -89,7 +89,12 @@ what a project can turn off, or says there is no known way.
 
    ```
    node <repo>/harness/scripts/context.mjs
+   node <repo>/harness/scripts/context.mjs --provider claude --agent junior
+   node <repo>/harness/scripts/context.mjs --provider claude --agent review-voice
    ```
+
+   The last two measure each seat's first turn against its budget, from its
+   definition file in `.claude/agents/`; skip one whose file is not there yet.
 
 2. **Show what would be written,** whole, as the script prints it:
 
@@ -108,8 +113,8 @@ what a project can turn off, or says there is no known way.
 5. **Commit only if they said so,** with that record. Otherwise leave the
    files uncommitted. Codex reads its file only in a folder the owner has
    trusted.
-6. **Measure again** with the same command as step 1. Put both numbers in your
-   report, per provider. A row `over` its budget: say so, and run
+6. **Measure again** with the same commands as step 1. Put both numbers in your
+   report, per provider, and per seat too. A row `over` its budget: say so, and run
    `context.mjs --provider <name> --attribute` on a yes to find the item.
 
 - **User-level settings are only told.** Pass on the script's "Only you can
