@@ -27,14 +27,16 @@ and change a row there.
   `review` gives under "Who reviews".
 - **Full** is a review as `review` says: the whole diff, the ticket, head and
   base, the checks run, the attacks.
-- **Diff only** is the goal, the diff, the ticket if there is one, the PR
+- **Task, plan, diff** is those three parts of the brief
+  ([level.md](level.md)), the ticket if there is one, the PR
   body, the check output, the project's own check rules, and the head tree to
   open on demand. No base tree and no copy of any skill: the brief carries the
   rules. The voice opens a file
   only to settle a doubt, and may run one probe, under 5 minutes, to prove a
   suspicion it names.
-- **The goal** goes to every voice on every row: what was true before, what is
-  true now and what was asked.
+- **The three parts** go to every code voice on every row: the task, the plan
+  with its acceptance points, and the diff. No voice reads a diff with no plan
+  beside it.
 - **The bar:** every voice approves and scores 9 of 10 or more.
 - **Rounds** are counted for each row on its own. A later round reads the fix
   diff and the open findings.

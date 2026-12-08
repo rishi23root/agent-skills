@@ -64,8 +64,8 @@ tool when it has one (`../dispatch/harness.md`). Never a sleep loop.
 
 ## Start the review
 
-When the PR is open, its checks have settled and you have no fix left to
-push, a review is due, unless one is running or a `Factory-Review:` verdict
+When the PR is open, its checks have settled, you are satisfied the work does
+the task and you have no fix left to push, a review is due, unless one is running or a `Factory-Review:` verdict
 still covers the head (`../review/verdict.md`; an `early` `COMMENT` into the
 default branch does not, `../review/pattern.md`). Start it now, unasked and
 without asking the owner: nobody else knows the PR is waiting, and gate

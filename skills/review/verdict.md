@@ -35,6 +35,16 @@ line, a recheck's too, goes in the record, and no other comment carries one.
 When the reviewer's GitHub account differs from the author's, also submit a
 normal GitHub review.
 
+## An answer with no points
+
+A code voice's verdict with no `met` or `not met` for each acceptance point is
+not a review. Ask that same voice once for the points, without saying what
+verdict you expect; it is not a round. Still none: its approval counts for
+nothing, so write `skipped: no point answers` in its cell and treat it as a
+voice that could not run ([council.md](council.md), "How many voices"). A
+send-back it gave stays. A `quick read` gives no verdict, so this does not
+apply to it. A voice told there is no plan has no points to give.
+
 ## The table of voices
 
 A voice's verdict is the word it gave. An answer that asks for changes, under
