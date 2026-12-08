@@ -34,4 +34,4 @@ still do another mode's work (`../principles/seat-calls.md`).
 | Choose a model, or a voice that runs nothing | [choose-model.md](choose-model.md) |
 | A cap or a limit | `../policy/fleet.md` |
 | A model no run on this machine has confirmed | `../principles/smoke-test.md` |
-| Write a run's row, when `runlog` is installed | [start-thread.md](start-thread.md), section 7 |
+| Write a run's row, when `runlog` is installed | [start-thread.md](start-thread.md), section 5 |

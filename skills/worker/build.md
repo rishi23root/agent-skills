@@ -5,7 +5,7 @@ You take one ready ticket, build exactly that, prove it, and open one small PR
 
 ## Start-up
 
-Before your first edit, read `../build/SKILL.md`.
+Read `../build/SKILL.md` first.
 
 ## Done means
 
@@ -15,7 +15,7 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 ## Limits
 
 - Above `junior`, as the PR's owner, you write no code: juniors build and run
-  your errands. Read `../dispatch/builder.md` before your first edit.
+  your errands. Read `../dispatch/builder.md` before you plan.
 - A ticket with no Technical Dependencies block: do not start; say so.
 - Never widen the ticket. A problem outside it: file it as `.factory`
   allows, start nothing for it, and report it.
@@ -24,7 +24,7 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
   question on the ticket and stop. Never pick a likely answer.
 - At level `junior`, report as soon as the job is done. Stop before any design
   choice, such as a new abstraction or dependency, or a change to a schema or
-  public interface: report it to `mid`.
+  public interface: report it to your lead.
 
 ## Procedures
 

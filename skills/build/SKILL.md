@@ -70,6 +70,7 @@ Stop and report, with status `NEEDS_CONTEXT` or `BLOCKED`, when:
 - The work needs a file outside `Touches`.
 - The same check has failed three times after three different attempts. After
   the second, read `../principles/attack-the-premise.md` and test the belief
-  first. You may ask one read-only voice from another provider before a third
-  try: read `../dispatch/helper-start.md` before you start it.
+  first. A worker with no lead may ask one read-only voice from another
+  provider before a third try: read `../dispatch/helper-start.md` before you
+  start it. A piece's builder starts none.
 - You find the ticket or the spec is wrong.
