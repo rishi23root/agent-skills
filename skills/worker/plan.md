@@ -38,5 +38,5 @@ thread for each.
 |---|---|
 | Spec | `../spec/SKILL.md` |
 | Tickets | `../tickets/SKILL.md` |
-| Start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
+| Send an errand or start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
 | Context past about 60 percent | `../handoff/SKILL.md` |

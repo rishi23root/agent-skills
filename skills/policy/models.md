@@ -14,8 +14,8 @@ Strongest first.
 |---|---|---|
 | **apex** | The `10x` seat: design across the system, a rescue, work nobody below could settle | Rarest. For that seat alone |
 | **frontier** | Managing, specs, architecture, risky review, rescue | Scarce. Spend it on judgment |
-| **workhorse** | Building features, fixing bugs, writing tests, routine review | Moderate |
-| **fast** | Search, locating code, formatting, log reading, mechanical edits | Cheap |
+| **workhorse** | Leading a small task or one piece, a fix a junior could not finish, routine review | Moderate |
+| **fast** | A junior's work: building what it was given, search, locating code, formatting, log reading, mechanical edits | Cheap |
 
 ## Helpers
 

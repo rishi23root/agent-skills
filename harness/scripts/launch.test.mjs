@@ -898,6 +898,14 @@ test('a profile\'s copy of seniority.md changes the tier and the effort', () => 
   assert.deepEqual([high.tier, high.effort], ['frontier', 'xhigh']);
 });
 
+test('a profile\'s copy of models.md sets the tier names and their order', () => {
+  const copy = (text) => ({ profileText: named('- **models.md:** policy/models.md'), files: { 'policy/models.md': text } });
+  const apex = /^(\| \*\*apex\*\* \|.*\n)((?:\|.*\n)+)/m;
+  const issues = [ready(body({ level: '10x', weight: 'heavy' }))];
+  assert.equal(allowed({ issues, ...copy(edited('skills/policy/models.md', apex, '$2$1')) }).tier, 'frontier');
+  stopped(copy(edited('skills/policy/models.md', apex, '$2')), /row "10x" has no readable "Tier"/, issues);
+});
+
 test('a Policy section that names nothing changes nothing', () => {
   const plain = allowed();
   const template = fs.readFileSync(path.join(ROOT, 'templates', 'factory.md'), 'utf8').match(/^## Policy\n[\s\S]*?(?=\n## |(?![\s\S]))/m);

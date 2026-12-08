@@ -4,7 +4,7 @@
 
 Whoever files an issue, or writes a brief, puts the lead's seat on its `Level`
 line. Pick it by how hard the task is. In doubt, take the higher seat. What
-each seat does is in `../policy/seniority.md`.
+each seat does is in the seniority policy.
 
 | Level | Pick it when | Example |
 |---|---|---|

@@ -54,7 +54,7 @@ the brief or ticket; do not re-derive it.
 
 Each voice runs on the size its row in [pattern.md](pattern.md) gives; "the
 level's" is at least the tier `../dispatch/choose-model.md` gives the level, and at
-least the author's model. [level.md](level.md) has the other cases and the
+least the author's model, frontier at most. [level.md](level.md) has the other cases and the
 brief. At least one voice is from another provider
 (`../principles/independent-review.md`). Before you review, pick the row and
 write the `Voices:` line ([council.md](council.md)); a council voice skips

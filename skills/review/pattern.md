@@ -23,7 +23,7 @@ and change a row there.
   rows at every step. A run's final PR is never small either. In doubt, it is
   not small.
 - **Mid-size** is the workhorse tier, or the author's model when that is
-  stronger. **Top-tier** is the frontier tier. **The level's** is the floor
+  stronger, frontier at most. **Top-tier** is the frontier tier. **The level's** is the floor
   `review` gives under "Who reviews".
 - **Full** is a review as `review` says: the whole diff, the ticket, head and
   base, the checks run, the attacks.
