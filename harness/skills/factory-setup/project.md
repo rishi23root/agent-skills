@@ -113,9 +113,10 @@ what a project can turn off, or says there is no known way.
 5. **Commit only if they said so,** with that record. Otherwise leave the
    files uncommitted. Codex reads its file only in a folder the owner has
    trusted.
-6. **Measure again** with the same commands as step 1. Put both numbers in your
-   report, per provider, and per seat too. A row `over` its budget: say so, and run
-   `context.mjs --provider <name> --attribute` on a yes to find the item.
+6. **Measure again** with the same commands as step 1. Put both numbers in
+   your report, per provider, and per seat too. A row `over` its budget: say
+   so, and run `context.mjs --provider <name> --attribute` on a yes to find
+   the item.
 
 - **User-level settings are only told.** Pass on the script's "Only you can
   set these" lines. Never write them.
