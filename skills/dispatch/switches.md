@@ -13,6 +13,8 @@ The values and defaults are in `../policy/switches.md`: read it with this page.
   first in the list. Say so once. For `Protected branches` that means: ask
   before any merge.
 - A note may follow a value, in brackets or after a semicolon.
+- A row whose name is not a switch: start nothing, and ask the owner to fix
+  the name. A misspelt `Project on hold` must not read as its default.
 
 ## What each switch does
 
