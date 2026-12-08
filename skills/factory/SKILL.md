@@ -43,6 +43,9 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    risk and, unless it was a plain question, a brief with a suggested level.
    `trivial` goes to step 3, anything larger to step 2.
 
+   As the orchestrator, title this thread `Orchestrator: <the task in a few
+   words>` at your first step, and again when the task changes.
+
 2. **File, then stop.** Above `trivial`, whatever the size and risk, the
    owner reads the issue before anything is built, unless a standing grant
    covers it. You edit no product file, open no PR and start no thread.

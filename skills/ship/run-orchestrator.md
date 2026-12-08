@@ -75,7 +75,7 @@ Then, in this order:
 
 1. Read the PR back, and check the integration branch.
 2. Close each of its issues, a group's members first, with a comment that
-   starts `MERGED: <PR link>`. Take off `in-progress` and `ready-for-agent`.
+   starts `MERGED: <PR link>`. Take off its state label and `ready-for-agent`.
 3. Update the final PR's body (rule 10): its Small PRs table and its top.
 4. Remove the child's branch and worktree ([SKILL.md](SKILL.md), section 4,
    "Before you remove"), and settle its thread as soon as it reports its
@@ -125,7 +125,7 @@ cannot be made clean, so ask the owner.
 
 ## 7. Stuck work
 
-An issue is stuck when its thread reports `BLOCKED` (a conflict it could not
+An issue is stuck when it reads `blocked` (a conflict its thread could not
 settle after two tries included), its review reaches the cap, or a rule here
 says so. A follow-up is the same.
 

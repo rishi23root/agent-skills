@@ -4,7 +4,7 @@ On "go ahead on #N", `/factory #N` or a standing grant that covers #N, read
 the issue, its comments and its linked PRs. You build nothing here.
 
 1. **Taken?** A thread link that still counts
-   (`../dispatch/issue-start.md`), the `in-progress` label or an open PR for
+   (`../dispatch/issue-start.md`), a label that says a thread holds it (`in-progress`, `under-review`, `changes-asked`, `at-gate`, `blocked`, `paused`) or an open PR for
    it (an open final PR of a run is not one): report that link and start
    nothing. So two go-aheads start one thread.
 2. **Approve.** No Technical Dependencies block: say so and start nothing.

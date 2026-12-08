@@ -334,7 +334,7 @@ const ARTIFACTS = [
   'Merge gate', 'Merge relay', 'Owner reply', 'Picking the lead', 'Project settings file', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'Policy: switches', 'Project switches', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
-  'Worker brief', 'Worker report and status code',
+  'Thread signals', 'Worker brief', 'Worker report and status code',
   'Build loop', 'Junior brief', 'Piece handoff note',
 ];
 const ARCH = 'docs/architecture.md';

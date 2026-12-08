@@ -15,6 +15,8 @@ the others off. Names map per repository as the issue states do.
 | `at-gate` | Reviewed, and waits for a merge | The thread, when its final result says `at the gate` |
 | `needs-owner` | Waits for the owner's word on anything but the merge | Whoever asks the owner |
 
+- **The issue first.** The issue's label is the state its starter waits on
+  ([states.md](states.md)). Set it there, then the same one on the PR.
 - **Never proof.** A label is a sign for people. No merge, approval or gate
   reads one: the review record for the exact head stays the test.
 - **A push to a PR at `at-gate`:** whoever pushed takes that label off at

@@ -54,15 +54,27 @@ Else they are the last lines of its report.
   says.
 - `needs the owner`: an answer or a decision only the owner can give. The
   report's status is `NEEDS_CONTEXT`.
-- The PR's label goes with the result: `at-gate` at the gate, and
-  `needs-owner` on `needs the owner`, or on `blocked` only when it waits for
-  the owner's word (`../tickets/pr-labels.md`).
+- The labels go with the result, set before it ([signals.md](signals.md)
+  says how: read it before you set one). The issue: `at-gate` at the gate,
+  `blocked` on `blocked`, `ready-for-human` on `needs the owner`. The PR:
+  `at-gate` at the gate, and `needs-owner` on `needs the owner`, or on
+  `blocked` only when it waits for the owner's word
+  (`../tickets/pr-labels.md`).
 - `Second approval`: as `../principles/human-gates.md` says.
 
 The thread gives it each time it stops: at the gate, blocked, or needing
 the owner. Resumed after an answer, it gives it again when it next stops. A
 turn it ends only to wait on its checks, a reviewer or a helper carries no
 result.
+
+## The message to your starter
+
+One line, sent after the label ([signals.md](signals.md) says where it can be
+sent: read it before you send):
+
+```
+<done | blocked | needs a decision>: #<issue>, PR <URL | none>, label <state>. Waits for <what, from whom | nothing>.
+```
 
 ## Rules
 

@@ -19,6 +19,7 @@ read that copy instead, whole.
 |---|---|
 | Active runs on a machine with under 16 GB of memory | 2 |
 | PRs waiting for review before no issue thread starts | 2 |
+| Minutes on one working label before it is stalled | 30 |
 
 Notes: A machine with under 16 GB of memory runs at most 2 active runs,
 threads and helpers together; the rest wait or run elsewhere.

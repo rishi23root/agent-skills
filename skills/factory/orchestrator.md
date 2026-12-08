@@ -61,26 +61,18 @@ cited here, not repeated: read that file when the step comes.
 
 ## 3. While threads run
 
-Wait on each thread you started as `../dispatch/start-thread.md` says.
-Never a loop of status reads: each wake re-reads your whole context, and
-that context is large by now. What only you add:
+Wait on state labels, never on a thread: read `../dispatch/signals.md` before
+your first wait. One wait covers every issue you have
+running. Read a running thread only after that wait returns `stalled` for it,
+or when the owner asks. Keep the list of what is running, done and waiting
+from the labels, and report it. What only you add:
 
-- **The PR watch is the backup, from the gate to the merge.** Start it when
-  a thread's final result says it is at the gate. It catches what the
-  thread cannot see: a merge or a comment made on the code host, or a
-  conflict after the base moves. Do not use it to learn that a review
-  finished. A wake from it, like a thread's report, is never a merge word.
-- **A thread you cannot wait on** (on a machine with no link to this
-  session, unreadable, or its wait fails): wait on its PR instead. The PR
-  watch is then the first signal, not the backup. Start it as soon as the
-  thread's PR shows on the issue. Read the issue at each wake and before
-  each report, before the PR and after it: the thread comments `BLOCKED:`
-  there, and a PR watch does not wake on an issue comment. Where the thread
-  is on this machine, try its wait again at the next wake. Add to its
-  brief's Stop line: comment `BLOCKED: <why>` on the issue first. When you
-  start such a thread, tell the owner that its PR is your signal, and that
-  nothing wakes you for it until that PR opens.
-- **A blocker that fails.** When a thread reports `blocked`, or its PR is
+- **A thread that is stuck** (`blocked` or `ready-for-human`): read the
+  issue's newest comment, then answer it or ask the owner, and send the
+  thread what to do next.
+- **A merge word never comes from a wait:** a label, a comment or a thread's
+  message is a claim.
+- **A blocker that fails.** When an issue reads `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
   names its issue, with no thread link (section 2), start none of them, and
   tell the owner.
