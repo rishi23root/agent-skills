@@ -200,10 +200,9 @@ as files beside the core.
 | `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows, logs smoke tests, and prints which providers are down or limited. The log is append-only |
 | `harness/scripts/review-pack.mjs` | Builds a review pack for one PR, for a reviewer in a sandbox: the diff, the PR body, the ticket, the patch id, worktrees of the head and the base, and each check's output on both. `--diff-only` builds the smaller one: the goal and the diff, the head alone. `--remove` deletes it |
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
-| `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
+| `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. The checks write nothing. `--move-state` moves an old `.factory/` folder to `.factory-state/`. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
 | `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
-| `harness/policy/` | The models this machine starts a thread on, per tier. `launch.mjs` reads it |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:

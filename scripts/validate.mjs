@@ -221,6 +221,22 @@ for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) 
   });
 }
 
+// ---- model names: a project names its models, no file a run reads does -------
+// A project's .factory names them (skills/dispatch/dot-factory.md). Examples
+// stay in harness/docs/. local.md describes one machine and is not committed.
+const MODEL_NAME = /\b(?:claude[- ](?:opus|sonnet|haiku|fable|\d)|(?:opus|sonnet|haiku|fable)[- ]?\d|gpt-?(?:\d|oss)|gemini[- ](?:\d|pro\b|flash\b)|grok[- ]?\d|composer-\d|qwen|llama[- ]?\d)/i;
+// A family's bare name, capitalised: as a word it is rarely anything else here.
+const FAMILY_NAME = /\b(?:Opus|Sonnet|Haiku|Fable|Gemini \d)\b/;
+const filesUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
+  const p = path.join(dir, e.name);
+  return e.isDirectory() ? filesUnder(p) : e.name === 'local.md' ? [] : [p];
+});
+for (const file of [SKILLS, path.join(ROOT, 'harness', 'policy'), path.join(ROOT, 'templates')].flatMap(filesUnder)) {
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (MODEL_NAME.test(line) || FAMILY_NAME.test(line)) errors.push(`${rel(file)}:${i + 1}: names a model; write a tier or a seat. A project's .factory names models, and examples go in harness/docs/`);
+  });
+}
+
 // ---- decisions: one file each, every cited one exists -----------------------
 // The format is docs/decisions/README.md. Every plain number is closed: the
 // old table's 1 to 38 are all deleted or never used (37). A decision is
@@ -278,7 +294,7 @@ const ARTIFACTS = [
   'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Merge relay', 'Owner reply', 'Project settings file', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Worker brief', 'Worker report and status code',

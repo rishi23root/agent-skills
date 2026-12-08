@@ -48,9 +48,9 @@ identity, pass it per command through `GIT_AUTHOR_*` and `GIT_COMMITTER_*`;
 setting it in config is the owner's step.
 
 The main checkout takes only these uncommitted writes: a `trivial` edit
-(`factory` routes it), the ledger at `.factory/ledger.md`, a dispatcher's
-cursor at `.factory/dispatcher-cursor.md`, the profile at
-`docs/agents/factory.md` until the owner commits it, and the project skills
-folders and `local.md` that the setup's project install writes on the
-owner's yes. Nothing is committed, pushed or branch-switched there.
+(`factory` routes it), the ledger at `.factory-state/ledger.md`, a
+dispatcher's cursor at `.factory-state/dispatcher-cursor.md`, the profile at
+`docs/agents/factory.md` until the owner commits it, and what the setup writes
+on the owner's yes: the project skills folders, `local.md`, and the move of an
+old `.factory/` folder with its `.gitignore` lines. Nothing is committed, pushed or branch-switched there.
 Read-only commands may run there.

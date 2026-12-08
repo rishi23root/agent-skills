@@ -11,7 +11,6 @@ import { tempDir } from './test-tmp.mjs';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'launch.mjs');
 const ROOT = path.join(path.dirname(SCRIPT), '..', '..');
-const MODELS = path.join(ROOT, 'harness', 'policy', 'models.md');
 const REPO = 'https://example.test/someone/project';
 const SECRET = 'ISSUE-TEXT';
 
@@ -64,7 +63,7 @@ else if (a === 'api' && args.at(-1).startsWith('repos/{owner}/{repo}/issues/') &
 } else process.exit(1);
 `;
 
-function launch({ issues = [ready()], prs = [], mode = 'steady', profileText, files = {}, links = {}, script = SCRIPT } = {}, args = ['7']) {
+function launch({ issues = [ready()], prs = [], mode = 'steady', profileText, files = {}, links = {}, script = SCRIPT, cwd } = {}, args = ['7']) {
   const dir = tempDir('launch-');
   for (const [file, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -79,7 +78,7 @@ function launch({ issues = [ready()], prs = [], mode = 'steady', profileText, fi
     fs.writeFileSync(path.join(dir, 'docs', 'agents', 'factory.md'), text);
   }
   const r = spawnSync(process.execPath, [script, ...args], {
-    cwd: dir, encoding: 'utf8',
+    cwd: cwd || dir, encoding: 'utf8',
     env: { ...process.env, PATH: `${dir}${path.delimiter}${process.env.PATH}`, STUB_WORLD: path.join(dir, 'world.json'), GIT_CEILING_DIRECTORIES: path.dirname(dir) },
   });
   let out = null;
@@ -91,11 +90,11 @@ const refused = (world, why) => {
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.equal(r.out.ok, false);
   assert.match(r.out.reasons.join('\n'), why);
-  for (const key of ['message', 'modelSelection', 'peerSelection', 'runtimeMode']) assert.ok(!(key in r.out), `a refusal must not print ${key}`);
+  for (const key of ['message', 'modelSelection', 'runtimeMode']) assert.ok(!(key in r.out), `a refusal must not print ${key}`);
   return r.out;
 };
-const allowed = (world) => {
-  const r = launch(world);
+const allowed = (world, args) => {
+  const r = launch(world, args);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(r.out.ok, true);
   return r.out;
@@ -117,39 +116,135 @@ const HEAVY = /^(\| Heavy or case-sensitive \|).*$/m;
 const MID = /^\| mid \| workhorse \| medium \| high \| build.*$/m;
 const midRow = (tier, effort, raised, modes = 'build') => `| mid | ${tier} | ${effort} | ${raised} | ${modes} | one module | senior |`;
 
+// A `.factory` with these rows, each "seat provider model default highest".
+const settings = (...list) => `# Settings
+
+## Models
+
+| Seat | Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|---|
+${list.map((r) => `| ${r.split(' ').map((c) => (c === '-' ? '' : c)).join(' | ')} |`).join('\n')}
+`;
+const TWO = settings('mid claudeAgent first-model low high', 'mid antigravity second-model medium medium', 'senior codex third-model high max');
+const withRows = (text = TWO, extra = {}) => ({ files: { '.factory': text }, ...extra });
+
 test('an approved issue prints what its thread starts with', () => {
-  const o = allowed();
+  const o = allowed(withRows());
   assert.equal(o.level, 'mid');
   assert.equal(o.tier, 'workhorse');
-  assert.equal(o.effort, 'medium');
+  assert.equal(o.modelSeat, 'mid');
+  assert.equal(o.effort, 'low');
   assert.equal(o.permissionMode, 'Fully on its own');
   assert.equal(o.runtimeMode, 'auto');
   assert.equal(o.baseRef, 'origin/main');
-  assert.ok(o.modelSelection.instanceId && o.modelSelection.model);
-  assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: 'medium' }]);
+  assert.deepEqual(o.modelSelection, { instanceId: 'claudeAgent', model: 'first-model', options: [{ id: 'effort', value: 'low' }] });
+  assert.ok(!('notices' in o));
   assert.ok(o.unchecked.length);
 });
 
-test('an issue thread starts on Antigravity, with the table\'s peer beside it', () => {
-  for (const [tier, html, effort] of [['workhorse', body(), 'medium'], ['frontier', body({ weight: 'heavy' }), 'high']]) {
-    const o = allowed({ issues: [ready(html)] });
-    assert.equal(o.modelSelection.instanceId, 'antigravity');
-    assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: effort }]);
-    // Each model comes from its own column of the tier's row.
-    const cells = fs.readFileSync(MODELS, 'utf8').match(new RegExp(`^\\| ${tier} \\| \`antigravity\`.*$`, 'm'))[0]
-      .split('|').map((c) => c.replace(/`/g, '').trim());
-    assert.deepEqual([o.modelSelection.model, o.peerSelection.instanceId, o.peerSelection.model], [cells[3], cells[5], cells[6]]);
-    assert.notEqual(o.peerSelection.instanceId, o.modelSelection.instanceId);
-    assert.deepEqual(o.peerSelection.options, [{ id: 'effort', value: effort }]);
+test('the first row that is down is skipped for the next one of the seat', () => {
+  for (const down of ['claudeAgent/first-model', 'claudeAgent']) {
+    const o = allowed(withRows(), ['7', '--down', down]);
+    assert.deepEqual(o.modelSelection, { instanceId: 'antigravity', model: 'second-model', options: [{ id: 'thought_level', value: 'medium' }] });
+  }
+  // With every row down the work still starts, on the session's model.
+  const o = allowed(withRows(), ['7', '--down', 'claudeAgent', '--down', 'antigravity']);
+  assert.ok(!('modelSelection' in o));
+  assert.match(o.notices.join('\n'), /every \.factory row for seat mid is down/);
+});
+
+test('reasoning may be raised up to the row\'s highest, and no further', () => {
+  assert.deepEqual(allowed(withRows(), ['7', '--reasoning', 'high']).modelSelection.options, [{ id: 'effort', value: 'high' }]);
+  const r = launch(withRows(), ['7', '--reasoning', 'max']);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.out.reasons.join('\n'), /reasoning max is above the highest of the row claudeAgent\/first-model for seat mid \(high\)/);
+  assert.ok(!('modelSelection' in r.out) && !('message' in r.out));
+  // The row in use sets the limit, not the first one.
+  const next = launch(withRows(), ['7', '--down', 'claudeAgent', '--reasoning', 'high']);
+  assert.match(next.out.reasons.join('\n'), /above the highest of the row antigravity\/second-model/);
+});
+
+test('with no file, or no row for the seat, it starts on the session\'s model and says so', () => {
+  for (const world of [{}, withRows(settings('senior codex third-model high max')), withRows(settings('mid - - - -')), withRows('# Settings\n'), withRows(settings('<!--', 'mid codex hidden low low', '-->'))]) {
+    const o = allowed(world);
+    assert.ok(!('modelSelection' in o), JSON.stringify(o.modelSelection));
+    assert.equal(o.effort, 'medium');
+    assert.match(o.notices.join('\n'), /no \.factory row for seat mid: start on this session's own model/);
   }
 });
 
-test('a model row that lacks a peer cell stops the launch', () => {
-  const script = rulesCopy(path.join('harness', 'policy', 'models.md'), /^(\| workhorse \| `antigravity`.*\|)[^|\n]+\|$/m, '$1 |');
-  const r = launch({ script });
-  assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.out.reasons.join('\n'), /policy\/models\.md, "## Thread models", row "workhorse" has no readable "Peer effort option"/);
-  assert.ok(!('modelSelection' in r.out));
+test('the old state folder is read as no file, and the move is named', () => {
+  const o = allowed({ files: { '.factory/ledger.md': 'x\n' } });
+  assert.ok(!('modelSelection' in o));
+  assert.match(o.notices.join('\n'), /old state folder.*--move-state/);
+});
+
+test('a row the script cannot read, or the same model twice for a seat, stops it', () => {
+  for (const [text, why] of [
+    [settings('mid codex a-model low low', 'mid codex a-model high high'), /names codex\/a-model twice/],
+    [settings('mid codex - low low'), /no readable "Provider" and "Model"/],
+    [settings('mid codex a-model high low'), /default no higher than the highest/],
+    [settings('mid codex a-model low -'), /both reasoning cells/],
+    [settings('mid codex a-model fast fast'), /both reasoning cells/],
+    ['## Models\n\n| Seat | Model |\n|---|---|\n', /\.factory, "## Models" has no column "Provider"/],
+  ]) {
+    const r = launch(withRows(text));
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.out.reasons.join('\n'), why);
+    assert.ok(!('modelSelection' in r.out));
+  }
+});
+
+test('a row with no reasoning, or a provider with no named option, sets no option', () => {
+  assert.deepEqual(allowed(withRows(settings('mid cursor default - -'))).modelSelection, { instanceId: 'cursor', model: 'default' });
+  const o = allowed(withRows(settings('mid cursor a-model low high')));
+  assert.deepEqual(o.modelSelection, { instanceId: 'cursor', model: 'a-model' });
+  assert.match(o.notices.join('\n'), /set reasoning low by hand/);
+});
+
+test('a heavy ticket takes the row of the seat on the heavy tier', () => {
+  const o = allowed(withRows(TWO, { issues: [ready(body({ weight: 'heavy' }))] }));
+  assert.equal(o.modelSeat, 'senior');
+  assert.equal(o.modelSelection.model, 'third-model');
+});
+
+test('this repository\'s own .factory and the empty template can be read', () => {
+  const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+  for (const level of ['mid', 'senior', 'junior']) {
+    assert.ok(allowed(withRows(read('.factory'), { issues: [ready(body({ level }))] })).modelSelection, level);
+    assert.ok(!('modelSelection' in allowed(withRows(read('templates/dot-factory.md'), { issues: [ready(body({ level }))] }))), level);
+  }
+});
+
+test('long notes are named', () => {
+  const o = allowed(withRows(`${TWO}\n## Notes\n\n- ${'word '.repeat(400)}\n`));
+  assert.match(o.notices.join('\n'), /"## Notes" is over 1500 characters/);
+});
+
+// A repository with one worktree. Both copies of the file are committed, and
+// the branch's differs.
+test('from a worktree, the main checkout\'s copy counts, not the branch\'s', () => {
+  const root = tempDir('launch-git-');
+  const main = path.join(root, 'main'), tree = path.join(root, 'tree');
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  fs.mkdirSync(main);
+  git(main, 'init', '-q', '-b', 'main');
+  const commit = (cwd, model) => {
+    fs.writeFileSync(path.join(cwd, '.factory'), settings(`mid codex ${model} low low`));
+    git(cwd, 'add', '.factory');
+    git(cwd, 'commit', '-qm', model);
+  };
+  commit(main, 'main-model');
+  git(main, 'worktree', 'add', '-q', '-b', 'other', tree);
+  commit(tree, 'branch-model');
+  assert.equal(allowed({ cwd: tree }).modelSelection.model, 'main-model');
+  // A file only on the branch is no file.
+  git(main, 'rm', '-q', '.factory');
+  git(main, 'commit', '-qm', 'gone');
+  assert.ok(!('modelSelection' in allowed({ cwd: tree })));
 });
 
 test('an unapproved issue is refused', () => {
@@ -505,7 +600,6 @@ for (const [level, tier, effort] of [['junior', 'workhorse', 'medium'], ['mid', 
     const script = rulesCopy(SENIORITY, HEAVY, '$1 fast | low | low |');
     const o = allowed({ script, issues: [ready(body({ level, risk: 'high' }))] });
     assert.deepEqual([o.tier, o.effort], [tier, effort]);
-    assert.deepEqual(o.modelSelection.options, [{ id: 'thought_level', value: effort }]);
     levelKept(o, level);
   });
 }
@@ -550,10 +644,10 @@ test('the effort at risk high is read from its own column of the level\'s row', 
   assert.deepEqual([at('high').tier, at('high').effort], ['fast', 'xhigh']);
 });
 
-test('a renamed model heading stops the launch', () => {
-  const r = launch({ script: rulesCopy(path.join('harness', 'policy', 'models.md'), /^## Thread models$/m, '## Other') });
+test('a renamed option-name heading stops the launch', () => {
+  const r = launch(withRows(TWO, { script: rulesCopy(path.join('harness', 'docs', 't3.md'), /^## Reasoning option names$/m, '## Other') }));
   assert.equal(r.status, 2, r.stdout + r.stderr);
-  assert.match(r.out.reasons.join('\n'), /"Thread models" section of harness\/policy\/models\.md/);
+  assert.match(r.out.reasons.join('\n'), /"Reasoning option names" section of harness\/docs\/t3\.md/);
   assert.ok(!('modelSelection' in r.out));
 });
 

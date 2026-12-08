@@ -686,6 +686,95 @@ test('the AppArmor profile names the bwrap found on this machine, with version f
   assert.equal(none.stdout, '');
 });
 
+test('--move-state moves the old .factory/ folder, keeps its ledger and ignores the new names', () => {
+  const w = world();
+  const dir = tempDir('move-state-');
+  const at = (...p) => path.join(dir, ...p);
+  const move = () => node([SETUP, '--move-state', '--project', dir], { env: w.env });
+  sh('git', ['init', '-q'], { cwd: dir, env: w.env });
+  fs.mkdirSync(at('.factory'));
+  fs.writeFileSync(at('.factory', 'ledger.md'), 'ledger line\n');
+  fs.writeFileSync(at('.factory', 'dispatcher-cursor.md'), 'cursor line\n');
+  fs.writeFileSync(at('.gitignore'), 'node_modules/\n.factory/');
+  const r = move();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
+  assert.equal(fs.readFileSync(at('.factory-state', 'dispatcher-cursor.md'), 'utf8'), 'cursor line\n');
+  assert.ok(!fs.existsSync(at('.factory')), 'the name is free for the settings file');
+  assert.equal(fs.readFileSync(at('.gitignore'), 'utf8'), 'node_modules/\n.factory/\n.factory-state/\n.factory\n');
+  assert.match(move().stdout, /Nothing to move/);
+  // A ledger already in the new folder is never overwritten, and the old one stays.
+  fs.mkdirSync(at('.factory'));
+  fs.writeFileSync(at('.factory', 'ledger.md'), 'second ledger\n');
+  const kept = move();
+  assert.equal(kept.status, 1);
+  assert.match(kept.stderr, /ledger\.md/);
+  assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
+  assert.equal(fs.readFileSync(at('.factory', 'ledger.md'), 'utf8'), 'second ledger\n');
+});
+
+test('--move-state asks git: a .factory rule that a later line takes back is added again', () => {
+  const w = world();
+  const git = (...a) => sh('git', a, { cwd: w.proj, env: w.env });
+  const move = () => {
+    fs.mkdirSync(path.join(w.proj, '.factory'));
+    fs.writeFileSync(path.join(w.proj, '.factory', 'ledger.md'), 'x\n');
+    const r = node([SETUP, '--move-state', '--project', w.proj], { env: w.env });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    fs.rmSync(path.join(w.proj, '.factory-state'), { recursive: true });
+  };
+  const ignore = () => fs.readFileSync(path.join(w.proj, '.gitignore'), 'utf8');
+  const BACK = '.factory-state/\n.factory\n!.factory\n';
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), BACK);
+  move();
+  assert.equal(ignore(), `${BACK}.factory\n`);
+  assert.match(git('check-ignore', '-v', '.factory'), /^\.gitignore:4:\.factory\t/);
+  // A rule that holds is not written twice.
+  move();
+  assert.equal(ignore(), `${BACK}.factory\n`);
+  // A rule kept on this machine only does not count.
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory-state/\n');
+  fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
+  fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
+  move();
+  assert.equal(ignore(), '.factory-state/\n.factory\n');
+});
+
+test('the settings file line: missing, the old folder with its move command, present', () => {
+  const line = (files) => find(world({ files }).rows().rows, 'Settings file');
+  assert.equal(line({}).state, 'missing');
+  assert.match(line({}).fix, /templates\/dot-factory\.md/);
+  assert.match(line({ '.factory/ledger.md': 'x\n' }).fix, /--move-state/);
+  assert.equal(line({ '.factory': '## Notes\n', '.gitignore': '.factory\n' }).state, 'ok');
+});
+
+test('a .factory the project neither ignores nor tracks is reported; ignored or committed is ok', () => {
+  const w = world({ files: { '.factory': '## Notes\n' } });
+  const line = () => find(w.rows().rows, 'Settings file');
+  assert.equal(line().state, 'missing');
+  assert.match(line().fix, /\.gitignore/);
+  // A rule kept on this machine does not count: a global exclude, or the
+  // repository's local exclude file.
+  const global = path.join(w.home, 'ignore-everywhere');
+  fs.writeFileSync(global, '.factory\n');
+  sh('git', ['config', 'core.excludesFile', global], { cwd: w.proj, env: w.env });
+  sh('git', ['check-ignore', '-q', '.factory'], { cwd: w.proj, env: w.env });
+  assert.equal(line().state, 'missing', 'a global exclude');
+  sh('git', ['config', '--unset', 'core.excludesFile'], { cwd: w.proj, env: w.env });
+  fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
+  fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
+  assert.equal(line().state, 'missing', 'the local exclude file');
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n!.factory\n');
+  assert.equal(line().state, 'missing', 'a rule taken back');
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n');
+  assert.equal(line().state, 'ok');
+  fs.rmSync(path.join(w.proj, '.gitignore'));
+  fs.rmSync(path.join(w.proj, '.git', 'info', 'exclude'));
+  sh('git', ['add', '.factory'], { cwd: w.proj, env: w.env });
+  assert.equal(line().state, 'ok');
+  assert.match(line().found, /committed/);
+});
+
 test('the harness line is one unknown line that points at the settings table', () => {
   const r = find(world().rows().rows, 'Settings the factory relies on');
   assert.equal(r.state, 'unknown');

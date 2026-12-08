@@ -15,7 +15,7 @@ installed copy of it). Read each file named.
 Check every command and write first, as skills/principles/command-check.md says.
 
 0. Check for change first, and cheaply. The cursor is the file
-   .factory/dispatcher-cursor.md in the project's main checkout. For each
+   .factory-state/dispatcher-cursor.md in the project's main checkout. For each
    source, make one small read: the newest update time of any item, counting
    comments, and the count of open items. Skip the pass only when all of
    these hold: every value matches the cursor's last full-pass line, that
@@ -67,10 +67,10 @@ Check every command and write first, as skills/principles/command-check.md says.
 6. When `ok` is true, check each line of its `unchecked` list. If none holds
    the issue back, start one new top-level thread for it, in its own
    checkout, with exactly the message, model, permission mode and base ref it printed.
-   Start the printed peer in place of the model only when the rule in
-   `harness/docs/models.md`, "Model for an issue thread", says so. A stricter
-   mode is allowed. Add nothing to the message. A line you cannot check holds
-   the issue back.
+   When that model cannot run or fails to start, or no model is printed, do
+   as `harness/docs/models.md`, "Model for an issue thread", says. Keep each
+   of the script's `notices` for the summary. A stricter mode is allowed. Add
+   nothing to the message. A line you cannot check holds the issue back.
 7. Before you run the script again, post the thread's link on the issue and
    set in-progress, so the next run counts it. Read the thread's first reply
    line when it comes: it names the skill it loaded and its folder. This

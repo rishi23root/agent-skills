@@ -70,9 +70,9 @@ copies update only when it changes.
   `skills/dispatch/harness*.md`; `harness.md` says which page is which.
 - No absolute paths. Siblings are `../<skill>/`. Machine paths come from
   `local.md`, which the installer writes.
-- No model names in `skills/`: tiers only. Concrete model names go in the
-  harness add-on: the thread models in `harness/policy/models.md`, examples
-  per tier in `harness/docs/models.md`.
+- No model names in `skills/`, `harness/policy/` or `templates/`: tiers and
+  seats only. A project's `.factory` names its models; examples go in
+  `harness/docs/models.md`.
 - Under 170 lines per `SKILL.md`. Move detail to a reference file next to it.
 
 ## Do not
