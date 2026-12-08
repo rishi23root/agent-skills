@@ -36,8 +36,9 @@ bar or rounds, and not which diff a later round reads. `spec` and
 
 ## Cases the table leaves out
 
-- **A `senior` author.** No level is above it. Review at `senior` level, by an
-  agent that wrote none of the change.
+- **A `senior` or `10x` author.** Review at `senior` level, by an agent that
+  wrote none of the change. The model floor is the frontier tier at most: no
+  review needs the apex tier.
 - **More than one author**, such as a fix that moved up a level or a second
   builder: one level above the highest level that wrote part of the diff.
 - **The manager built it.** The author's level is the level it worked at.

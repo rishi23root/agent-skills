@@ -9,8 +9,9 @@ model".
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or deep:
 a rescue, a wide change, a hard design choice. Case-sensitive is a change that
 cannot be rolled back once merged (`irreversible`, in `review`). Risk `high`
-alone is neither. Such work goes to the strongest model that can run, at effort
-high (not maximum). Never drop a tier for it: wait, or ask the owner. As an issue
+alone is neither. Such work goes to the strongest model of the heavy row's tier
+that can run, at effort high (not maximum); a `10x` ticket stays on its own
+tier. Never drop a tier for it: wait, or ask the owner. As an issue
 thread, it keeps the level on its issue. As an issue thread's one heavy child,
 it builds a part of that thread's PR as a `senior` worker in build mode, briefed as
 "The heavy child", below, says.
@@ -47,14 +48,12 @@ The tier and effort of each level and of the other runs are in
 What its rows cover:
 
 - Manager (`factory`, `senior` when dispatching).
-- `senior`: framing (frame mode), rescue (build mode). A voice on a spec, a
-  decision or a review takes its row in [choose-model.md](choose-model.md).
-- `senior`: spec.
-- `mid`: feature build, diagnosis, ticket slicing.
+- Each seat: what it does and who leads what, in the same file. A voice on a
+  spec, a decision or a review takes its row in
+  [choose-model.md](choose-model.md).
 - Heavy or case-sensitive work: an issue thread on it, or an issue thread's
   one heavy child ("Model and effort", above). The strongest model of its
   tier that runs. Never dropped a tier.
-- `junior`: one ready ticket.
 - Titles, branch names and commit messages the harness writes with its own
   model.
 

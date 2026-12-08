@@ -39,9 +39,8 @@ One ticket, one branch, one small change, proven.
    Read other files in full when you must follow, edit or judge.
    Never open the decision record (`decisions.md`) to build, not even to check;
    only a hunt for a regression's cause searches it.
-   When grounding spans several areas, or you need only a verdict or
-   conclusion from a check, CI or eval output or a long text, read
-   `../dispatch/helper-start.md` first: it says what goes to a helper.
+   Above `junior` you are a lead: a junior finds your files and runs your
+   errands. Read `../dispatch/helper-start.md` before the first.
 4. Run the existing checks once, before changing anything, so you know what
    was already failing. A change that claims a gain measures it now
    (`../principles/be-empirical.md`).

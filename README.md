@@ -29,7 +29,7 @@ You usually type one of two commands.
   at the level and mode named on the issue, to one PR that closes it.
 
 Behind those is one **worker**, which you can also call directly. Its level
-(`junior`, `mid` or `senior`) sets what it decides alone, and its mode
+(`junior`, `mid`, `senior` or `10x`) sets what it decides alone, and its mode
 (`build`, `plan` or `frame`) sets the kind of work. It loads the
 **procedures** one at a time, only when a step needs them. `improve` is one of
 them: the worker loads it when you hand it rough words. Whichever door you use, a PR's review starts by itself
@@ -56,7 +56,7 @@ flowchart LR
 | Layer | Skill | You type it | What it is |
 |---|---|---|---|
 | 0 Manager | `factory` | yes | Runs the whole loop and owns the ledger |
-| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid or senior |
+| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid, senior or 10x |
 | 2 Procedures | `improve` | yes | The front door. Rough words in, agent brief out. Stops |
 | | `spec` | yes | The spec and its gate |
 | | `tickets` | no | Vertical slices with file ownership |

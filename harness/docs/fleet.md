@@ -12,7 +12,7 @@ the owner tunes in `skills/policy/`; this page explains them.
 | **Worker** | An older name for an issue thread or a helper, kept in "worker brief" and "worker report" |
 | **Subagent** | A run inside its parent's session. Its result comes back to the parent |
 | **Own thread** | A separate conversation. An issue thread is one |
-| **Level** | The level an issue thread works at: junior, mid or senior |
+| **Level** | The level an issue thread works at: junior, mid, senior or 10x |
 | **Fleet** | All issue threads and helpers in flight at one time |
 | **Orchestration layer** | `dispatch`, plus the harness tools it calls |
 

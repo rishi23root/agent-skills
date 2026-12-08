@@ -14,6 +14,7 @@ names from memory. Models in a row are peers.
 
 | Tier | Models |
 |---|---|
+| apex | Named only in a project's `.factory`, on its `10x` rows |
 | frontier | Claude Opus 5.5; `gpt-6-luna` at effort high; `gemini-4-neon` |
 | workhorse | Claude Sonnet 5.5; `gpt-6-luna` at effort medium; `gemini-4-carbon`, `gemini-4-argon` |
 | fast | Claude Haiku 5.5; `gemini-3.8-flash` |
