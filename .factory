@@ -8,28 +8,47 @@ subagent it starts.
 
 ## Models
 
-One row per seat. A seat with no row runs on the model of the session that
-starts it.
+Each seat has a list of models it may run, first choice first. Whoever starts
+the seat takes the first one that can run now. Reasoning: start at the default
+and raise it, up to the highest, only when the task needs it.
 
-| Seat | Provider | Model | Reasoning |
-|---|---|---|---|
-| junior | claudeAgent | claude-haiku-5-5 | medium |
-| mid | claudeAgent | claude-sonnet-5-5 | medium |
-| senior | claudeAgent | claude-opus-5-5 | high |
-| 10x | claudeAgent | claude-opus-5-5 | xhigh |
+| Seat | Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|---|
+| junior | claudeAgent | claude-haiku-5-5 | low | medium |
+| junior | cursor | grok-4.7 | low | medium |
+| junior | cursor | grok-4.6 | low | medium |
+| junior | codex | gpt-6-luna | low | medium |
+| mid | claudeAgent | claude-sonnet-5-5 | medium | high |
+| mid | antigravity | gemini-4-neon | medium | high |
+| mid | antigravity | gemini-4-carbon | medium | high |
+| mid | antigravity | gemini-4-hydrogen | medium | high |
+| senior | claudeAgent | claude-opus-5-5 | high | xhigh |
+| senior | antigravity | gemini-4-neon | high | xhigh |
+| senior | antigravity | gemini-4-carbon | high | high |
+| senior | antigravity | gemini-4-hydrogen | high | xhigh |
+| senior | antigravity | gemini-pro-orchestrator-argon | high | xhigh |
+| 10x | claudeAgent | claude-opus-5-5 | xhigh | max |
+| 10x | claudeAgent | claude-fable-5-2 | high | max |
+
+A junior gets clear instructions and only carries them out, so it runs at the
+lowest reasoning that works.
 
 ## Councils
 
-Voices come from other providers than the builders'.
+One pool for both councils. Whoever starts a voice picks from it and sets the
+reasoning for the task, or takes the default.
 
-| Council | Voice | Provider | Model | Reasoning |
-|---|---|---|---|---|
-| requirements | 1 | codex | gpt-6-luna | high |
-| requirements | 2 | cursor | default | |
-| requirements | 3 | antigravity | gemini-4-neon | high |
-| code | 1 | codex | gpt-6-luna | high |
-| code | 2 | cursor | default | |
-| code | 3 | antigravity | gemini-4-neon | high |
+- **One voice:** it comes from another provider than the builder's.
+- **Several voices:** from as many providers as can run. The builder's
+  provider may be one of them, never all of them.
+
+| Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|
+| codex | gpt-6-luna | high | xhigh |
+| claudeAgent | claude-opus-5-5 | high | xhigh |
+| cursor | default | | |
+| antigravity | gemini-4-neon | high | xhigh |
+| antigravity | gemini-4-carbon | high | high |
 
 ## Switches
 
@@ -50,6 +69,6 @@ Every row is at its most careful value except the one marked.
 ## Notes
 
 - Standard speed everywhere: no fast mode.
-- Never use the Fable model or the pi provider for a worker or a reviewer.
+- The Fable model runs only at the 10x seat. Never the pi provider.
 - Every PR of a multi-PR task targets its integration branch, never `main`.
 - Until the new flow is built (#328, #331), a builder thread runs on the mid row, not the junior row.
