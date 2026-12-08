@@ -18,7 +18,7 @@ is not a round.
    has a round left, the fix is a
    rescue: the thread's one heavy child makes it
    (`../dispatch/heavy-child.md`), unless the thread already runs on the
-   frontier tier. A second rescue on one PR is made by the same heavy child,
+   frontier tier or above. A second rescue on one PR is made by the same heavy child,
    one at a time, never by a second one.
 2. **A fresh round only after a blocking fix, or a round below the bar**
    (point 4). Then all the voices run again, as a new round, in the order

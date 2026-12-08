@@ -8,11 +8,14 @@ instead, whole.
 
 ## Tiers
 
+Strongest first.
+
 | Tier | For | Cost |
 |---|---|---|
+| **apex** | The `10x` seat: design across the system, a rescue, work nobody below could settle | Rarest. For that seat alone |
 | **frontier** | Managing, specs, architecture, risky review, rescue | Scarce. Spend it on judgment |
-| **workhorse** | Building features, fixing bugs, writing tests, routine review | Moderate |
-| **fast** | Search, locating code, formatting, log reading, mechanical edits | Cheap |
+| **workhorse** | Leading a small task or one piece, a fix a junior could not finish, routine review | Moderate |
+| **fast** | A junior's work: building what it was given, search, locating code, formatting, log reading, mechanical edits | Cheap |
 
 ## Helpers
 
@@ -20,9 +23,12 @@ instead, whole.
 |---|---|---|---|
 | Read-only search, locating code, a read or a check output sent out below, a waiting helper | fast | low | low |
 | A review voice whose row in `../review/pattern.md` names a size | that size | medium | high |
-| Any other review at risk normal | the level's tier (workhorse at `mid` level, frontier at `senior`), and at least the author's tier | medium | — |
+| Any other review at risk normal | the level's tier (workhorse at `mid` level, frontier at `senior`), and at least the author's tier, frontier at most | medium | — |
 | Any other review at risk high | frontier | — | high |
 | A voice on a spec or decision council | frontier | high | high |
+
+The first row is a junior's errand (`seniority.md`, "Levels"). No review or
+council voice needs the apex tier.
 
 ## Limits
 

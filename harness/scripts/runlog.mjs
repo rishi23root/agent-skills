@@ -27,7 +27,7 @@ const POST_MERGE = ['reverted', 'defect-after-merge'];
 const ENUMS = {
   type: ['bug', 'feature', 'refactor', 'research', 'ops', 'docs', 'search', 'review', 'spec'],
   size: ['trivial', 'small', 'feature', 'project', 'fog'],
-  level: ['junior', 'mid', 'senior', 'manager'],
+  level: ['junior', 'mid', 'senior', '10x', 'manager'],
   mode: ['build', 'plan', 'frame'],
   placement: ['here', 'subagent', 'thread'],
   status: ['DONE', 'DONE_WITH_CONCERNS', 'NEEDS_CONTEXT', 'BLOCKED'],

@@ -9,7 +9,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: ""
-  reads: "principles ship"
+  reads: "principles ship improve"
 ---
 
 # tickets
@@ -35,6 +35,9 @@ asking anything and without colliding with another builder.
 Read the code the ticket changes, then add the block from
 [ticket-format.md](ticket-format.md). Read that format once per run and
 reuse it for every ticket you mark; read it again after a summary. The `ready-for-agent` label goes on only as "States" says.
+
+Its `Level` line names the lead's seat: read `../improve/lead.md` when you
+pick it.
 
 Heavy or case-sensitive work gets the format's **Weight** line, and so does an
 issue marked ready again as a rescue. No other ticket gets it, a risk `high`

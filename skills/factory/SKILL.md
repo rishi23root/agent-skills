@@ -66,12 +66,11 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    `trivial` task: answer it, or make the change here and leave it
    uncommitted with the check you ran. Do not commit to the default branch,
    and do not push. Go to step 8: no worker, no review thread, no log row.
-   When you pick a level, read `../policy/seniority.md`. `small` goes to one
-   `worker`, `junior` or `mid`, in build mode. `feature` goes to `mid` and
-   `project` to `senior`, each in plan mode, starting with the spec gate
-   (read `../spec/SKILL.md` when that gate starts: it lists the exemptions).
-   `fog` goes to `senior` in frame mode, which frames it and hands back; then
-   size it again.
+   When you pick a level, read `../improve/lead.md`. `small` goes to one
+   `worker` in build mode. `feature` and `project` are plan mode, starting
+   with the spec gate (read `../spec/SKILL.md` when that gate starts: it
+   lists the exemptions). `fog` is frame mode, which frames it and hands
+   back; then size it again.
 
 4. **Run the worker.** Before you start a thread, read
    `../dispatch/role-orchestrator.md` and `../policy/fleet.md`. As the

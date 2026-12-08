@@ -20,16 +20,16 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 - **Delete first.** In a rescue, ask what can be removed before what to add.
 - A fact you need is not in the ticket, the spec or the code: write the exact
   question on the ticket and stop. Never pick a likely answer.
-- At level `junior`, stop and escalate to `mid` when the fix needs a new
-  abstraction, a new dependency, a schema change or a change to a public
-  interface.
+- At level `junior`, report as soon as the job is done. Stop before any design
+  choice, such as a new abstraction or dependency, or a change to a schema or
+  public interface: report it to `mid`.
 
 ## Procedures
 
 | Step | Read |
 |---|---|
 | Build | `../build/SKILL.md` |
-| Start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
+| Send an errand or start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
 | Open the PR and start the review | `../ship/SKILL.md` |
 | Review another's PR | `../review/SKILL.md` |
 | Context past about 60 percent, or bounced from review | `../handoff/SKILL.md` |

@@ -7,13 +7,16 @@ wastes tokens; less loses the work.
 
 ## Size
 
-| Size | Signals | Level | Mode | Stages that run |
-|---|---|---|---|---|
-| **trivial** | A question, an explanation, or an obvious change in one file under about 20 lines | none, the current session does it | none | do it, show proof |
-| **small** | One ticket, one PR, up to about 200 changed lines, in a module whose owner is known | `junior`; `mid` when several files change or a bug's cause is unknown | build | brief, scope lines, build, review, ship |
-| **feature** | Two to six tickets under one section of the spec | `mid` | plan | brief, interfaces and seams, spec gate, tickets, build, review, ship |
-| **project** | A new spec, more than six tickets, or work that crosses modules | `senior` | plan | brief, spec gate, tickets, dispatch, build, review, ship |
-| **fog** | Nobody can yet say what done looks like, or the approach is an open architecture choice | `senior` frames it, then it is sized again | frame | brief, framing, then re-size |
+| Size | Signals | Mode | Stages that run |
+|---|---|---|---|
+| **trivial** | A question, an explanation, or an obvious change in one file under about 20 lines | none, the current session does it | do it, show proof |
+| **small** | One ticket, one PR, up to about 200 changed lines, in a module whose owner is known | build | brief, scope lines, build, review, ship |
+| **feature** | Two to six tickets under one section of the spec | plan | brief, interfaces and seams, spec gate, tickets, build, review, ship |
+| **project** | A new spec, more than six tickets, or work that crosses modules | plan | brief, spec gate, tickets, dispatch, build, review, ship |
+| **fog** | Nobody can yet say what done looks like, or the approach is an open architecture choice | frame, then it is sized again | brief, framing, then re-size |
+
+Above `trivial`, name a level, the lead's seat: read [lead.md](lead.md) when
+you pick it.
 
 When two rows fit, take the smaller and say what would move it up.
 
@@ -33,6 +36,6 @@ run with no issue, risk `high` work is `senior`'s: a `junior` or `mid` worker
 escalates it.
 
 1. A second voice reviews. The reviewer's level stays one level above the
-   author (`senior` for a `senior` author), whatever the risk (`review` says
+   author (`senior` at the highest), whatever the risk (`review` says
    who).
 2. The owner sees the brief before any build starts.

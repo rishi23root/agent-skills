@@ -15,7 +15,7 @@ Read the file of the role you need: what it may start, builds and runs in.
 |---|---|---|
 | **Orchestrator** | The session that runs `factory`, or the dispatcher | [role-orchestrator.md](role-orchestrator.md) |
 | **Issue thread** | One approved issue, or one group of them, and its one PR, at the level and mode on the issue | [role-issue-thread.md](role-issue-thread.md) |
-| **Helper** | A read-only subagent: a reader, locator, reviewer, council voice or an orchestrator's waiting helper | [role-helper.md](role-helper.md) |
+| **Helper** | A read-only subagent: a junior on an errand, a reviewer or a council voice | [role-helper.md](role-helper.md) |
 
 ## No builder is ever a child
 

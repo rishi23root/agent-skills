@@ -74,9 +74,9 @@ question and stops.
    never into the goal.
 
 7. **Size it and rate the risk** with [sizing.md](sizing.md). State the size,
-   the risk and the level and mode the table points to. It is a
+   the risk, the mode and the level, a seat of the seniority policy. It is a
    recommendation: `factory` or the owner decides. A worker that called you
-   builds the brief only when the table points at its level or a lower one;
+   builds the brief only when that level is its own or a lower one;
    otherwise it escalates with the brief attached.
 
 8. **Leave holes open.** A missing fact that would change the design goes

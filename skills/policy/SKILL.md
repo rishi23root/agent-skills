@@ -21,11 +21,11 @@ One file per value the owner tunes.
 | `budgets.md` | tables: `## Ratio` (Characters per token), `## Budgets` (Thread type, Entry files, First step, Budget), where First step is the Procedures row whose target joins the set; plan mode names two rows, and `load.mjs` counts the larger set | 1 KB | nobody at run time | `load.mjs`, `validate.mjs` |
 | `fleet.md` | tables | 1.5 KB | before a thread, review or helper | `launch.mjs` |
 | `git.md` | table | 1.5 KB | before a catch-up or a child merge | none |
-| `models.md` | tables | 2 KB | choosing a model | none |
+| `models.md` | tables | 2 KB | choosing a model | `launch.mjs` (`## Tiers`, in order) |
 | `pr-detail.md` | prose | 4 KB | writing collapsed blocks, a closing keyword or a comment | none |
 | `pr.md` | prose | 4 KB | opening a PR or writing on one | none |
 | `review.md` | tables | 5 KB | picking a row, counting rounds | none |
-| `seniority.md` | tables | 2 KB | picking tier and effort | `launch.mjs` |
+| `seniority.md` | tables | 3 KB | picking tier and effort | `launch.mjs` |
 | `switches.md` | table | 2 KB | reading a project's switches | `launch.mjs` |
 
 ## A project's own copy

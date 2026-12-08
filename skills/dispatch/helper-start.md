@@ -2,8 +2,9 @@
 
 **Owns:** Calling a mode or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
 
-How a thread starts a helper: a reader, a locator, a reviewer, a council
-voice, a diagnosis voice or, for an orchestrator, a waiting helper. To start
+How a thread starts a helper: a junior on an errand (a reader, a locator or,
+for an orchestrator, a waiting helper), a reviewer, a council voice or a
+diagnosis voice. Who a junior is: `../policy/seniority.md`. To start
 one, an issue thread reads this page, [choose-model.md](choose-model.md), its harness files
 ([harness.md](harness.md)) and the role table ([roles.md](roles.md)),
 which says who may start which run and in which mode. It needs no other page
@@ -33,16 +34,18 @@ in it: pilot.
 
 ## When work goes to a helper
 
-Read in place what you must follow, edit or judge, at any size
-(`../principles/bounded-output.md`), a single edit, and any text of 20 KB or
-under. One search whose few matching lines you read stays in place; several
-searches over a folder go out. When no helper can run (no subagents, no
-model in the tier, caps full, no second provider for a diagnosis), work in
-place. A helper starts nothing, so it reads in place.
+An errand is a junior's job. As a lead (`mid`, `senior`, `10x`), send it to a
+junior: finding a file or where something is done, a web search, and the reads
+and check outputs below. Do not search for it yourself. Read in place what you
+must follow, edit or judge, at any size (`../principles/bounded-output.md`),
+a single edit, one command on a path you already know, and any text of 20 KB or
+under. When no helper can run (no subagents, no model in the tier, caps full,
+no second provider for a diagnosis), work in place. A helper starts nothing,
+so it works in place.
 
 - **A read for a conclusion:** the text is over 20 KB, about 7,000 tokens
   (check the size first, adding up every file one step needs), and you need
-  only an answer or a summary. One helper per question; separate questions
+  only an answer or a summary. One junior per question; separate questions
   may each have one, started at once.
 - **A long check output:** when a check, CI or eval run may print a lot, save
   it to a file and check its size. Over 20 KB, and you need only pass or fail
@@ -50,12 +53,11 @@ place. A helper starts nothing, so it reads in place.
   session, never another provider or a thread. It runs no command.
 - **Locator fan-out:** when grounding spans three or more areas (modules,
   folders or subsystems), start one locator per area, all at once, and read
-  their map, not the files. Under three, read them yourself: a few small
-  reads cost less than a cold start.
+  their map, not the files.
 - **A diagnosis second opinion:** after two different fix attempts failed
   the same check (`../principles/attack-the-premise.md`), you may ask one
-  helper from another provider before a third try, on your level's tier
-  (workhorse or frontier). If that provider asks a person before each shell
+  helper from another provider before a third try, on your level's tier,
+  frontier at most. If that provider asks a person before each shell
   command, it runs none. It starts clean, with nothing of your
   conversation. PR and spec councils stay in `../review/council.md`.
 
@@ -111,7 +113,7 @@ its own under it.
 | `factory junior` | `worker` | the junior seat |
 | `factory mid` | `worker` | the mid seat |
 | `factory senior` | `worker` | the senior seat |
-| `factory 10x` | `worker` | the 10x seat; while `../policy/seniority.md` has no `10x` level, it works as `senior` |
+| `factory 10x` | `worker` | the 10x seat |
 | `factory review` | `review` | a review voice |
 
 Write the phrase and nothing about where the skill sits: no skill's file path

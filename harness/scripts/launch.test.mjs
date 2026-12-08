@@ -210,7 +210,7 @@ test('a heavy ticket takes the row of the seat on the heavy tier', () => {
 
 test('this repository\'s own .factory and the empty template can be read', () => {
   const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-  for (const level of ['mid', 'senior', 'junior']) {
+  for (const level of ['mid', 'senior', '10x', 'junior']) {
     assert.ok(allowed(withRows(read('.factory'), { issues: [ready(body({ level }))] })).modelSelection, level);
     assert.ok(!('modelSelection' in allowed(withRows(read('templates/dot-factory.md'), { issues: [ready(body({ level }))] }))), level);
   }
@@ -644,11 +644,11 @@ test('an issue with Level and Mode lines prints both, with the level\'s row in t
   assert.match(o.message, /^\*\*Skill:\*\* `factory senior`, the factory's `worker` skill/);
   assert.match(o.message, /^\*\*Level:\*\* senior$/m);
   assert.match(o.message, /^\*\*Mode:\*\* plan$/m);
-  assert.match(o.message, /^\*\*Your level's row:\*\* tier frontier\. Decides alone: .+\. Escalates to: the owner\.$/m);
+  assert.match(o.message, /^\*\*Your level's row:\*\* tier frontier\. Decides alone: .+\. Escalates to: 10x, or the owner.+\.$/m);
 });
 
 test('an issue with only a Seat line prints its level and no mode', () => {
-  for (const [seat, level] of [['junior', 'junior'], ['mid', 'mid'], ['senior', 'senior'], ['10x', 'senior']]) {
+  for (const [seat, level] of [['junior', 'junior'], ['mid', 'mid'], ['senior', 'senior'], ['10x', '10x']]) {
     const o = allowed({ issues: [ready(body({ level: null, seat }))] });
     assert.equal(o.level, level, seat);
     assert.ok(!('mode' in o), seat);
@@ -665,7 +665,7 @@ test('a Level line wins over the Seat line, and a Mode line is read beside a Sea
 });
 
 test('a Level or Mode line that names none, or a mode the level does not run, is refused', () => {
-  refused({ issues: [ready(body({ level: '10x' }))] }, /Level line .* names no level/);
+  refused({ issues: [ready(body({ level: 'wizard' }))] }, /Level line .* names no level/);
   refused({ issues: [ready(body({ level: '' }))] }, /Level line .* names no level/);
   for (const work of ['', 'review', 'build | plan | frame', 'builder']) {
     refused({ issues: [ready(body({ work }))] }, /Mode line .* is not build, plan or frame/);
@@ -683,7 +683,7 @@ test('a Level or Mode named in bold where the block does not hold it is refused'
 });
 
 test('the levels and the old Seat lines are read from seniority.md', () => {
-  const renamed = rulesCopy(SENIORITY, /^\| 10x \| senior \|$/m, '| wizard | junior |');
+  const renamed = rulesCopy(SENIORITY, /^\| 10x \| 10x \|$/m, '| wizard | junior |');
   assert.equal(allowed({ script: renamed, issues: [ready(body({ level: null, seat: 'wizard' }))] }).level, 'junior');
   refused({ script: renamed, issues: [ready(body({ level: null, seat: '10x' }))] }, /no Seat line that names a level/);
 });
@@ -693,7 +693,7 @@ const levelKept = (o, level) => {
   assert.ok(o.message.startsWith(`**Skill:** \`factory ${level}\`, the factory`));
 };
 
-for (const [level, tier, effort] of [['junior', 'workhorse', 'medium'], ['mid', 'workhorse', 'high'], ['senior', 'frontier', 'high']]) {
+for (const [level, tier, effort] of [['junior', 'fast', 'medium'], ['mid', 'workhorse', 'high'], ['senior', 'frontier', 'high'], ['10x', 'apex', 'high']]) {
   test(`risk high with no Weight line takes the ${level} row, not the heavy row`, () => {
     // The senior row reads like the heavy row, so the copy's heavy row is made
     // unlike every level's: a launch that took it would show.
@@ -712,11 +712,43 @@ for (const weight of ['heavy', 'rescue']) {
       levelKept(o, level);
     }
     // The heavy row is the one read: change it, and the launch follows.
-    const script = rulesCopy(SENIORITY, HEAVY, '$1 fast | low | low |');
-    const o = allowed({ script, issues: [ready(body({ level: 'senior', weight }))] });
-    assert.deepEqual([o.tier, o.effort], ['fast', 'low']);
+    const script = rulesCopy(SENIORITY, HEAVY, '$1 workhorse | low | low |');
+    const o = allowed({ script, issues: [ready(body({ level: 'junior', weight }))] });
+    assert.deepEqual([o.tier, o.effort], ['workhorse', 'low']);
   });
 }
+
+test('Weight never takes a ticket below its level\'s tier', () => {
+  for (const weight of ['heavy', 'rescue']) {
+    const o = allowed(withRows(settings('senior codex third-model high max', '10x codex top-model high max'), { issues: [ready(body({ level: '10x', weight }))] }));
+    assert.deepEqual([o.tier, o.modelSeat, o.modelSelection.model], ['apex', '10x', 'top-model'], weight);
+  }
+});
+
+test('a Level: 10x issue starts on the apex tier and the 10x seat\'s model', () => {
+  const rows = settings('senior codex third-model high max', '10x codex top-model high max');
+  for (const how of [{ level: '10x' }, { level: null, seat: '10x' }]) {
+    const o = allowed(withRows(rows, { issues: [ready(body(how))] }));
+    assert.deepEqual([o.level, o.tier, o.effort, o.modelSeat, o.modelSelection.model], ['10x', 'apex', 'high', '10x', 'top-model']);
+    assert.match(o.message, /^\*\*Skill:\*\* `factory 10x`/);
+  }
+});
+
+test('a Level: junior issue starts on the fast tier, as a build only', () => {
+  const o = allowed({ issues: [ready(body({ level: 'junior' }))] });
+  assert.deepEqual([o.level, o.tier], ['junior', 'fast']);
+  refused({ issues: [ready(body({ level: 'junior', work: 'plan' }))] }, /level junior does not run plan mode/);
+});
+
+test('the tier names and their order are read from models.md', () => {
+  const MODELS = path.join('skills', 'policy', 'models.md');
+  const gone = launch({ script: rulesCopy(MODELS, /^\| \*\*apex\*\* \|.*\n/m, ''), issues: [ready(body({ level: '10x' }))] });
+  assert.equal(gone.status, 2, gone.stdout + gone.stderr);
+  assert.match(gone.out.reasons.join('\n'), /row "10x" has no readable "Tier"/);
+  // Listed last, apex is the weakest tier, so a heavy ticket moves off it.
+  const last = rulesCopy(MODELS, /^(\| \*\*apex\*\* \|.*\n)((?:\|.*\n)+)/m, '$2$1');
+  assert.equal(allowed({ script: last, issues: [ready(body({ level: '10x', weight: 'heavy' }))] }).tier, 'frontier');
+});
 
 test('a Weight line may be quoted or give its reason after the word', () => {
   for (const weight of ['`heavy`', 'Rescue.', 'heavy (a wide rename)', 'rescue: two rounds did not clear', 'heavy, a wide change']) {
@@ -864,6 +896,14 @@ test('a profile\'s copy of seniority.md changes the tier and the effort', () => 
   assert.deepEqual([o.tier, o.effort], ['frontier', 'low']);
   const high = allowed({ issues: [ready(body({ risk: 'high' }))], ...copy });
   assert.deepEqual([high.tier, high.effort], ['frontier', 'xhigh']);
+});
+
+test('a profile\'s copy of models.md sets the tier names and their order', () => {
+  const copy = (text) => ({ profileText: named('- **models.md:** policy/models.md'), files: { 'policy/models.md': text } });
+  const apex = /^(\| \*\*apex\*\* \|.*\n)((?:\|.*\n)+)/m;
+  const issues = [ready(body({ level: '10x', weight: 'heavy' }))];
+  assert.equal(allowed({ issues, ...copy(edited('skills/policy/models.md', apex, '$2$1')) }).tier, 'frontier');
+  stopped(copy(edited('skills/policy/models.md', apex, '$2')), /row "10x" has no readable "Tier"/, issues);
 });
 
 test('a Policy section that names nothing changes nothing', () => {

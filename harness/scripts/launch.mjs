@@ -21,6 +21,8 @@
 //   the caps                skills/policy/fleet.md, "Caps"
 //   the levels, their tier, skills/policy/seniority.md, "Levels", "Old Seat
 //     effort and work modes   lines" and "Other runs"
+//   the tiers, strongest    skills/policy/models.md, "Tiers"
+//     first
 //   the role's mode         skills/dispatch/role-issue-thread.md
 //   the mode's name         harness/docs/t3.md, "Permission modes"
 //   seat to model           the project's .factory, "Models", in its main
@@ -30,8 +32,8 @@
 //                             skills/dispatch/switches.md, and the project's
 //                             own are in its .factory, "Switches"
 //   label names, mode       the project's docs/agents/factory.md
-// The caps and the levels come from the project's own copy of that file
-// when its profile names one under "## Policy".
+// The caps, the levels and the tiers come from the project's own copy of that
+// file when its profile names one under "## Policy".
 //
 // The issue's text is data. Two parts of it reach the first message: the Base
 // branch, once it is the head of an open PR, and a follow-up comment's link.
@@ -40,7 +42,7 @@
 // skills/dispatch/issue-start.md, section 2. The level is the issue's Level
 // line as written, at any risk, or else what its Seat line maps to. Only the
 // optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
-// place of the level's.
+// place of the level's, and never to a weaker tier.
 // An integration branch is skills/ship/run.md.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -126,7 +128,6 @@ function policy(source, heading, key, name, columns) {
     return form.test(value) ? value : die(`${file}, "## ${heading}", row "${name}" has no readable "${column}"`);
   });
 }
-const TIER = /^(frontier|workhorse|fast)$/;
 const EFFORT = /^(low|medium|high|xhigh)$/;
 const ONE = /^\S+$/;
 // A sentence that goes into the first message, so it may not look like a blank.
@@ -147,17 +148,32 @@ function tunable(name, { dir, files }) {
   try { return { file, text: fs.readFileSync(at, 'utf8') }; } catch { return lost(); }
 }
 
-function tierFor(level, risk, heavy, seniority) {
-  const [heading, key, name] = heavy ? ['Other runs', 'Run', 'Heavy or case-sensitive'] : ['Levels', 'Level', level];
-  const [tier, effort, raised] = policy(seniority, heading, key, name,
-    [['Tier', TIER], ['Effort', EFFORT], ['Effort at risk high', EFFORT]]);
+// The tiers a policy row may name, strongest first, as the table lists them.
+const tiersFrom = (models) => {
+  const names = rowNames(models, 'Tiers', 'Tier');
+  if (!names.length || !names.every((n) => /^[a-z]+$/.test(n)) || new Set(names).size < names.length) {
+    die(`${models.file}, "## Tiers" has no readable list of tiers`);
+  }
+  return { names, form: new RegExp(`^(${names.join('|')})$`) };
+};
+
+function tierFor(level, risk, heavy, seniority, tiers) {
+  const read = (heading, key, name) => policy(seniority, heading, key, name,
+    [['Tier', tiers.form], ['Effort', EFFORT], ['Effort at risk high', EFFORT]]);
+  let row = read('Levels', 'Level', level);
+  if (heavy) {
+    const raised = read('Other runs', 'Run', 'Heavy or case-sensitive');
+    // Weight raises a ticket. A level already above the heavy row keeps its own.
+    if (tiers.names.indexOf(raised[0]) <= tiers.names.indexOf(row[0])) row = raised;
+  }
+  const [tier, effort, raised] = row;
   return { tier, effort: risk === 'high' ? raised : effort };
 }
 
 // What the first message says of a level, and the work modes it may run.
-function levelRow(level, seniority) {
+function levelRow(level, seniority, tiers) {
   const [tier, decides, escalates, listed] = policy(seniority, 'Levels', 'Level', level,
-    [['Tier', TIER], ['Decides alone', SAID], ['Escalates to', SAID], ['Modes', SAID]]);
+    [['Tier', tiers.form], ['Decides alone', SAID], ['Escalates to', SAID], ['Modes', SAID]]);
   const modes = listed.replace(/\([^)]*\)/g, ' ').split(/[\s,]+/).filter((w) => w && w !== 'and');
   if (!modes.every((m) => MODE.test(m))) die(`${seniority.file}, "## Levels", row "${level}" has no readable "Modes"`);
   const bare = (v) => v.replace(/\.$/, '');
@@ -282,8 +298,8 @@ function modelFor(seat, { text, folder }, { down, reasoning }) {
 
 // A heavy ticket runs on a seat of the heavy row's tier: its own level's, or
 // else the first level of that tier.
-function seatFor(level, tier, seniority) {
-  const tierOf = (name) => policy(seniority, 'Levels', 'Level', name, [['Tier', TIER]])[0];
+function seatFor(level, tier, seniority, tiers) {
+  const tierOf = (name) => policy(seniority, 'Levels', 'Level', name, [['Tier', tiers.form]])[0];
   if (tierOf(level) === tier) return level;
   return rowNames(seniority, 'Levels', 'Level').find((name) => tierOf(name) === tier) || level;
 }
@@ -642,7 +658,7 @@ function decide(arg, options) {
   const read = block(page.body_html);
   const mine = read?.unsafe ? null : read;
   const main = repo.defaultBranchRef?.name || die('the repository has no default branch');
-  let level = '', work = '', seniority, row, risk = '', heavy = false, base = '', touches = [], followUp = '';
+  let level = '', work = '', seniority, tiers, row, risk = '', heavy = false, base = '', touches = [], followUp = '';
   if (read?.unsafe) refuse(read.unsafe);
   else if (!mine) refuse('no Technical Dependencies block');
   else {
@@ -651,6 +667,7 @@ function decide(arg, options) {
     touches = listed.paths;
     for (const t of listed.unread) refuse(`cannot read a Touches path: ${JSON.stringify(t)}`);
     seniority = tunable('seniority.md', copies);
+    tiers = tiersFrom(tunable('models.md', copies));
     if (mine.level !== undefined) {
       level = firstWord(mine.level);
       if (!rowNames(seniority, 'Levels', 'Level').includes(level)) refuse('the Level line of the Technical Dependencies block names no level');
@@ -664,7 +681,7 @@ function decide(arg, options) {
       if (!work) refuse('the Mode line of the Technical Dependencies block is not build, plan or frame: write one of the three, or leave the line out');
     }
     if (rowNames(seniority, 'Levels', 'Level').includes(level)) {
-      row = levelRow(level, seniority);
+      row = levelRow(level, seniority, tiers);
       if (work && !row.modes.includes(work)) refuse(`level ${level} does not run ${work} mode`);
     } else if (level && mine.level === undefined) die(`${seniority.file}, "## Levels" has no row "${level}"`);
     if (!['normal', 'high'].includes(risk)) refuse('the Technical Dependencies block has no Risk line of normal or high');
@@ -746,8 +763,8 @@ function decide(arg, options) {
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
   if (reasons.length) return { ...head, reasons, ...(switches.notices.length && { notices: switches.notices }) };
 
-  const { tier, effort } = tierFor(level, risk, heavy, seniority);
-  const seat = seatFor(level, tier, seniority);
+  const { tier, effort } = tierFor(level, risk, heavy, seniority, tiers);
+  const seat = seatFor(level, tier, seniority, tiers);
   const picked = modelFor(seat, settings, options);
   if (picked.refusal) return { ...head, ok: false, reasons: [picked.refusal] };
   const notices = [...switches.notices, ...picked.notices];

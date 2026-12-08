@@ -44,7 +44,7 @@ Places to look, not files to edit.
 
 ## Next step
 
-Level, mode and stage this should go to, from the sizing table.
+Mode and stage from the sizing table, and the level as that file says.
 ```
 
 ## Rules
