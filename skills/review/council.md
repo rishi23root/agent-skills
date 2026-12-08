@@ -4,7 +4,8 @@
 
 Several strong models, each from a different provider, get the same question
 and evidence and answer apart, never seeing each other's answers: models of
-one family share blind spots. `review`, `spec` and frame mode use it.
+one family share blind spots. `review`, `spec`, frame mode and intake use it
+(intake's brief and steps: [requirements.md](requirements.md)).
 
 ## How many voices
 

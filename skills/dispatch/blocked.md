@@ -9,3 +9,6 @@ you write it), and report `BLOCKED`, ending with the final result (read
 report: a starter that cannot wait on you learns of the block only from the
 issue. The orchestrator may restart it from the note on a stronger tier, never
 the same brief on the same model.
+
+Blocked because an acceptance point is wrong: read `../review/requirements.md`
+before you comment, so one voice reads your proposed wording first.

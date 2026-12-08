@@ -98,5 +98,8 @@ on the ticket. The waiver is the record. Use it rarely.
   round limit. The same question survives those rounds: the gate is stuck.
   Escalate to the owner, with a frame-mode map of the options.
 
+A spec that changes an acceptance point of its issue gets one voice on the
+change: read `../review/requirements.md` when it does.
+
 Once Accepted, the spec changes only by a recorded decision. A builder who
 finds it wrong stops and reports, never quietly builds something else.

@@ -48,6 +48,7 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    covers it. You edit no product file, open no PR and start no thread.
    - **Look for a twin first** in the open issues and PRs: a match gets a
      comment with what is new, not a second issue.
+   - **Code change**: read `../review/requirements.md` before you file.
    - **File one issue per unit that will be one PR**: read
      `../tickets/ticket-format.md` before you file, and fill it from the brief: its size, and each
      open question with a recommended answer. Mark `Touches` expected. Label
