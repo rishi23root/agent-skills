@@ -98,6 +98,8 @@ For each section:
    does not ask: with a `local.md` next to this skill and no `owner:` line in
    it, read [machine.md](machine.md), "The owner's name". Project files has one
    too: with a `.factory` there, read [fleet.md](fleet.md), "Models", step 6.
+   Its `Hot files` line has one more, every time, `ok` included: make the
+   offer under "Import rules in CI" in [project.md](project.md), "Hot files".
 2. Otherwise read that section's part of the detail file: what to ask, what a
    yes allows, and what must stay the owner's act.
 3. Ask the section's questions in one batch, each with the answer you

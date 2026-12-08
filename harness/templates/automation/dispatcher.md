@@ -75,14 +75,16 @@ Check every command and write first, as the principles skill's command-check.md 
    the summary.
 6. When `ok` is true, check each line of its `unchecked` list. If none holds
    the issue back, start one new top-level thread for it, in its own
-   checkout, with exactly the message, model, permission mode and base ref it printed.
+   checkout, with exactly the title, message, model, permission mode and base
+   ref it printed.
    When that model cannot run or fails to start, or no model is printed, do
    as `harness/docs/models.md`, "Model for an issue thread", says. Keep each
    of the script's `notices` for the summary. A stricter mode is allowed. Add
    nothing to the message. A line you cannot check holds the issue back.
 7. Before you run the script again, post the thread's link on the issue and
-   set in-progress, so the next run counts it. Read the thread's first reply
-   line when it comes: it names the skill it loaded and its folder. This
+   set in-progress, so the next run counts it. When the thread first
+   comments on the issue, read that comment's first line: it names the skill
+   the thread loaded and its folder. This
    session stays a tracker: it edits no file in the repository and opens no
    PR.
 8. Never merge, deploy or push. Never close an issue. Never reply to a
