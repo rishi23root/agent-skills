@@ -31,6 +31,11 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
 `../principles/command-check.md`. Unless the task is an issue or
 `/factory #N`, step 1 opens with `../improve/SKILL.md`: read it now.
 
+When the main checkout has a `.factory`, read its `## Switches` and
+`## Notes` before step 1 (which copy: `../dispatch/dot-factory.md`). If it says `Project on hold: yes`, read `../dispatch/switches.md` before you
+act. A locator and a council voice are subagents, so step 1 starts none, and
+step 2 files no issue. Say the project is on hold and stop.
+
 ## The loop
 
 1. **Intake.** A run another agent started on an issue is its thread,
@@ -82,15 +87,14 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    with no tracker each brief the owner approved here, gets its own thread
    ("The go-ahead"). Your context holds the plan. Once the owner
    approves an issue, read [orchestrator.md](orchestrator.md): how you read
-   the owner, run the queue, keep the ledger, ask to merge and relay the word.
+   the owner, run the queue, keep the ledger, ask to merge, and merge.
    If your brief says to start nothing, start nothing and report.
 
 5. **Check what comes back**: read `../dispatch/start-thread.md` when a
-   thread reports. A
-   "done" is a claim, and someone not the author reviews the work. Start
-   the review without asking the owner. When work comes back, read
-   `../ship/SKILL.md` for when the review is due, for a worker's PR and your
-   own, and `../review/SKILL.md` for how, with its fix loop and round cap.
+   thread's label changes or a worker reports: it says what each one asks
+   of you. A "done" is a claim, and someone not the author reviews the
+   work. Read `../ship/SKILL.md` for when a review is due and who starts
+   it, and `../review/SKILL.md` for how, with its fix loop and round cap.
 
 6. **Ship.** Once a PR is up to ship, read `../ship/SKILL.md`. Merge only on the owner's word for this
    change or a `.factory` switch, or when it is a child PR of your own integration run (read
