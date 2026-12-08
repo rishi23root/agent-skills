@@ -98,11 +98,26 @@ a verdict for another head and patch than you sent is void.
 
 ## Naming a skill
 
-A brief names a skill, and the receiver finds it in its own install: your
-skills folder may not be theirs. So write no skill's file path in a brief, a
-task or a thread's first message, and no typed command, which arrives as
-plain text. Other files are `../<skill>/<file>`, relative to the skill the
-receiver loaded.
+A brief names a skill by its phrase from this table, and the receiver finds
+it in its own install: your skills folder may not be theirs. Each skill's
+description carries its phrases, so a skill loader's own search finds it. A
+bare name such as `review` is a common word, and a provider may have a skill of
+its own under it.
+
+| Phrase | Skill | The receiver is |
+|---|---|---|
+| `factory orchestration` | `factory` | the orchestrator |
+| `factory improve` | `improve` | the brief writer |
+| `factory junior` | `worker` | the junior seat |
+| `factory mid` | `worker` | the mid seat |
+| `factory senior` | `worker` | the senior seat |
+| `factory 10x` | `worker` | the 10x seat; while `../policy/seniority.md` has no `10x` level, it works as `senior` |
+| `factory review` | `review` | a review voice |
+
+Write the phrase and nothing about where the skill sits: no skill's file path
+in a brief, a task, a comment or a thread's first message, and no typed
+command, which arrives as plain text. Other files are `../<skill>/<file>`,
+relative to the skill the receiver loaded.
 
 - **Check the line** naming the loaded skill and its folder, where the brief
   asked for one, atop the first reply or the report. Another skill than the

@@ -20,3 +20,6 @@ The rules for these rows are in [harness.md](harness.md).
 | Set a worker's permission mode on start | n/a |
 | Place work that runs no command on a provider that asks before each command | n/a |
 | A value only the owner has | The owner runs the command in their own terminal |
+
+No skill loader: find a skill by name or phrase in your skill list, else in the
+`description` of the skills in the folders your harness reads, and nowhere else.

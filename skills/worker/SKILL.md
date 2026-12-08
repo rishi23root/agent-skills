@@ -1,6 +1,6 @@
 ---
 name: worker
-description: One worker. Builds, plans or frames one task at its level.
+description: One worker. Builds, plans or frames one task at its level. Answers to "factory junior", "factory mid", "factory senior" and "factory 10x".
 metadata:
   layer: "1"
   role: worker

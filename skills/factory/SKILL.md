@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Manager. Turns any task into a reviewed result. Start here if unsure.
+description: Manager. Turns any task into a reviewed result. Start here if unsure. Answers to "factory orchestration" only.
 metadata:
   layer: "0"
   role: manager

@@ -15,6 +15,7 @@
 // No rule is written here that another file owns. Each is read from its owner,
 // and a file that no longer has the expected shape is an error, not a guess:
 //   the first message       skills/dispatch/brief.md
+//   the level's phrase      skills/dispatch/helper-start.md, "Naming a skill"
 //   the caps                skills/policy/fleet.md, "Caps"
 //   the levels, their tier, skills/policy/seniority.md, "Levels", "Old Seat
 //     effort and work modes   lines" and "Other runs"
@@ -266,6 +267,9 @@ function firstMessage({ level, row, work, url, mode, runtimeMode, base, followUp
     if (!blank.test(brief)) die(`the worker brief lost the blank ${blank}: the script needs updating`);
     brief = brief.replace(blank, () => value);
   };
+  // The skill is named by its phrase, never by where it sits.
+  policy(core('skills/dispatch/helper-start.md'), 'Naming a skill', 'Phrase', `factory ${level}`, [['Skill', /^worker$/]]);
+  fill(/<phrase>/, `factory ${level}`);
   fill(/<level>/g, level);
   // With no work mode the line goes: the worker then picks the mode itself.
   if (work) fill(/<mode>/, work);

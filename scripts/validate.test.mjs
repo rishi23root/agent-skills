@@ -425,3 +425,24 @@ test('a model named under skills/, harness/policy/ or templates/ fails', () => {
   const r = validateWith('templates/probe.md', 'The codex and claudeAgent providers, Claude Code, a haiku-like note.\n');
   assert.equal(r.status, 0, r.stderr);
 });
+
+for (const written of ['worker/SKILL.md', '../review/SKILL.md', 'review/voice.md', 'skills/worker', '~/.agents/skills/worker/SKILL.md']) {
+  test(`a brief template that holds the skill path ${written} fails`, () =>
+    fails('```markdown\n**Task:** Read `' + written + '`.\n```', 'skills/dispatch/probe-brief.md:2: a skill\'s file path in a brief template', 'skills/dispatch/probe-brief.md'));
+}
+
+test('a brief template may name a phrase and a file beside the loaded skill', () => {
+  const r = validateWith('skills/dispatch/probe-brief.md', '```markdown\n**Skill:** `factory mid`. Read `../principles/command-check.md`.\n```\n');
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("a skill whose description lost its phrase fails", () => {
+  const p = path.join(tmp, 'skills', 'review', 'SKILL.md');
+  const text = fs.readFileSync(p, 'utf8');
+  fs.writeFileSync(p, text.replace(' Answers to "factory review".', ''));
+  try {
+    const r = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stdout);
+    assert.ok(r.stderr.includes('the description of "review" must hold "factory review"'), r.stderr);
+  } finally { fs.writeFileSync(p, text); }
+});

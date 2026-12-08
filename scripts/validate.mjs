@@ -205,6 +205,21 @@ if (fs.existsSync(poldir)) {
   }
 }
 
+const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
+// A fence closes only on the same character, at least as long as the opening
+// one, with nothing after it: a shorter or other fence inside is text.
+// fenceTracker().next(line) is true for a fence line and for a line inside one.
+const fenceTracker = () => {
+  let open = null;
+  return {
+    next(line) {
+      const m = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+      if (!open) return m ? ((open = { ch: m[1][0], len: m[1].length }), true) : false;
+      if (m && m[1][0] === open.ch && m[1].length >= open.len && !m[2].trim()) open = null;
+      return true;
+    },
+  };
+};
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
 // "<path>/" for it to fill in, or writes where a skill sits under a home folder
@@ -235,6 +250,29 @@ for (const file of [SKILLS, path.join(ROOT, 'harness', 'policy'), path.join(ROOT
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     if (MODEL_NAME.test(line) || FAMILY_NAME.test(line)) errors.push(`${rel(file)}:${i + 1}: names a model; write a tier or a seat. A project's .factory names models, and examples go in harness/docs/`);
   });
+}
+
+// A brief template is a code block. None of them addresses a skill by its file:
+// no SKILL.md, and no "<skill>/<file>" but "../<skill>/<file>", which is read
+// from the folder the receiver itself loaded.
+const SKILL_PATH = new RegExp(`SKILL\\.md|(?<![\\w./-])(?:\\./)?(?:skills/(?:${[...byName.keys()].join('|')})\\b|(?:${[...byName.keys()].join('|')})/[\\w-]+\\.md)`);
+// The prompts in harness/templates/ run from this repository's root, so they
+// are not read.
+for (const file of [SKILLS, HARNESS_SKILLS].flatMap(markdownUnder)) {
+  const fence = fenceTracker();
+  lf(file).forEach((line, i) => {
+    if (fence.next(line) && SKILL_PATH.test(line)) errors.push(`${rel(file)}:${i + 1}: a skill's file path in a brief template; name the skill by its phrase (skills/dispatch/helper-start.md)`);
+  });
+}
+
+// ---- phrases: each is in its skill's description ----------------------------
+const PHRASES = 'skills/dispatch/helper-start.md';
+const phraseRows = fs.existsSync(path.join(ROOT, PHRASES)) ? [...fs.readFileSync(path.join(ROOT, PHRASES), 'utf8').matchAll(/^\| `(factory [a-z0-9]+)` \| `([a-z-]+)` \|/gm)] : [];
+if (!phraseRows.length) errors.push(`${PHRASES}: has no row of the phrase table`);
+for (const [, phrase, name] of phraseRows) {
+  // Only a skill an agent may load can be found by its phrase.
+  if (!MODEL_INVOKED.includes(name) || !byName.get(name)?.description?.includes(`"${phrase}"`)) errors.push(`${PHRASES}: the description of "${name}" must hold "${phrase}", and the skill must be in MODEL_INVOKED`);
+  for (const s of [...skills, ...harness]) if (s.dir !== name && s.description?.includes(`"${phrase}"`)) err(s.label, `its description holds "${phrase}", which is ${name}'s`);
 }
 
 // ---- decisions: one file each, every cited one exists -----------------------
@@ -307,21 +345,6 @@ const own = (name, where) => {
   const key = name.toLowerCase();
   if (!known.has(key)) errors.push(`${where}: owns "${name}", which is not an artifact in the list in scripts/validate.mjs`);
   else owners.get(key).push(where);
-};
-const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
-// A fence closes only on the same character, at least as long as the opening
-// one, with nothing after it: a shorter or other fence inside is text.
-// fenceTracker().next(line) is true for a fence line and for a line inside one.
-const fenceTracker = () => {
-  let open = null;
-  return {
-    next(line) {
-      const m = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
-      if (!open) return m ? ((open = { ch: m[1][0], len: m[1].length }), true) : false;
-      if (m && m[1][0] === open.ch && m[1].length >= open.len && !m[2].trim()) open = null;
-      return true;
-    },
-  };
 };
 // A "#" line inside a code fence is not a heading.
 const headingsOf = (file) => {
