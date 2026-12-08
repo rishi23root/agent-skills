@@ -35,10 +35,11 @@
 // The caps, the levels and the tiers come from the project's own copy of that
 // file when its profile names one under "## Policy".
 //
-// The issue's text is data. Two parts of it reach the first message: the Base
-// branch, once it is the head of an open PR, and a follow-up comment's link.
-// Those and Touches paths are the only parts printed back, each checked
-// against a narrow character set. The start rules follow
+// The issue's text is data. Three parts of it reach the first message: the Base
+// branch, once it is the head of an open PR, a follow-up comment's link, and
+// the first words of its title, on the thread's title line. Those and Touches
+// paths are the only parts printed back, each checked against a narrow
+// character set. The start rules follow
 // skills/dispatch/issue-start.md, section 2. The level is the issue's Level
 // line as written, at any risk, or else what its Seat line maps to. Only the
 // optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
@@ -50,6 +51,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSettings } from './dot-factory.mjs';
 import { decode, NotThePage, parse } from './html.mjs';
+import { HELD, labelNames, STATES } from './states.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // What the caller still has to check: this script cannot read it.
@@ -333,12 +335,25 @@ function cap(fleet, copies) {
 
 // The Level and Mode paragraph and the other lines are the brief's own. Only
 // its blanks are filled, and none of them with the issue's text.
-function firstMessage({ level, row, work, url, mode, runtimeMode, base, followUp }) {
+// `<Seat>: #<issue> <the task in a few words>`. The issue's title is data: only
+// plain characters of it, and only its first words, reach the thread.
+function titleOf(level, number, said) {
+  const words = [];
+  for (const word of String(said || '').replace(/[^\p{L}\p{M}\p{N} .,:;'()\/_+-]/gu, ' ').split(/\s+/).filter(Boolean)) {
+    if (words.length === 8 || (words.length && [...words, word].join(' ').length > 50)) break;
+    words.push(word.slice(0, 50));
+  }
+  const task = words.join(' ').replace(/[ .,:;(\/+-]+$/, '');
+  return `${level[0].toUpperCase()}${level.slice(1)}: #${number}${task && ` ${task}`}`;
+}
+
+function firstMessage({ title, level, row, work, url, mode, runtimeMode, base, followUp }) {
   let brief = need(part('skills/dispatch/brief.md', 'The worker brief').match(/^```markdown\n([\s\S]*?)\n```$/m)?.[1], 'the worker brief');
   const fill = (blank, value) => {
     if (!blank.test(brief)) die(`the worker brief lost the blank ${blank}: the script needs updating`);
     brief = brief.replace(blank, () => value);
   };
+  fill(/<title>/, title);
   // The skill is named by its phrase, never by where it sits.
   policy(core('skills/dispatch/helper-start.md'), 'Naming a skill', 'Phrase', `factory ${level}`, [['Skill', /^worker$/]]);
   fill(/<phrase>/, `factory ${level}`);
@@ -378,16 +393,12 @@ function overrides(text) {
   });
   return files;
 }
-const STATES = ['needs-triage', 'needs-info', 'needs-owner', 'ready-for-agent', 'in-progress', 'ready-for-human', 'wontfix'];
 function profile(dir) {
   let text = '';
   try { text = fs.readFileSync(path.join(dir, 'docs', 'agents', 'factory.md'), 'utf8'); } catch (e) {
     if (e.code !== 'ENOENT') die(`cannot read the profile: ${e.message}`);
   }
-  const labels = Object.fromEntries(STATES.map((s) => [s, s]));
-  for (const c of rows(section(text, 'Tracker') || '')) {
-    if (STATES.includes(plain(c[0])) && plain(c[1] || '')) labels[plain(c[0])] = plain(c[1]);
-  }
+  const labels = labelNames(text);
   // No profile, or no mode in it: pilot.
   const fleet = (section(text, 'Fleet') || '').match(/\*\*Mode:\*\*\s*(\w+)/)?.[1]?.toLowerCase();
   return { labels, fleet: ['pilot', 'steady'].includes(fleet) ? fleet : 'pilot', copies: { dir, files: overrides(text) } };
@@ -628,7 +639,7 @@ function closes(pr, n, repoUrl) {
 
 function decide(arg, options) {
   const repo = gh(['repo', 'view', '--json', 'url,defaultBranchRef']);
-  const issue = gh(['issue', 'view', arg, '--json', 'number,url,state,body,labels,comments']);
+  const issue = gh(['issue', 'view', arg, '--json', 'number,url,state,title,body,labels,comments']);
   if (!Number.isInteger(issue.number) || issue.url !== `${repo.url}/issues/${issue.number}`) {
     die(`${arg} is not an issue of the repository in this folder (${repo.url})`);
   }
@@ -648,8 +659,8 @@ function decide(arg, options) {
   if (switches.hold && !options.ownerSaid) refuse('.factory says "Project on hold: yes": nothing starts. Only the owner\'s word to start this one lifts it, once (--owner-said-start)');
   if (issue.state !== 'OPEN') refuse(`the issue is ${issue.state.toLowerCase()}`);
   if (!has.includes(labels['ready-for-agent'])) refuse(`no approval label: it is not labelled ${labels['ready-for-agent']}`);
-  if (has.includes(labels['in-progress'])) refuse(`a thread is already linked: it is labelled ${labels['in-progress']}`);
-  for (const state of STATES.filter((s) => !['ready-for-agent', 'in-progress'].includes(s))) {
+  for (const state of HELD.filter((s) => has.includes(labels[s]))) refuse(`a thread is already linked: it is labelled ${labels[state]}`);
+  for (const state of STATES.filter((s) => s !== 'ready-for-agent' && !HELD.includes(s))) {
     if (has.includes(labels[state])) refuse(`it is also labelled ${labels[state]}: an issue is in one state`);
   }
   if (linked(page.body, issue.comments)) refuse('a thread is already linked on the issue, and no later comment says BLOCKED: or MERGED:');
@@ -729,10 +740,11 @@ function decide(arg, options) {
     }
   }
 
-  const busy = open.filter((i) => i.number !== issue.number && names(i).includes(labels['in-progress']));
+  // An issue a thread holds, whichever state the thread put on it.
+  const busy = open.filter((i) => i.number !== issue.number && HELD.some((s) => names(i).includes(labels[s])));
   const fromFleet = switches.threads === 'fleet';
   const limit = fromFleet ? cap(fleet, copies) : Number(switches.threads);
-  if (busy.length >= limit) refuse(`cap reached: ${busy.length} open ${labels['in-progress']} issue(s), and ${fromFleet ? `${fleet} mode` : '.factory'} allows ${limit} (${busy.map((i) => '#' + i.number).join(', ')})`);
+  if (busy.length >= limit) refuse(`cap reached: ${busy.length} open issue(s) held by a thread, and ${fromFleet ? `${fleet} mode` : '.factory'} allows ${limit} (${busy.map((i) => '#' + i.number).join(', ')})`);
 
   const ports = runsOn(mine?.['runs on']);
   for (const other of busy) {
@@ -770,8 +782,10 @@ function decide(arg, options) {
   const notices = [...switches.notices, ...picked.notices];
   if (switches.hold) notices.push('.factory says the project is on hold: started on the owner\'s word, for this start only');
   const { mode, runtimeMode } = threadMode();
+  const title = titleOf(level, issue.number, issue.title);
   return {
     ...head,
+    title,
     level,
     ...(work && { mode: work }),
     risk,
@@ -784,7 +798,7 @@ function decide(arg, options) {
     permissionMode: mode,
     runtimeMode,
     baseRef: `origin/${base}`,
-    message: firstMessage({ level, row: row.said, work, url: issue.url, mode, runtimeMode, base, followUp }),
+    message: firstMessage({ title, level, row: row.said, work, url: issue.url, mode, runtimeMode, base, followUp }),
     unchecked: switches.startWork === 'ask' ? [...UNCHECKED, ASK_FIRST] : UNCHECKED,
   };
 }

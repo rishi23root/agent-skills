@@ -5,7 +5,7 @@
 What an issue thread does when a worker is given an issue number or link:
 `/worker #N`, or a brief whose Ticket line is an issue. The issue is the
 brief. Who may start whom is [role-issue-thread.md](role-issue-thread.md): read it when you
-first start a helper, not before.
+first start a helper.
 
 ## 1. Read it
 
@@ -31,8 +31,8 @@ message is a starter's brief (read [brief.md](brief.md) if you cannot tell). A s
 the owner opened with `/worker #N` is not.
 
 1. **Taken?** Stop if an open PR is linked to it, or a thread link that is
-   not yours. An open final PR of a run (its `Integration run` line, as
-   above) is not a PR for the issue: do not stop on it. A session the owner
+   not yours. An open final PR of a run (above) is not a PR
+   for the issue: do not stop on it. A session the owner
    opened also stops on `in-progress`: a session with no link may hold it.
    Read that work and report it; start nothing. A starter posts your link
    when it starts you, so a started run takes the newest link on the issue as
@@ -53,7 +53,7 @@ the owner opened with `/worker #N` is not.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
    tell you your link: post that a session under `worker` took it, with
-   the date.
+   the date. Before your first edit, read [signals.md](signals.md).
 4. **Work** at the level and in the mode on the issue's `Level` and `Mode`
    lines, under `worker` and its mode file. When the issue has a `Seat` line
    and no `Level` line, read the old Seat lines in `../policy/seniority.md`.
@@ -65,8 +65,8 @@ the owner opened with `/worker #N` is not.
    `../policy/seniority.md`: read it now when no brief gave it to you. Then follow your mode file's "Done means".
 5. **The PR** goes to the issue's `Base`, says `Closes #N` in its body, for
    every member of a group on its own line, and stops at the merge gate.
-   When you stop, read [report-format.md](report-format.md) and end with the
-   final result, "An issue thread's final result", each time you stop.
+   When you stop, read [report-format.md](report-format.md) and end with
+   "An issue thread's final result".
 6. **Stuck**: read [blocked.md](blocked.md) when you cannot go on.
 
 Once the PR has merged, read [after-merge.md](after-merge.md).

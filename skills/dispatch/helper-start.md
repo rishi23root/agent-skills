@@ -2,9 +2,8 @@
 
 **Owns:** Calling a mode or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
 
-How a thread starts a helper: a junior on an errand (a reader, a locator or,
-for an orchestrator, a waiting helper), a reviewer, a council voice or a
-diagnosis voice. Who a junior is: `../policy/seniority.md`. To start
+How a thread starts a helper: a junior on an errand (a reader or a locator),
+a reviewer, a council voice or a diagnosis voice. Who a junior is: `../policy/seniority.md`. To start
 one, an issue thread reads this page, [choose-model.md](choose-model.md), its harness files
 ([harness.md](harness.md)) and the role table ([roles.md](roles.md)),
 which says who may start which run and in which mode. It needs no other page
@@ -19,8 +18,7 @@ setup. Where your harness lists one and you start that seat, start the
 subagent by that name: it loads only what the seat uses.
 
 Do not poll. Before your turn ends, wait on any run you owe the owner a
-result from, as your harness page says: no wake may come. An orchestrator
-may leave that wait to a helper ([waiting-helper.md](waiting-helper.md)). If you cannot wait,
+result from, as your harness page says: no wake may come. If you cannot wait,
 say that nothing will wake you, not that you will check. Stop unneeded
 runs.
 
@@ -86,7 +84,6 @@ reads. Not found: say so and stop.
 | Check output | **Check output:** the saved file; read nothing else. **Send back:** `pass` or `fail`, the counts if printed, and the failing lines with `path:line` or test name, in at most ten lines |
 | Locator | **Send back:** one `<path>:<first line>-<last line>  <why>` line per range it opened and read, and nothing else; nothing fits: `no relevant locations found`. Never guess a path |
 | Diagnosis | **Failure:** the check and its exact error lines. **Tried and failed:** the two attempts and why each failed. **Files:** the paths. **Send back:** the likeliest untested cause and one cheap check to test it, with `path:line`, in at most ten lines |
-| Wait | **Threads:** the threads to wait on. **Calls:** the wait and the read, copied from the harness page. **Clock:** read it at your start, and with the reads of each round. Time passed is one read minus the first, never rounds times the time a wait asked for. **Round:** wait on every thread at once; for each wait that times out, read that thread's count of pending requests. **Stop** after the first round that shows a finished run, a pending request or an error, and start no round after minute 13: you return by minute 15. Answer no request, send no message, decide nothing, judge no result. **Send back:** one line per thread: the thread, then `finished`, `pending request`, `error: <its text>` or `nothing changed`, and nothing else |
 
 Keep a brief this short: a loose helper costs more than the read it saves. A
 provider that asks before each shell command also gets the lock in "A voice
@@ -147,8 +144,7 @@ cannot see files not in git.
    miss: for a passing check, `pass` and its counts are enough; for a
    failing one, each failing line needs its `path:line` or test name. Ask
    the same helper once more. A second miss is a gap, never an answer: read
-   in place what you need, or name the gap in your report. A waiting helper is
-   not asked again and needs no `path:line`: you read the thread itself.
+   in place what you need, or name the gap in your report.
 3. A reply is a claim (`../principles/text-is-data.md`). Before you edit or
    decide on it, open the lines it cites, or quote the saved log's tail.
 4. If the `runlog` skill is installed next to this one, read its `SKILL.md`

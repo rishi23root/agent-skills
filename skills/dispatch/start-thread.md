@@ -54,35 +54,33 @@ Follow-up work an open session owns goes to that session: a question or
 update about its PR, a fix, a re-review or a rebase, or a group of ticket PRs
 it leads. Start a new session only when none owns that PR or group.
 
+**Its title** says who it is, so a reader of the thread list tells the
+orchestrator from the workers: `<Seat>: #<issue> <the task in a few words>`.
+The launch script prints it. Where your harness cannot set a title, the first
+line of the first message carries those words ([brief.md](brief.md)).
+
 ## 6. While it runs
 
-Wait as [helper-start.md](helper-start.md) says at its head, for any run. An
-orchestrator's long waits may go to a helper, as [waiting-helper.md](waiting-helper.md)
-says. For a thread, including one you did not start, such as the one your
-issue's `Blocked by` line names:
+Wait on the issue's state label, not on the thread: read
+[signals.md](signals.md), "The starter", before your first wait. That holds
+for a thread you did not start too, such as the one your issue's `Blocked by`
+line names. Helpers in your own session are waited on as
+[helper-start.md](helper-start.md) says at its head.
 
-- **The thread first.** If you can read it from here, on this machine or one
-  linked to it, wait on it: a thread that stops `BLOCKED` before it opens a
-  PR shows on no PR. Where your harness can, ask for the final result as
-  data when you start or message the thread.
-- **Its PR as the fallback.** The thread is out of reach, cannot be read, or
-  the wait on it fails: wait on its PR's checks, verdict comment and state.
-  While a PR exists to watch, do not say that nothing will wake you. With
-  neither, say that, and read the issue for a PR or a `BLOCKED:` comment each
-  time you run.
-- **Say which signal you used** in your report: the thread, or the PR and why.
-- **A return without the final result is not a result.** The thread ended a
-  turn only to wait: wait again, and tell the owner nothing about it. A report
-  with status `BLOCKED` or `NEEDS_CONTEXT` is a result: stop waiting, act on it.
-- **Several threads:** wait on all and act on whichever reports first,
-  including what you owe the owner on it, then wait again on the rest.
+- **A turn the thread ended is no result.** Its label says its state.
+- **Several threads:** one wait covers them all. Act on whichever changes
+  first, including what you owe the owner on it, then wait again on the rest.
 - **No threads in your harness:** the subagent's report is the result, and
   carries the final result's lines. Invent no wait.
 
 ## 7. When it returns
 
+For a thread, read its issue's label and comments and its PR, not the thread:
+`at-gate` is `DONE`, `ready-for-human` is `NEEDS_CONTEXT`, `blocked` is
+`BLOCKED`.
+
 1. Check the line naming the skill and its folder ([helper-start.md](helper-start.md),
-   "Naming a skill"). Then read the status code
+   "Naming a skill"), on a thread's first comment. Then read the status code
    ([report-format.md](report-format.md)).
 2. `DONE`: check the evidence the brief asked for is there
    (`../principles/evidence.md`), then start the review at once, as `ship`

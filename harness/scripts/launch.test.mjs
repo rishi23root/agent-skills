@@ -641,7 +641,7 @@ test('an issue with Level and Mode lines prints both, with the level\'s row in t
   const o = allowed({ issues: [ready(body({ level: 'senior', work: 'plan' }))] });
   assert.deepEqual([o.level, o.mode, o.tier, o.effort], ['senior', 'plan', 'frontier', 'high']);
   assert.ok(!('seat' in o));
-  assert.match(o.message, /^\*\*Skill:\*\* `factory senior`, the factory's `worker` skill/);
+  assert.match(o.message, /^\*\*Skill:\*\* `factory senior`, the factory's `worker` skill/m);
   assert.match(o.message, /^\*\*Level:\*\* senior$/m);
   assert.match(o.message, /^\*\*Mode:\*\* plan$/m);
   assert.match(o.message, /^\*\*Your level's row:\*\* tier frontier\. Decides alone: .+\. Escalates to: 10x, or the owner.+\.$/m);
@@ -653,7 +653,7 @@ test('an issue with only a Seat line prints its level and no mode', () => {
     assert.equal(o.level, level, seat);
     assert.ok(!('mode' in o), seat);
     assert.ok(!('seat' in o), seat);
-    assert.ok(o.message.startsWith(`**Skill:** \`factory ${level}\`, the factory`), seat);
+    assert.ok(o.message.includes(`\n**Skill:** \`factory ${level}\`, the factory`), seat);
     assert.doesNotMatch(o.message, /^\*\*Mode:\*\*/m);
   }
 });
@@ -690,7 +690,7 @@ test('the levels and the old Seat lines are read from seniority.md', () => {
 
 const levelKept = (o, level) => {
   assert.equal(o.level, level);
-  assert.ok(o.message.startsWith(`**Skill:** \`factory ${level}\`, the factory`));
+  assert.ok(o.message.includes(`\n**Skill:** \`factory ${level}\`, the factory`));
 };
 
 for (const [level, tier, effort] of [['junior', 'fast', 'medium'], ['mid', 'workhorse', 'high'], ['senior', 'frontier', 'high'], ['10x', 'apex', 'high']]) {
@@ -730,7 +730,7 @@ test('a Level: 10x issue starts on the apex tier and the 10x seat\'s model', () 
   for (const how of [{ level: '10x' }, { level: null, seat: '10x' }]) {
     const o = allowed(withRows(rows, { issues: [ready(body(how))] }));
     assert.deepEqual([o.level, o.tier, o.effort, o.modelSeat, o.modelSelection.model], ['10x', 'apex', 'high', '10x', 'top-model']);
-    assert.match(o.message, /^\*\*Skill:\*\* `factory 10x`/);
+    assert.match(o.message, /^\*\*Skill:\*\* `factory 10x`/m);
   }
 });
 
@@ -807,13 +807,35 @@ test('a policy table of another shape stops the launch, naming the file and what
   stops(rulesCopy(FLEET, /^\| steady \|.*\n/m, ''), /fleet\.md, "## Caps" has no row "steady"/);
 });
 
+test('every thread gets a title that says its seat, its issue and its task', () => {
+  const { title, message } = allowed({ issues: [ready(undefined, { title: 'The `.factory` file: <b>settings</b> @someone for a project, and a very long tail of words' })] });
+  assert.equal(title, 'Mid: #7 The .factory file: b settings /b someone for');
+  assert.equal(message.split('\n')[0], title);
+  assert.equal(allowed({ issues: [ready(body({ level: 'senior' }), { title: 'the .factory file' })] }).title, 'Senior: #7 the .factory file');
+  assert.equal(allowed().title, 'Mid: #7');
+  assert.equal(allowed({ issues: [ready(undefined, { title: 'x'.repeat(60) })] }).title, `Mid: #7 ${'x'.repeat(50)}`);
+});
+
+test('an issue a thread holds is not started again, and counts against the cap and its files', () => {
+  for (const state of ['in-progress', 'blocked', 'paused', 'under-review', 'changes-asked', 'at-gate']) {
+    refused({ issues: [issue(7, ['ready-for-agent', state])] }, new RegExp(`already linked: it is labelled ${state}`));
+    refused({ issues: [ready(), issue(12, [state], body({ touches: '`src/a.mjs`' }))] }, /Touches overlaps #12/);
+  }
+});
+
+test('the brief tells the thread how to signal its starter', () => {
+  const { message } = allowed();
+  assert.match(message, /set the label first/);
+  assert.match(message, /refused send is not an error/);
+});
+
 test('the message is the brief of dispatch, with no line of the issue and no path', () => {
   const html = body();
   const { message } = allowed({ issues: [ready(html)] });
   const shown = html.replace(/<[^>]+>/g, '').split('\n').map((l) => l.replace(/^[\w ()]+:\s*/, '').trim()).filter((l) => l.length > 3 && l !== 'Technical Dependencies');
   for (const line of shown) assert.ok(!message.includes(line), `the message repeats: ${line}`);
   assert.ok(!message.includes(SECRET));
-  assert.match(message, /^\*\*Skill:\*\* `factory mid`, the factory's `worker` skill/);
+  assert.match(message, /^\*\*Skill:\*\* `factory mid`, the factory's `worker` skill/m);
   assert.match(message, /No skill holds it:\s+say so and stop/);
   // The skill is named by its phrase: no skill file and no skill folder.
   assert.doesNotMatch(message, /SKILL\.md|(?<!\.\.\/)\b(?:skills\/|worker\/)/);

@@ -4,7 +4,8 @@
 
 ## States
 
-An issue is in one state, shown by its label. Names can differ per
+An issue is in one state, shown by its label. From the start of its thread to
+the merge, the thread keeps that label true: it is what wakes the starter. Names can differ per
 repository; the mapping is in `docs/agents/factory.md`.
 
 | State label | Meaning |
@@ -14,6 +15,11 @@ repository; the mapping is in `docs/agents/factory.md`.
 | `needs-owner` | Briefed and sized. Waits for the owner's go-ahead or answer |
 | `ready-for-agent` | Approved by the owner, with the full block. A thread may start |
 | `in-progress` | A thread is linked on the issue and working |
+| `blocked` | Its thread cannot go on. A comment says what it waits for, and from whom |
+| `paused` | Its thread stopped on purpose. A comment says until when, or whose word starts it again |
+| `under-review` | The voices are reading its PR |
+| `changes-asked` | A voice or the owner sent its PR back |
+| `at-gate` | Its PR is reviewed and waits for a merge |
 | `ready-for-human` | Needs a person: a decision, access, or a judgment call |
 | `wontfix` | Out of scope or already covered. Say why |
 

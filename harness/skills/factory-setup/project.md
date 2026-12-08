@@ -252,8 +252,8 @@ administrators exempt the owner's own token can merge past a red check.
 
 ### Tracker labels
 
-A ticket moves through seven states and an open PR through its stages, each a
-label: the tables in `skills/tickets/states.md`, "States", and
+A ticket and its open PR each show their state as one label, `blocked` and
+`paused` among them: the tables in `skills/tickets/states.md`, "States", and
 `skills/tickets/pr-labels.md`, "PR labels". The
 profile may rename them in its "Used here" column. Fill that in first, so the
 script checks the names this project uses. A cell empty or `not set` means the

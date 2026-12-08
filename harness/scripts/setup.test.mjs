@@ -27,7 +27,7 @@ import { tempDir } from './test-tmp.mjs';
 const SETUP = path.join(ROOT, 'harness', 'scripts', 'setup.mjs');
 const TOKEN = 'gho_NEVERPRINTTHISTOKEN';
 const EMAIL = 'never-print@example.com';
-const ISSUE_LABELS = ['needs-triage', 'needs-info', 'needs-owner', 'ready-for-agent', 'in-progress', 'ready-for-human', 'wontfix'];
+const ISSUE_LABELS = ['needs-triage', 'needs-info', 'needs-owner', 'ready-for-agent', 'in-progress', 'blocked', 'paused', 'ready-for-human', 'wontfix'];
 // needs-owner serves both.
 const PR_LABELS = ['under-review', 'changes-asked', 'at-gate'];
 const LABELS = [...ISSUE_LABELS, ...PR_LABELS];
@@ -240,7 +240,7 @@ test('a name that is not plain text never reaches a command', () => {
   const profile = `- **Mode:** pilot\n\n| Default | Used here |\n|---|---|\n| \`ready-for-agent\` | \`${evil}\` |\n`;
   const w = world({ answers: { 'gh label list *': say([]), [PROTECTION]: UNPROTECTED }, files: { 'docs/agents/factory.md': profile } });
   const labels = find(w.rows().rows, 'Tracker labels');
-  assert.equal(labels.fix.match(/gh label create/g).length, 9, 'the nine plain names still get their command');
+  assert.equal(labels.fix.match(/gh label create/g).length, 11, 'the eleven plain names still get their command');
   assert.match(labels.fix, /1 name in the profile's "Used here" column/);
   const check = find(w.rows('--require-check', 'ci`id`,$(id)').rows, 'protected');
   assert.doesNotMatch(check.fix, /gh api/);
@@ -463,13 +463,13 @@ test('missing labels are named, each with its create command; the profile can re
   const some = { 'gh label list *': say([{ name: 'wontfix' }, { name: 'agent-ready' }]) };
   const plain = find(world({ answers: some }).rows().rows, 'Tracker labels');
   assert.equal(plain.state, 'missing');
-  assert.equal(plain.fix.split(' ; ').length, 9);
+  assert.equal(plain.fix.split(' ; ').length, 11);
   assert.match(plain.fix, /gh label create "ready-for-agent" --repo octo\/demo/);
 
   const profile = '- **Mode:** pilot\n\n| Default | Used here |\n|---|---|\n| `ready-for-agent` | `agent-ready` |\n';
   const renamed = find(world({ answers: some, files: { 'docs/agents/factory.md': profile } }).rows().rows, 'Tracker labels');
   assert.doesNotMatch(renamed.fix, /ready-for-agent|agent-ready/);
-  assert.equal(renamed.fix.split(' ; ').length, 8);
+  assert.equal(renamed.fix.split(' ; ').length, 10);
 
   // A "Used here" cell that only says the line is open is not a label name.
   const open = '- **Mode:** pilot\n\n| Default | Used here |\n|---|---|\n| `needs-info` | not set |\n| `needs-triage` | none |\n';
