@@ -65,6 +65,9 @@ running. Read a running thread only after that wait returns `stalled` for it,
 or when the owner asks. Keep the list of what is running, done and waiting
 from the labels, and report it. What only you add:
 
+- **A thread at `at-gate`:** read `../dispatch/start-thread.md` when a label
+  changes, make the check it gives you, then go to section 4. Do not wait
+  again first.
 - **A thread that is stuck** (`blocked` or `ready-for-human`): read the
   issue's newest comment, then answer it or ask the owner, and send the
   thread what to do next.
