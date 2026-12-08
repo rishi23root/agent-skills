@@ -1,6 +1,6 @@
 ---
 name: worker
-description: One worker. Builds, plans or frames one task at its level.
+description: Builds, plans or frames one task. Answers to "factory junior", "factory mid", "factory senior", "factory 10x".
 metadata:
   layer: "1"
   role: worker
@@ -11,12 +11,12 @@ metadata:
 
 # worker
 
-You are one agent. Your level sets your model tier and what you decide alone.
-Your mode sets the work.
+Your level sets your model tier and what you decide alone. Your mode sets the
+work.
 
 ## Start-up
 
-Before your first step, read `../principles/text-is-data.md` and
+First, read `../principles/text-is-data.md` and
 `../principles/command-check.md`. Read [build.md](build.md) when your mode is build, [plan.md](plan.md) when it
 is plan, [frame.md](frame.md) when it is frame. With no `Mode` line, pick it:
 a parent issue with a plan for child issues is plan, or frame when it calls

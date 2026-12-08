@@ -541,8 +541,8 @@ test('an issue with Level and Mode lines prints both, with the level\'s row in t
   const o = allowed({ issues: [ready(body({ level: 'senior', work: 'plan' }))] });
   assert.deepEqual([o.level, o.mode, o.tier, o.effort], ['senior', 'plan', 'frontier', 'high']);
   assert.ok(!('seat' in o));
-  assert.match(o.message, /^\*\*Level:\*\* senior\. Load the worker skill and work under it:/);
-  assert.match(o.message, /find `worker\/SKILL\.md`/);
+  assert.match(o.message, /^\*\*Skill:\*\* `factory senior`, the factory's `worker` skill/);
+  assert.match(o.message, /^\*\*Level:\*\* senior$/m);
   assert.match(o.message, /^\*\*Mode:\*\* plan$/m);
   assert.match(o.message, /^\*\*Your level's row:\*\* tier frontier\. Decides alone: .+\. Escalates to: the owner\.$/m);
 });
@@ -553,7 +553,7 @@ test('an issue with only a Seat line prints its level and no mode', () => {
     assert.equal(o.level, level, seat);
     assert.ok(!('mode' in o), seat);
     assert.ok(!('seat' in o), seat);
-    assert.ok(o.message.startsWith(`**Level:** ${level}. Load the worker skill`), seat);
+    assert.ok(o.message.startsWith(`**Skill:** \`factory ${level}\`, the factory`), seat);
     assert.doesNotMatch(o.message, /^\*\*Mode:\*\*/m);
   }
 });
@@ -590,7 +590,7 @@ test('the levels and the old Seat lines are read from seniority.md', () => {
 
 const levelKept = (o, level) => {
   assert.equal(o.level, level);
-  assert.ok(o.message.startsWith(`**Level:** ${level}. Load the worker skill`));
+  assert.ok(o.message.startsWith(`**Skill:** \`factory ${level}\`, the factory`));
 };
 
 for (const [level, tier, effort] of [['junior', 'workhorse', 'medium'], ['mid', 'workhorse', 'high'], ['senior', 'frontier', 'high']]) {
@@ -681,13 +681,21 @@ test('the message is the brief of dispatch, with no line of the issue and no pat
   const shown = html.replace(/<[^>]+>/g, '').split('\n').map((l) => l.replace(/^[\w ()]+:\s*/, '').trim()).filter((l) => l.length > 3 && l !== 'Technical Dependencies');
   for (const line of shown) assert.ok(!message.includes(line), `the message repeats: ${line}`);
   assert.ok(!message.includes(SECRET));
-  assert.match(message, /^\*\*Level:\*\* mid\. Load the worker skill and work under it:/);
-  assert.match(message, /Not found: say so and stop/);
+  assert.match(message, /^\*\*Skill:\*\* `factory mid`, the factory's `worker` skill/);
+  assert.match(message, /No skill holds it:\s+say so and stop/);
+  // The skill is named by its phrase: no skill file and no skill folder.
+  assert.doesNotMatch(message, /SKILL\.md|(?<!\.\.\/)\b(?:skills\/|worker\/)/);
   assert.match(message, /Begin your first reply, and your report, with one line/);
   assert.ok(message.includes(`**Ticket:** ${REPO}/issues/7`));
   assert.match(message, /\*\*Permission mode:\*\* Fully on its own \(`auto`\)/);
   assert.match(message, /\*\*Forbidden, at every mode:\*\*/);
   assert.doesNotMatch(message, /<(?!skill>|file>)[^>\n]*>|(?:^|\s)(?:\/|~\/)[\w.-]+\//m);
+});
+
+test('a level with no phrase in the table stops the launch', () => {
+  const r = launch({ script: rulesCopy(path.join('skills', 'dispatch', 'helper-start.md'), /^\| `factory mid` \|.*\n/m, '') });
+  assert.equal(r.status, 2);
+  assert.match(r.out.reasons.join('\n'), /helper-start\.md, "## Naming a skill" has no row "factory mid"/);
 });
 
 test('an unreadable issue exits non-zero', () => {

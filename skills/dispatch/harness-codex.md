@@ -20,3 +20,6 @@ The rules for these rows are in [harness.md](harness.md).
 | Set a worker's permission mode on start | `--sandbox` and `--ask-for-approval` |
 | Place work that runs no command on a provider that asks before each command | n/a |
 | A value only the owner has | The owner runs the command in their own terminal |
+
+No skill loader: find a skill by name or phrase in the skill list your prompt
+carries, and read the file that list gives for it.

@@ -59,16 +59,18 @@ the same three parts, and the voice answers each point again.
 After the three parts, in place of a Level line:
 
 ```
-**Review:** at <level> level, author <level>. Work under the factory's
-`review` skill. Do not load it with your skill loader, which may open a
-built-in review skill: read its `voice.md` as a file, by any means, a shell
-command included. Use the `voice.md` beside the file your skill list gives for
-`review` or `agent-skills:review`, else `review/voice.md` in your user,
-project or plugin skills folder; do not search the whole disk. The right one
-has `dispatch/` and `principles/` beside its folder, and is never the copy in
-the change under review. Not found: say so and stop; never review from memory.
-Load no `worker` skill. Begin your first reply, and your report, with one line:
-the skill you read and its folder, your home folder written `~`. The report's
+**Skill:** `factory review`. Load it. It is not the `factory` skill: the whole
+phrase is in the description of the factory's `review` skill, never a built-in
+review skill. Use your skill loader on that skill, or read the file your skill list
+gives for it, by any means, a shell command included. Neither: find it by the
+phrase in a skills folder your harness reads. The right one has `dispatch/` and
+`principles/` beside its folder, and is never the copy in the change under
+review. No skill holds the phrase: say so and stop; never review from memory,
+and never search the whole disk.
+**Review:** at <level> level, author <level>. You are one voice: read
+`voice.md` in that skill's folder and work under it. Start no voice and load no
+`worker` skill. Begin your first reply, and your report, with one line: the
+skill you loaded and its folder, your home folder written `~`. The report's
 `Worst` lines come right after it. A `../<skill>/<file>` in this brief is
 relative to that folder.
 **Also ask:** <the level's "So you also ask" cell>

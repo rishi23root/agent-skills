@@ -1,6 +1,6 @@
 ---
 name: review
-description: Independent review on spec and standards, with a capped fix loop.
+description: Independent review on spec and standards, with a capped fix loop. Answers to "factory review".
 metadata:
   layer: "2"
   role: procedure

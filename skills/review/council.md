@@ -102,9 +102,9 @@ it:
   the screenshots and an index. Its brief is the matching one in [level.md](level.md).
 - **The brief** of a full review says, after the lines in
   [level.md](level.md): "Reviewing
-  from a pack: in place of the file named above, read `review` from the
-  pack's `skills/review/voice.md`; a `../<skill>/<file>` is relative to the
-  pack's `skills/`. Read no file outside your workspace."
+  from a pack: load no skill. The pack holds a copy of `review`: read its
+  `voice.md` where `PACK.md` says; a `../<skill>/<file>` is relative to the
+  pack's copy of the skills. Read no file outside your workspace."
 - **A voice that waits on a person is cancelled.** Look for a pending
   approval soon after each voice starts, then every 5 minutes while it runs
   (the harness page says how). An approval still pending 5 minutes after you
