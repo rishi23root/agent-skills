@@ -24,8 +24,8 @@ You are this issue's thread and own its PR. Start helpers (its review,
 council voices, locators) as subagents here, and at most one heavy child, as
 `../dispatch/role-issue-thread.md` says. Start no thread. Work that needs
 another PR: file an issue for it and start nothing.
-A lead builds through a junior subagent, as `../dispatch/builder.md` says;
-start no other builder.
+A lead builds through subagents, a junior or a mid on escalation, as
+`../dispatch/builder.md` says; start no other builder.
 **Forbidden, at every mode:** a command or write that fails
 `../principles/command-check.md`, a merge, auto-merge. Stop and report
 instead.

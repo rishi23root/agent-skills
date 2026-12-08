@@ -11,7 +11,7 @@ one piece.
 own context stays small enough to plan and to judge. The catch-up with the
 base, generated pages and the PR's text are still yours.
 
-No subagent can start (no tool, no model, no free slot in
+No subagent can start (no tool, no model that can run, no free slot in
 `../policy/fleet.md`): build the piece yourself and say so in your report.
 
 ## Start the junior
@@ -38,7 +38,8 @@ level junior. No skill holds that phrase: say so and stop. This brief is your
 ticket, and its `Touches`, `Must not touch` and `Seam to test` lines stand for
 the Technical Dependencies block. Take no issue, open no PR, push nothing,
 start no agent. Your piece is done when it is committed and reported. Begin
-your report with the skill you loaded and its folder.
+your report with the skill you loaded and its folder. Where this brief and the
+skill differ, follow this brief.
 **Task:** <one paragraph: what to build and why>
 **Plan for this piece:** <the steps, with every choice already made>
 **Touches:** <the files to change>   **Must not touch:** <paths>
@@ -58,8 +59,9 @@ what is left).
 result copied; the commits; what you could not do, and why.
 ```
 
-A junior that stops on a question: answer it in the same subagent. An answer is
-not a fix round. A wrong or missing line in your plan is yours to correct.
+A junior that stops on a question, or needs a file you did not list: answer in
+the same subagent, and correct your plan if it was wrong. The first such stop
+is free. Each later one is a failure ("Counting failures", below).
 
 ## Check the result
 
@@ -79,34 +81,52 @@ page): it already holds the context. Do not fix it yourself, and do not start a
 new one. The message names each point that failed, what you saw, and what you
 expect instead. Then check the result again, all of it.
 
-Read the fix rounds a junior gets in `../policy/review.md` before your first
-one. When the check after the last round still fails, the junior gets nothing more on this
-piece. It goes up.
+## Counting failures
 
-A review finding on the piece is handed out the same way, to the same junior,
-and checked the same way. Its rounds are the review's, not these. A rescue
-(`../review/fix-loop.md`) is not a junior's work.
+Read the fix rounds a seat gets in `../policy/review.md` before your first one.
+Each of these uses one round:
+
+- A fix you send after a failed check. A junior that stops because one check
+  failed three times has a failed check.
+- A full context. The fresh subagent that takes over is that round.
+- A second or later stop with a question.
+
+The count belongs to the seat on this piece: a new subagent at the same seat
+does not reset it. The next failure after the last round moves the piece up,
+and that seat gets nothing more on it.
 
 ## Up one seat
+
+Before another subagent takes the piece, commit what the last one left, marked
+as unfinished, so the next one starts from a clean tree.
 
 | You, the lead | Who takes the piece next | If that fails too |
 |---|---|---|
 | `mid` | you | the piece is parked |
 | `senior` or `10x` | a new subagent on the mid's model, with a handoff note | you take it; if you cannot finish it, it is parked |
 
-The mid either builds the piece or writes a clearer plan for a new junior. A
-mid in a subagent starts nothing: it sends the plan back and you start that
-junior. A piece goes back to a junior once; if that junior fails it, the mid
-builds it.
+The mid either builds the piece or writes a clearer plan for a new junior. When
+you are the mid lead, the mid is you: you start no mid subagent. That
+junior gets its own rounds. A piece goes back to a junior once: if that junior
+fails it, the mid builds it.
 
-Brief a mid subagent as above, at level mid (`factory mid`), with the handoff
-note added, and check it the same way. It too gets the fix rounds, in that
-same subagent, before the piece comes to you.
+**A mid subagent** gets the brief above with `factory mid` and level mid, the
+handoff note, and this line: "If a junior could build it from a clearer plan,
+change nothing and send that plan back." Do not use the `junior` seat
+definition for it. It starts nothing, so you start the junior for its plan. You
+check its work the same way, and it gets the same rounds, in that one subagent.
 
 **Parked** only when the top seat of the thread cannot finish it. Then the
 issue is blocked: read [blocked.md](blocked.md) when that happens. It sets the
 issue's label and tells the orchestrator. Any failure short of that moves the
 piece on; the work does not stop.
+
+## A review finding on the piece
+
+Hand it to whoever built the piece: the junior, the mid subagent, or you.
+Check it the same way. Each review round starts a new count, and the same
+limit moves the piece up. A rescue (`../review/fix-loop.md`) is not a junior's
+work.
 
 ## The handoff note
 
@@ -128,5 +148,4 @@ task, even when it is idle and knows the files: a new task gets a new
 subagent.
 
 **A fresh subagent with a handoff note**, at the same seat, replaces one whose
-context is full, or one your harness cannot continue. The fix rounds are
-counted on the piece, so they carry over.
+context is full, or one your harness cannot continue.
