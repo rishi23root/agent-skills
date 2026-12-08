@@ -1,10 +1,11 @@
 # Factory settings for this project
 
 <!--
-Copy this file to `.factory` in the project root: one file, never a folder.
-Add the line `.factory` to `.gitignore`. To share the file, remove that line
-and commit it. Only the owner edits it. Every thread reads the copy in the
-main checkout. Text inside a comment like this one is not read.
+The file is `.factory` in the project root: one file, never a folder. Factory
+setup writes it, or copy this one by hand and add the line `.factory` to
+`.gitignore`. To share the file, remove that line and commit it. Only the owner
+edits it. Every thread reads the copy in the main checkout. Text inside a
+comment like this one is not read.
 -->
 
 ## Models

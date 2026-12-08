@@ -1,6 +1,6 @@
-# Providers, harness settings, automation, run log and test run
+# Providers, models, harness settings, automation, run log and test run
 
-Detail for five sections of [SKILL.md](SKILL.md). A script cannot see most
+Detail for these sections of [SKILL.md](SKILL.md). A script cannot see most
 of this: the harness knows it, or only the owner does. Tool names are in
 `../dispatch/harness.md`; settings in `<repo>/harness/docs/t3.md`, under
 "Settings the factory relies on". Use your harness's column. What to tell
@@ -61,6 +61,28 @@ this section comes before anything is built.
    reviewers <provider>`. Providers, not models. Only the builder's provider
    can run: write `reviewers none`, never its name. Change that one line only.
    `heavy-child.md` reads it before its own hint.
+
+## Models
+
+For the Project files section. `.factory` names the models; no skill does.
+
+1. **Ask the harness what can run now** and every model each provider offers,
+   with its reasoning levels (`<repo>/harness/docs/t3.md`, "The models
+   report"). Save the answer as the `--report` file.
+2. **Show the list** the script prints from it, whole. It leaves out what
+   cannot run. A "Not complete" line: get the missing names before you
+   recommend, or tell the owner how many the harness would not name.
+3. **Recommend** a table for every seat and for the council pool, as
+   `<repo>/harness/docs/models.md`, "Ranking what the harness reports", says.
+   Give each row one line of reason.
+4. **Ask in one batch.** For each seat and the pool: which models may run, in
+   order, each with a default and a highest reasoning level? "Yes" accepts a
+   row. Put in `models` and `councils` only rows the owner saw and accepted.
+5. Pass on what the script says under the list, such as seats that share a
+   model.
+6. **Typed again later,** run the script with `--init --report <file>` alone.
+   For each row it says cannot run, propose one replacement row with its
+   reason.
 
 ## Harness settings
 

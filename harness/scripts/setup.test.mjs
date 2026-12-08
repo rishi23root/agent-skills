@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from '../../scripts/lib.mjs';
+import { tableUnder } from './context.mjs';
 import { tempDir } from './test-tmp.mjs';
 
 const SETUP = path.join(ROOT, 'harness', 'scripts', 'setup.mjs');
@@ -743,7 +744,7 @@ test('--move-state asks git: a .factory rule that a later line takes back is add
 test('the settings file line: missing, the old folder with its move command, present', () => {
   const line = (files) => find(world({ files }).rows().rows, 'Settings file');
   assert.equal(line({}).state, 'missing');
-  assert.match(line({}).fix, /templates\/dot-factory\.md/);
+  assert.match(line({}).fix, /Project files/);
   assert.match(line({ '.factory/ledger.md': 'x\n' }).fix, /--move-state/);
   assert.equal(line({ '.factory': '## Notes\n', '.gitignore': '.factory\n' }).state, 'ok');
 });
@@ -1188,4 +1189,132 @@ test('install writes the owner line only when asked, and keeps it on a later run
     assert.match(note(), new RegExp(`^- owner: ${NAME}$`, 'm'), 'a run without --owner keeps the line');
     assert.equal(install('--owner').status, 1, '--owner with no name stops');
   }
+});
+
+// ---- the project's own files (--init) -----------------------------------------
+const model = (id, ...levels) => ({ id, ...(levels.length ? { options: [{ id: 'fastMode', values: [false, true] }, { id: 'effort', values: levels }] } : {}) });
+const REPORT = { providers: [
+  { providerInstanceId: 'alpha', canRunChildTask: true, models: [model('a-small', 'low', 'medium'), model('a-mid', 'low', 'high', 'ultra'), model('a-big', 'high', 'max')] },
+  { providerInstanceId: 'beta', canRunChildTask: true, omittedModels: 2, models: [model('b-auto')] },
+  { providerInstanceId: 'gamma', canRunChildTask: false, models: [model('g-off', 'low')] },
+] };
+const row = (seat, id, level = 'low') => ({ seat, provider: 'alpha', model: id, default: level, highest: level });
+const CHOICES = {
+  models: [row('junior', 'a-small'), row('mid', 'a-mid'), row('senior', 'a-big', 'high'), { seat: '10x', provider: 'beta', model: 'b-auto' }],
+  councils: [{ provider: 'beta', model: 'b-auto' }],
+  agents: { project: 'A demo.', check: '`npm test`' },
+};
+// A project with the report and the choices outside it, and the --init command.
+function initWorld(choices = CHOICES, files = {}, report = REPORT) {
+  const w = world({ files });
+  const input = (name, data) => { const f = path.join(w.tmp, name); fs.writeFileSync(f, JSON.stringify(data)); return f; };
+  const base = ['--init', '--report', input('report.json', report), ...(choices ? ['--choices', input('choices.json', choices)] : [])];
+  return { ...w, input, init: (...a) => w.setup(...base, ...a) };
+}
+const switchRows = (md) => Object.fromEntries(tableUnder(md, 'Switches').map((r) => [r.Switch, r.Value]));
+
+test('init: an empty repository gets the files and the git lines, and a second run changes nothing', () => {
+  const w = initWorld();
+  const empty = snapshot(w.proj);
+  const preview = w.init();
+  assert.equal(preview.code, 0, preview.err);
+  assert.equal(snapshot(w.proj), empty, 'the preview writes nothing');
+  assert.equal(w.init('--apply').code, 0);
+  assert.equal(at(w, '.gitignore'), '.factory\n');
+  assert.equal(at(w, '.gitattributes'), 'decisions.md merge=union\n');
+  assert.equal(at(w, 'decisions.md'), fs.readFileSync(path.join(ROOT, 'templates', 'decision.md'), 'utf8'));
+  assert.match(at(w, 'AGENTS.md'), /What it is:\*\* A demo\.\n.*`npm test`\n.*Never touch:\*\* not set\n/);
+  for (const file of ['.factory', 'AGENTS.md']) assert.ok(preview.out.includes(at(w, file)), `${file}: shown is written`);
+  const after = snapshot(w.proj);
+  const again = w.init('--apply');
+  assert.equal(again.code, 0, again.err);
+  assert.match(again.out, /Nothing to write/);
+  assert.equal(snapshot(w.proj), after);
+  assert.equal(find(w.rows().rows, 'Agent instructions').state, 'ok');
+});
+
+test('init: the file holds the accepted rows and no other, and the seats read back', () => {
+  const w = initWorld({ models: [row('junior', 'a-small')] });
+  assert.equal(w.init('--apply').code, 0);
+  const md = at(w, '.factory').replace(/<!--[\s\S]*?-->/g, '');
+  assert.deepEqual(tableUnder(md, 'Models').map((r) => [r.Seat, r.Model]), [['junior', 'a-small'], ['mid', ''], ['senior', ''], ['10x', '']]);
+  assert.deepEqual(tableUnder(md, 'Councils').map((r) => r.Model), ['']);
+});
+
+test('init: an AGENTS.md that exists is not written, and a folder of records stays as it is', () => {
+  const w = initWorld(CHOICES, { 'AGENTS.md': 'mine\n', 'docs/adr/0001.md': 'old\n' });
+  const r = w.init('--apply');
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /AGENTS\.md: exists, kept as it is/);
+  assert.equal(at(w, 'AGENTS.md'), 'mine\n');
+  assert.ok(!fs.existsSync(path.join(w.proj, 'decisions.md')));
+});
+
+test('init: the list has every model that can run and none that cannot', () => {
+  const out = initWorld(null).init().out;
+  for (const id of ['a-small', 'a-mid', 'a-big', 'b-auto']) assert.match(out, new RegExp(`\\| ${id} \\|`));
+  assert.doesNotMatch(out, /g-off|gamma|ultra/);
+  assert.match(out, /Not complete: beta has 2 more/);
+});
+
+test('init: a model that cannot run, or a level it does not offer, is refused and nothing is written', () => {
+  for (const [models, why] of [
+    [[{ seat: 'junior', provider: 'gamma', model: 'g-off', default: 'low', highest: 'low' }], /cannot run now/],
+    [[row('junior', 'a-small', 'max')], /must each be one of low, medium/],
+    [[{ ...row('junior', 'a-small'), default: 'medium' }], /default is above the highest/],
+    [[row('boss', 'a-small')], /no seat "boss"/],
+  ]) {
+    const w = initWorld({ models });
+    const before = snapshot(w.proj);
+    const r = w.init('--apply');
+    assert.equal(r.code, 2);
+    assert.match(r.err, why);
+    assert.equal(snapshot(w.proj), before);
+  }
+});
+
+test('init: seats that share a model are named, as a lack of models or as a poor pick', () => {
+  const two = { models: [row('junior', 'a-small'), row('mid', 'a-small')] };
+  assert.match(initWorld(two).init().out, /junior and mid seats share a-small, though 4 models can run/);
+  const one = { providers: [{ providerInstanceId: 'alpha', canRunChildTask: true, models: [model('a-small', 'low')] }] };
+  assert.match(initWorld(two, {}, one).init().out, /Only 1 model can run, so the junior and mid seats share a-small/);
+  assert.doesNotMatch(initWorld().init().out, /seats share/);
+});
+
+test('init: a mode fills the switches, no answer takes the careful one, and the name is not stored', () => {
+  const written = (choices) => { const w = initWorld(choices); assert.equal(w.init('--apply').code, 0); return at(w, '.factory'); };
+  const careful = switchRows(written({}));
+  assert.deepEqual([careful['Start work'], careful['Merge into an integration branch'], careful.Review], ['ask', 'ask', 'full']);
+  const full = written({ mode: 'fully automated', switches: { 'Threads at most': '3' } });
+  assert.deepEqual(switchRows(full), { 'File issues': 'ready', 'Start work': 'auto', 'Owner questions': 'decide', 'Merge into an integration branch': 'auto',
+    Review: 'diff', 'Merge into a protected branch': 'all', 'Protected branches': 'default', 'Threads at most': '3', 'Project on hold': 'no' });
+  assert.doesNotMatch(full, /automated/i);
+  assert.match(initWorld({ switches: { Review: 'none' } }).init().err, /"none" is not a value of Review/);
+});
+
+test('init: a committed .factory gets no ignore line', () => {
+  const w = initWorld({ ...CHOICES, commit: true });
+  assert.equal(w.init('--apply').code, 0);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.gitignore')));
+});
+
+test('init: typed again, it names the rows that cannot run and leaves the file alone', () => {
+  const old = '## Models\n\n| Seat | Provider | Model |\n|---|---|---|\n| junior | gamma | g-off |\n| mid | beta | b-other |\n| senior | alpha | a-big |\n';
+  const w = initWorld(null, { '.factory': old });
+  const r = w.init('--apply');
+  assert.match(r.out, /junior seat: gamma g-off cannot run now/);
+  assert.match(r.out, /mid seat: beta b-other is not named in the report/);
+  assert.match(r.out, /no model for the 10x seat/);
+  assert.match(r.out, /no "## Switches" section/);
+  assert.doesNotMatch(r.out, /a-big cannot/);
+  assert.equal(at(w, '.factory'), old);
+});
+
+test('init: a file that is a link out of the project is not written', { skip: process.platform === 'win32' }, () => {
+  const w = initWorld();
+  const outside = path.join(w.home, 'attributes');
+  fs.writeFileSync(outside, 'theirs\n');
+  fs.symlinkSync(outside, path.join(w.proj, '.gitattributes'));
+  assert.equal(w.init('--apply').code, 1);
+  assert.equal(fs.readFileSync(outside, 'utf8'), 'theirs\n');
 });
