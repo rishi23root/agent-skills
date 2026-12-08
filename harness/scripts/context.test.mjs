@@ -25,7 +25,7 @@ fs.writeSync(1, claude
   ? JSON.stringify({ usage: { input_tokens: 2, cache_creation_input_tokens: 3, cache_read_input_tokens: n - 5 } })
   : '{"type":"turn.started"}\\n' + JSON.stringify({ type: 'turn.completed', usage: { input_tokens: n, cached_input_tokens: 7 } }) + '\\n');
 `;
-const FACTORY = '## Models\n\n| Seat | Provider | Model | Reasoning: default |\n|---|---|---|---|\n| junior | claudeAgent | small-claude | low |\n| junior | codex | small-codex | high |\n\n## Councils\n\n| Provider | Model | Reasoning: default |\n|---|---|---|\n| claudeAgent | big-claude | high |\n| cursor | default | |\n';
+const FACTORY = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | claudeAgent | small-claude | low | high |\n| junior | codex | small-codex | high | high |\n\n## Councils\n\n| Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|\n| claudeAgent | big-claude | high | high |\n| cursor | default | | |\n';
 
 function world(env = {}) {
   const tmp = tempDir('context-test-');
@@ -114,6 +114,15 @@ test('from a worktree, a seat model comes from the main checkout\'s .factory', (
   fs.writeFileSync(path.join(tree, '.factory'), FACTORY.replace('small-codex', 'branch-codex'));
   git(tree, 'commit', '-qam', 'branch');
   assert.equal(seatModel(tree, 'codex', 'junior').model, 'small-codex');
+});
+
+test('seat models: a backticked model, a seat name in another case; a reasoning value not allowed is an error with its row', () => {
+  const proj = tempDir('context-rows-');
+  const write = (md) => fs.writeFileSync(path.join(proj, '.factory'), md);
+  write('## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| Junior | codex | `small-codex` | high | high |\n');
+  assert.deepEqual(seatModel(proj, 'codex', 'junior'), { model: 'small-codex', effort: 'high' });
+  write('## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | codex | small-codex | huge | high |\n');
+  assert.throws(() => seatModel(proj, 'codex', 'junior'), /of seat "junior" needs both reasoning cells/);
 });
 
 test('a TOML key is read with its table, and text inside a string or array is not a key', () => {

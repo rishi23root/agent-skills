@@ -39,7 +39,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
 import { PROVIDERS, readPage, readToml, seatModel, tableUnder } from './context.mjs';
-import { mainCheckout, readSettings } from './dot-factory.mjs';
+import { mainCheckout, modelRows, readSettings } from './dot-factory.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
@@ -913,18 +913,26 @@ function settingsText(choices) {
 function settingsGaps(md, report) {
   const template = readText(path.join(ROOT, 'templates', 'dot-factory.md'));
   const out = ['Models', 'Councils', 'Switches', 'Notes'].filter((h) => !md.split('\n').includes(`## ${h}`)).map((h) => `no "## ${h}" section`);
-  const used = (r) => r.Provider || r.Model;
-  const models = tableUnder(md, 'Models');
-  for (const { Seat } of tableUnder(template, 'Models')) if (!models.some((r) => r.Seat === Seat && used(r))) out.push(`no model for the ${Seat} seat`);
-  if (!tableUnder(md, 'Councils').some(used)) out.push('no council pool');
+  // Model rows are read only by the shared reader: a bad row is a gap with its message.
+  const read = (seat) => {
+    try { return modelRows(md, seat); } catch (e) { out.push(e.message); return null; }
+  };
+  const seats = [];
+  for (const { Seat } of tableUnder(template, 'Models')) {
+    const rows = read(Seat);
+    if (rows?.length === 0) out.push(`no model for the ${Seat} seat`);
+    seats.push(...(rows || []).map((r) => [`${Seat} seat`, r]));
+  }
+  const pool = read(null);
+  if (pool?.length === 0) out.push('no council pool');
   const have = tableUnder(md, 'Switches').map((r) => r.Switch);
   for (const { Switch, Value } of tableUnder(template, 'Switches')) if (!have.includes(Switch)) out.push(`no row "${Switch}": it takes its default, ${Value}`);
   if (!report) return [...out, 'models not checked: give --report'];
-  const rows = [...models.map((r) => [`${r.Seat} seat`, r]), ...tableUnder(md, 'Councils').map((r) => ['council pool', r])];
-  for (const [where, r] of rows.filter(([, r]) => used(r))) {
-    if (report.can.get(r.Provider)?.has(r.Model)) continue;
-    const name = `${where}: ${text(r.Provider)} ${text(r.Model)}`;
-    out.push(report.unnamed.has(r.Provider) ? `${name} is not named in the report: search for it before you call it gone` : `${name} cannot run now: propose a replacement`);
+  const rows = [...seats, ...(pool || []).map((r) => ['council pool', r])];
+  for (const [where, r] of rows) {
+    if (report.can.get(r.provider)?.has(r.model)) continue;
+    const name = `${where}: ${text(r.provider)} ${text(r.model)}`;
+    out.push(report.unnamed.has(r.provider) ? `${name} is not named in the report: search for it before you call it gone` : `${name} cannot run now: propose a replacement`);
   }
   return out;
 }
@@ -1090,7 +1098,8 @@ function seatFiles(provider, offered) {
     const id = `seat:${seat}`;
     const file = `.claude/agents/${seat}.md`;
     const full = path.join(project, file);
-    const chosen = seatModel(project, provider, seat);
+    let chosen;
+    try { chosen = seatModel(project, provider, seat); } catch (e) { return { id, seat, file, note: `not written: ${e.message}`, open: true }; }
     if (fs.existsSync(full)) {
       const stale = chosen && !readText(full)?.includes(chosen.model);
       return { id, seat, file, note: stale ? `kept as it is; .factory now says ${chosen.model}` : 'already there' };

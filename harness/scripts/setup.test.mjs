@@ -1299,7 +1299,7 @@ test('init: a committed .factory gets no ignore line', () => {
 });
 
 test('init: typed again, it names the rows that cannot run and leaves the file alone', () => {
-  const old = '## Models\n\n| Seat | Provider | Model |\n|---|---|---|\n| junior | gamma | g-off |\n| mid | beta | b-other |\n| senior | alpha | a-big |\n';
+  const old = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | gamma | g-off | | |\n| mid | beta | b-other | | |\n| senior | alpha | a-big | | |\n';
   const w = initWorld(null, { '.factory': old });
   const r = w.init('--apply');
   assert.match(r.out, /junior seat: gamma g-off cannot run now/);
@@ -1308,6 +1308,15 @@ test('init: typed again, it names the rows that cannot run and leaves the file a
   assert.match(r.out, /no "## Switches" section/);
   assert.doesNotMatch(r.out, /a-big cannot/);
   assert.equal(at(w, '.factory'), old);
+});
+
+test('init: a backticked model and a seat in another case count; a reasoning value not allowed is a gap with its message', () => {
+  const md = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| Junior | gamma | `g-small` | | |\n| mid | beta | b-big | huge | high |\n| senior | alpha | a-big | | |\n';
+  const w = initWorld(null, { '.factory': md });
+  const r = w.init('--apply');
+  assert.doesNotMatch(r.out, /no model for the junior seat/);
+  assert.match(r.out, /a row of seat "mid" needs both reasoning cells from low, medium, high, xhigh, max/);
+  assert.equal(at(w, '.factory'), md);
 });
 
 test('init: a file that is a link out of the project is not written', { skip: process.platform === 'win32' }, () => {

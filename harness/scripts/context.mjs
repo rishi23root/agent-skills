@@ -26,7 +26,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ROOT, parseArgs } from '../../scripts/lib.mjs';
-import { readSettings } from './dot-factory.mjs';
+import { modelRows, readSettings } from './dot-factory.mjs';
 
 // `factory` is the provider's name in a .factory file.
 export const PROVIDERS = {
@@ -109,10 +109,8 @@ export function seatModel(project, provider, seat) {
   const { text: md } = readSettings(project);
   if (md === null) return null;
   const { factory } = PROVIDERS[provider];
-  const rows = seat === 'review-voice' ? tableUnder(md, 'Councils') : tableUnder(md, 'Models').filter((r) => r.Seat === seat);
-  const row = rows.find((r) => r.Provider === factory);
-  const word = (s) => (/^[A-Za-z0-9_.-]+$/.test(s || '') && s !== 'default' ? s : '');
-  return row && word(row.Model) ? { model: word(row.Model), effort: word(row['Reasoning: default']) } : null;
+  const row = modelRows(md, seat === 'review-voice' ? null : seat).find((r) => r.provider === factory);
+  return row && row.model !== 'default' ? { model: row.model, effort: row.usual || '' } : null;
 }
 
 export function budgetFor(seat, provider) {
@@ -157,11 +155,13 @@ function main() {
   if (args.agent && args.provider !== 'claude') usage('--agent needs --provider claude');
   if (args.attribute && !args.provider) usage('--attribute needs --provider: it runs the prompt once per item');
   const project = path.resolve(args.project || process.cwd());
+  // A bad row in .factory stops the run with its message, not a stack trace.
+  const modelOf = (provider, seat) => { try { return seatModel(project, provider, seat); } catch (e) { console.error(e.message); process.exit(2); } };
   let over = 0, measured = 0;
   const empty = args.attribute ? fs.mkdtempSync(path.join(os.tmpdir(), 'context-')) : null;
   console.log(args.attribute ? '| Off | First turn | Saved |\n|---|---|---|' : '| Seat | Provider | Model | First turn | Budget | State |\n|---|---|---|---|---|---|');
   for (const provider of args.provider ? [args.provider] : ['claude', 'codex']) {
-    const model = args.model || seatModel(project, provider, 'junior')?.model;
+    const model = args.model || modelOf(provider, 'junior')?.model;
     const seat = args.agent || 'thread';
     if (args.attribute) {
       if (!model) usage('no model: pass --model, or run in a project whose .factory has a junior row');
@@ -176,7 +176,7 @@ function main() {
       continue;
     }
     // A seat's definition file names its own model.
-    const used = args.model || (args.agent && seatModel(project, provider, args.agent)?.model) || model;
+    const used = args.model || (args.agent && modelOf(provider, args.agent)?.model) || model;
     const r = used
       ? firstTurn(provider, { cwd: project, model: used, agent: args.agent })
       : { why: 'no model: pass --model, or add a junior row to .factory' };
