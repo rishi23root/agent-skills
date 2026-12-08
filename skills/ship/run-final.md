@@ -16,8 +16,8 @@ instead: a follow-up reverts it.
 
 It is ready when every issue is merged or left out, git merges it into the
 default branch with no conflict, and the task's lead has checked the whole
-([run.md](run.md), "Who checks what"). Its review takes the `final, one stage` or
-the `final` row of `../review/pattern.md`, which gives the voices of each
+([run.md](run.md), "Who checks what"). Its review takes the `final, one stage`
+or the `final` row of `../review/pattern.md`, which gives the voices of each
 stage, the bar and the cap. Every voice is fresh, with a clean context. The
 review pack holds the request and the text of every issue, since the PR has no
 closing keyword. In every stage the level is what `review` says for more than

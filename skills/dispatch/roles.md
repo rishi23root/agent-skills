@@ -19,11 +19,12 @@ Read the file of the role you need: what it may start, builds and runs in.
 
 ## What a child may edit
 
-Work that needs another PR becomes another issue. Whoever finds it files it,
-as `../tickets/states.md` says for work found on the way, and starts nothing
-for it. A lead splits its own task inside its thread; it files sub-issues
-only as `worker` plan mode says, and starts no thread for them. An issue thread that needs such work files the issue; a helper says
-so in its report. Three runs edit without being an issue thread, and only
+Work that needs another PR becomes another issue. Whoever finds it files it, as
+`../tickets/states.md` says for work found on the way, and starts nothing for
+it. A lead splits its own task inside its thread; it files sub-issues only as
+`worker` plan mode says, and starts no thread for them. An issue thread that
+needs such work files the issue; a helper says so in its report. Three runs edit
+without being an issue thread, and only
 these three:
 
 - **A piece's builder.** A junior an issue thread starts to build a piece of

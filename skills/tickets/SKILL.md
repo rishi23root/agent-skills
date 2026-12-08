@@ -51,7 +51,6 @@ A ticket is not ready if:
 - An open blocker's branch is not its `Base`. An open PR can be a blocker.
 - It contains a question.
 
-
 Risk `high`: `senior` checks the block before the label goes on.
 
 ## One PR per ticket
