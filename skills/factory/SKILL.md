@@ -34,9 +34,9 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
 When the main checkout has a `.factory`, read its `## Switches` and `## Notes`
 before step 1 (which copy: `../dispatch/dot-factory.md`). If it says `Project
 on hold: yes`, or a row names no switch, read `../dispatch/switches.md`
-before you act. A locator and a
-council voice are subagents, so step 1 starts none, and step 2 files no issue.
-Say the project is on hold and stop.
+before you act: step 1 starts no locator and no council voice, and step 2
+files no issue. On hold: say so and stop. A row with no switch: ask the
+owner to fix it.
 
 ## The loop
 
