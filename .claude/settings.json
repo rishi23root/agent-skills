@@ -1,6 +1,7 @@
 {
   "disableBundledSkills": true,
   "disableClaudeAiConnectors": true,
+  "includeGitInstructions": false,
   "permissions": {
     "deny": [
       "Artifact",

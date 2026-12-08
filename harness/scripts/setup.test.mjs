@@ -838,8 +838,8 @@ test('unused tools: the check writes nothing', () => {
   assert.deepEqual([snapshot(w.home), snapshot(w.proj)], before);
 });
 
-test("this repository's own settings file holds the deny list and the two start-up switches and nothing else, and the docs give the same list", () => {
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8')), { disableBundledSkills: true, disableClaudeAiConnectors: true, permissions: { deny: UNUSED } });
+test("this repository's own settings file holds the deny list and the three start-up switches and nothing else, and the docs give the same list", () => {
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8')), { disableBundledSkills: true, disableClaudeAiConnectors: true, includeGitInstructions: false, permissions: { deny: UNUSED } });
   const row = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 't3.md'), 'utf8').split('\n').find((l) => l.startsWith('| Unused tools denied |'));
   const guide = fs.readFileSync(path.join(ROOT, 'harness', 'skills', 'factory-setup', 'machine.md'), 'utf8');
   for (const name of UNUSED) for (const [where, textIn] of [['t3.md row', row], ['machine.md', guide]]) assert.ok(textIn?.includes(`\`${name}\``) || textIn?.includes(`"${name}"`), `${where} names ${name}`);
