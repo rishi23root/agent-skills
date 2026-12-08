@@ -1,4 +1,6 @@
 {
+  "disableBundledSkills": true,
+  "disableClaudeAiConnectors": true,
   "permissions": {
     "deny": [
       "Artifact",
