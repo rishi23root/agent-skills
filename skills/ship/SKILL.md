@@ -27,11 +27,11 @@ owner's words and the diff. The proof and the merge gate are unchanged.
 ## Docs pass
 
 A change to what a user sees or how they use the project reaches the gate
-with its words already updated: the README, the changelog and the text a user
-reads. Its when, who and what are in [docs-pass.md](docs-pass.md): read it
-for such a change. The PR description's **Change** item says a docs pass
-ran. Any other change: write "no docs pass: nothing user-facing changed"
-there, and skip that file.
+with its words already updated: README, changelog and the text a user reads.
+Its when, who and what are in [docs-pass.md](docs-pass.md): read it for such
+a change. The PR's **Change** item says a docs pass ran; any other change
+says "no docs pass: nothing user-facing changed" there. Every change also
+settles the decision record before the review: read that file's last part.
 
 ## 1. Open the PR
 

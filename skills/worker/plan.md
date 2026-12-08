@@ -28,6 +28,8 @@ thread for each.
   meet one: it says how it clears.
 - At level `mid`, when you want more than one builder running at once, stop
   and escalate to `senior`: `senior` decides that.
+- Search the project's decision record, never reading it whole, for the files
+  or modules the plan touches.
 - Check each command and write first, as `../principles/command-check.md` says.
 
 ## Procedures

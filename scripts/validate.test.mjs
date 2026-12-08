@@ -372,3 +372,42 @@ test('a skill in requires that none of its thread types reads at start fails', (
 test('a thread type over its budget fails the build', () => {
   failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
 });
+
+test('AGENTS.md over its size cap fails', () => {
+  failsWith(validateChange('AGENTS.md', (t) => t + 'x'.repeat(6144)), 'AGENTS.md is ');
+});
+
+test('two branches that each append a decision entry merge and rebase with no conflict', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'decision-merge-'));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+  const git = (...a) => {
+    const r = spawnSync('git', a, { cwd: dir, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, `git ${a.join(' ')}\n${r.stdout}${r.stderr}`);
+  };
+  const record = path.join(dir, 'decisions.md');
+  // The two share their date and a line, as real entries do.
+  const entry = (n) => `\n## 2026-01-02: pick ${n}\n- **Why:** ${n} is smaller\n- **Turned down:** none\n- **How it works now:** ${n} loads\n- **Links:** issue ${n}, PR ${n}\n`;
+  try {
+    git('init', '-q', '-b', 'main');
+    for (const f of ['.gitattributes', 'templates/decision.md']) fs.copyFileSync(path.join(ROOT, f), path.join(dir, path.basename(f)));
+    fs.renameSync(path.join(dir, 'decision.md'), record);
+    git('add', '.');
+    git('commit', '-qm', 'base');
+    for (const n of ['one', 'two']) {
+      git('switch', '-qc', n, 'main');
+      fs.appendFileSync(record, entry(n));
+      git('commit', '-qam', n);
+    }
+    const bothWhole = () => {
+      const text = fs.readFileSync(record, 'utf8');
+      for (const n of ['one', 'two']) assert.ok(text.includes(entry(n).trim()), `entry ${n} is not whole:\n${text}`);
+      assert.doesNotMatch(text, /^(<{7}|>{7})/m);
+    };
+    git('switch', '-qc', 'merged', 'two');
+    git('merge', '-q', '--no-edit', 'one');
+    bothWhole();
+    git('switch', '-q', 'two');
+    git('rebase', '-q', 'one');
+    bothWhole();
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

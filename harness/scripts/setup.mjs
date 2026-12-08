@@ -617,7 +617,7 @@ function draftProfile() {
   set('Default branch', branch || (hasGit ? run('git', ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']).out.replace(/^origin\//, '') : ''));
   set('Spec', here('docs/spec.md', 'SPEC.md', 'docs/specs'));
   set('Glossary', here('docs/glossary.md', 'GLOSSARY.md', 'CONTEXT.md'));
-  set('Decision records', here('docs/adr', 'docs/decisions'));
+  set('Decision records', here('decisions.md', 'docs/decisions.md', 'docs/adr', 'docs/decisions'));
   set('Docs paths', ['README.md', 'CHANGELOG.md'].filter((f) => here(f)).join(', '));
   set('Checks folder', here('checks') ? 'checks/' : '');
   set('Kind', repo?.hasIssuesEnabled ? 'GitHub issues' : here('docs/tickets') ? 'committed files in `docs/tickets/`' : '');

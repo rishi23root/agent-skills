@@ -278,7 +278,7 @@ const ARTIFACTS = [
   'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Worker brief', 'Worker report and status code',
@@ -611,6 +611,15 @@ for (const [file, text] of coreText) {
     }
   }
 }
+
+// ---- AGENTS.md: every task reads it first, so it stays small ----------------
+function checkAgentsSize(limit = 6144) {
+  const file = path.join(ROOT, 'AGENTS.md');
+  if (!fs.existsSync(file)) return;
+  const bytes = Buffer.byteLength(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+  if (bytes > limit) errors.push(`AGENTS.md is ${bytes} bytes (limit ${limit}); every task reads it, so move detail to a file read when needed`);
+}
+checkAgentsSize();
 
 // ---- generated files --------------------------------------------------------
 const id = (n) => 's_' + n.replace(/[^a-z0-9]/g, '_');
