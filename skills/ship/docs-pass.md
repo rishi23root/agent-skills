@@ -12,14 +12,12 @@ that gates the merge. A verdict covers only the diff it saw
 send-back fix that changes behaviour: run the pass again before the next
 review.
 
-**Who.** When the manager dispatches, a separate worker, on the cheapest
-model that fits (`../dispatch/heavy-child.md`). That worker is an author too,
-so at least one voice is from a provider that wrote none of the diff. Give
-the docs worker a provider other than the builder's only if a third can
-still be a voice; with only two, it uses the builder's. A worker working alone
-in the top session does the pass itself. A builder never starts it: its
-report says a docs pass is due before the review. The docs worker's brief
-points to this file and the finished diff.
+**Who.** The lead of the PR's issue thread, before its review: itself, or
+as one more junior piece (`../dispatch/builder.md`). Whoever writes the docs
+is an author too, so at least one voice is from a provider that wrote none
+of the diff. A worker working alone in the top session does the pass
+itself. A piece's builder never starts it: its report says a docs pass is
+due. The docs piece's brief points to this file and the finished diff.
 
 **What it may edit.** Only the docs paths in the repository's profile
 (`docs/agents/factory.md`). No profile, or no docs paths line: the README, a

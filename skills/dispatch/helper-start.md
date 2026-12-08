@@ -17,9 +17,11 @@ A project may hold seat definitions, `junior` and `review-voice`, written by
 setup. Where your harness lists one and you start that seat, start the
 subagent by that name: it loads only what the seat uses.
 
-Do not poll. Before your turn ends, wait on any run you owe the owner a
-result from, as your harness page says: no wake may come. If you cannot wait,
-say that nothing will wake you, not that you will check. Stop unneeded
+Do not poll; the one timed look is for a voice's pending approval
+(`../review/council.md` says when). Before your turn ends, wait on any run
+you owe the owner a result from, as your harness page says: no wake may
+come. If you cannot wait, say that nothing will wake you, not that you will
+check. Stop unneeded
 runs.
 
 ## Caps
@@ -125,7 +127,9 @@ relative to the skill the receiver loaded.
   asked for one, atop the first reply or the report. Another skill than the
   brief named, no line, or the skill source in the checkout being worked on:
   stop that run; its work does not count. An install that links to a
-  repository elsewhere is still an install.
+  repository elsewhere is still an install. A voice that reviews from a pack
+  loads no skill: check that its first line names the pack's `voice.md`
+  instead (`../review/level.md` gives its brief).
 - **Not found** is a good answer: the receiver did not improvise. Send it no
   path of yours. Give the role to a provider or session that has the skills,
   or tell the owner which one lacks them.

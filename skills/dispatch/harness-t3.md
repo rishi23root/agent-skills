@@ -18,6 +18,7 @@ The rules for these rows are in [harness.md](harness.md).
 | Resume with a clean context | `t3_thread_send` with fresh context, pointing at the handoff note |
 | A usage limit is reached | The thread can resume by itself when the allowance returns, or be snoozed until then. A fallback model on another subscription can be set in the thread settings |
 | Stop a worker | `task_cancel` |
+| Look for a voice's pending approval | `t3_thread_read` on the voice's thread about two minutes after its start, then every five minutes while it runs. `pendingRequestCount` above 0 twice, five minutes apart: `task_cancel` the voice. No `task_status` on it while it runs |
 | Settle an issue's thread after its PR merges | `t3_thread_organize` |
 | Another machine | Only an environment that is linked. Pass its environment id. A thread on a machine that is not linked cannot be read: its labels still show its state |
 | Set a worker's permission mode on start | `runtimeMode` on `delegate_task` or `t3_thread_launch` |
