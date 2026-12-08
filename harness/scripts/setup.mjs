@@ -967,6 +967,7 @@ function init() {
   const choices = readChoices(args.choices, report, seats);
   const skip = new Set(choices.skip || []);
   console.log(`Project files for ${posix(top)}. ${args.apply ? 'Writing.' : 'Nothing is written without --apply.'}`);
+  if (main && path.resolve(main) !== path.resolve(top)) console.log(`This is a worktree. .factory and its .gitignore line go to the main checkout, ${posix(main)}: that copy is the one that counts. AGENTS.md, decisions.md and .gitattributes go to this worktree, ${posix(top)}, on its branch.`);
   if (report) reportLines(report, choices, seats);
 
   // Each write: { root, file, show, append }.
@@ -1177,7 +1178,7 @@ function trimmed({ page, old, add }) {
 }
 
 function trim(keep) {
-  const providers = args.provider ? [args.provider] : Object.keys(PROVIDERS).filter((p) => HAS(p) || p === 'antigravity');
+  const providers = args.provider ? [args.provider] : Object.keys(PROVIDERS).filter((p) => p === 'antigravity' || !readPage(p).file || HAS(p));
   const known = providers.flatMap((p) => [...readPage(p).items.map((i) => i.id), ...seatFiles(p, []).map((x) => x.id)]);
   const odd = keep.find((k) => !known.includes(k));
   if (odd) usage(`--keep ${odd}: no list has that item`);

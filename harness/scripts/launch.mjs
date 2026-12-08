@@ -215,7 +215,7 @@ function switchesFrom(text) {
       if (!name) continue;
       if (written.has(name)) die(`.factory, "## Switches" has the row "${name}" twice`);
       written.set(name, plain(c[v] || ''));
-      if (!known.includes(name)) notices.push(`.factory, "## Switches": "${name}" is not a switch, so its row does nothing`);
+      if (!known.includes(name)) die(`.factory, "## Switches": "${name}" is not a switch. Fix its name or remove the row: a misspelt row must not read as its default`);
     }
   }
   // A switch's row the table above did not give, under another heading or with
@@ -267,6 +267,7 @@ function modelFor(seat, { text, folder }, { down, reasoning }) {
   if (!row) {
     const why = listed.length ? `every .factory row for seat ${seat} is down` : `no .factory row for seat ${seat}`;
     notices.push(`${why}: start on this session's own model, and say so once`);
+    if (reasoning) notices.push(`--reasoning ${reasoning} not used: there is no row to set it on`);
     return { notices };
   }
   if (reasoning && REASONING.indexOf(reasoning) > REASONING.indexOf(row.highest)) {
