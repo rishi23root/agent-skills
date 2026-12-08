@@ -36,6 +36,9 @@ thread for each.
 - Search the project's decision record, never reading it whole, for the files
   or modules the plan touches.
 - Check each command and write first, as `../principles/command-check.md` says.
+- When your reading changes an acceptance point, read
+  `../review/requirements.md` before you file anything on it: one voice reads
+  the change.
 
 ## Procedures
 

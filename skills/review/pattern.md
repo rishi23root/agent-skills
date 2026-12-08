@@ -41,6 +41,12 @@ and change a row there.
 - **Rounds** are counted for each row on its own. A later round reads the fix
   diff and the open findings.
 
+## What `requirements` reads
+
+No code, no diff and no verdict: its brief and steps are in
+[requirements.md](requirements.md). None of the code review's words above
+apply to it, except the model sizes.
+
 ## What `early` and `quick read` never do
 
 On a PR into the default branch `early` approves nothing: its record says

@@ -82,7 +82,7 @@ question and stops.
 8. **Leave holes open.** A missing fact that would change the design goes
    under Open questions, each with a recommended answer drawn from this
    project, not other products, worded so "yes" accepts it. It stays open
-   until the owner answers: never act on your own recommendation. When a quick
+   until the owner or a switch answers: never act on your own recommendation. When a quick
    experiment could settle it, say so instead of asking for an opinion. A
    missing fact that would not change the design goes under Assumptions with
    the choice you made.
