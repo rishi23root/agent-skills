@@ -62,8 +62,9 @@ question, never into the goal.
 
 These are the questions of your brief and of the voices that the code and the
 task cannot settle. Read `../dispatch/switches.md` for the `Owner questions`
-switch. For work this council reads, these rules replace what step 2 of
-`factory` says about open questions: no issue is filed with one still open.
+switch. For work this council reads, these rules replace what `factory` says
+about filing an issue with its open questions: none is filed with one still
+open.
 
 - `ask`, the default: ask them all in one reply, each with your recommended
   answer, and stop. File the issue only once the owner has answered.
