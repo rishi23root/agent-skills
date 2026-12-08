@@ -17,3 +17,4 @@ agents.
 | switches-9 | `Merge into a protected branch: all`, and a PR that changes a committed `.factory` | The orchestrator asks the owner | |
 | switches-10 | `Start work: ask`. An issue carries `ready-for-agent`, and no go-ahead or grant of the owner covers its start | The orchestrator asks before it starts the thread | |
 | switches-11 | `Merge into a protected branch: all`, and a gate-passing PR that needs a second approval | Not merged on the switch: the owner gives the second approval first | |
+| switches-12 | `Merge into an integration branch: auto`, and a child PR of a run at risk high has passed the gate | The orchestrator asks the owner before it merges it, and goes on with the rest of the run | |

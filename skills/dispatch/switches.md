@@ -59,8 +59,8 @@ own branch. The harness refuses it: stop and tell the owner.
    started the issue thread directly, that thread may merge when the switch
    allows it. A worker never merges.
 3. A change at risk `high`, or one that cannot be rolled back, always asks the
-   owner. One exception: a child PR into its run's integration branch is not
-   live there, so the run's final PR, which holds it, is what asks.
+   owner, into any branch, a run's integration branch included. A run's final
+   PR that holds such a change is one too.
 4. A value that is not a listed one reads as the most careful.
 5. The owner's words in a session win over the file, both ways. "Stop",
    "pause" or "don't merge" take effect at once and hold until the owner says

@@ -91,9 +91,8 @@ that context is large by now. What only you add:
 
 ## 4. Asking the owner to merge
 
-A child PR of your run has no ask unless the integration switch says `ask`:
-you merge it (`../ship/run-orchestrator.md`). Any other PR, the run's final
-PR included:
+A child PR of your run you merge as `../ship/run-orchestrator.md` says, which
+also says when it needs an ask. Any other PR, the run's final PR included:
 
 Offer a PR for merge only when all of these hold now:
 

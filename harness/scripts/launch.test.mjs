@@ -292,6 +292,24 @@ test('a switch table the script cannot read stops it, and an unknown name is sai
   }
 });
 
+test('a hold written in a shape the script does not read stops it, never passes as "no"', () => {
+  const held = switched(['Project on hold', 'yes']);
+  // Closing hashes are still the heading.
+  refused(withRows(held.replace('## Switches', '## Switches ##')), /Project on hold/);
+  for (const text of [
+    held.replace('## Switches', '## Switch'),
+    held.replace('## Switches', 'Switches\n--------'),
+    held.replace('## Switches', '## Switches (this project)'),
+    `${switched(['Start work', 'auto'])}\nProject on hold | yes\n`,
+    `${switched(['Start work', 'auto'])}\n## Later\n\n| Project on hold | yes |\n`,
+  ]) {
+    const r = launch(withRows(text));
+    assert.equal(r.status, 2, text + r.stdout);
+    assert.match(r.out.reasons.join('\n'), /outside the "## Switches" table/);
+  }
+  refused(withRows(switched(['Project  on hold:', 'yes'])), /Project on hold/);
+});
+
 test("the template holds every switch at its default, and this repository's own file reads", () => {
   const table = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').split(/^## Switches$/m)[1].split(/^## /m)[0]
     .split('\n').filter((l) => l.startsWith('|')).slice(2).map((l) => l.split('|').slice(1, -1).map((c) => c.replace(/`/g, '').trim()));

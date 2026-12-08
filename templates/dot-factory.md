@@ -59,8 +59,9 @@ one. A note may follow a value, in brackets or after a semicolon.
   its task, and any branch that is not protected.
 - Review: full or diff. How much a code review reads. A run's final PR and a
   change at risk high are always read in full.
-- Merge into a protected branch: ask, small or all. A change at risk high, or
-  one that cannot be rolled back, always asks you.
+- Merge into a protected branch: ask, small or all.
+  Whatever the two merge rows say, a change at risk high, or one that cannot be
+  rolled back, always asks you, into any branch.
 - Protected branches: names split by commas. The default branch is always one.
 - Threads at most: a number, or fleet for the factory's own cap.
 - Project on hold: yes stops every start, merge and new issue.

@@ -199,25 +199,32 @@ function seatRows(source, seat) {
 // reads as the most careful, and the output says so.
 // A value, then nothing or a note in brackets or after a semicolon.
 const SWITCHED = /^([a-z0-9]+)\s*(?:$|[(;])/i;
-const SWITCH_HEADING = /^(#+[ \t]+)switches[ \t]*$/gim;
+const SWITCH_HEADING = /^(#+[ \t]+)switches(?:[ \t]+#+)?[ \t]*$/gim;
+const switchName = (cell) => plain(cell || '').replace(/\s+/g, ' ').replace(/:$/, '').toLowerCase();
 function switchesFrom(text) {
   const owned = core('skills/policy/switches.md');
   const notices = [];
   const written = new Map();
+  const known = rowNames(owned, 'Switches', 'Switch');
   // A heading in another case must not hide a hold.
   const headings = (text || '').match(SWITCH_HEADING)?.length || 0;
   if (headings > 1) die('.factory has the section "## Switches" twice');
   if (headings) {
     const { body, at } = table({ file: '.factory', text: text.replace(SWITCH_HEADING, '$1Switches') }, 'Switches');
     const [k, v] = [at('Switch'), at('Value')];
-    const known = rowNames(owned, 'Switches', 'Switch');
     for (const c of body) {
-      const name = plain(c[k] || '').toLowerCase();
+      const name = switchName(c[k]);
       if (!name) continue;
       if (written.has(name)) die(`.factory, "## Switches" has the row "${name}" twice`);
       written.set(name, plain(c[v] || ''));
       if (!known.includes(name)) notices.push(`.factory, "## Switches": "${name}" is not a switch, so its row does nothing`);
     }
+  }
+  // A switch's row the table above did not give, under another heading or with
+  // no leading bar, may be a hold the owner can see: never read it as left out.
+  const rowsNamed = (text || '').split('\n').filter((l) => l.includes('|') && known.includes(switchName(cells(l)[0]))).length;
+  if (rowsNamed > [...written.keys()].filter((n) => known.includes(n)).length) {
+    die('.factory has a switch row outside the "## Switches" table, which the script does not read: put every row in that one table, each line starting with "|"');
   }
   const read = (name, also) => {
     const [listed, usual] = policy(owned, 'Switches', 'Switch', name,
