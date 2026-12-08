@@ -18,6 +18,7 @@ The rules for these rows are in [harness.md](harness.md).
 | Resume with a clean context | Start a new agent with the handoff note |
 | A usage limit is reached | Start a new session from the handoff note |
 | Stop a worker | Stop the agent |
+| Look for a voice's pending approval | n/a |
 | Settle an issue's thread after its PR merges | Nothing to settle: the session ends |
 | Another machine | Not available |
 | Set a worker's permission mode on start | `permissionMode` in the agent definition, or `--permission-mode` on its own session |

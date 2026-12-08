@@ -18,6 +18,7 @@ The rules for these rows are in [harness.md](harness.md).
 | Resume with a clean context | New session, read the handoff note |
 | A usage limit is reached | Start a new session from the handoff note |
 | Stop a worker | n/a |
+| Look for a voice's pending approval | n/a |
 | Settle an issue's thread after its PR merges | n/a |
 | Another machine | Not available |
 | Set a worker's permission mode on start | n/a |
