@@ -691,6 +691,7 @@ test('--move-state moves the old .factory/ folder, keeps its ledger and ignores 
   const dir = tempDir('move-state-');
   const at = (...p) => path.join(dir, ...p);
   const move = () => node([SETUP, '--move-state', '--project', dir], { env: w.env });
+  sh('git', ['init', '-q'], { cwd: dir, env: w.env });
   fs.mkdirSync(at('.factory'));
   fs.writeFileSync(at('.factory', 'ledger.md'), 'ledger line\n');
   fs.writeFileSync(at('.factory', 'dispatcher-cursor.md'), 'cursor line\n');
@@ -700,7 +701,7 @@ test('--move-state moves the old .factory/ folder, keeps its ledger and ignores 
   assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
   assert.equal(fs.readFileSync(at('.factory-state', 'dispatcher-cursor.md'), 'utf8'), 'cursor line\n');
   assert.ok(!fs.existsSync(at('.factory')), 'the name is free for the settings file');
-  assert.equal(fs.readFileSync(at('.gitignore'), 'utf8'), 'node_modules/\n.factory/\n.factory\n.factory-state/\n');
+  assert.equal(fs.readFileSync(at('.gitignore'), 'utf8'), 'node_modules/\n.factory/\n.factory-state/\n.factory\n');
   assert.match(move().stdout, /Nothing to move/);
   // A ledger already in the new folder is never overwritten, and the old one stays.
   fs.mkdirSync(at('.factory'));
@@ -710,6 +711,33 @@ test('--move-state moves the old .factory/ folder, keeps its ledger and ignores 
   assert.match(kept.stderr, /ledger\.md/);
   assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
   assert.equal(fs.readFileSync(at('.factory', 'ledger.md'), 'utf8'), 'second ledger\n');
+});
+
+test('--move-state asks git: a .factory rule that a later line takes back is added again', () => {
+  const w = world();
+  const git = (...a) => sh('git', a, { cwd: w.proj, env: w.env });
+  const move = () => {
+    fs.mkdirSync(path.join(w.proj, '.factory'));
+    fs.writeFileSync(path.join(w.proj, '.factory', 'ledger.md'), 'x\n');
+    const r = node([SETUP, '--move-state', '--project', w.proj], { env: w.env });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    fs.rmSync(path.join(w.proj, '.factory-state'), { recursive: true });
+  };
+  const ignore = () => fs.readFileSync(path.join(w.proj, '.gitignore'), 'utf8');
+  const BACK = '.factory-state/\n.factory\n!.factory\n';
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), BACK);
+  move();
+  assert.equal(ignore(), `${BACK}.factory\n`);
+  assert.match(git('check-ignore', '-v', '.factory'), /^\.gitignore:4:\.factory\t/);
+  // A rule that holds is not written twice.
+  move();
+  assert.equal(ignore(), `${BACK}.factory\n`);
+  // A rule kept on this machine only does not count.
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory-state/\n');
+  fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
+  fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
+  move();
+  assert.equal(ignore(), '.factory-state/\n.factory\n');
 });
 
 test('the settings file line: missing, the old folder with its move command, present', () => {

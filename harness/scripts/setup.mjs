@@ -503,20 +503,28 @@ add('Test run', 'A factory run is logged for this repository', 'optional', logge
   logged ? '' : `In a fresh session, type: ${TEST_TASK}`);
 
 // ---- the project's .factory ---------------------------------------------------
+// git is asked, never the text of a file: a later "!" line takes a rule back.
+// Only the project's own .gitignore counts, since a rule kept on this machine
+// (a global exclude, .git/info/exclude) is not there on the next one.
+// -v prints "<file>:<line>:<pattern>".
+function ignoredByProject(main, name) {
+  return /^\.gitignore:\d+:(?!!)/.test(run('git', ['check-ignore', '--no-index', '-v', name], { cwd: main }).out);
+}
+// The file itself is tracked: the owner shares it. Files tracked inside the old
+// folder are not that choice.
+function committedSettings(main) {
+  return run('git', ['ls-files', '--', '.factory'], { cwd: main }).out === '.factory';
+}
+
 // The name is the settings file's (skills/dispatch/dot-factory.md). It was a
 // folder of local state, which moves to .factory-state/.
 function settingsFile(main) {
   const found = main && fs.lstatSync(path.join(main, '.factory'), { throwIfNoEntry: false });
   const folder = found?.isDirectory();
   // git ignores it by default. A committed one is the owner's choice to share.
-  // Only the project's own .gitignore counts: a rule kept on this machine
-  // (a global exclude, .git/info/exclude) is not there on the next one.
-  const git = (...a) => run('git', a, { cwd: main });
-  const inGit = found && !folder && git('rev-parse', '--git-dir').ok;
-  const committed = inGit && git('ls-files', '--error-unmatch', '.factory').ok;
-  // -v prints "<file>:<line>:<pattern>"; a pattern with "!" takes the rule back.
-  const ignored = inGit && /^\.gitignore:\d+:(?!!)/.test(git('check-ignore', '-v', '.factory').out);
-  const loose = inGit && !committed && !ignored;
+  const inGit = found && !folder && run('git', ['rev-parse', '--git-dir'], { cwd: main }).ok;
+  const committed = inGit && committedSettings(main);
+  const loose = inGit && !committed && !ignoredByProject(main, '.factory');
   add('Project', 'Settings file `.factory`', 'optional', found && !folder && !loose ? 'ok' : 'missing',
     folder ? 'the old state folder holds the name' : loose ? 'present, but the project\'s `.gitignore` does not ignore it'
       : committed ? 'committed: shared with the project' : found ? 'present' : 'none: each seat runs on the model of the session that starts it',
@@ -542,15 +550,28 @@ function moveState(main) {
     fs.renameSync(path.join(old, name), path.join(next, name));
     return false;
   });
+  // Outside git nothing can be committed, so there is no rule to write. The
+  // settings file's line goes last.
   const ignore = path.join(main, '.gitignore');
-  const before = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8') : '';
-  const lines = ['.factory', '.factory-state/'].filter((l) => !before.split(/\r?\n/).includes(l));
-  if (lines.length) fs.writeFileSync(ignore, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`);
+  const inGit = run('git', ['rev-parse', '--git-dir'], { cwd: main }).ok;
+  const wanted = !inGit ? [] : [['.factory-state', '.factory-state/'], ...(committedSettings(main) ? [] : [['.factory', '.factory']])];
+  // The old folder is gone before git is asked about the file's name.
+  if (!kept.length) fs.rmdirSync(old);
+  const missing = wanted.filter(([name]) => !ignoredByProject(main, name));
+  const lines = missing.map(([, line]) => line);
+  if (lines.length) {
+    const before = fs.existsSync(ignore) ? fs.readFileSync(ignore, 'utf8') : '';
+    fs.writeFileSync(ignore, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`);
+  }
+  const still = missing.filter(([name]) => !ignoredByProject(main, name)).map(([name]) => name);
+  if (still.length) {
+    console.error(`git still does not ignore ${still.join(', ')} by the project's .gitignore. Fix that file by hand.`);
+    return 1;
+  }
   if (kept.length) {
     console.error(`Left in \`.factory/\`, because \`.factory-state/\` has the same name: ${kept.map(text).join(', ')}. Merge them by hand, then run this again.`);
     return 1;
   }
-  fs.rmdirSync(old);
   console.log(`Moved \`.factory/\` to \`.factory-state/\`.${lines.length ? ` Added to .gitignore: ${lines.join(', ')}.` : ''}`);
   return 0;
 }
