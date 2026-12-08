@@ -96,8 +96,8 @@ the `worker` skill.
 
 ### A task, plan and diff review
 
-For a review that reads `task, plan, diff` ("How much a voice reads"). The voice loads no skill, so
-the brief carries its rules. After the three parts:
+For a review that reads `task, plan, diff` ("How much a voice reads"). The
+voice loads no skill, so the brief carries its rules. After the three parts:
 
 ```
 **Review:** task, plan and diff, at <level> level. Load no skill. Edit
