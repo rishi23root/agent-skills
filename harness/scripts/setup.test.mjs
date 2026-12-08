@@ -1318,3 +1318,11 @@ test('init: a file that is a link out of the project is not written', { skip: pr
   assert.equal(w.init('--apply').code, 1);
   assert.equal(fs.readFileSync(outside, 'utf8'), 'theirs\n');
 });
+
+test('init: a .factory that is there but not ignored gets the line, and the file stays', () => {
+  const w = initWorld(null, { '.factory': '## Notes\n' });
+  assert.match(w.init().out, /\.gitignore: add the line `\.factory`/);
+  assert.equal(w.init('--apply').code, 0);
+  assert.equal(at(w, '.gitignore'), '.factory\n');
+  assert.equal(at(w, '.factory'), '## Notes\n');
+});

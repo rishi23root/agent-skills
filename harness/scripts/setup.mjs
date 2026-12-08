@@ -917,10 +917,10 @@ function init() {
     for (const gap of settingsGaps(readSettings(main).text || '', report)) console.log(`  - ${gap}`);
     if (args.choices) console.log(`  Rows from your choices, for the owner to paste:\n\n${settingsText(choices).replace(/<!--[\s\S]*?-->\n*/g, '')}`);
   } else if (skip.has('.factory')) note('.factory', 'skipped');
-  else {
-    create(main, '.factory', settingsText(choices));
-    if (inGit && !choices.commit && !ignoredByProject(main, '.factory')) append(main, '.gitignore', '.factory');
-  }
+  else create(main, '.factory', settingsText(choices));
+  // The ignore line, for a new file and for one that is there but loose.
+  const keptLocal = settings ? settings.isFile() && !committedSettings(main) : writes.some((w) => w.name === '.factory');
+  if (inGit && keptLocal && !choices.commit && !ignoredByProject(main, '.factory')) append(main, '.gitignore', '.factory');
 
   const agents = choices.agents || {};
   const fact = (v) => String(v || 'not set').replace(/\s+/g, ' ').trim();
