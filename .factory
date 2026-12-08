@@ -46,7 +46,7 @@ reasoning for the task, or takes the default.
 - **Several voices:** from as many providers as can run. The builder's
   provider may be one of them, never all of them.
 
-| Council voice | Model | Reasoning: default | Reasoning: highest |
+| Provider | Model | Reasoning: default | Reasoning: highest |
 |---|---|---|---|
 | codex | gpt-6-luna | high | max |
 | claudeAgent | claude-opus-5-5 | high | max |
