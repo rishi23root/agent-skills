@@ -184,6 +184,7 @@ worker fails before its first command.
 
 ### Unused tools
 
+- **The list** and the whole trim's numbers are on `context-claude.md`.
 - **Numbers,** measured on 30 Nov 2026 on the smallest model with a one-line
   prompt. A T3 thread's first turn fell from 43,848 to 26,066 tokens with the
   list in project-level files. Claude Code 2.1.332 alone, in an empty folder,

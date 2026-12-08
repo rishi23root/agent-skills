@@ -82,6 +82,7 @@ read before `gh` is signed in).
 | Locations | the scripts are where the skills look for them; the owner's name for chat | `local.md`, through the installer | [machine.md](machine.md) |
 | Providers | which providers can run, who manages, builds and reviews, and that a second provider can review | the Families line of the profile | [fleet.md](fleet.md) |
 | Harness settings | the settings a run relies on: permission modes, fallback, resume | nothing: the owner sets them | [fleet.md](fleet.md) |
+| Context | unused tools and skills are off in this project, and each seat has its definition file | the provider's settings and agent files in the project, and `docs/agents/context-trim.json` | [project.md](project.md) |
 | Profile | `docs/agents/factory.md` exists and has a mode | that file, in the project | [project.md](project.md) |
 | Verification | the project's checks fail on a wrong change, with nobody there | nothing: gaps are reported | [project.md](project.md) |
 | Guards | the default branch is protected, the tracker labels exist | the repository's settings | [project.md](project.md) |

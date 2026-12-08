@@ -110,6 +110,7 @@ rule: an `optional` skill must be a harness skill.
 | Provider health: down and limited, from the log | the run log to the choice of model | `harness/skills/runlog/health.md` |
 | Proposed skill change | a retro to the owner | `harness/skills/runlog/reflect.md` |
 | Harness settings and permission-mode names | the harness to every start | `harness/docs/t3.md` |
+| Context trim list: what a project turns off, per provider, with its measurement | each provider's page to setup and the measurement | `harness/docs/context-claude.md`, `context-codex.md`, `context-cursor.md`, `context-antigravity.md` beside it |
 | Launch output: may an issue start, and its level, work mode, tier, model, permission mode, base ref and first message | the script to whoever starts an issue thread | `harness/scripts/launch.mjs` |
 
 ## The flow

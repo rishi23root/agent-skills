@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // The checks behind the factory-setup skill (harness/skills/factory-setup/SKILL.md). It only reads:
-// it runs commands that report state, reads files, and writes nothing. The
-// skill does the asking and, on the owner's yes, the writing.
+// it runs commands that report state and reads files. The skill does the asking
+// and, on the owner's yes, the writing. The one form that writes is --trim
+// with --apply, and it writes inside the project only.
 //
 //   node harness/scripts/setup.mjs [--project <dir>] [--require-check <name>]... [--json]
 //   node harness/scripts/setup.mjs --draft-profile [--project <dir>]
 //   node harness/scripts/setup.mjs --codex-apparmor
+//   node harness/scripts/setup.mjs --trim [--apply] [--provider <name>] [--keep <item>]... [--project <dir>]
 //
 // Give --require-check once per check. Each value is one name, taken whole:
 // a matrix job such as `test (ubuntu-latest, 18.x)` holds a comma.
@@ -15,6 +17,9 @@
 // The second form prints templates/factory.md with what it detected filled in.
 // The third prints the AppArmor profile that lets Codex's sandbox start on a
 // Linux that restricts user namespaces.
+// The fourth shows what turns each provider's unused tools and skills off in
+// the project, and writes it with --apply: its settings file and, for Claude
+// Code, one definition file per seat. Give --keep once per item to leave on.
 //
 // Exit code 0: no required line is missing. 1: at least one is. 2: bad usage.
 import fs from 'node:fs';
@@ -22,13 +27,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
+import { PROVIDERS, readPage, readToml, seatModel } from './context.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
 // An option that is misspelled or has no value must not be dropped in silence:
 // the table would then answer a question the owner did not ask.
-const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false };
-const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor`); process.exit(2); };
+const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false, trim: false, apply: false, provider: true, keep: true };
+const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor | --trim [--apply] [--provider <name>] [--keep <item>]...`); process.exit(2); };
 if (args._.length) usage(`unexpected argument: ${args._[0]}`);
 for (const [name, value] of Object.entries(args)) {
   if (name === '_') continue;
@@ -37,13 +43,15 @@ for (const [name, value] of Object.entries(args)) {
 }
 // --require-check may be given more than once, and parseArgs keeps only the
 // last, so every occurrence is read here, each with its own value.
-const want = [];
-argv.forEach((a, i) => {
-  if (a !== '--require-check') return;
+const every = (option) => argv.flatMap((a, i) => {
+  if (a !== option) return [];
   const v = argv[i + 1];
-  if (v === undefined || v.startsWith('--')) usage('--require-check needs a value');
-  if (v.trim()) want.push(v.trim());
+  if (v === undefined || v.startsWith('--')) usage(`${option} needs a value`);
+  return v.trim() ? [v.trim()] : [];
 });
+const want = every('--require-check');
+if (!args.trim && (args.apply || args.keep || args.provider)) usage('--apply, --keep and --provider belong to --trim');
+if (args.provider && !(args.provider in PROVIDERS)) usage(`unknown provider: ${args.provider}`);
 const project = path.resolve(args.project || process.cwd());
 if (!fs.existsSync(project)) usage('no such folder: ' + project);
 if (args['codex-apparmor']) { process.stdout.write(codexProfile()); process.exit(0); }
@@ -79,6 +87,8 @@ function run(cmd, cmdArgs, { cwd = project, timeout = 15000 } = {}) {
 }
 const json = (r) => { try { return JSON.parse(r.out); } catch { return null; } };
 const uniq = (xs) => [...new Set(xs)];
+const HAS = (provider) => !run(PROVIDERS[provider].cmd, ['--version'], { timeout: 10000 }).gone;
+if (args.trim) { trim(every('--keep')); process.exit(0); }
 
 const rows = [];
 const add = (section, check, need, state, found, fix = '') => rows.push({ section, check, need, state, found, fix });
@@ -122,8 +132,7 @@ else {
 // file and the user's count as one. Both are only read: the user-level file is
 // the owner's, and the script prints nothing from either but these names. The
 // numbers are in "Settings the factory relies on" in harness/docs/t3.md.
-const UNUSED_TOOLS = ['Artifact', 'Workflow', 'ScheduleWakeup', 'ReportFindings', 'NotebookEdit', 'CronCreate', 'CronDelete', 'CronList',
-  'RemoteTrigger', 'PushNotification', 'DesignSync', 'SendToProject', 'SendToProjectContext'];
+const UNUSED_TOOLS = readPage('claude').items.filter((i) => i.deny).map((i) => i.id);
 const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
 const settingsFiles = [['the project file', path.join(project, '.claude', 'settings.json')], ['the user-level file', path.join(claudeHome, 'settings.json')]].map(([name, file]) => {
   const data = readJson(file);
@@ -135,6 +144,16 @@ add('Machine', `Unused Claude Code tools denied (${UNUSED_TOOLS.length})`, 'opti
   [kept.length ? `${kept.length} of ${UNUSED_TOOLS.length} not denied: ${kept.join(', ')}` : `all ${UNUSED_TOOLS.length} denied`,
     ...settingsFiles.filter((f) => f.broken).map((f) => `${f.name} cannot be read as JSON`)].join('; '),
   kept.length ? 'Only if you use Claude Code: the factory-setup skill shows the list and the measured numbers, then asks you: "Unused tools" in harness/skills/factory-setup/machine.md' : '');
+
+// What --trim would still add. It reads only, as every line here does.
+const untrimmed = ['claude', 'codex'].filter((p) => HAS(p)).flatMap((p) => {
+  const plan = trimPlan(p);
+  const n = plan.problem ? 0 : plan.add.length + plan.seats.filter((x) => x.text).length;
+  return plan.problem ? [`${p}: ${plan.problem}`] : n ? [`${p}: ${n} to add`] : [];
+});
+add('Context', 'Unused tools and skills off in this project', 'optional', untrimmed.length ? 'missing' : 'ok',
+  untrimmed.join('; ') || 'nothing left to add',
+  untrimmed.length ? 'The factory-setup skill shows what it would write and asks: "Context trim" in harness/skills/factory-setup/project.md' : '');
 
 // ---- 2. GitHub --------------------------------------------------------------
 add('GitHub', 'GitHub CLI (`gh`)', 'required', hasGh ? 'ok' : 'missing',
@@ -634,6 +653,197 @@ function draftProfile() {
   }
   set('Mode', 'pilot. Leave it as pilot until one ticket has gone the whole way. Only the owner changes this line');
   return text;
+}
+
+// ---- the context trim ---------------------------------------------------------
+// What each provider's page says to turn off, set in the project's own files.
+// A value the project already has stays. docs/agents/context-trim.json records
+// every item offered, so one the owner removed or kept is not added again.
+function trimRecord() { return path.join(project, 'docs', 'agents', 'context-trim.json'); }
+
+// A write may only land inside the project, never through a link that leads out
+// of it, and never in an agent's user-level folder.
+function mayWriteTo(file) {
+  const real = (p) => (fs.existsSync(p) ? fs.realpathSync(p) : path.join(real(path.dirname(p)), path.basename(p)));
+  const under = (child, dir) => child === dir || child.startsWith(dir + path.sep);
+  let isLink = false;
+  try { isLink = fs.lstatSync(file).isSymbolicLink(); } catch { /* not there */ }
+  const at = real(file);
+  const home = [process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), process.env.CODEX_HOME || path.join(os.homedir(), '.codex')];
+  return !isLink && under(at, real(project)) && !home.some((d) => under(at, real(d)));
+}
+
+// The index just inside the JSON object or array that `keys` leads to. The text
+// is known to parse.
+function jsonOpening(textIn, keys) {
+  let i = 0;
+  const space = () => { while (/\s/.test(textIn[i])) i++; };
+  const str = () => { const from = i++; while (textIn[i] !== '"') i += textIn[i] === '\\' ? 2 : 1; return JSON.parse(textIn.slice(from, ++i)); };
+  const skip = () => {
+    let depth = 0;
+    do {
+      if (textIn[i] === '"') { str(); continue; }
+      if ('{['.includes(textIn[i])) depth++;
+      else if ('}]'.includes(textIn[i])) depth--;
+      i++;
+    } while (depth > 0 || (i < textIn.length && !',}]'.includes(textIn[i])));
+  };
+  space();
+  for (const key of keys) {
+    i++;
+    for (;;) {
+      space();
+      const name = str();
+      space(); i++; space();
+      if (name === key) break;
+      skip(); space(); i++;
+    }
+  }
+  return i + 1;
+}
+
+// Adds entries at the top of an object or array, so no line already there changes.
+function jsonInsert(textIn, keys, entries) {
+  const at = jsonOpening(textIn, keys);
+  const empty = /^\s*[}\]]/.test(textIn.slice(at));
+  const pad = '  '.repeat(keys.length + 1);
+  return `${textIn.slice(0, at)}\n${entries.map((e) => pad + e).join(',\n')}${empty ? `\n${pad.slice(2)}` : ','}${textIn.slice(at)}`;
+}
+
+function tomlAdd(textIn, items) {
+  let out = textIn;
+  const tables = new Map();
+  for (const { id, value } of items) {
+    const dot = id.lastIndexOf('.');
+    const table = dot < 0 ? '' : id.slice(0, dot);
+    tables.set(table, [...(tables.get(table) || []), `${id.slice(dot + 1)} = ${value}`]);
+  }
+  for (const [table, lines] of tables) {
+    const rows = out.split('\n');
+    const { headers } = readToml(out);
+    if (table && headers.has(table)) rows.splice(headers.get(table) + 1, 0, ...lines);
+    else if (table) { out = `${out.replace(/\n*$/, '')}${out.trim() ? '\n\n' : ''}[${table}]\n${lines.join('\n')}\n`; continue; }
+    // A key outside any table goes before the first one, or it would join it.
+    else if (headers.size) rows.splice(Math.min(...headers.values()), 0, ...lines, '');
+    else { out = `${out.replace(/\n*$/, '')}${out.trim() ? '\n' : ''}${lines.join('\n')}\n`; continue; }
+    out = rows.join('\n');
+  }
+  return out;
+}
+
+// One definition file per seat that runs as a subagent, from templates/seats/.
+// Only for a provider whose page shows a subagent was started by that name.
+function seatFiles(provider, offered) {
+  if (provider !== 'claude') return [];
+  return ['junior', 'review-voice'].map((seat) => {
+    const id = `seat:${seat}`;
+    const file = `.claude/agents/${seat}.md`;
+    const full = path.join(project, file);
+    const chosen = seatModel(project, provider, seat);
+    if (fs.existsSync(full)) {
+      const stale = chosen && !readText(full)?.includes(chosen.model);
+      return { id, seat, file, note: stale ? `kept as it is; .factory now says ${chosen.model}` : 'already there' };
+    }
+    if (offered.includes(id)) return { id, seat, file, note: 'not written: you removed it' };
+    if (!chosen) return { id, seat, file, note: 'not written: .factory names no model for this seat and provider', open: true };
+    const source = readText(path.join(ROOT, 'templates', 'seats', `${seat}.md`));
+    const [, head, body] = source.match(/^---\n([\s\S]*?)\n---\n\n?([\s\S]*)$/);
+    const field = (name) => head.match(new RegExp(`^${name}: (.*)$`, 'm'))[1];
+    const textOut = ['---', `name: ${seat}`, `description: ${field('description')}`, `model: ${chosen.model}`,
+      ...(chosen.effort ? [`effort: ${chosen.effort}`] : []), `tools: ${field('tools')}`, '---', '', body].join('\n');
+    return { id, seat, file, text: textOut, note: `new, model ${chosen.model}${chosen.effort ? `, reasoning ${chosen.effort}` : ''}` };
+  });
+}
+
+// What a run would do for one provider. Writes nothing.
+function trimPlan(provider, keep = []) {
+  const page = readPage(provider);
+  if (!page.file) return { page, add: [], seats: [], none: page.none };
+  const full = path.join(project, page.file);
+  const old = readText(full);
+  const offered = readJson(trimRecord())?.[provider] || [];
+  let have = () => null;
+  if (old?.trim() && page.kind === 'json') {
+    const data = readJson(full);
+    const deny = data?.permissions?.deny;
+    const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    if (!object(data) || (data.permissions !== undefined && !object(data.permissions)) || (deny !== undefined && !Array.isArray(deny))) {
+      return { page, add: [], seats: [], problem: `${page.file} is not the JSON a settings file holds: fix it by hand` };
+    }
+    have = (item) => (item.deny ? (deny || []).includes(item.id) || null : item.id in data ? JSON.stringify(data[item.id]) : null);
+  } else if (old?.trim()) {
+    const { keys } = readToml(old);
+    // A table written inline, or as one value, is the project's own too.
+    have = (item) => {
+      const parts = item.id.split('.');
+      return parts.map((_, i) => keys.get(parts.slice(0, i + 1).join('.'))).find((v) => v !== undefined) ?? null;
+    };
+  }
+  const plan = { page, full, old, offered, add: [], there: [], theirs: [], left: [], seats: seatFiles(provider, offered) };
+  for (const item of page.items) {
+    const value = have(item);
+    if (value !== null) (item.deny || value === JSON.stringify(item.value) || value === item.value ? plan.there : plan.theirs).push(item);
+    else if (offered.includes(item.id) || keep.includes(item.id)) plan.left.push(item);
+    else plan.add.push(item);
+  }
+  return plan;
+}
+
+function trimmed({ page, old, add }) {
+  if (!old?.trim()) {
+    if (page.kind === 'toml') return tomlAdd('', add);
+    const data = Object.fromEntries(add.filter((i) => !i.deny).map((i) => [i.id, i.value]));
+    const deny = add.filter((i) => i.deny).map((i) => i.id);
+    return `${JSON.stringify(deny.length ? { ...data, permissions: { deny } } : data, null, 2)}\n`;
+  }
+  if (page.kind === 'toml') return tomlAdd(old, add);
+  const data = JSON.parse(old);
+  let out = old;
+  const top = add.filter((i) => !i.deny).map((i) => `${JSON.stringify(i.id)}: ${JSON.stringify(i.value)}`);
+  const deny = add.filter((i) => i.deny).map((i) => JSON.stringify(i.id));
+  if (deny.length && data.permissions?.deny) out = jsonInsert(out, ['permissions', 'deny'], deny);
+  else if (deny.length && data.permissions) out = jsonInsert(out, ['permissions'], [`"deny": [${deny.join(', ')}]`]);
+  else if (deny.length) top.push(`"permissions": { "deny": [${deny.join(', ')}] }`);
+  return top.length ? jsonInsert(out, [], top) : out;
+}
+
+function trim(keep) {
+  const providers = args.provider ? [args.provider] : Object.keys(PROVIDERS).filter((p) => HAS(p) || p === 'antigravity');
+  const known = providers.flatMap((p) => [...readPage(p).items.map((i) => i.id), ...seatFiles(p, []).map((x) => x.id)]);
+  const odd = keep.find((k) => !known.includes(k));
+  if (odd) usage(`--keep ${odd}: no list has that item`);
+  console.log(`Context trim for ${posix(project)}. ${args.apply ? 'Writing.' : 'Nothing is written without --apply.'}`);
+  const record = readJson(trimRecord()) || {};
+  if (fs.existsSync(trimRecord()) && !readJson(trimRecord())) usage('docs/agents/context-trim.json cannot be read as JSON: fix it first');
+  const before = JSON.stringify(record);
+  const write = (full, textOut) => { fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, textOut); };
+  const shownItem = (i, kind) => (i.deny ? `deny ${i.id}` : `${i.id} = ${kind === 'toml' ? i.value : JSON.stringify(i.value)}`);
+  for (const provider of providers) {
+    const plan = trimPlan(provider, keep);
+    console.log(`\n${PROVIDERS[provider].name}`);
+    if (plan.none) { console.log(`  ${plan.none}`); continue; }
+    if (plan.problem) { console.log(`  ${plan.problem}`); continue; }
+    const targets = [plan.full, ...plan.seats.map((x) => path.join(project, x.file)), trimRecord()];
+    if (!targets.every(mayWriteTo)) { console.log('  nothing written: a file here is a link, or lies outside the project or in a user-level folder'); continue; }
+    console.log(`  ${plan.page.file}: ${plan.add.length ? '' : 'nothing to add'}`);
+    for (const i of plan.add) console.log(`    add ${shownItem(i, plan.page.kind)}`);
+    for (const i of plan.theirs) console.log(`    kept your value of ${i.id}`);
+    for (const i of plan.left) console.log(`    left on: ${i.id}`);
+    for (const x of plan.seats) console.log(`  ${x.file}: ${keep.includes(x.id) ? 'not written: kept off' : x.note}`);
+    if (plan.page.owner) console.log(`  Only you can set these; setup never writes them:\n    ${plan.page.owner.replace(/\n/g, '\n    ')}`);
+    if (!args.apply) continue;
+    // Line endings stay as the file had them.
+    const crlf = plan.add.length && fs.existsSync(plan.full) && fs.readFileSync(plan.full, 'utf8').includes('\r\n');
+    if (plan.add.length) write(plan.full, crlf ? trimmed(plan).replace(/\n/g, '\r\n') : trimmed(plan));
+    const seats = plan.seats.filter((x) => x.text && !keep.includes(x.id));
+    for (const x of seats) write(path.join(project, x.file), x.text);
+    record[provider] = uniq([...plan.offered, ...[...plan.add, ...plan.there, ...plan.theirs, ...plan.left].map((i) => i.id),
+      ...plan.seats.filter((x) => !x.open).map((x) => x.id)]).sort();
+  }
+  if (args.apply && JSON.stringify(record) !== before) {
+    write(trimRecord(), `${JSON.stringify(record, null, 2)}\n`);
+    console.log('\nWrote docs/agents/context-trim.json: what was offered, so a removed item stays removed.');
+  }
 }
 
 // ---- output -----------------------------------------------------------------
