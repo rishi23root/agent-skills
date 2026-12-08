@@ -1,10 +1,8 @@
 # Factory settings for this project
 
 Committed on the owner's word, 8 Dec 2026. Only the owner edits it. The copy
-in the main checkout is the one that counts. Written by hand, before setup can
-write it (#337). No script reads it yet (#329): until then the orchestrator
-reads it and passes the model, the switches and the notes to every thread and
-subagent it starts.
+in the main checkout is the one that counts. Written by hand, before setup
+could write it (#337).
 
 ## Models
 
@@ -22,8 +20,8 @@ and raise it, up to the highest, only when the task needs it.
 | mid | antigravity | gemini-4-neon | low | medium |
 | mid | antigravity | gemini-4-hydrogen | low | medium |
 | mid | antigravity | gemini-pro-orchestrator-argon | low | medium |
+| senior | antigravity | gemini-4-neon | medium| high |
 | senior | claudeAgent | claude-opus-5-5 | high | max |
-| senior | antigravity | gemini-4-neon | high | high |
 | senior | antigravity | gemini-4-hydrogen | high | high |
 | senior | antigravity | gemini-pro-orchestrator-argon | high | high |
 | 10x | claudeAgent | claude-opus-5-5 | high | max |
@@ -75,4 +73,3 @@ Every row is at its most careful value except the one marked.
 - The Fable model runs only at the 10x seat.
 - Never the pi provider.
 - Every PR of a multi-PR task targets its integration branch, never `main`.
-- Until the new flow is built (#328, #331), a builder thread runs on the mid row, not the junior row.
