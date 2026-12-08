@@ -256,9 +256,8 @@ for (const file of [SKILLS, path.join(ROOT, 'harness', 'policy'), path.join(ROOT
 // no SKILL.md, and no "<skill>/<file>" but "../<skill>/<file>", which is read
 // from the folder the receiver itself loaded.
 const SKILL_PATH = new RegExp(`SKILL\\.md|(?<![\\w./-])(?:\\./)?(?:skills/(?:${[...byName.keys()].join('|')})\\b|(?:${[...byName.keys()].join('|')})/[\\w-]+\\.md)`);
-// The prompts in harness/templates/ run from this repository's root, so they
-// are not read.
-for (const file of [SKILLS, HARNESS_SKILLS].flatMap(markdownUnder)) {
+// The automation prompts in harness/templates/ are briefs too.
+for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) {
   const fence = fenceTracker();
   lf(file).forEach((line, i) => {
     if (fence.next(line) && SKILL_PATH.test(line)) errors.push(`${rel(file)}:${i + 1}: a skill's file path in a brief template; name the skill by its phrase (skills/dispatch/helper-start.md)`);
