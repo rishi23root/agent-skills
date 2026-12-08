@@ -44,8 +44,9 @@
 // line as written, at any risk, or else what its Seat line maps to. Only the
 // optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
 // place of the level's, and never to a weaker tier.
-// An integration branch is skills/ship/run.md. A sub-issue's thread starts at the seat on its
-// Level line, and only into its run's integration branch (skills/worker/split.md).
+// An integration branch is skills/ship/run.md. A sub-issue's thread starts at
+// the seat on its Level line, and only into its run's integration branch
+// (skills/worker/split.md).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -619,6 +620,21 @@ function linked(body, comments) {
   return held;
 }
 
+// A sub-issue (skills/tickets/ticket-format.md) names its one task, its lead's
+// seat on a Level line, and its run's integration branch as Base. Returns the
+// task's number (0 for an issue with no Sub-issue of line) and the refusals.
+function subIssue(mine, number, run) {
+  if (mine['sub-issue of'] === undefined) return { task: 0, reasons: [] };
+  const reasons = [];
+  const named = [...new Set([...[mine['sub-issue of'], ...(mine['sub-issue of links'] || [])].join(' ')
+    .matchAll(/#(\d+)\b|\/issues\/(\d+)\b/g)].map((m) => Number(m[1] || m[2])))];
+  const one = named.length === 1 && named[0] !== number;
+  if (!one) reasons.push('the Sub-issue of line does not name one other issue: write its task as #<number>');
+  if (mine.level === undefined) reasons.push('a sub-issue names its lead\'s seat on a Level line, and it has none');
+  if (!run) reasons.push('a sub-issue\'s Base is its run\'s integration branch, the head of an open final PR, and this Base is not');
+  return { task: one ? named[0] : 0, reasons };
+}
+
 // The newest FOLLOW-UP: comment after the newest MERGED: one, both written
 // since this run's final PR was opened (skills/ship/run-child.md, rule 6).
 function followUpIn(comments, opened) {
@@ -723,16 +739,9 @@ function decide(arg, options) {
       else refuse('the link of its FOLLOW-UP: comment could not be read');
     }
 
-    // A sub-issue (skills/tickets/ticket-format.md) names its one task, its
-    // lead's seat on a Level line, and its run's integration branch as Base.
-    if (mine['sub-issue of'] !== undefined) {
-      const named = [...new Set([...[mine['sub-issue of'], ...(mine['sub-issue of links'] || [])].join(' ')
-        .matchAll(/#(\d+)\b|\/issues\/(\d+)\b/g)].map((m) => Number(m[1] || m[2])))];
-      if (named.length !== 1 || named[0] === issue.number) refuse('the Sub-issue of line does not name one other issue: write its task as #<number>');
-      else subIssueOf = named[0];
-      if (mine.level === undefined) refuse('a sub-issue names its lead\'s seat on a Level line, and it has none');
-      if (!run) refuse('a sub-issue\'s Base is its run\'s integration branch, the head of an open final PR, and this Base is not');
-    }
+    const sub = subIssue(mine, issue.number, run);
+    subIssueOf = sub.task;
+    sub.reasons.forEach(refuse);
 
     // A blocker still open holds the issue, unless Base names that issue's
     // branch: the head branch of its open PR. So does an open PR on the line,
