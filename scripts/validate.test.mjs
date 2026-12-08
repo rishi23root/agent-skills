@@ -335,8 +335,8 @@ test('a gated pointer, a "## Start-up" one and one off every start-up path pass'
 });
 
 test('a listed exception whose pointer is gone fails', () => {
-  failsWith(validateChange('skills/worker/plan.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
-    'UNGATED_ALLOWED lists worker/plan.md -> principles/command-check.md');
+  failsWith(validateChange('skills/worker/frame.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
+    'UNGATED_ALLOWED lists worker/frame.md -> principles/command-check.md');
 });
 
 test('a policy value restated outside skills/policy/ fails, and the file that owns it is named', () => {

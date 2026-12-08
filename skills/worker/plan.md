@@ -10,14 +10,17 @@ Read that one procedure before you start.
 
 ## Done means
 
-A spec at the spec gate. Once it is accepted or exempt: every ticket filed as
-a child issue with its level and its Technical Dependencies block, and the
-fan-out line on the parent (at level `senior` or `10x`; at level `mid`, your escalation
-for it). You build none of them: the orchestrator starts a
-thread for each.
+A spec at the spec gate. Once it is accepted or exempt: the task filed as one
+ticket, or as sub-issues only where the split rule below allows, each a child
+issue with its level and its Technical Dependencies block, and the fan-out
+line on the parent (at level `senior` or `10x`; at level `mid`, your
+escalation for it). You build none of them: the orchestrator starts a thread
+for each.
 
 ## Rules
 
+- **Split inside the thread.** Read [split.md](split.md) before you file a
+  ticket.
 - **Slice vertically.** Each ticket is a thin working path through every layer
   it needs. Never a schema-only or UI-only ticket.
 - Without `Touches` and `Seam to test` a ticket is not ready. Write the block
@@ -35,7 +38,6 @@ thread for each.
   and escalate to `senior`: `senior` decides that.
 - Search the project's decision record, never reading it whole, for the files
   or modules the plan touches.
-- Check each command and write first, as `../principles/command-check.md` says.
 - When your reading changes an acceptance point, read
   `../review/requirements.md` before you file anything on it: one voice reads
   the change.

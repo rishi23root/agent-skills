@@ -329,7 +329,7 @@ for (const file of mdFiles(ROOT)) {
 // whose text is the format (decision #164). A new artifact adds its name here.
 const ARTIFACTS = [
   'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
-  'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
+  'Findings and verdict', 'Handoff note', 'Integration branch', 'Task split', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
   'Merge gate', 'Merge relay', 'Owner reply', 'Picking the lead', 'Project settings file', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'Policy: switches', 'Project switches', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
@@ -572,7 +572,6 @@ const UNGATED_ALLOWED = {
   'review/voice.md': ['principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
   'tickets/SKILL.md': ['tickets/ticket-format.md', 'principles/command-check.md'],
   'worker/frame.md': ['principles/command-check.md'],
-  'worker/plan.md': ['principles/command-check.md'],
 };
 try {
   const budgets = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));

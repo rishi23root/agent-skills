@@ -16,6 +16,10 @@ size of model, what they are given and the bar.
 - **A change of the `irreversible` row** needs every voice of that row,
   always.
 
+**Checks before the voices.** A child's lead has checked each of its
+pieces before its review, and the task's lead checks the child PR before it
+merges ([run.md](run.md), "Who checks what").
+
 ## 6. Conflicts, follow-ups and a moved base
 
 **A child that conflicts with the branch** is caught up by its own thread
