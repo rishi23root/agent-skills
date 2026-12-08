@@ -340,8 +340,8 @@ function cap(fleet, copies) {
 function titleOf(level, number, said) {
   const words = [];
   for (const word of String(said || '').replace(/[^\p{L}\p{M}\p{N} .,:;'()\/_+-]/gu, ' ').split(/\s+/).filter(Boolean)) {
-    if (words.length === 8 || [...words, word].join(' ').length > 50) break;
-    words.push(word);
+    if (words.length === 8 || (words.length && [...words, word].join(' ').length > 50)) break;
+    words.push(word.slice(0, 50));
   }
   const task = words.join(' ').replace(/[ .,:;(\/+-]+$/, '');
   return `${level[0].toUpperCase()}${level.slice(1)}: #${number}${task && ` ${task}`}`;

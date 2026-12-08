@@ -813,6 +813,7 @@ test('every thread gets a title that says its seat, its issue and its task', () 
   assert.equal(message.split('\n')[0], title);
   assert.equal(allowed({ issues: [ready(body({ level: 'senior' }), { title: 'the .factory file' })] }).title, 'Senior: #7 the .factory file');
   assert.equal(allowed().title, 'Mid: #7');
+  assert.equal(allowed({ issues: [ready(undefined, { title: 'x'.repeat(60) })] }).title, `Mid: #7 ${'x'.repeat(50)}`);
 });
 
 test('an issue a thread holds is not started again, and counts against the cap and its files', () => {

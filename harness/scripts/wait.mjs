@@ -7,7 +7,8 @@
 //   node harness/scripts/wait.mjs <number>[=<state>]... [--max <s>] [--every <s>]
 //
 // <state> is what the caller last saw, by its default name: a label that differs
-// already returns at once. With none, the first read is the starting point.
+// already returns at once. With none, the first read is the starting point, and
+// one already closed returns at once.
 // --max: the longest this call runs (540, under a caller's 10-minute shell
 // limit). --every: seconds between reads (60).
 //
@@ -41,11 +42,12 @@ function parseCommand(args) {
     const option = args[i].match(/^--(max|every)$/)?.[1];
     if (option) {
       options[option] = Number(args[++i]);
-      if (!(options[option] > 0)) return null;
+      // A day at most: a longer timer overflows and spins.
+      if (!(options[option] > 0 && options[option] <= 86400)) return null;
       continue;
     }
     const [, number, state, ack] = args[i].match(ITEM) || [];
-    if (!number) return null;
+    if (!number || (ack && Number.isNaN(Date.parse(ack)))) return null;
     options.items.push({ number: Number(number), state, ack: ack ? Date.parse(ack) : 0 });
   }
   return options.items.length ? options : null;
@@ -118,7 +120,8 @@ async function main() {
     for (const item of items) {
       const now = stateOf(item.number, names);
       if (now === null) { missed = true; continue; }
-      if (item.state && item.state !== now) {
+      // Closed with no starting state is news too: it is never waited on again.
+      if (item.state ? item.state !== now : now === 'closed') {
         changed.push({ number: item.number, state: now, was: item.state });
         item.ack = 0;
         item.since = undefined;

@@ -43,7 +43,7 @@ its work is not done, so a turn that ended is no state. Run the harness
 add-on's wait script, `wait.mjs`, once for everything you have running:
 
 ```
-node <harness add-on>/scripts/wait.mjs <issue>=<state> <issue>=<state> <PR>
+node <harness add-on>/scripts/wait.mjs <issue>=<state> <issue>=<state> <PR>=at-gate
 ```
 
 - `<state>` is the label you last saw: `in-progress` right after a start. A

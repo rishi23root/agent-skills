@@ -109,6 +109,12 @@ test('a closed issue or merged PR is a change, and is not waited on again', () =
   assert.deepEqual(r.out.next, ['8=in-progress']);
 });
 
+test('a PR already merged when it is first passed returns at once', () => {
+  const r = wait({ 9: { reads: [['at-gate', 'closed']] } }, ['9', '--max', '30']);
+  assert.deepEqual(r.out.items, [{ number: 9, state: 'closed' }]);
+  assert.deepEqual(r.out.next, []);
+});
+
 test('the profile renames the labels, and the project\'s own policy copy sets the time', () => {
   const files = {
     'docs/agents/factory.md': '## Tracker\n\n| Default | Used here |\n|---|---|\n| `in-progress` | `doing` |\n\n## Policy\n\n- **fleet.md:** docs/fleet.md\n',
@@ -128,7 +134,7 @@ test('one failed read is retried; labels that cannot be read end the wait', () =
 });
 
 test('wrong arguments are refused', () => {
-  for (const args of [[], ['seven'], ['7=in progress'], ['7', '--max', '0']]) {
+  for (const args of [[], ['seven'], ['7=in progress'], ['7', '--max', '0'], ['7', '--max', 'Infinity'], ['7=in-progress@9999-99-99T99:99:99Z']]) {
     assert.equal(wait({}, args).status, 2, args.join(' '));
   }
 });

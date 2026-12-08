@@ -12,7 +12,8 @@ export function labelNames(profile) {
   const tracker = profile.split(/^## /m).find((part) => /^Tracker\s*$/m.test(part.split('\n')[0])) || '';
   for (const [, from, to] of tracker.matchAll(/^\|([^|\n]*)\|([^|\n]*)\|/gm)) {
     const [name, used] = [from, to].map((cell) => cell.replace(/`/g, '').trim());
-    if (STATES.includes(name) && used && used !== 'not set') names[name] = used;
+    // A cell that only says the line is open is no label name, as in setup.mjs.
+    if (STATES.includes(name) && !/^(not set|none|-|—)?$/i.test(used)) names[name] = used;
   }
   return names;
 }
