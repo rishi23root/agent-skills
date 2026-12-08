@@ -42,9 +42,16 @@ then comes off its `Blocked by` line.
 
 ## 4. Child merge
 
-Only you, the run's orchestrator, merge a child PR. You do not ask the owner.
-Merge only when all of this is true, read just before the merge:
+Only you, the run's orchestrator, merge a child PR. Read
+`../dispatch/switches.md` before the first one. With
+`Merge into an integration branch: auto`, the default, you do not ask the
+owner; with `ask`, you ask for each. A child at risk `high`, or one that cannot
+be rolled back, you ask about whatever the switch says; the rest of the run
+goes on meanwhile. Merge only when all of this is true, read just before the
+merge:
 
+- `Project on hold` is not `yes`, and a child that changes a committed
+  `.factory` has the owner's word.
 - The PR's base is this run's integration branch, its final PR is still open,
   and no final ask is out (rule 9). Else it is not a child merge: the owner's
   word is needed.

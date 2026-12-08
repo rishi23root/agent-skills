@@ -71,7 +71,9 @@ that, work goes on, and a new ask is made on the new head.
 
 **The merge.** The default branch takes it only on the owner's word for this
 PR, pinned to the head asked about. No standing grant, plan or earlier word
-covers it.
+covers it. One thing gives that word ahead: the project's
+`Merge into a protected branch` switch. Read `../dispatch/switches.md` before
+the ask; where it covers this PR, merge on it, with no ask.
 
 **After the merge.** Before its branch is deleted (so before the merge, on a
 host that deletes it by itself), close each left-out child PR. A left-out

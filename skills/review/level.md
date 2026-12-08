@@ -19,6 +19,21 @@ says. None that strong can run: say so in the verdict; the merge gate of
 Set each voice's reasoning for the task, or take the default of its row in the
 project's settings.
 
+## How much a voice reads
+
+The project's `Review` switch (read `../dispatch/switches.md` before you write
+a brief) takes the place of the row's "Given" cell for each code review that
+gives a verdict:
+
+- `full`, the default: "A full review" below.
+- `diff`: "A task, plan and diff review" below. The voice gets the task, the
+  plan and the diff, and opens a file only to settle a doubt.
+
+Always full, whatever the switch: the final PR of a run, a change at risk
+`high` and the `irreversible` row. The switch changes no row's voices, models,
+bar or rounds, and not which diff a later round reads. `spec` and
+`quick read` keep their own "Given".
+
 ## Cases the table leaves out
 
 - **A `senior` author.** No level is above it. Review at `senior` level, by an
@@ -81,8 +96,8 @@ the `worker` skill.
 
 ### A task, plan and diff review
 
-For a row whose "Given" is `task, plan, diff`. The voice loads no skill, so
-the brief carries its rules. After the three parts:
+For a review that reads `task, plan, diff` ("How much a voice reads"). The
+voice loads no skill, so the brief carries its rules. After the three parts:
 
 ```
 **Review:** task, plan and diff, at <level> level. Load no skill. Edit

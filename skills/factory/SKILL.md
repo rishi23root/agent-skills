@@ -89,8 +89,8 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    `../ship/SKILL.md` for when the review is due, for a worker's PR and your
    own, and `../review/SKILL.md` for how, with its fix loop and round cap.
 
-6. **Ship.** Once a PR is up to ship, read `../ship/SKILL.md`. Merge only when the owner has said to
-   merge this change, or it is a child PR of your own integration run (read
+6. **Ship.** Once a PR is up to ship, read `../ship/SKILL.md`. Merge only on the owner's word for this
+   change or a `.factory` switch, or when it is a child PR of your own integration run (read
    `../ship/run-orchestrator.md` when you run one). Gate not met: the PR stays open and you
    say why.
 

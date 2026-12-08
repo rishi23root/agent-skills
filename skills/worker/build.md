@@ -15,8 +15,8 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 ## Limits
 
 - A ticket with no Technical Dependencies block: do not start; say so.
-- Never widen the ticket. A problem outside it: file an issue for it, start
-  nothing for it, and note it in your report.
+- Never widen the ticket. A problem outside it: file it as `.factory`
+  allows, start nothing for it, and report it.
 - **Delete first.** In a rescue, ask what can be removed before what to add.
 - A fact you need is not in the ticket, the spec or the code: write the exact
   question on the ticket and stop. Never pick a likely answer.

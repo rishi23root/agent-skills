@@ -7,6 +7,8 @@
 //   node harness/scripts/launch.mjs <issue number or URL>
 //     [--down <provider>[/<model>]]...  a row that cannot run now: take the next
 //     [--reasoning <level>]             raise it, up to the row's highest
+//     [--owner-said-start]              the owner said to start this one: lifts
+//                                       "Project on hold", this once
 //
 // Prints one JSON object. Exit code 0: `ok` is true. 1: the issue must not
 // start, and `reasons` says why. 2: the issue, the tracker or a rule file
@@ -24,6 +26,9 @@
 //   seat to model           the project's .factory, "Models", in its main
 //                             checkout (skills/dispatch/dot-factory.md)
 //   reasoning option names  harness/docs/t3.md, "Reasoning option names"
+//   switch values, defaults skills/policy/switches.md; what they mean is
+//                             skills/dispatch/switches.md, and the project's
+//                             own are in its .factory, "Switches"
 //   label names, mode       the project's docs/agents/factory.md
 // The caps and the levels come from the project's own copy of that file
 // when its profile names one under "## Policy".
@@ -187,6 +192,55 @@ function seatRows(source, seat) {
     });
 }
 
+// ---- the project's switches ------------------------------------------------------
+// The rules are skills/dispatch/switches.md. The values and defaults are read
+// from this repository's file, never a profile's copy: a branch must not loosen
+// them. A row left out takes its default. Any other word than a listed one
+// reads as the most careful, and the output says so.
+// A value, then nothing or a note in brackets or after a semicolon.
+const SWITCHED = /^([a-z0-9]+)\s*(?:$|[(;])/i;
+const SWITCH_HEADING = /^(#+[ \t]+)switches(?:[ \t]+#+)?[ \t]*$/gim;
+const switchName = (cell) => plain(cell || '').replace(/\s+/g, ' ').replace(/:$/, '').toLowerCase();
+function switchesFrom(text) {
+  const owned = core('skills/policy/switches.md');
+  const notices = [];
+  const written = new Map();
+  const known = rowNames(owned, 'Switches', 'Switch');
+  // A heading in another case must not hide a hold.
+  const headings = (text || '').match(SWITCH_HEADING)?.length || 0;
+  if (headings > 1) die('.factory has the section "## Switches" twice');
+  if (headings) {
+    const { body, at } = table({ file: '.factory', text: text.replace(SWITCH_HEADING, '$1Switches') }, 'Switches');
+    const [k, v] = [at('Switch'), at('Value')];
+    for (const c of body) {
+      const name = switchName(c[k]);
+      if (!name) continue;
+      if (written.has(name)) die(`.factory, "## Switches" has the row "${name}" twice`);
+      written.set(name, plain(c[v] || ''));
+      if (!known.includes(name)) notices.push(`.factory, "## Switches": "${name}" is not a switch, so its row does nothing`);
+    }
+  }
+  // A switch's row the table above did not give, under another heading or with
+  // no leading bar, may be a hold the owner can see: never read it as left out.
+  const rowsNamed = (text || '').split('\n').filter((l) => l.includes('|') && known.includes(switchName(cells(l)[0]))).length;
+  if (rowsNamed > [...written.keys()].filter((n) => known.includes(n)).length) {
+    die('.factory has a switch row outside the "## Switches" table, which the script does not read: put every row in that one table, each line starting with "|"');
+  }
+  const read = (name, also) => {
+    const [listed, usual] = policy(owned, 'Switches', 'Switch', name,
+      [['Values, most careful first', /^[a-z0-9]+(, [a-z0-9 ]+)+$/], ['Default', /^[a-z0-9]+$/]]);
+    const value = written.get(name.toLowerCase());
+    if (value === undefined) return usual;
+    const values = listed.split(', ');
+    const word = value.match(SWITCHED)?.[1].toLowerCase();
+    if (word && (values.includes(word) || also?.test(word))) return word;
+    notices.push(`.factory, "## Switches": "${name}" is not one of ${listed}: read as ${values[0]}`);
+    return values[0];
+  };
+  return { hold: read('Project on hold') === 'yes', startWork: read('Start work'), threads: read('Threads at most', /^\d+$/), notices };
+}
+const ASK_FIRST = 'Start work is ask: the owner has said to start this issue, by a go-ahead or a standing grant (skills/dispatch/switches.md)';
+
 // The id under which a provider takes the reasoning level, when it has one.
 function reasoningOption(provider) {
   const file = 'harness/docs/t3.md';
@@ -197,13 +251,15 @@ function reasoningOption(provider) {
   return hits.length ? plain(hits[0][o]) : '';
 }
 
+// The main checkout's file (dot-factory.mjs), read once for models and switches.
+function settingsOf(dir) {
+  try { return readSettings(dir); } catch (e) { return die(`cannot read .factory: ${e.message}`); }
+}
+
 // What a seat's thread starts on: the first row that is not down. With no row
 // there is no selection, so the thread runs on the starter's own model.
 // `refusal` is a reasoning level above the row's highest.
-function modelFor(seat, dir, { down, reasoning }) {
-  let settings;
-  try { settings = readSettings(dir); } catch (e) { return die(`cannot read .factory: ${e.message}`); }
-  const { text, folder } = settings;
+function modelFor(seat, { text, folder }, { down, reasoning }) {
   const notices = [];
   if (folder) notices.push('.factory is still the old state folder: run harness/scripts/setup.mjs --move-state in the project');
   const notes = text && section(text, 'Notes');
@@ -571,6 +627,9 @@ function decide(arg, options) {
   const reasons = [];
   const refuse = (why) => reasons.push(why);
   const has = names(issue);
+  const settings = settingsOf(project);
+  const switches = switchesFrom(settings.text);
+  if (switches.hold && !options.ownerSaid) refuse('.factory says "Project on hold: yes": nothing starts. Only the owner\'s word to start this one lifts it, once (--owner-said-start)');
   if (issue.state !== 'OPEN') refuse(`the issue is ${issue.state.toLowerCase()}`);
   if (!has.includes(labels['ready-for-agent'])) refuse(`no approval label: it is not labelled ${labels['ready-for-agent']}`);
   if (has.includes(labels['in-progress'])) refuse(`a thread is already linked: it is labelled ${labels['in-progress']}`);
@@ -654,8 +713,9 @@ function decide(arg, options) {
   }
 
   const busy = open.filter((i) => i.number !== issue.number && names(i).includes(labels['in-progress']));
-  const limit = cap(fleet, copies);
-  if (busy.length >= limit) refuse(`cap reached: ${busy.length} open ${labels['in-progress']} issue(s), and ${fleet} mode allows ${limit} (${busy.map((i) => '#' + i.number).join(', ')})`);
+  const fromFleet = switches.threads === 'fleet';
+  const limit = fromFleet ? cap(fleet, copies) : Number(switches.threads);
+  if (busy.length >= limit) refuse(`cap reached: ${busy.length} open ${labels['in-progress']} issue(s), and ${fromFleet ? `${fleet} mode` : '.factory'} allows ${limit} (${busy.map((i) => '#' + i.number).join(', ')})`);
 
   const ports = runsOn(mine?.['runs on']);
   for (const other of busy) {
@@ -684,12 +744,14 @@ function decide(arg, options) {
   }
 
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
-  if (reasons.length) return { ...head, reasons };
+  if (reasons.length) return { ...head, reasons, ...(switches.notices.length && { notices: switches.notices }) };
 
   const { tier, effort } = tierFor(level, risk, heavy, seniority);
   const seat = seatFor(level, tier, seniority);
-  const picked = modelFor(seat, project, options);
+  const picked = modelFor(seat, settings, options);
   if (picked.refusal) return { ...head, ok: false, reasons: [picked.refusal] };
+  const notices = [...switches.notices, ...picked.notices];
+  if (switches.hold) notices.push('.factory says the project is on hold: started on the owner\'s word, for this start only');
   const { mode, runtimeMode } = threadMode();
   return {
     ...head,
@@ -700,21 +762,24 @@ function decide(arg, options) {
     modelSeat: seat,
     effort: picked.effort ?? effort,
     ...(picked.selection && { modelSelection: picked.selection }),
-    ...(picked.notices.length && { notices: picked.notices }),
+    startWork: switches.startWork,
+    ...(notices.length && { notices }),
     permissionMode: mode,
     runtimeMode,
     baseRef: `origin/${base}`,
     message: firstMessage({ level, row: row.said, work, url: issue.url, mode, runtimeMode, base, followUp }),
-    unchecked: UNCHECKED,
+    unchecked: switches.startWork === 'ask' ? [...UNCHECKED, ASK_FIRST] : UNCHECKED,
   };
 }
 
 // The issue, then the options, each with its value.
 function parseCommand([first = '', ...rest]) {
-  const options = { down: [], reasoning: '' };
+  const options = { down: [], reasoning: '', ownerSaid: false };
   for (let i = 0; i < rest.length; i += 2) {
     const [name, value = ''] = [rest[i], rest[i + 1]];
-    if (name === '--down' && NAME.test(value)) options.down.push(value);
+    // The one option with no value.
+    if (name === '--owner-said-start' && !options.ownerSaid) { options.ownerSaid = true; i -= 1; }
+    else if (name === '--down' && NAME.test(value)) options.down.push(value);
     else if (name === '--reasoning' && !options.reasoning && REASONING.includes(value)) options.reasoning = value;
     else return null;
   }
@@ -724,7 +789,7 @@ function parseCommand([first = '', ...rest]) {
 
 const command = parseCommand(process.argv.slice(2));
 if (!command) {
-  console.error('usage: launch.mjs <issue number or URL> [--down <provider>[/<model>]]... [--reasoning low|medium|high|xhigh|max]');
+  console.error('usage: launch.mjs <issue number or URL> [--down <provider>[/<model>]]... [--reasoning low|medium|high|xhigh|max] [--owner-said-start]');
   process.exit(2);
 }
 try {
