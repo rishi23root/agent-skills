@@ -1,0 +1,91 @@
+# Context trim: Claude Code
+
+What `setup.mjs --trim` turns off for a Claude session in a project. Remove an
+item from a project's file to keep it: setup does not add it back.
+
+## Project file
+
+File: `.claude/settings.json`
+
+```json
+{
+  "disableBundledSkills": true,
+  "disableClaudeAiConnectors": true,
+  "includeGitInstructions": false,
+  "permissions": {
+    "deny": [
+      "Artifact",
+      "Workflow",
+      "ScheduleWakeup",
+      "ReportFindings",
+      "NotebookEdit",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "RemoteTrigger",
+      "PushNotification",
+      "DesignSync",
+      "SendToProject",
+      "SendToProjectContext"
+    ]
+  }
+}
+```
+
+All are documented switches
+([settings](https://code.claude.com/docs/en/settings-reference.md)).
+
+## Only the owner
+
+`"syncClaudeAiSkills": false` and `"syncClaudeAiPlugins": false` work only in
+your user-level settings file or the project's `.claude/settings.local.json`;
+Claude Code ignores them in the shared project file.
+
+## Must stay on
+
+- The subagent tools, the `Skill` tool, the shell, and reading and editing
+  files: a thread starts helpers and loads the factory's skills.
+- The project's agent instructions (`AGENTS.md`, `CLAUDE.md`).
+- With git instructions off, nothing built in says how to commit or open a
+  PR. The factory's own pages do (`skills/ship/`, `skills/dispatch/shell-pr.md`).
+
+## Seats
+
+Definition files go in `.claude/agents/`
+([subagents](https://code.claude.com/docs/en/sub-agents.md)). The body of
+such a file replaces Claude Code's standard instructions, so the template in
+`templates/seats/` carries the brief format, when to stop and the rules on
+commands.
+
+## Measured
+
+8 Dec 2026, Claude Code 2.1.339, smallest model, one-line prompt,
+`harness/scripts/context.mjs`. First turn, input tokens, in a throwaway
+repository with no agent instructions of its own:
+
+| Run | Tokens |
+|---|---|
+| Nothing turned off | 36,148 |
+| The whole list | 13,074 |
+| The whole list but bundled skills | 16,000 |
+| The `junior` seat from its definition file | 6,329 (6,528 as a subagent) |
+| The `review-voice` seat from its definition file, on its own model | 4,513 |
+
+The junior seat, started by name from a parent session, edited a file, ran a
+check and reported.
+
+Saved by one item alone, from 35,828 (`--attribute`):
+
+| Item | Saved | Item | Saved |
+|---|---|---|---|
+| `Artifact` | 14,969 | `ReportFindings` | 906 |
+| `Workflow` | 2,064 | `includeGitInstructions` | 524 |
+| `disableClaudeAiConnectors` | 2,046 | each other denied tool | 0 to 8 |
+| `ScheduleWakeup` | 1,701 | `disableBundledSkills` | -3,352 |
+
+Bundled skills off costs tokens by itself and saves 2,926 with the rest of the
+list, so it stays. The tools that save almost nothing stay too: no skill here
+uses them.
+
+A T3 thread's first turn fell from 43,848 to 26,066 tokens with the 13 denied
+tools alone (30 Nov 2026). The user-level file is not tested in T3.

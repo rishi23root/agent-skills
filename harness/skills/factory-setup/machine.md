@@ -27,24 +27,15 @@ and what stays the owner's act.
 The line `Unused Claude Code tools denied` is for Claude Code only. Owner
 does not use it: skip the line. The script reads the project's
 `.claude/settings.json` and the user-level `settings.json` (in
-`CLAUDE_CONFIG_DIR` when set, else `~/.claude`). It writes neither.
+`CLAUDE_CONFIG_DIR` when set, else `~/.claude`). The project's file is the
+Context section's: [project.md](project.md), "Context trim".
 
 | Line | Ask | On a yes |
 |---|---|---|
-| Unused tools | Show the list, the numbers and the cost ("Unused tools" in `<repo>/harness/docs/fleet.md`). Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Only after that yes, show the block and the user-level file's path. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
+| Unused tools, and the owner wants them denied in every project | Show the list ("Project file" in `<repo>/harness/docs/context-claude.md`), the numbers and the cost ("Unused tools" in `<repo>/harness/docs/fleet.md`). Then: "Do you want these denied in every project, in your user-level file?" | You still write nothing. Only after that yes, show the `permissions` block from that page and the user-level file's path. The owner adds it by hand, keeping what the file already holds. When they say it is done, run the script again |
 
-```json
-{ "permissions": { "deny": ["Artifact", "Workflow", "ScheduleWakeup",
-  "ReportFindings", "NotebookEdit", "CronCreate", "CronDelete", "CronList",
-  "RemoteTrigger", "PushNotification", "DesignSync", "SendToProject",
-  "SendToProjectContext"] } }
-```
-
-- **Numbers:** a T3 thread's first turn fell from 43,848 to 26,066 tokens
-  with the list in project-level files (30 Nov 2026, smallest model,
-  one-line prompt).
-- **Never write the user-level file,** on a yes either: it is an
-  account-wide setting, so it is the owner's.
+**Never write the user-level file,** on a yes either: it is an account-wide
+setting, so it is the owner's.
 
 ## GitHub
 

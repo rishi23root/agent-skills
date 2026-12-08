@@ -13,6 +13,10 @@ A helper runs as a subagent of the session whose work it serves, never as a
 thread of its own. The review and every council voice run as subagents in
 the PR's own thread: their result lands on that PR.
 
+A project may hold seat definitions, `junior` and `review-voice`, written by
+setup. Where your harness lists one and you start that seat, start the
+subagent by that name: it loads only what the seat uses.
+
 Do not poll. Before your turn ends, wait on any run you owe the owner a
 result from, as your harness page says: no wake may come. An orchestrator
 may leave that wait to a helper ([waiting-helper.md](waiting-helper.md)). If you cannot wait,

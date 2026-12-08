@@ -12,6 +12,19 @@ copy instead, whole.
 |---|
 | 2.6 |
 
+## First turn
+
+Input tokens a session may take before its first step, with the provider's
+context trim applied. Over it: an update added something, or the trim is not
+read.
+
+| Seat | Provider | Budget |
+|---|---|---|
+| thread | claude | 19000 |
+| thread | codex | 13000 |
+| junior | claude | 8000 |
+| review-voice | claude | 6000 |
+
 ## Budgets
 
 | Thread type | Entry files | First step | Budget |

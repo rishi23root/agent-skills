@@ -841,9 +841,157 @@ test('unused tools: the check writes nothing', () => {
 test("this repository's own settings file holds the deny list and the three start-up switches and nothing else, and the docs give the same list", () => {
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8')), { disableBundledSkills: true, disableClaudeAiConnectors: true, includeGitInstructions: false, permissions: { deny: UNUSED } });
   const row = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 't3.md'), 'utf8').split('\n').find((l) => l.startsWith('| Unused tools denied |'));
-  const guide = fs.readFileSync(path.join(ROOT, 'harness', 'skills', 'factory-setup', 'machine.md'), 'utf8');
-  for (const name of UNUSED) for (const [where, textIn] of [['t3.md row', row], ['machine.md', guide]]) assert.ok(textIn?.includes(`\`${name}\``) || textIn?.includes(`"${name}"`), `${where} names ${name}`);
-  for (const textIn of [row, guide]) assert.match(textIn, /43,848 to 26,066/);
+  const page = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 'context-claude.md'), 'utf8');
+  for (const name of UNUSED) for (const [where, textIn] of [['t3.md row', row], ['context-claude.md', page]]) assert.ok(textIn?.includes(`\`${name}\``) || textIn?.includes(`"${name}"`), `${where} names ${name}`);
+  for (const textIn of [row, page]) assert.match(textIn, /43,848 to 26,066/);
+});
+
+// ---- the context trim ----
+const FACTORY = `## Models
+
+| Seat | Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|---|
+| junior | claudeAgent | small-model | low | medium |
+| junior | codex | other-small | high | high |
+
+## Councils
+
+| Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|
+| claudeAgent | big-model | high | max |
+`;
+const trimWorld = (files = {}, opts = {}) => world({ files: { '.factory': FACTORY, ...files }, ...opts });
+const at = (w, file) => fs.readFileSync(path.join(w.proj, file), 'utf8');
+const trimRun = (w, ...a) => { const r = w.setup('--trim', ...a); assert.equal(r.code, 0, r.err + r.out); return r.out; };
+const contextLine = (w) => find(w.rows().rows, 'Unused tools and skills off in this project');
+
+test('trim: without --apply it shows what it would write and writes nothing', () => {
+  const w = trimWorld();
+  const before = [snapshot(w.home), snapshot(w.proj)];
+  const out = trimRun(w);
+  assert.match(out, /Nothing is written without --apply/);
+  assert.match(out, /add deny Artifact/);
+  assert.match(out, /add web_search = "disabled"/);
+  assert.match(out, /Cursor\n {2}No known way\. Checked/);
+  assert.match(out, /Antigravity\n {2}No known way\. Checked/);
+  assert.match(out, /Only you can set these[\s\S]*syncClaudeAiSkills/);
+  assert.deepEqual([snapshot(w.home), snapshot(w.proj)], before);
+});
+
+test('trim: --apply writes the settings and the seat files; a second run changes nothing', () => {
+  const w = trimWorld();
+  assert.equal(contextLine(w).state, 'missing');
+  const home = snapshot(w.home);
+  trimRun(w, '--apply');
+  const settings = JSON.parse(at(w, '.claude/settings.json'));
+  assert.deepEqual(settings.permissions.deny, UNUSED);
+  assert.deepEqual([settings.disableBundledSkills, settings.disableClaudeAiConnectors, settings.includeGitInstructions], [true, true, false]);
+  assert.doesNotMatch(at(w, '.claude/settings.json'), /syncClaudeAi/);
+  assert.equal(at(w, '.codex/config.toml'), 'web_search = "disabled"\n\n[skills.bundled]\nenabled = false\n\n[apps._default]\nenabled = false\n\n[plugins._default]\nenabled = false\n');
+  const junior = at(w, '.claude/agents/junior.md');
+  assert.match(junior, /^---\nname: junior\ndescription: .+\nmodel: small-model\neffort: low\ntools: .+\n---\n/);
+  assert.doesNotMatch(junior.match(/^tools: (.*)$/m)[1], /Agent|Task/);
+  const voice = at(w, '.claude/agents/review-voice.md');
+  assert.match(voice, /\nmodel: big-model\neffort: high\n/);
+  assert.doesNotMatch(voice.match(/^tools: (.*)$/m)[1], /Agent|Task|Edit|Write/);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.codex', 'agents')), 'no seat file for a provider that cannot start one by name');
+  const once = snapshot(w.proj);
+  assert.match(trimRun(w, '--apply'), /nothing to add/);
+  assert.equal(snapshot(w.proj), once);
+  assert.equal(snapshot(w.home), home, 'nothing user-level is written');
+  assert.equal(contextLine(w).state, 'ok');
+});
+
+test('trim: an existing settings file keeps every line it had, and its own values', () => {
+  const settings = '{\n  "model": "x",\n  "includeGitInstructions": true,\n  "permissions": {\n    "allow": ["Bash(ls)"],\n    "deny": [\n      "Bash(rm *)",\n      "Artifact"\n    ]\n  }\n}\n';
+  const config = '# mine\nmodel = "m"\nweb_search = "cached"\nnotes = """\n[not.a.table]\n"""\n\n[skills.bundled]\n# why\nother = 1\n\n[apps]\n_default = { enabled = true }\n';
+  const w = trimWorld({ '.claude/settings.json': settings, '.codex/config.toml': config, '.claude/agents/junior.md': 'my own junior\n' });
+  const out = trimRun(w, '--apply');
+  const [json, toml] = [at(w, '.claude/settings.json'), at(w, '.codex/config.toml')];
+  for (const [before, after] of [[settings, json], [config, toml]]) {
+    const left = after.split('\n');
+    for (const line of before.split('\n')) assert.ok(left.splice(left.indexOf(line), left.includes(line) ? 1 : 0).length, `lost: ${line}`);
+  }
+  const data = JSON.parse(json);
+  assert.equal(data.includeGitInstructions, true);
+  assert.deepEqual([...data.permissions.deny].sort(), [...UNUSED, 'Bash(rm *)'].sort());
+  assert.deepEqual(data.permissions.allow, ['Bash(ls)']);
+  assert.match(toml, /\[skills\.bundled\]\nenabled = false\n# why/);
+  assert.doesNotMatch(toml, /"disabled"|\[apps\._default\]/);
+  assert.match(toml, /\[plugins\._default\]\nenabled = false/);
+  assert.equal(at(w, '.claude/agents/junior.md'), 'my own junior\n');
+  assert.match(out, /kept your value of includeGitInstructions/);
+});
+
+test('trim: a file with Windows line endings keeps them', () => {
+  const w = trimWorld({ '.codex/config.toml': 'model = "m"\r\n\r\n[a]\r\nb = 1\r\n' });
+  trimRun(w, '--apply', '--provider', 'codex');
+  assert.doesNotMatch(at(w, '.codex/config.toml'), /(?<!\r)\n/);
+});
+
+test('trim: small settings files stay valid', () => {
+  for (const before of ['{}', '{"permissions":{}}', '{"permissions":{"deny":[]}}', '{"a":"[{\\"}","permissions":{"allow":[]}}', '']) {
+    const w = trimWorld({ '.claude/settings.json': before });
+    trimRun(w, '--apply', '--provider', 'claude');
+    const data = JSON.parse(at(w, '.claude/settings.json'));
+    assert.deepEqual(data.permissions.deny, UNUSED, before);
+    assert.equal(data.disableBundledSkills, true, before);
+  }
+});
+
+test('trim: a tool the owner kept or removed stays on', () => {
+  const w = trimWorld();
+  trimRun(w, '--apply', '--keep', 'Workflow', '--keep', 'seat:review-voice');
+  const deny = () => JSON.parse(at(w, '.claude/settings.json')).permissions.deny;
+  assert.ok(!deny().includes('Workflow'));
+  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents/review-voice.md')));
+  const data = JSON.parse(at(w, '.claude/settings.json'));
+  data.permissions.deny = data.permissions.deny.filter((t) => t !== 'Artifact');
+  delete data.disableBundledSkills;
+  fs.writeFileSync(path.join(w.proj, '.claude/settings.json'), JSON.stringify(data));
+  fs.rmSync(path.join(w.proj, '.claude/agents/junior.md'));
+  const out = trimRun(w, '--apply');
+  assert.match(out, /left on: Artifact/);
+  assert.ok(!deny().includes('Artifact') && !deny().includes('Workflow'));
+  assert.equal(JSON.parse(at(w, '.claude/settings.json')).disableBundledSkills, undefined);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents/junior.md')));
+  assert.equal(contextLine(w).state, 'ok');
+});
+
+test('trim: with no .factory no seat file is written, and one added later gets them', () => {
+  const w = world();
+  assert.match(trimRun(w, '--apply'), /\.factory names no model/);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents')));
+  fs.writeFileSync(path.join(w.proj, '.factory'), FACTORY);
+  trimRun(w, '--apply');
+  assert.ok(fs.existsSync(path.join(w.proj, '.claude/agents/junior.md')));
+});
+
+test('trim: nothing is written to a user-level folder, through a link, or over a file it cannot read', { skip: process.platform === 'win32' }, () => {
+  // The home folder as the project: its .claude folder is the user-level one.
+  const w = trimWorld();
+  fs.writeFileSync(path.join(w.home, '.factory'), FACTORY);
+  const home = snapshot(w.home);
+  const r = node([SETUP, '--project', w.home, '--trim', '--apply'], { env: w.env });
+  assert.match(r.stdout, /Claude Code\n {2}nothing written/);
+  assert.equal(snapshot(w.home), home);
+
+  const linked = trimWorld();
+  fs.mkdirSync(path.join(linked.proj, '.claude'));
+  fs.symlinkSync(path.join(linked.home, 'elsewhere.json'), path.join(linked.proj, '.claude', 'settings.json'));
+  assert.match(trimRun(linked, '--apply', '--provider', 'claude'), /nothing written/);
+  assert.ok(!fs.existsSync(path.join(linked.home, 'elsewhere.json')));
+
+  const broken = trimWorld({ '.claude/settings.json': '{ // mine\n}' });
+  assert.match(trimRun(broken, '--apply', '--provider', 'claude'), /fix it by hand/);
+  assert.equal(at(broken, '.claude/settings.json'), '{ // mine\n}');
+});
+
+test('trim: its options are refused outside it, and a --keep that names nothing stops', () => {
+  const w = trimWorld();
+  for (const a of [['--apply'], ['--keep', 'Artifact'], ['--trim', '--keep', 'Artefact'], ['--trim', '--provider', 'pi']]) {
+    assert.equal(w.setup(...a).code, 2, a.join(' '));
+  }
 });
 
 test('running it twice changes nothing in the home folder or the project', () => {

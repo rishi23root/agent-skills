@@ -1,7 +1,44 @@
-# Profile, verification and guards
+# Context trim, profile, verification and guards
 
-Detail for the Profile, Verification and Guards sections of
+Detail for the Context, Profile, Verification and Guards sections of
 [SKILL.md](SKILL.md).
+
+## Context trim
+
+Every session reads each tool's and skill's description before its first
+step. One page per provider, `<repo>/harness/docs/context-<name>.md`, lists
+what a project can turn off, or says there is no known way.
+
+1. **Measure first,** on a yes: it runs one tiny prompt per provider.
+
+   ```
+   node <repo>/harness/scripts/context.mjs
+   ```
+
+2. **Show what would be written,** whole, as the script prints it:
+
+   ```
+   node <repo>/harness/scripts/setup.mjs --trim
+   ```
+
+3. **Ask in one batch:** write it? Keep any item on? Commit the files? Name
+   the cost: the files apply to every session in this project, the owner's own
+   chats too.
+4. **On a yes,** run the same command with `--apply`, and one `--keep <item>`
+   for each item to leave on. It writes inside the project only, keeps every
+   value already there, and records what it offered in
+   `docs/agents/context-trim.json`, so an item the owner later removes stays
+   removed.
+5. **Commit only if they said so,** with that record. Otherwise leave the
+   files uncommitted. Codex reads its file only in a folder the owner has
+   trusted.
+6. **Measure again** with the same command as step 1. Put both numbers in your
+   report, per provider. A row `over` its budget: say so, and run
+   `context.mjs --provider <name> --attribute` on a yes to find the item.
+
+- **User-level settings are only told.** Pass on the script's "Only you can
+  set these" lines. Never write them.
+- **Cursor and Antigravity:** their pages say there is no known way. Say that.
 
 ## Profile
 
