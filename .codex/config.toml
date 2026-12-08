@@ -1,0 +1,15 @@
+# Project settings for Codex: turn off what the factory never uses, so a
+# session loads less before its first step. Codex reads this file only when
+# the project folder is trusted. Measured on 8 Dec 2026, one-line prompt:
+# first turn 14,485 -> 11,044 input tokens.
+
+web_search = "disabled"
+
+[skills.bundled]
+enabled = false
+
+[apps._default]
+enabled = false
+
+[plugins._default]
+enabled = false
