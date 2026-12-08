@@ -24,6 +24,11 @@ The `requirements` row of `../policy/review.md` sets the number: one voice for
 verdict is involved, and a gap in voices is written in the comment, not held
 at a gate.
 
+Three rules written for other runs do not apply to these voices, which load no
+skill and read no code. Check no skill line in a reply. Ask no `path:line` of
+it. A voice that runs nothing may be the only one from another provider: there
+is nothing to run.
+
 ## The voice's brief
 
 Start each voice with this and nothing else of your conversation:
@@ -57,7 +62,8 @@ question, never into the goal.
 
 These are the questions of your brief and of the voices that the code and the
 task cannot settle. Read `../dispatch/switches.md` for the `Owner questions`
-switch.
+switch. For work this council reads, these rules replace what step 2 of
+`factory` says about open questions: no issue is filed with one still open.
 
 - `ask`, the default: ask them all in one reply, each with your recommended
   answer, and stop. File the issue only once the owner has answered.
