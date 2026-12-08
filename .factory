@@ -13,6 +13,40 @@ the seat takes the first one that can run now. Reasoning: start at the default
 and raise it, up to the highest, only when the task needs it.
 
 | Seat | Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|---|
+| junior | claudeAgent | claude-haiku-5-5 | low | medium |
+| junior | cursor | grok-4.7 | low | medium |
+| junior | cursor | grok-4.6 | low | medium |
+| junior | codex | gpt-6-luna | high | high |
+| mid | claudeAgent | claude-sonnet-5-5 | low | medium |
+| mid | antigravity | gemini-4-neon | low | medium |
+| mid | antigravity | gemini-4-hydrogen | low | medium |
+| mid | antigravity | gemini-pro-orchestrator-argon | low | medium |
+| senior | claudeAgent | claude-opus-5-5 | high | max |
+| senior | antigravity | gemini-4-neon | high | high |
+| senior | antigravity | gemini-4-hydrogen | high | high |
+| senior | antigravity | gemini-pro-orchestrator-argon | high | high |
+| 10x | claudeAgent | claude-opus-5-5 | high | max |
+| 10x | claudeAgent | claude-fable-5-2 | high | max |
+| 10x | antigravity | gemini-4-neon | high | high |
+| 10x | antigravity | gemini-4-carbon | high | high |
+
+Nothing runs at the level above `high` and below `max`. A model with no `max`
+level stops at `high`.
+
+A junior gets clear instructions and only carries them out, so it runs at the
+lowest reasoning that works.
+
+## Councils
+
+One pool for both councils. Whoever starts a voice picks from it and sets the
+reasoning for the task, or takes the default.
+
+- **One voice:** it comes from another provider than the builder's.
+- **Several voices:** from as many providers as can run. The builder's
+  provider may be one of them, never all of them.
+
+| Council voice | Model | Reasoning: default | Reasoning: highest |
 |---|---|---|---|
 | codex | gpt-6-luna | high | max |
 | claudeAgent | claude-opus-5-5 | high | max |
