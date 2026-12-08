@@ -39,7 +39,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
 import { PROVIDERS, readPage, readToml, seatModel, tableUnder } from './context.mjs';
-import { mainCheckout, readSettings } from './dot-factory.mjs';
+import { mainCheckout, modelRows, readSettings } from './dot-factory.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
@@ -102,6 +102,15 @@ function run(cmd, cmdArgs, { cwd = project, timeout = 15000 } = {}) {
 const json = (r) => { try { return JSON.parse(r.out); } catch { return null; } };
 const uniq = (xs) => [...new Set(xs)];
 const HAS = (provider) => !run(PROVIDERS[provider].cmd, ['--version'], { timeout: 10000 }).gone;
+// Read before the --trim exit below, which needs them too.
+const plugin = readJson(path.join(ROOT, '.claude-plugin', 'plugin.json')) || {};
+const market = readJson(path.join(ROOT, '.claude-plugin', 'marketplace.json')) || {};
+const pluginId = `${plugin.name}@${market.name}`;
+const codexHome = process.env.CODEX_HOME || path.join(HOME, '.codex');
+// Codex's plugin list is asked once per run: the trim and the check both ask.
+// Declared here, not next to trimPlan, because the --trim exit runs first.
+let codexPlugin;
+const codexPluginState = () => (codexPlugin ??= pluginState('codex', codexHome));
 if (args.trim) { trim(every('--keep')); process.exit(0); }
 if (args['move-state']) process.exit(moveState(mainCheckout(project)));
 if (args.init) process.exit(init());
@@ -248,9 +257,6 @@ const profile = readText(path.join(project, PROFILE));
 if (args['draft-profile']) { process.stdout.write(draftProfile()); process.exit(0); }
 
 // ---- 3. skills reachable ----------------------------------------------------
-const plugin = readJson(path.join(ROOT, '.claude-plugin', 'plugin.json')) || {};
-const market = readJson(path.join(ROOT, '.claude-plugin', 'marketplace.json')) || {};
-const pluginId = `${plugin.name}@${market.name}`;
 const marketRepo = (String(plugin.repository || '').match(/github\.com\/([^/]+\/[^/.]+)/) || [])[1];
 const linkCmd = `node ${repoPath}/scripts/install.mjs --project ${projectPath}`;
 
@@ -300,7 +306,6 @@ function agent(name, cmd, cliHome, dirs, installFix, offFix = installFix) {
   reach.push(state);
 }
 const at = (...p) => path.join(...p, 'skills');
-const codexHome = process.env.CODEX_HOME || path.join(HOME, '.codex');
 agent('Claude Code', 'claude', claudeHome, [at(project, '.claude'), at(HOME, '.claude')],
   `claude plugin install ${plugin.name} --marketplace ${marketRepo}`, `claude plugin enable ${pluginId}`);
 agent('Codex', 'codex', codexHome, [at(project, '.agents'), at(HOME, '.agents'), at(HOME, '.codex')],
@@ -913,18 +918,26 @@ function settingsText(choices) {
 function settingsGaps(md, report) {
   const template = readText(path.join(ROOT, 'templates', 'dot-factory.md'));
   const out = ['Models', 'Councils', 'Switches', 'Notes'].filter((h) => !md.split('\n').includes(`## ${h}`)).map((h) => `no "## ${h}" section`);
-  const used = (r) => r.Provider || r.Model;
-  const models = tableUnder(md, 'Models');
-  for (const { Seat } of tableUnder(template, 'Models')) if (!models.some((r) => r.Seat === Seat && used(r))) out.push(`no model for the ${Seat} seat`);
-  if (!tableUnder(md, 'Councils').some(used)) out.push('no council pool');
+  // Model rows are read only by the shared reader: a bad row is a gap with its message.
+  const read = (seat) => {
+    try { return modelRows(md, seat); } catch (e) { out.push(e.message); return null; }
+  };
+  const seats = [];
+  for (const { Seat } of tableUnder(template, 'Models')) {
+    const rows = read(Seat);
+    if (rows?.length === 0) out.push(`no model for the ${Seat} seat`);
+    seats.push(...(rows || []).map((r) => [`${Seat} seat`, r]));
+  }
+  const pool = read(null);
+  if (pool?.length === 0) out.push('no council pool');
   const have = tableUnder(md, 'Switches').map((r) => r.Switch);
   for (const { Switch, Value } of tableUnder(template, 'Switches')) if (!have.includes(Switch)) out.push(`no row "${Switch}": it takes its default, ${Value}`);
   if (!report) return [...out, 'models not checked: give --report'];
-  const rows = [...models.map((r) => [`${r.Seat} seat`, r]), ...tableUnder(md, 'Councils').map((r) => ['council pool', r])];
-  for (const [where, r] of rows.filter(([, r]) => used(r))) {
-    if (report.can.get(r.Provider)?.has(r.Model)) continue;
-    const name = `${where}: ${text(r.Provider)} ${text(r.Model)}`;
-    out.push(report.unnamed.has(r.Provider) ? `${name} is not named in the report: search for it before you call it gone` : `${name} cannot run now: propose a replacement`);
+  const rows = [...seats, ...(pool || []).map((r) => ['council pool', r])];
+  for (const [where, r] of rows) {
+    if (report.can.get(r.provider)?.has(r.model)) continue;
+    const name = `${where}: ${text(r.provider)} ${text(r.model)}`;
+    out.push(report.unnamed.has(r.provider) ? `${name} is not named in the report: search for it before you call it gone` : `${name} cannot run now: propose a replacement`);
   }
   return out;
 }
@@ -1090,7 +1103,8 @@ function seatFiles(provider, offered) {
     const id = `seat:${seat}`;
     const file = `.claude/agents/${seat}.md`;
     const full = path.join(project, file);
-    const chosen = seatModel(project, provider, seat);
+    let chosen;
+    try { chosen = seatModel(project, provider, seat); } catch (e) { return { id, seat, file, note: `not written: ${e.message}`, open: true }; }
     if (fs.existsSync(full)) {
       const stale = chosen && !readText(full)?.includes(chosen.model);
       return { id, seat, file, note: stale ? `kept as it is; .factory now says ${chosen.model}` : 'already there' };
@@ -1130,10 +1144,14 @@ function trimPlan(provider, keep = []) {
       return parts.map((_, i) => keys.get(parts.slice(0, i + 1).join('.'))).find((v) => v !== undefined) ?? null;
     };
   }
-  const plan = { page, full, old, offered, add: [], there: [], theirs: [], left: [], seats: seatFiles(provider, offered) };
+  const plan = { page, full, old, offered, add: [], there: [], theirs: [], left: [], held: [], seats: seatFiles(provider, offered) };
+  // The factory may be a Codex plugin here: its `plugins._default` line would turn its skills off.
+  const factoryPlugin = provider === 'codex' ? codexPluginState() : null;
+  const held = factoryPlugin === 'on' || factoryPlugin === 'unclear';
   for (const item of page.items) {
     const value = have(item);
-    if (value !== null) (item.deny || value === JSON.stringify(item.value) || value === item.value ? plan.there : plan.theirs).push(item);
+    if (held && item.id.startsWith('plugins._default')) plan.held.push({ ...item, state: factoryPlugin });
+    else if (value !== null) (item.deny || value === JSON.stringify(item.value) || value === item.value ? plan.there : plan.theirs).push(item);
     else if (offered.includes(item.id) || keep.includes(item.id)) plan.left.push(item);
     else plan.add.push(item);
   }
@@ -1180,6 +1198,7 @@ function trim(keep) {
     for (const i of plan.add) console.log(`    add ${shownItem(i, plan.page.kind)}`);
     for (const i of plan.theirs) console.log(`    kept your value of ${i.id}`);
     for (const i of plan.left) console.log(`    left on: ${i.id}`);
+    for (const i of plan.held) console.log(`    left out ${i.id}: the factory may be installed as a Codex plugin here (\`codex plugin list\` says ${i.state}), and this line would turn its skills off`);
     for (const x of plan.seats) console.log(`  ${x.file}: ${keep.includes(x.id) ? 'not written: kept off' : x.note}`);
     if (plan.page.owner) console.log(`  Only you can set these; setup never writes them:\n    ${plan.page.owner.replace(/\n/g, '\n    ')}`);
     if (!args.apply) continue;

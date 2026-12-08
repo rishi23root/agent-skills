@@ -133,9 +133,10 @@ relative to the skill the receiver loaded.
 ## What a brief may carry
 
 Links and paths to the work: the ticket, the spec, the pack, the files at
-stake. Never the conversation, a notes folder or file contents. The paths
-must work where the run is: a run in another worktree or on another machine
-cannot see files not in git.
+stake. Never the conversation, a notes folder or file contents, `.factory`'s
+notes included: each run reads those itself ([dot-factory.md](dot-factory.md),
+"Notes"). The paths must work where the run is: a run in another worktree or
+on another machine cannot see files not in git.
 
 ## When a helper returns
 

@@ -263,6 +263,15 @@ for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) 
     if (fence.next(line) && SKILL_PATH.test(line)) errors.push(`${rel(file)}:${i + 1}: a skill's file path in a brief template; name the skill by its phrase (skills/dispatch/helper-start.md)`);
   });
 }
+// A seat file is a whole brief, so every line counts, not only fenced ones. A
+// bare name (`review`, or "review skill") may load a provider's own skill.
+const SKILL_NAMES = [...byName.keys()].join('|');
+const BARE_SKILL = new RegExp(`\`(?:${SKILL_NAMES})\`|\\b(?:${SKILL_NAMES}) skill\\b`);
+for (const file of markdownUnder(path.join(ROOT, 'templates', 'seats'))) {
+  lf(file).forEach((line, i) => {
+    if (SKILL_PATH.test(line) || BARE_SKILL.test(line)) errors.push(`${rel(file)}:${i + 1}: a seat file names a skill by its path or bare name; name it by its phrase (skills/dispatch/helper-start.md, "Naming a skill")`);
+  });
+}
 
 // ---- phrases: each is in its skill's description ----------------------------
 const PHRASES = 'skills/dispatch/helper-start.md';

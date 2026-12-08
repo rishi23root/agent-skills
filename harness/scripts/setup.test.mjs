@@ -950,7 +950,13 @@ const FACTORY = `## Models
 |---|---|---|---|
 | claudeAgent | big-model | high | max |
 `;
-const trimWorld = (files = {}, opts = {}) => world({ files: { '.factory': FACTORY, ...files }, ...opts });
+// Codex's plugin list is answered "absent" unless a test says otherwise: a failed
+// answer reads as "unclear", which the trim now treats as a reason to hold plugin lines.
+const trimWorld = (files = {}, { answers = {}, ...opts } = {}) => world({
+  files: { '.factory': FACTORY, ...files },
+  answers: { 'codex plugin list --json': say([]), ...answers },
+  ...opts,
+});
 const at = (w, file) => fs.readFileSync(path.join(w.proj, file), 'utf8');
 const trimRun = (w, ...a) => { const r = w.setup('--trim', ...a); assert.equal(r.code, 0, r.err + r.out); return r.out; };
 const contextLine = (w) => find(w.rows().rows, 'Unused tools and skills off in this project');
@@ -1011,6 +1017,25 @@ test('trim: an existing settings file keeps every line it had, and its own value
   assert.match(toml, /\[plugins\._default\]\nenabled = false/);
   assert.equal(at(w, '.claude/agents/junior.md'), 'my own junior\n');
   assert.match(out, /kept your value of includeGitInstructions/);
+});
+
+test('trim: Codex plugin lines are held while the factory may be a Codex plugin', () => {
+  const plugin = (answer) => ({ answers: { 'codex plugin list --json': answer } });
+  for (const state of ['on', 'unclear']) {
+    const answer = state === 'on' ? say([{ id: 'agent-skills@rishi23root', enabled: true }]) : say('not json');
+    const w = trimWorld({}, plugin(answer));
+    const out = trimRun(w, '--apply', '--provider', 'codex');
+    const toml = at(w, '.codex/config.toml');
+    assert.doesNotMatch(toml, /plugins\._default/, state);
+    assert.match(toml, /\[apps\._default\]\nenabled = false/, state);
+    assert.match(out, new RegExp(`left out plugins\\._default\\.enabled: the factory may be installed as a Codex plugin here \\(\`codex plugin list\` says ${state}\\)`), state);
+    const record = JSON.parse(at(w, 'docs/agents/context-trim.json'));
+    assert.ok(!record.codex.includes('plugins._default.enabled'), state);
+  }
+  const off = trimWorld({}, plugin(say([{ id: 'agent-skills@rishi23root', enabled: false }])));
+  const out = trimRun(off, '--apply', '--provider', 'codex');
+  assert.match(at(off, '.codex/config.toml'), /\[plugins\._default\]\nenabled = false/);
+  assert.doesNotMatch(out, /left out/);
 });
 
 test('trim: a file with Windows line endings keeps them', () => {
@@ -1299,7 +1324,7 @@ test('init: a committed .factory gets no ignore line', () => {
 });
 
 test('init: typed again, it names the rows that cannot run and leaves the file alone', () => {
-  const old = '## Models\n\n| Seat | Provider | Model |\n|---|---|---|\n| junior | gamma | g-off |\n| mid | beta | b-other |\n| senior | alpha | a-big |\n';
+  const old = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | gamma | g-off | | |\n| mid | beta | b-other | | |\n| senior | alpha | a-big | | |\n';
   const w = initWorld(null, { '.factory': old });
   const r = w.init('--apply');
   assert.match(r.out, /junior seat: gamma g-off cannot run now/);
@@ -1308,6 +1333,15 @@ test('init: typed again, it names the rows that cannot run and leaves the file a
   assert.match(r.out, /no "## Switches" section/);
   assert.doesNotMatch(r.out, /a-big cannot/);
   assert.equal(at(w, '.factory'), old);
+});
+
+test('init: a backticked model and a seat in another case count; a reasoning value not allowed is a gap with its message', () => {
+  const md = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| Junior | gamma | `g-small` | | |\n| mid | beta | b-big | huge | high |\n| senior | alpha | a-big | | |\n';
+  const w = initWorld(null, { '.factory': md });
+  const r = w.init('--apply');
+  assert.doesNotMatch(r.out, /no model for the junior seat/);
+  assert.match(r.out, /a row of seat "mid" needs both reasoning cells from low, medium, high, xhigh, max/);
+  assert.equal(at(w, '.factory'), md);
 });
 
 test('init: a file that is a link out of the project is not written', { skip: process.platform === 'win32' }, () => {

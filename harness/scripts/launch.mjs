@@ -51,7 +51,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSettings } from './dot-factory.mjs';
+import { modelRows, readSettings, REASONING } from './dot-factory.mjs';
 import { decode, NotThePage, parse } from './html.mjs';
 import { HELD, labelNames, STATES } from './states.mjs';
 
@@ -187,30 +187,8 @@ function levelRow(level, seniority, tiers) {
 // ---- the project's .factory ------------------------------------------------------
 // The rules are skills/dispatch/dot-factory.md. The file is data: a value that
 // is not of the expected shape stops the run.
-const REASONING = ['low', 'medium', 'high', 'xhigh', 'max'];
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._\/:@-]*$/;
 const NOTES_CAP = 1500;
-// The rows of one seat, first choice first. A row with no provider and no model
-// is the template's empty one.
-function seatRows(source, seat) {
-  if (section(source.text, 'Models') === null) return [];
-  const { body, at } = table(source, 'Models');
-  const columns = ['Seat', 'Provider', 'Model', 'Reasoning: default', 'Reasoning: highest'].map(at);
-  const seen = new Set();
-  return body.map((c) => columns.map((i) => plain(c[i] || '')))
-    .filter(([s, provider, model]) => s.toLowerCase() === seat && (provider || model))
-    .map(([, provider, model, usual, highest]) => {
-      const bad = (what) => die(`.factory, "## Models", a row of seat "${seat}" ${what}`);
-      if (!NAME.test(provider) || !NAME.test(model)) bad('has no readable "Provider" and "Model"');
-      const [low, top] = [usual, highest].map((v) => v.toLowerCase());
-      if ((low || top) && !(REASONING.includes(low) && REASONING.indexOf(top) >= REASONING.indexOf(low))) {
-        bad(`needs both reasoning cells from ${REASONING.join(', ')}, the default no higher than the highest, or both empty`);
-      }
-      if (seen.has(`${provider}/${model}`)) bad(`names ${provider}/${model} twice`);
-      seen.add(`${provider}/${model}`);
-      return { provider, model, usual: low, highest: top };
-    });
-}
 
 // ---- the project's switches ------------------------------------------------------
 // The rules are skills/dispatch/switches.md. The values and defaults are read
@@ -284,7 +262,7 @@ function modelFor(seat, { text, folder }, { down, reasoning }) {
   if (folder) notices.push('.factory is still the old state folder: run harness/scripts/setup.mjs --move-state in the project');
   const notes = text && section(text, 'Notes');
   if (notes && notes.trim().length > NOTES_CAP) notices.push(`.factory "## Notes" is over ${NOTES_CAP} characters: a thread reads only the first ${NOTES_CAP}`);
-  const listed = text ? seatRows({ file: '.factory', text }, seat) : [];
+  const listed = text ? modelRows(text, seat, die) : [];
   const row = listed.find((r) => !down.includes(r.provider) && !down.includes(`${r.provider}/${r.model}`));
   if (!row) {
     const why = listed.length ? `every .factory row for seat ${seat} is down` : `no .factory row for seat ${seat}`;
@@ -628,7 +606,7 @@ function subIssue(mine, number, run) {
   const reasons = [];
   const named = [...new Set([...[mine['sub-issue of'], ...(mine['sub-issue of links'] || [])].join(' ')
     .matchAll(/#(\d+)\b|\/issues\/(\d+)\b/g)].map((m) => Number(m[1] || m[2])))];
-  const one = named.length === 1 && named[0] !== number;
+  const one = named.length === 1 && named[0] > 0 && named[0] !== number;
   if (!one) reasons.push('the Sub-issue of line does not name one other issue: write its task as #<number>');
   if (mine.level === undefined) reasons.push('a sub-issue names its lead\'s seat on a Level line, and it has none');
   if (!run) reasons.push('a sub-issue\'s Base is its run\'s integration branch, the head of an open final PR, and this Base is not');

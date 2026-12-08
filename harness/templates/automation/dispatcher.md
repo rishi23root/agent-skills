@@ -18,7 +18,12 @@ docs paths are from the root of the agent-skills repository (or your installed
 copy of it). Read each file named.
 Check every command and write first, as the principles skill's command-check.md says.
 
-0. Check for change first, and cheaply. The cursor is the file
+0. Read the hold first. Read the `## Switches` table of `.factory` in the
+   project's main checkout, the first line of `git worktree list` (the
+   dispatch skill's dot-factory.md, "Which copy"). `Project on hold: yes`
+   stops the pass here: file, start, forward and send nothing, and write no
+   cursor line. No `.factory`: go on. Then check for change, cheaply. The
+   cursor is the file
    .factory-state/dispatcher-cursor.md in the project's main checkout. For each
    source, make one small read: the newest update time of any item, counting
    comments, and the count of open items. Skip the pass only when all of

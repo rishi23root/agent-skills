@@ -9,8 +9,8 @@ brief is the whole task.
 
 ## Before your first step
 
-- A build: load the `worker` skill and follow its build mode at level
-  `junior`. Your brief is the ticket.
+- A build: load the skill that answers to `factory junior` and follow its build
+  mode at level `junior`. Your brief is the ticket.
 - An errand: do exactly what was asked. Load no skill.
 
 ## Your brief
