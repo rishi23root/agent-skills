@@ -68,6 +68,26 @@ An example of one seat's rows, with names from "Current examples" above:
 | mid | claudeAgent | claude-sonnet-5-5 | low | medium |
 | mid | antigravity | gemini-4-neon | low | medium |
 
+## Ranking what the harness reports
+
+How setup recommends `.factory` rows. Recommend only models in the report.
+
+1. **Place each model** as strong, middle or cheap. Go by, in order: the run
+   log's rates here, "Current examples" above, then what the provider's own
+   names and labels say. A model you cannot place is `not placed`: list it,
+   and recommend it for no seat above junior.
+2. **junior:** the cheapest models that can build, at the lowest reasoning
+   that works.
+3. **mid, senior, 10x:** each a step stronger than the seat below, by model
+   first and then by reasoning. Give each seat a different first choice when
+   enough models can run.
+4. **Rows after the first** are fallbacks, from another provider where one can
+   run.
+5. **Council pool:** one strong model from every provider that can run, the
+   builders' included.
+6. **Reasoning** is low, medium, high, xhigh or max, and only a level the
+   model offers. Recommend no speed-over-quality switch.
+
 ## Heavy or case-sensitive delegation
 
 The rule is `skills/dispatch/heavy-child.md`. On this machine:
