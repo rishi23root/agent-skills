@@ -10,6 +10,7 @@
 // Tokens the template may use:
 //   {{skill:<name>}}      a skill's name, drawn in the colour of its kind
 //   {{cmd:<name>}}        /<name>, for a skill you can type. Words after the name are kept
+//   {{plugincmd:<name>}}  /<plugin>:<name>, how a plugin install names a skill you can type
 //   {{count:<what>}}      skills | procedures | layers, as a word
 //   {{Count:<what>}}      the same, with a capital letter
 //   {{typed:procedures}}  the procedures you can type, as commands
@@ -158,6 +159,13 @@ const html = template.replace(/\{\{([A-Za-z-]+)(?::([^{}]*))?\}\}/g, (token, nam
       if (s) mentioned.add(s.name);
       if (s && !s.typed) return fail(`${token}: "${id}" is not a skill you can type`);
       return s ? `<code>/${esc([s.name, ...rest].join(' '))}</code>` : '';
+    }
+    case 'plugincmd': {
+      const s = known(arg, token);
+      if (s) mentioned.add(s.name);
+      if (s && !s.typed) return fail(`${token}: "${arg}" is not a skill you can type`);
+      const pluginName = JSON.parse(read(path.join(ROOT, '.claude-plugin', 'plugin.json'))).name;
+      return s ? `<code>/${esc(pluginName)}:${esc(s.name)}</code>` : '';
     }
     case 'count': case 'Count': {
       if (!(arg in counts)) return fail(`unknown count in ${token}`);

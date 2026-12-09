@@ -21,6 +21,10 @@
 // Examples of a target: <project>/.claude/skills (one project only),
 // ~/.claude/skills, ~/.agents/skills, ~/.cursor/skills.
 //
+// --project also puts the two seat files (.claude/agents/ in this repository)
+// into <project>/.claude/agents, the only folder Claude Code reads them from.
+// --target never does: it names a skills folder only.
+//
 // An install also removes a folder it made earlier under a name that is no longer a skill (a renamed skill's old folder).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,6 +64,18 @@ const isOurLink = (p) => {
 };
 const isOurCopy = (p) => fs.existsSync(path.join(p, '.agent-skills-copy'));
 
+// Seat files: the subagent definitions Claude Code reads from <project>/.claude/agents.
+const SEAT_SRC = path.join(ROOT, '.claude', 'agents');
+const SEAT_MARK = '<!-- installed by agent-skills/scripts/install.mjs -->\n';
+const seatNames = named(args.project) && fs.existsSync(SEAT_SRC)
+  ? fs.readdirSync(SEAT_SRC).filter((f) => f.endsWith('.md')).sort() : [];
+const seatDir = named(args.project) ? path.resolve(args.project, '.claude', 'agents') : null;
+const seatIsOurs = (p) => {
+  const to = linkTarget(p);
+  if (to) return to.startsWith(SEAT_SRC + path.sep);
+  try { return fs.readFileSync(p, 'utf8').endsWith(SEAT_MARK); } catch { return false; }
+};
+
 // Names of every skill, core and add-on, so an add-on installed earlier is never pruned.
 const known = new Set([...core, ...addOn].map((s) => s.dir));
 function prune(target) {
@@ -80,12 +96,21 @@ if (args.remove) {
     else if (present(dest)) say('left alone (not installed by this script): ' + dest);
   }
   for (const target of targets) prune(target);
+  for (const f of seatNames) {
+    const dest = path.join(seatDir, f);
+    if (!present(dest)) continue;
+    if (seatIsOurs(dest)) { say('remove seat file ' + dest); if (!dry) fs.unlinkSync(dest); }
+    else say('left alone (not installed by this script): ' + dest);
+  }
   process.exit(0);
 }
 
 // Refuse to overwrite anything this script did not put there.
-const clashes = targets.flatMap((target) => skills.map((s) => path.join(target, s.dir)))
-  .filter((p) => present(p) && !isOurLink(p) && !isOurCopy(p));
+const clashes = [
+  ...targets.flatMap((target) => skills.map((s) => path.join(target, s.dir))).filter(
+    (p) => present(p) && !isOurLink(p) && !isOurCopy(p)),
+  ...seatNames.map((f) => path.join(seatDir, f)).filter((p) => present(p) && !seatIsOurs(p)),
+];
 if (clashes.length) {
   console.error('These already exist and were not installed by this script. Nothing was changed:');
   for (const c of clashes) console.error('  ' + c);
@@ -133,6 +158,18 @@ for (const s of skills) {
   }
 }
 say(`${skills.length} skills ${args.copy ? 'copied' : 'linked'} into ${target}`);
+}
+if (seatNames.length) {
+  if (!dry) fs.mkdirSync(seatDir, { recursive: true });
+  for (const f of seatNames) {
+    const src = path.join(SEAT_SRC, f);
+    const dest = path.join(seatDir, f);
+    if (present(dest)) { say('replace seat file ' + f); if (!dry) fs.unlinkSync(dest); } else say('seat file ' + f);
+    if (dry) continue;
+    if (args.copy) fs.writeFileSync(dest, fs.readFileSync(src, 'utf8').replace(/\n*$/, '\n') + SEAT_MARK);
+    else fs.symlinkSync(src, dest, 'file');
+  }
+  say(`${seatNames.length} seat files ${args.copy ? 'copied' : 'linked'} into ${seatDir}`);
 }
 say('Typed by you: ' + skills.filter((s) => s.typed).map((s) => '/' + s.dir).join(' '));
 say('Restart the agent session so it sees them.');

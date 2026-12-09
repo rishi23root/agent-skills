@@ -132,14 +132,19 @@ and shows it in the run's summary.
 
 ## Install
 
-One command per agent. Each one installs every skill and the scripts, and
-updates itself when a new version is released.
-
-**Claude Code** (2.1.275 or later):
+**Claude Code** (2.1.275 or later). Run in a shell, not inside a session:
 
 ```
 claude plugin install agent-skills --marketplace rishi23root/agent-skills
 ```
+
+Add `--scope project` to try it in one project first.
+It installs all 14 skills and two seat files (`junior`, `review-voice`). A
+plugin prefixes every name with `agent-skills:`: restart the session, then
+type `/agent-skills:factory` or `/agent-skills:factory-improve` followed by a
+task. A new version arrives with `claude plugin update agent-skills@rishi23root`
+(restart to apply); it is picked up only when `version` in
+`.claude-plugin/plugin.json` is raised.
 
 **Codex:**
 
@@ -148,9 +153,12 @@ codex plugin marketplace add rishi23root/agent-skills
 codex plugin add agent-skills@rishi23root
 ```
 
-These install for your user, in every project. To try one project first, add
-`--scope project` to the Claude Code command. Restart the agent session, then
-type `/factory` or `/factory-improve` followed by a task.
+Tested: the plugin installs and Codex lists the 14 skills, named
+`agent-skills:<skill>`. Not verified: running a task from it. Codex has no
+seat files here. Update with `codex plugin marketplace upgrade` (not verified).
+
+**Antigravity, Cursor and others** have no plugin route: use the clone route
+below.
 
 Requirements: Node 20 or later, git, and an authenticated GitHub CLI (`gh`).
 
@@ -168,7 +176,8 @@ node scripts/install.mjs --project <project>
 ```
 
 `--project` links the skills into two folders, for every agent that opens
-that project:
+that project, and links the two seat files into `<project>/.claude/agents`
+(Claude Code reads them only there):
 
 | Folder | Read by |
 |---|---|
@@ -213,8 +222,8 @@ The harness add-on's six scripts are under
 ## Harness add-on (optional)
 
 The core is all a project needs. `harness/` holds what one owner's machine
-and harness use on top. No core skill loads it, and the plugin ships it only
-as files beside the core.
+and harness use on top. No core skill loads it, and the plugin ships its two
+add-on skills (`factory-setup`, `runlog`) with the core.
 
 | Part | What it is |
 |---|---|
@@ -233,8 +242,7 @@ as files beside the core.
 
 To install the add-on skills too, add `--harness`:
 `node scripts/install.mjs --project <project> --harness`. `--remove` takes out
-both. With the plugin, link them from the plugin's folder the same way, or
-leave them out.
+both. The plugin already includes them.
 
 ## What is proven and what is not
 

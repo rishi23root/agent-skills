@@ -23,8 +23,10 @@ runs.
 ## Starting a seat
 
 A project may hold seat definitions, `junior` and `review-voice`, written by
-setup. Where your harness lists one and you start that seat, start the
-subagent by that name: it loads only what the seat uses.
+setup or the installer. An installed plugin ships them too, and a plugin
+names each one with its prefix: `agent-skills:junior`, `agent-skills:review-voice`. Start the subagent by the name your
+harness lists for the seat, with or without the prefix: it loads only what
+the seat uses.
 
 The file names no model and no reasoning level, so `.factory` stays the one
 place a model is named. Pass both at every start: the model of the seat's row

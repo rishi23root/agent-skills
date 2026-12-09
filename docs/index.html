@@ -398,13 +398,13 @@
 
 <section>
   <h2>Install</h2>
-  <p>One command per agent. Each one installs every skill and the scripts, and updates itself when a new version is released.</p>
-  <h3>Claude Code <span class="note">(2.1.275 or later)</span></h3>
+  <p>One command per agent installs every skill and the seat files.</p>
+  <h3>Claude Code <span class="note">(2.1.275 or later). Run in a shell, not inside a session</span></h3>
   <pre><code>claude plugin install agent-skills --marketplace rishi23root/agent-skills</code></pre>
   <h3>Codex</h3>
   <pre><code>codex plugin marketplace add rishi23root/agent-skills
 codex plugin add agent-skills@rishi23root</code></pre>
-  <p>Restart the agent session, then type <code>/factory</code> or <code>/factory-improve</code> followed by a task.</p>
+  <p>Restart the agent session. Installed as a plugin, type <code>/agent-skills:factory</code> or <code>/agent-skills:factory-improve</code> followed by a task. Installed from a clone, type <code>/factory</code> or <code>/factory-improve</code>.</p>
   <p class="small">Requirements: Node 20 or later, git, and an authenticated GitHub CLI (<code>gh</code>).</p>
 </section>
 
