@@ -7,10 +7,13 @@
 //   node harness/scripts/launch.mjs <issue number or URL>
 //     [--down <provider>[/<model>]]...  a row that cannot run now: take the next
 //     [--reasoning <level>]             raise it, up to the row's highest
+//     [--why "<reason>"]                needed for a row after the first, or a
+//                                       reasoning that is not the default
 //     [--owner-said-start]              the owner said to start this one: lifts
 //                                       "Project on hold", this once
 //
-// Prints one JSON object. Exit code 0: `ok` is true. 1: the issue must not
+// Prints one JSON object. `seatLine` is the seat-start line the thread starts
+// on (harness/scripts/seat.mjs). Exit code 0: `ok` is true. 1: the issue must not
 // start, and `reasons` says why. 2: the issue, the tracker or a rule file
 // could not be read, so nothing may start.
 //
@@ -54,6 +57,7 @@ import { fileURLToPath } from 'node:url';
 import { modelRows, readSettings, REASONING } from './dot-factory.mjs';
 import { decode, NotThePage, parse } from './html.mjs';
 import { HELD, labelNames, STATES } from './states.mjs';
+import { seatStart } from './seat.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // What the caller still has to check: this script cannot read it.
@@ -376,13 +380,16 @@ function overrides(text) {
 }
 function profile(dir) {
   let text = '';
+  let found = true;
   try { text = fs.readFileSync(path.join(dir, 'docs', 'agents', 'factory.md'), 'utf8'); } catch (e) {
     if (e.code !== 'ENOENT') die(`cannot read the profile: ${e.message}`);
+    found = false;
   }
   const labels = labelNames(text);
   // No profile, or no mode in it: pilot.
   const fleet = (section(text, 'Fleet') || '').match(/\*\*Mode:\*\*\s*(\w+)/)?.[1]?.toLowerCase();
-  return { labels, fleet: ['pilot', 'steady'].includes(fleet) ? fleet : 'pilot', copies: { dir, files: overrides(text) } };
+  const notices = found ? [] : ['no profile at docs/agents/factory.md: fleet mode pilot and the core policy files are assumed'];
+  return { labels, fleet: ['pilot', 'steady'].includes(fleet) ? fleet : 'pilot', copies: { dir, files: overrides(text) }, notices };
 }
 
 // ---- the ticket's block ----------------------------------------------------------
@@ -633,6 +640,12 @@ function closes(pr, n, repoUrl) {
   return new RegExp(`\\b(close[sd]?|fix(e[sd])?|resolve[sd]?):?\\s+#${n}\\b`, 'i').test(pr.body || '');
 }
 
+// The seat-start line of the thread's start (harness/scripts/seat.mjs), from the
+// same rows as its model. A refusal of that rule refuses the start.
+function seatLineFor(seat, { text }, { down, reasoning, why }) {
+  try { return seatStart(text, seat, { down, reasoning: reasoning || undefined, why }); } catch (e) { return die(e.message); }
+}
+
 function decide(arg, options) {
   const repo = gh(['repo', 'view', '--json', 'url,defaultBranchRef']);
   const issue = gh(['issue', 'view', arg, '--json', 'number,url,state,title,body,labels,comments']);
@@ -641,7 +654,7 @@ function decide(arg, options) {
   }
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
   const project = top.status === 0 ? top.stdout.trim() : process.cwd();
-  const { labels, fleet, copies } = profile(project);
+  const { labels, fleet, copies, notices: profileNotices } = profile(project);
   const open = all(['issue', 'list', '--state', 'open', '--json', 'number,labels']);
   const prs = all(['pr', 'list', '--state', 'open', '--json', 'number,url,body,headRefName,baseRefName,isCrossRepository,createdAt,closingIssuesReferences,files,changedFiles']);
   const page = rendered(issue.number);
@@ -773,13 +786,16 @@ function decide(arg, options) {
   }
 
   const head = { ok: !reasons.length, issue: issue.number, url: issue.url };
-  if (reasons.length) return { ...head, reasons, ...(switches.notices.length && { notices: switches.notices }) };
+  const shown = [...profileNotices, ...switches.notices];
+  if (reasons.length) return { ...head, reasons, ...(shown.length && { notices: shown }) };
 
   const { tier, effort } = tierFor(level, risk, heavy, seniority, tiers);
   const seat = seatFor(level, tier, seniority, tiers);
   const picked = modelFor(seat, settings, options);
   if (picked.refusal) return { ...head, ok: false, reasons: [picked.refusal] };
-  const notices = [...switches.notices, ...picked.notices];
+  const seatLine = seatLineFor(seat, settings, options);
+  if (seatLine.refusal) return { ...head, ok: false, reasons: [seatLine.refusal] };
+  const notices = [...profileNotices, ...switches.notices, ...picked.notices];
   if (switches.hold) notices.push('.factory says the project is on hold: started on the owner\'s word, for this start only');
   const { mode, runtimeMode } = threadMode();
   const title = titleOf(level, issue.number, issue.title);
@@ -793,6 +809,7 @@ function decide(arg, options) {
     tier,
     modelSeat: seat,
     effort: picked.effort ?? effort,
+    seatLine: seatLine.line,
     ...(picked.selection && { modelSelection: picked.selection }),
     startWork: switches.startWork,
     ...(notices.length && { notices }),
@@ -806,13 +823,14 @@ function decide(arg, options) {
 
 // The issue, then the options, each with its value.
 function parseCommand([first = '', ...rest]) {
-  const options = { down: [], reasoning: '', ownerSaid: false };
+  const options = { down: [], reasoning: '', ownerSaid: false, why: undefined };
   for (let i = 0; i < rest.length; i += 2) {
     const [name, value = ''] = [rest[i], rest[i + 1]];
     // The one option with no value.
     if (name === '--owner-said-start' && !options.ownerSaid) { options.ownerSaid = true; i -= 1; }
     else if (name === '--down' && NAME.test(value)) options.down.push(value);
     else if (name === '--reasoning' && !options.reasoning && REASONING.includes(value)) options.reasoning = value;
+    else if (name === '--why' && options.why === undefined && value.trim() && value.length <= 200 && !/[\r\n]/.test(value)) options.why = value;
     else return null;
   }
   const arg = first.replace(/^#/, '');
@@ -821,7 +839,7 @@ function parseCommand([first = '', ...rest]) {
 
 const command = parseCommand(process.argv.slice(2));
 if (!command) {
-  console.error('usage: launch.mjs <issue number or URL> [--down <provider>[/<model>]]... [--reasoning low|medium|high|xhigh|max] [--owner-said-start]');
+  console.error('usage: launch.mjs <issue number or URL> [--down <provider>[/<model>]]... [--reasoning low|medium|high|xhigh|max] [--why "<reason>"] [--owner-said-start]');
   process.exit(2);
 }
 try {

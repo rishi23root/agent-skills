@@ -144,17 +144,37 @@ test('an approved issue prints what its thread starts with', () => {
 
 test('the first row that is down is skipped for the next one of the seat', () => {
   for (const down of ['claudeAgent/first-model', 'claudeAgent']) {
-    const o = allowed(withRows(), ['7', '--down', down]);
+    const o = allowed(withRows(), ['7', '--down', down, '--why', 'claude is out']);
     assert.deepEqual(o.modelSelection, { instanceId: 'antigravity', model: 'second-model', options: [{ id: 'thought_level', value: 'medium' }] });
   }
   // With every row down the work still starts, on the session's model.
-  const o = allowed(withRows(), ['7', '--down', 'claudeAgent', '--down', 'antigravity']);
+  const o = allowed(withRows(), ['7', '--down', 'claudeAgent', '--down', 'antigravity', '--why', 'nothing runs']);
   assert.ok(!('modelSelection' in o));
   assert.match(o.notices.join('\n'), /every \.factory row for seat mid is down/);
 });
 
+test('the seat-start line is printed, and a row after the first needs --why', () => {
+  assert.equal(allowed(withRows()).seatLine, 'Seat start: mid, row 1 of 2, claudeAgent first-model, reasoning low');
+  const r = launch(withRows(), ['7', '--down', 'claudeAgent']);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.deepEqual(r.out.reasons, ['row 2 is not the first: say why with --why "<reason>"']);
+  assert.ok(!('modelSelection' in r.out) && !('seatLine' in r.out));
+  const o = allowed(withRows(), ['7', '--down', 'claudeAgent', '--why', 'claude is out']);
+  assert.equal(o.seatLine, 'Seat start: mid, row 2 of 2, antigravity second-model, reasoning medium, reason: claude is out');
+  assert.deepEqual(o.modelSelection, { instanceId: 'antigravity', model: 'second-model', options: [{ id: 'thought_level', value: 'medium' }] });
+  // A malformed --why is a usage error.
+  assert.equal(launch(withRows(), ['7', '--why', ''] ).status, 2);
+  assert.equal(launch(withRows(), ['7', '--why', 'x'.repeat(201)]).status, 2);
+});
+
+test('a profile that is not there is said in the notices', () => {
+  const o = allowed({ ...withRows(), mode: null });
+  assert.match(o.notices.join('\n'), /no profile at docs\/agents\/factory\.md: fleet mode pilot and the core policy files are assumed/);
+  assert.ok(!allowed(withRows()).notices?.some((n) => /no profile/.test(n)));
+});
+
 test('reasoning may be raised up to the row\'s highest, and no further', () => {
-  assert.deepEqual(allowed(withRows(), ['7', '--reasoning', 'high']).modelSelection.options, [{ id: 'effort', value: 'high' }]);
+  assert.deepEqual(allowed(withRows(), ['7', '--reasoning', 'high', '--why', 'hard bug']).modelSelection.options, [{ id: 'effort', value: 'high' }]);
   const r = launch(withRows(), ['7', '--reasoning', 'max']);
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.out.reasons.join('\n'), /reasoning max is above the highest of the row claudeAgent\/first-model for seat mid \(high\)/);

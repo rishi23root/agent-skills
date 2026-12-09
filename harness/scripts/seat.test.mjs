@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { tempDir } from './test-tmp.mjs';
+import { seatStart } from './seat.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const seat = (...args) => spawnSync(process.execPath, [path.join(HERE, 'seat.mjs'), ...args], { encoding: 'utf8' });
@@ -94,4 +95,27 @@ test('a row with empty reasoning cells prints reasoning default', () => {
   const r = seat('junior', '--dir', project('## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | a | m1 | | |\n'));
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout, 'Seat start: junior, row 1 of 1, a m1, reasoning default\n');
+});
+
+test('a --dir that is not a folder exits 2 before any .factory is read', () => {
+  const r = seat('junior', '--dir', path.join(tempDir('seat-'), 'missing'));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--dir .* is not a folder/);
+});
+
+test('a .factory that is still a folder exits 2 and names the move', () => {
+  const d = tempDir('seat-');
+  fs.mkdirSync(path.join(d, '.factory'));
+  const r = seat('junior', '--dir', d);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /old state folder: run harness\/scripts\/setup.mjs --move-state/);
+});
+
+test('seatStart gives the line, or the refusal, for the same rows', () => {
+  assert.deepEqual(seatStart(FACTORY, 'junior', {}), { line: 'Seat start: junior, row 1 of 3, a m1, reasoning low' });
+  assert.deepEqual(seatStart(FACTORY, 'junior', { down: ['a'] }), { refusal: 'row 2 is not the first: say why with --why "<reason>"' });
+  assert.deepEqual(seatStart(FACTORY, 'junior', { down: ['a'], why: 'x' }), { line: 'Seat start: junior, row 2 of 3, b m2, reasoning low, reason: x' });
+  assert.deepEqual(seatStart(FACTORY, 'junior', { reasoning: 'high', why: 'x' }), { refusal: 'reasoning high is above the highest of row 1 (medium)' });
+  assert.deepEqual(seatStart(FACTORY, 'junior', { down: ['a', 'b', 'c'] }), { refusal: 'every row is down: say why with --why "<reason>"' });
+  assert.deepEqual(seatStart(null, 'junior', {}), { line: "Seat start: junior, no row, this session's own model, reason: no .factory in the main checkout" });
 });

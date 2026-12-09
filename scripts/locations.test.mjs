@@ -102,3 +102,9 @@ test('the old rule missed factory-setup in a plugin', () => {
   assert.equal(fs.existsSync(path.join(setup, '..', '..', 'scripts', 'lib.mjs')), false);
   same(repoFor(setup).dir, plugin);
 });
+
+test('addOnFor takes only a plain skill name', () => {
+  const factory = path.join(base, 'linked', 'factory');
+  assert.ok(addOnFor(factory, 'runlog'));
+  for (const name of ['../runlog', 'run/log', '', 'Runlog', '-x']) assert.equal(addOnFor(factory, name), null, name);
+});

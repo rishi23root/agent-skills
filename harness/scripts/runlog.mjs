@@ -119,6 +119,12 @@ const health = (items) => {
 // Who ran, for a listing: an old row has a seat and no level.
 const who = (r) => r.level ?? r.seat;
 const checkEnum = (k, v) => { if (!ENUMS[k].includes(v)) die(`--${k} must be one of: ${ENUMS[k].join(', ')}`); };
+// A token count from the harness: digits only, at least 1.
+const tokenCount = (v) => (typeof v === 'string' && /^\d+$/.test(v) && Number(v) >= 1 ? Number(v) : die('--tokens takes the count the harness returned, a whole number above 0; with none, use --cannot tokens'));
+// The seat-start line seat.mjs prints: a row line, or the no-row line.
+const SEAT_ROW = /^Seat start: (junior|mid|senior|10x), row (\d+) of (\d+), (\S+) (\S+), reasoning (\S+)(, reason: .+)?$/;
+const SEAT_NO_ROW = /^Seat start: (junior|mid|senior|10x), no row, this session's own model, reason: .+$/;
+const SEAT_LINE_MAX = 400;
 
 if (cmd === 'add') {
   for (const k of REQUIRED) if (typeof a[k] !== 'string') die(`missing --${k}`);
@@ -130,25 +136,35 @@ if (cmd === 'add') {
   if (a['failed-start'] && a.status !== 'BLOCKED') die('--failed-start needs --status BLOCKED');
   if (a['failed-start'] && a.cannot !== undefined) die('a failed start never ran: leave out --cannot');
   const limits = cannot(a.cannot);
+  if (a.tokens !== undefined) tokenCount(a.tokens);
   if (!a['failed-start']) {
     const none = limits.includes('tokens');
     if (a.tokens === undefined && !none) die('give --tokens <the count the harness returned>, or --cannot tokens when it returned none');
     if (a.tokens !== undefined && none) die('--tokens and --cannot tokens contradict each other');
   }
   const seatLine = a['seat-line'];
-  if (seatLine !== undefined && (typeof seatLine !== 'string' || !seatLine.startsWith('Seat start: ') || /[\r\n]/.test(seatLine))) {
-    die('--seat-line takes the seat-start line as harness/scripts/seat.mjs prints it');
+  if (seatLine !== undefined) {
+    const malformed = () => die('--seat-line takes the seat-start line as harness/scripts/seat.mjs prints it');
+    if (typeof seatLine !== 'string' || seatLine.length > SEAT_LINE_MAX) malformed();
+    const parts = seatLine.match(SEAT_ROW);
+    if (parts) {
+      const [, , n, m, shown, model, reasoningShown, reasonPart] = parts;
+      if (Number(n) < 1 || Number(n) > Number(m) || (Number(n) > 1 && reasonPart === undefined)) malformed();
+      if (provider(shown) !== provider(a.provider)) die(`--seat-line names ${provider(shown)} but the row logs ${provider(a.provider)}`);
+      if (model !== a.model) die(`--seat-line names ${model} but the row logs ${a.model}`);
+      if (reasoningShown !== 'default' && reasoningShown !== a.effort) die(`--seat-line names ${reasoningShown} but the row logs ${a.effort}`);
+    } else if (!SEAT_NO_ROW.test(seatLine)) malformed();
   }
-  if (['subagent', 'thread'].includes(a.placement) && a.type !== 'review' && seatLine === undefined) {
-    die('a seat run needs --seat-line "<the seat-start line>": harness/scripts/seat.mjs prints it');
-  }
+  // A council voice (a spec row with no mode) and a review voice run no seat's start.
+  const seatRun = ['subagent', 'thread'].includes(a.placement) && a.type !== 'review' && !(a.type === 'spec' && a.mode === undefined);
+  if (seatRun && seatLine === undefined) die('a seat run needs --seat-line "<the seat-start line>": harness/scripts/seat.mjs prints it');
   const row = {
     t: new Date().toISOString(), type: a.type, size: a.size, level: a.level, mode: a.mode ?? null, placement: a.placement,
     provider: provider(a.provider), model: a.model, effort: a.effort, seatLine: typeof seatLine === 'string' ? seatLine : null, status: a.status, outcome: a.outcome,
     rounds: num(a.rounds, 'rounds'),
     ...Object.fromEntries(Object.entries(MEASURED).map(([flag, field]) => [field, num(a[flag], flag)])),
     ticket: typeof a.ticket === 'string' ? a.ticket : null,
-    failedStart: a['failed-start'] === true, cannot: cannot(a.cannot),
+    failedStart: a['failed-start'] === true, cannot: limits,
     extras: typeof a.extras === 'string' ? a.extras.split(',').map((s) => s.trim()).filter(Boolean) : [],
     lesson: typeof a.lesson === 'string' ? a.lesson : null,
   };
@@ -166,6 +182,7 @@ if (cmd === 'add') {
   if (from === 'merged' && rounds != null) die(`--rounds cannot be set with --outcome ${a.outcome}`);
   const n = read().filter((r) => r.ticket === a.ticket && r.outcome === from).length;
   if (!n) die(`no ${from} row for that ticket`);
+  if (a.tokens !== undefined) tokenCount(a.tokens);
   const measured = Object.fromEntries(Object.entries(MEASURED).filter(([flag]) => a[flag] !== undefined).map(([flag, field]) => [field, num(a[flag], flag)]));
   if (from === 'merged' && Object.keys(measured).length) die(`measured numbers cannot be set with --outcome ${a.outcome}`);
   // One record measures one run. Copied onto several rows it would count twice.
@@ -178,7 +195,9 @@ if (cmd === 'add') {
   for (const k of ['provider', 'model', 'result']) if (typeof a[k] !== 'string') die(`missing --${k}`);
   if (!['pass', 'fail'].includes(a.result)) die('--result must be one of: pass, fail');
   if (a.result === 'fail' && a.cannot !== undefined) die('a failed start never ran: leave out --cannot');
-  const line = { t: new Date().toISOString(), kind: 'smoke', provider: provider(a.provider), model: a.model, result: a.result, cannot: cannot(a.cannot) };
+  const limits = cannot(a.cannot);
+  if (limits.includes('tokens')) die('tokens marks a run row, not a smoke test');
+  const line = { t: new Date().toISOString(), kind: 'smoke', provider: provider(a.provider), model: a.model, result: a.result, cannot: limits };
   fs.mkdirSync(path.dirname(FILE), { recursive: true });
   fs.appendFileSync(FILE, JSON.stringify(line) + '\n');
   console.log('logged to ' + FILE);
@@ -235,7 +254,7 @@ if (cmd === 'add') {
   rows.forEach((r, i) => {
     const why = [];
     if (!r.ticket) why.push('no ticket');
-    if (r.status === 'DONE' && r.tokens == null && r.minutes == null) why.push('DONE with no tokens or minutes');
+    if (r.status === 'DONE' && r.tokens == null && r.minutes == null && !r.cannot?.includes('tokens')) why.push('DONE with no tokens or minutes');
     if (r.outcome === 'pending' && Date.parse(r.t) < old) why.push('pending for more than 14 days');
     if ((wasMerged(r) || ['sent-back', 'capped'].includes(r.outcome)) && r.rounds == null) why.push(`${r.outcome} with no review rounds`);
     if (why.length) problems.push(`run ${i + 1}  ${String(r.t).slice(0, 10)}  ${r.type}/${who(r)}  ${r.ticket || '-'}: ${why.join('; ')}`);

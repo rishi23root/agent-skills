@@ -114,6 +114,7 @@ export function repoFor(skillDir) {
 // installed. A clone found through local.md does not count: there the add-on
 // is installed only when it was linked or copied next to the core skills.
 export function addOnFor(skillDir, name) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) return null;
   const next = path.join(path.dirname(path.resolve(skillDir)), name);
   if (fs.existsSync(path.join(next, 'SKILL.md'))) return next;
   const repo = repoFor(skillDir);
