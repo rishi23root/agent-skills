@@ -87,7 +87,8 @@ You act for the PR's thread in these steps only. Check every command first
    before you write each voice's brief. Start each voice the brief names, in
    its row's order: on a ladder, the top-tier voice only after every check
    cleared. Do your harness's look for a voice's pending approval.
-5. **Wait for the voices** as your harness waits for a subagent. Save each
+5. **Wait for the voices** as your harness page's "Wait for a worker" row
+   says for a subagent or a delegate, never by a loop of reads. Save each
    report as it came back, in a `reports/` folder inside the pack.
 6. **Check each answer.** Its first line names the skill or the pack's
    `voice.md`. Read `../review/verdict.md` before you check the rest. A
