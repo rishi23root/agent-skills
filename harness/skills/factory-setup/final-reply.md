@@ -7,6 +7,9 @@ branch before the test run, and the reply the owner reads at the end.
 
 The test run starts from a fresh checkout of the default branch, so it sees
 only merged files. Uncommitted files here would make the test prove nothing.
+Setup's files land in one pull request before the test run, and the test
+run's line is read by a script from the pull request, the run log and the
+default branch, not from the manager's report (decision #372).
 
 - In a worktree (its folder differs from `git rev-parse --path-format=absolute
   --git-common-dir` without its last `/.git`), do this after the writes. List

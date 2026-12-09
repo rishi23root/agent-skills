@@ -19,7 +19,8 @@ this section comes before anything is built.
    Two accounts or setups of one provider are one provider. Tiers and model
    names are placed by `../dispatch/heavy-child.md`; write a model name
    nowhere else.
-3. **Ask one batch:** which provider manages, which builds, which reviews?
+3. **Put the choice in question 1 of the first message:** which provider
+   manages, which builds, which reviews. It is not a batch of its own.
    Recommend the family hint in `heavy-child.md`: builders on one provider,
    reviewers on another. The manager is the session the owner types in.
 4. **Warn plainly when no provider other than the builder's can review.**
@@ -30,15 +31,20 @@ this section comes before anything is built.
    provider as its own reviewer, not even when the owner says "that one for
    all of it". Say that no reviewer can be written yet, and step 7 writes
    `reviewers none`.
-5. **Offer to prove it** with the smoke test in `../principles/smoke-test.md`,
-   for the builders' and reviewers' providers, the reviewer's first, each in
-   its role's mode. The manager's needs none: it is this session. Say first
-   that each costs one cold start. A model fails: try the next on that
-   provider, then the next provider, and report each failure with its error.
-   A provider that asks before each command can run checks only while the
-   owner is at the desk: say so. Unattended, it can only be a voice that runs
-   nothing (`../dispatch/choose-model.md`), which is no second provider for
-   review. The line is `ok` only after a run you saw.
+5. **Test each recommended provider with one short run.** This is one of
+   the defaults in the first message, and it costs one short session each.
+   Use the smoke test in `../principles/smoke-test.md` for the builders' and
+   reviewers' providers, the reviewer's first, each in its role's mode. The
+   manager's needs none: it is this session. Say first that each costs one
+   cold start. A model fails: try the next on that provider, then the next
+   provider, and report each failure with its error. A provider that asks
+   before each command can run checks only while the owner is at the desk:
+   say so. Unattended, it can only be a voice that runs nothing
+   (`../dispatch/choose-model.md`), which is no second provider for review.
+   A provider is recommended for building or reviewing only after its test
+   run passed in this run. Until then, every row of it that you show is
+   marked "not tested yet", and the final reply says so. The line is `ok`
+   only after a run you saw.
 6. **Codex on Linux.** When the script's Codex sandbox line is `missing`,
    every Codex worker fails before its first command. The fix is one AppArmor
    profile and one reload, both as root, so both are the owner's:
@@ -68,40 +74,51 @@ For the Project files section. `.factory` names the models; no skill does.
 
 1. **Ask the harness what can run now** and every model each provider offers,
    with its reasoning levels (`<repo>/harness/docs/t3.md`, "The models
-   report"). Save the answer as the `--report` file.
+   report"). Save the answer as the `--report` file. Every row you show or
+   propose comes from this run's report: never a model from memory, an older
+   run or another project, unless the report names it. The script refuses the
+   others.
 2. **Show the list** the script prints from it, whole. It leaves out what
    cannot run. A "Not complete" line: get the missing names before you
    recommend, or tell the owner how many the harness would not name.
 3. **Recommend** a table for every seat and for the council pool, as
    `<repo>/harness/docs/models.md`, "Ranking what the harness reports", says.
    Give each row one line of reason.
-4. **Ask in one batch.** For each seat and the pool: which models may run, in
-   order, each with a default and a highest reasoning level? "Yes" accepts a
-   row. Put in `models` and `councils` only rows the owner saw and accepted.
-5. Pass on what the script says under the list, such as seats that share a
+4. **The rows are question 1 of the first message,** not a batch of their
+   own. Show each seat's rows and the pool's rows there, in the order they
+   may run, each with a default and a highest reasoning level. "Yes" accepts
+   a row. Put in `models` and `councils` only rows the owner saw and accepted.
+5. **Copy from another project.** When the owner gives the path of another
+   project's `.factory`, run
+   `node <repo>/harness/scripts/setup.mjs --init --report <file> --from <that path>`.
+   Show what it copied and what it did not copy, and why. Ask for a path;
+   never search the disk for one.
+6. Pass on what the script says under the list, such as seats that share a
    model.
-6. **Typed again later,** run the script with `--init --report <file>` alone.
+7. **Typed again later,** run the script with `--init --report <file>` alone.
    For each row it says cannot run, propose one replacement row with its
    reason.
 
 ## Harness settings
 
-Read "Settings the factory relies on" in `<repo>/harness/docs/t3.md`. For each
-row that applies to this harness:
+Never ask about these. Read "Settings the factory relies on" in
+`<repo>/harness/docs/t3.md`. List each row that applies to this harness in
+the final reply, under "You can set these yourself"
+([final-reply.md](final-reply.md), "The final reply"), one line each with its
+step. Then, for each row:
 
-- **The harness can report it:** read it. `ok` when it has the row's value;
-  else show the step.
-- **It is "by hand":** give the owner the row's exact step, in one batch with
-  the others, and ask which are done. Confirmed: `ok`, with "confirmed by the
-  owner". Skipped: `unknown`, with its step.
+- **The harness can report it:** read it. Its table line is `ok` when the
+  harness has the row's value; else show its step in the reply.
+- **It is "by hand":** the owner sets it. Its table line is `unknown` unless
+  the harness reported it.
 - **Never change a harness setting yourself**, even when a tool could. The
   default permission mode and the fallback model decide what runs unattended
   and on whose subscription. Those are the owner's.
-- Ask a second machine's settings only when the profile names one, or the
+- Read a second machine's settings only when the profile names one, or the
   owner says they have one.
 
-In the final table, replace the script's one Harness line with one line per
-setting.
+In the full table, replace the script's one Harness line with one line per
+setting. A setting the harness did not report is `unknown`.
 
 ### An outside agent
 
@@ -122,8 +139,10 @@ as an always-on dispatcher. The steps, all the owner's, are in
 
 ## Automation
 
-Two templates are offered, from the repository's `harness/templates/automation/`
-folder, each with its own yes. The dispatcher is not offered here: it starts
+Two templates exist, from the repository's `harness/templates/automation/`
+folder, each with its own yes. Neither is offered in the first message beyond
+its line under "Not done unless you ask" there. When the owner asks for one,
+go on as this section says. The dispatcher is not offered here: it starts
 agents from other people's text, and has blanks only the owner can fill.
 
 First read the harness's list of scheduled and webhook tasks for this
@@ -191,17 +210,26 @@ written there. It writes none. Line `ok`: ask nothing.
 One tiny task, taken the whole way to a PR at the merge gate, and not merged:
 the only check that every part works together.
 
-- Offer it only when no required line is `missing`; else it fails on that
-  line and teaches nothing.
+- The test run checks that every part works together, from a fresh session
+  on the default branch. It needs setup's files on that branch, so offer it
+  only when no required line is `missing` (else it fails on that line and
+  teaches nothing) and those files are merged ([final-reply.md](final-reply.md),
+  "Land the files, then test"). In a worktree, that is after the setup PR is
+  merged and `/factory-setup` is typed again.
 - Ask: "Start one test run now? It opens one tiny PR, has it reviewed by
   another provider and stops at the merge gate. It costs one build and one
   review."
+- Its prompt is the command in the script's Test run line, word for word. It
+  tells the manager what the test is for, to skip no step for being small,
+  and to stop when the notes file is missing.
 - **On a yes,** start it as a session of its own, with its own checkout,
-  where the harness can. Its first message is the command in the script's
-  Test run line, word for word. Put the session's link under the table.
-- **Otherwise,** print that command for the owner to type in a fresh session.
-- Never run the factory in setup's own session: the layer rule forbids a
-  procedure loading the manager, and a shared context would not test a cold
-  start.
-- The line turns `ok` when that run has logged its row; until then it keeps
-  the script's state. The PR is a test: the owner closes it without merging.
+  where the harness can, and put its link under the reply. Otherwise give
+  the prompt for the owner to type in a fresh session. Never run the factory
+  in setup's own session: the layer rule forbids a procedure loading the
+  manager, and a shared context would not test a cold start.
+- The line turns `ok` only from the check: after the test, the owner types
+  `/factory-setup` again, or runs `node <repo>/harness/scripts/setup-test.mjs`.
+  It reads the test PR, the run log and the default branch, and reports each
+  part as ok or missing. A manager's report that the PR is "at the gate" is a
+  claim, not the check.
+- The PR is a test: the owner closes it without merging.

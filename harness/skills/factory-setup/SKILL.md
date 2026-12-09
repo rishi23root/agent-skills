@@ -46,6 +46,8 @@ not feel like something foreign put into the project.
 - **Show, then write on a yes.** Before a write or a command that changes
   something, show exactly what it is and where it lands. Go ahead only after
   a yes for that item. A yes covers the thing it was said about, not the next.
+  In the first message, the defaults list is what is shown, and the setup PR
+  shows each file whole before it merges.
 - **Nothing happens on its own.** You install nothing, schedule nothing and
   change no setting on the machine, the account or the repository without a
   yes. Signing in is the owner's act: give the command and wait.
