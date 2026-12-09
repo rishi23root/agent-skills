@@ -103,11 +103,11 @@ input tokens (#362):
 | A native subagent of that thread, no seat file, smallest model, one-line prompt | 16,011 |
 | The `junior` / `review-voice` seat files, in a copy where setup wrote them | 6,382 / 4,615 |
 
-T3 adds about 7,250 tokens to a thread: its own instructions and tool list.
-No project file sets them. Auto memory, a switch only the owner sets, took
-2,767 tokens off the `claude -p` run when turned off for that run. This
-project has no seat files, so its juniors and Claude voices start as plain
-subagents: the `subagent` row of `skills/policy/budgets.md`, "First turn".
+T3 adds about 7,250 tokens to a thread: its own instructions and tool list. No
+project file sets them. Auto memory, a switch only the owner sets, took 2,767
+tokens off the `claude -p` run when turned off for that run. A project with no
+seat files starts its juniors and Claude voices as plain subagents: the
+`subagent` row of `skills/policy/budgets.md`, "First turn".
 
 Started from a T3 thread on the smallest model, with a one-line prompt (#362):
 
