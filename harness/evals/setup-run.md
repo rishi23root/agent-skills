@@ -20,3 +20,5 @@ The rows cover the agent's run of `/factory-setup`. `harness/scripts/setup.test.
 | setup-run-14 | The final reply's "Next" | It names exactly one action | |
 | setup-run-15 | The setup pull request in a worktree | It holds the notes file and each file the owner asked for, each named. It holds no link and no file setup did not write | |
 | setup-run-16 | A model whose quick check failed | It is not proposed and not written to `.factory` | |
+| setup-run-17 | A permission mode named in a reply | Its bracket says what that mode does, and no two modes share a bracket | |
+| setup-run-18 | The quick checks in the first message | Each company that reviews is checked on its first reviewing model; a company that only builds on its first building model | |

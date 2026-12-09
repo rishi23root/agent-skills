@@ -33,9 +33,11 @@ the skill's instructions to the agent, which keep their own words.
 Use the plain phrase. Where the term itself must appear (a file, a label),
 explain it in brackets the first time.
 
-Name a permission mode such as Auto or Supervised with its bracket the first
-time: "Auto (how much a chat may do before it asks you)". The bracket is what
-the user needs to judge the choice.
+Name a permission mode with its own bracket the first time, so the user can
+tell the modes apart: "Supervised (asks you before each command it runs)",
+"Auto (runs on its own, and asks only before a risky step)", "Full access
+(may run any command without asking)". The bracket is what the user needs to
+judge the choice.
 
 Say a file's name and what it is for, not only its name. Say a number with its
 unit.
