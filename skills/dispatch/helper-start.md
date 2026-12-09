@@ -15,7 +15,8 @@ the PR's own thread: their result lands on that PR.
 
 A project may hold seat definitions, `junior` and `review-voice`, written by
 setup. Where your harness lists one and you start that seat, start the
-subagent by that name: it loads only what the seat uses.
+subagent by that name: it loads only what the seat uses. Pass it the seat's
+model from `.factory`: the file names none.
 
 Do not poll; the one timed look is for a voice's pending approval
 (`../review/council.md` says when). Before your turn ends, wait on any run

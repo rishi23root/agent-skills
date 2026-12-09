@@ -57,6 +57,8 @@ such a file replaces Claude Code's standard instructions, so the template in
 `templates/seats/` carries the brief format, when to stop and the rules on
 commands.
 
+The file names no model and no reasoning: the model comes from `.factory` alone, and the lead passes it when it starts the seat (#362).
+
 ## Measured
 
 8 Dec 2026, Claude Code 2.1.339, smallest model, one-line prompt,
@@ -106,3 +108,14 @@ No project file sets them. Auto memory, a switch only the owner sets, took
 2,767 tokens off the `claude -p` run when turned off for that run. This
 project has no seat files, so its juniors and Claude voices start as plain
 subagents: the `subagent` row of `skills/policy/budgets.md`, "First turn".
+
+Started from a T3 thread on the smallest model, with a one-line prompt (#362):
+
+| Run | Tokens |
+|---|---|
+| A subagent from the `junior` seat file, the model passed at start | 11,658 and 11,656 |
+| The same thread, 30 unused T3 tools denied (device, preview, theme, project and attachment tools) | 23,766, from 24,275 |
+
+The denied T3 tools saved 509 tokens a thread and none for a seat, whose tool
+list leaves them out already. They are not in the list: the saving is too
+small to take those tools from the owner's own chats.

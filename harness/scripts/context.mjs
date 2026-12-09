@@ -177,7 +177,7 @@ function main() {
       }
       continue;
     }
-    // A seat's definition file names its own model.
+    // A seat's definition file names no model: it comes from .factory.
     const used = args.model || (args.agent && modelOf(provider, args.agent)?.model) || model;
     const seatFile = path.join(project, '.claude', 'agents', `${args.agent}.md`);
     const r = args.agent && !fs.existsSync(seatFile)
