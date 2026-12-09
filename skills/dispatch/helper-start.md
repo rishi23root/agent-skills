@@ -23,8 +23,8 @@ runs.
 ## Starting a seat
 
 A project may hold seat definitions, `junior` and `review-voice`, written by
-setup. An installed plugin ships them too, and a plugin names each one with
-its prefix: `agent-skills:junior`. Start the subagent by the name your
+setup or the installer. An installed plugin ships them too, and a plugin
+names each one with its prefix: `agent-skills:junior`, `agent-skills:review-voice`. Start the subagent by the name your
 harness lists for the seat, with or without the prefix: it loads only what
 the seat uses.
 

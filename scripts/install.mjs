@@ -167,7 +167,7 @@ if (seatNames.length) {
     if (present(dest)) { say('replace seat file ' + f); if (!dry) fs.unlinkSync(dest); } else say('seat file ' + f);
     if (dry) continue;
     if (args.copy) fs.writeFileSync(dest, fs.readFileSync(src, 'utf8').replace(/\n*$/, '\n') + SEAT_MARK);
-    else fs.symlinkSync(src, dest, 'junction');
+    else fs.symlinkSync(src, dest, 'file');
   }
   say(`${seatNames.length} seat files ${args.copy ? 'copied' : 'linked'} into ${seatDir}`);
 }

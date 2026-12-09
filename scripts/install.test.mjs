@@ -1,5 +1,5 @@
 // Tests for scripts/install.mjs: the seat files that --project places.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,11 +7,19 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const real = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// A copy of the parts the installer reads, so its local.md writes never touch this checkout.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'install-repo-'));
+for (const d of ['scripts', 'skills', 'harness/skills', '.claude/agents']) {
+  fs.mkdirSync(path.dirname(path.join(root, d)), { recursive: true });
+  fs.cpSync(path.join(real, d), path.join(root, d), { recursive: true });
+}
+const made = [root];
+after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 const script = path.join(root, 'scripts', 'install.mjs');
 const seats = fs.readdirSync(path.join(root, '.claude', 'agents')).filter((f) => f.endsWith('.md'));
 const run = (...a) => spawnSync(process.execPath, [script, ...a], { encoding: 'utf8' });
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-'));
+const tmp = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'install-test-')); made.push(d); return d; };
 
 test('the repository has the two seat files', () => {
   assert.deepEqual(seats.sort(), ['junior.md', 'review-voice.md']);

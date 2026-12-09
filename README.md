@@ -222,8 +222,8 @@ The harness add-on's six scripts are under
 ## Harness add-on (optional)
 
 The core is all a project needs. `harness/` holds what one owner's machine
-and harness use on top. No core skill loads it, and the plugin ships it only
-as files beside the core.
+and harness use on top. No core skill loads it, and the plugin ships its two
+add-on skills (`factory-setup`, `runlog`) with the core.
 
 | Part | What it is |
 |---|---|
@@ -242,8 +242,7 @@ as files beside the core.
 
 To install the add-on skills too, add `--harness`:
 `node scripts/install.mjs --project <project> --harness`. `--remove` takes out
-both. With the plugin, link them from the plugin's folder the same way, or
-leave them out.
+both. The plugin already includes them.
 
 ## What is proven and what is not
 
