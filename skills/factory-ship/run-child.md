@@ -5,7 +5,7 @@ a rule this file does not hold: it says which file holds each.
 
 ## 5. Voices on a child
 
-`../review/pattern.md` holds the rows: how many voices each takes, on which
+`../factory-review/pattern.md` holds the rows: how many voices each takes, on which
 size of model, what they are given and the bar.
 
 - **A child PR** takes `early` when it is small, else `child`. The final PR's

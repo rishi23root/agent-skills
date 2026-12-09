@@ -6,7 +6,7 @@ Its bar and its rounds decide whether you may fix and start another round.
 Every step runs in the thread that owns the PR: the plan, the fix, each round
 and any catch-up with a moved base go back there, never to a new thread. One
 exception: a fix to an integration run's final PR is a follow-up in a thread
-of its own, as `ship` says. A
+of its own, as `factory-ship` says. A
 catch-up merge with files resolved by hand gets a recheck of those files
 only, even with no send-back open ([recheck.md](recheck.md)). That recheck
 is not a round.
@@ -39,7 +39,7 @@ is not a round.
    head.
 4. **The bar** is the "To pass" cell of the review's row. Where it asks for a
    score, a round below it records `SEND-BACK` (a final PR's stages before the
-   last aside: `../ship/run-final.md`), even if every cell
+   last aside: `../factory-ship/run-final.md`), even if every cell
    says `approve`: fix what holds the score down and start a new round. A voice
    below the bar that lists nothing to fix is asked once what does. On a row
    with no score, a round clears when every voice approved.

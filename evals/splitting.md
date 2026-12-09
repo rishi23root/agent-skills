@@ -1,6 +1,6 @@
 # Splitting a task: inside the thread, or sub-issues, added on 2026-12-09
 
-The rule is `skills/worker/split.md`. Who checks what is `skills/ship/run.md`,
+The rule is `skills/factory-worker/split.md`. Who checks what is `skills/factory-ship/run.md`,
 "Who checks what". The `Sub-issue of` line is `skills/tickets/ticket-format.md`.
 
 | # | Input | Must produce | Result |

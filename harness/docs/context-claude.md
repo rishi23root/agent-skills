@@ -47,7 +47,7 @@ Claude Code ignores them in the shared project file.
   files: a thread starts helpers and loads the factory's skills.
 - The project's agent instructions (`AGENTS.md`, `CLAUDE.md`).
 - With git instructions off, nothing built in says how to commit or open a
-  PR. The factory's own pages do (`skills/ship/`, `skills/dispatch/shell-pr.md`).
+  PR. The factory's own pages do (`skills/factory-ship/`, `skills/dispatch/shell-pr.md`).
 
 ## Seats
 

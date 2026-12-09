@@ -36,6 +36,6 @@ run with no issue, risk `high` work is `senior`'s: a `junior` or `mid` worker
 escalates it.
 
 1. A second voice reviews. The reviewer's level stays one level above the
-   author (`senior` at the highest), whatever the risk (`review` says
+   author (`senior` at the highest), whatever the risk (`factory-review` says
    who).
 2. The owner sees the brief before any build starts.

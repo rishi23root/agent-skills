@@ -20,6 +20,8 @@
 //
 // Examples of a target: <project>/.claude/skills (one project only),
 // ~/.claude/skills, ~/.agents/skills, ~/.cursor/skills.
+//
+// An install also removes a folder it made earlier under a name that is no longer a skill (a renamed skill's old folder).
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, SKILLS, HARNESS_SKILLS, loadSkills, ownerIn, parseArgs, posix } from './lib.mjs';
@@ -58,6 +60,18 @@ const isOurLink = (p) => {
 };
 const isOurCopy = (p) => fs.existsSync(path.join(p, '.agent-skills-copy'));
 
+// Names of every skill, core and add-on, so an add-on installed earlier is never pruned.
+const known = new Set([...core, ...addOn].map((s) => s.dir));
+function prune(target) {
+  if (!fs.existsSync(target)) return;
+  for (const name of fs.readdirSync(target)) {
+    if (known.has(name)) continue;
+    const dest = path.join(target, name);
+    if (isOurLink(dest)) { say('remove old link ' + dest); if (!dry) fs.unlinkSync(dest); }
+    else if (isOurCopy(dest)) { say('remove old copy ' + dest); if (!dry) fs.rmSync(dest, { recursive: true }); }
+  }
+}
+
 if (args.remove) {
   for (const target of targets) for (const s of skills) {
     const dest = path.join(target, s.dir);
@@ -65,6 +79,7 @@ if (args.remove) {
     else if (isOurCopy(dest)) { say('remove copy ' + dest); if (!dry) fs.rmSync(dest, { recursive: true }); }
     else if (present(dest)) say('left alone (not installed by this script): ' + dest);
   }
+  for (const target of targets) prune(target);
   process.exit(0);
 }
 
@@ -93,6 +108,7 @@ const localNote = [
 ].join('\n');
 
 for (const target of targets) {
+prune(target);
 if (!dry) fs.mkdirSync(target, { recursive: true });
 for (const s of skills) {
   const src = path.join(s.root, s.dir);

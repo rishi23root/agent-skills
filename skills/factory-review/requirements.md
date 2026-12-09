@@ -16,7 +16,7 @@ It runs for work that changes code (a skill or agent-instruction file counts)
 at size `small`, a bug fix included, `feature` or `project`. It does not run
 for a question, a report, research, a docs-only change, a rename, anything
 `trivial`, or `fog`, which frame mode takes. It reads no code, so it does not
-replace the spec gate (`../spec/SKILL.md`).
+replace the spec gate (`../factory-spec/SKILL.md`).
 
 The `requirements` row of `../policy/review.md` sets the number: one voice for
 `small`, three for `feature`, `project` or risk `high`. Each voice's model

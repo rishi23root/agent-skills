@@ -123,7 +123,7 @@ does it:
 2. Add the conflicting files to its `Touches`, and note that on the issue.
 3. Its follow-up does only that merge, and the fixes its review asks for. It
    goes in with a merge commit, since a squash would leave the conflict.
-4. Its review reads only the files resolved by hand (`../review/recheck.md`),
+4. Its review reads only the files resolved by hand (`../factory-review/recheck.md`),
    so what the default branch brought in does not count against `Touches`.
 
 No such issue, or a repository that allows no merge commit: the final PR

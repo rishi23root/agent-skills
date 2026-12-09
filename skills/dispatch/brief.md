@@ -5,8 +5,8 @@ A worker starts with nothing but what you send. Send this, and only this:
 
 ```markdown
 <title>
-**Skill:** `<phrase>`, the factory's `worker` skill, not the one named
-`factory`. Load `worker` and work under it: use your skill loader, or read the
+**Skill:** `<phrase>`, the factory's `factory-worker` skill, not the one named
+`factory`. Load `factory-worker` and work under it: use your skill loader, or read the
 file your skill list gives for it, by any means, a shell command included.
 Neither: find the skill whose description holds the whole phrase in a skills
 folder your harness reads, not in your checkout's source. No skill holds it:

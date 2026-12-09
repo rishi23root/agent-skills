@@ -1,15 +1,15 @@
 ---
-name: worker
+name: factory-worker
 description: Builds, plans or frames one task. Answers to "factory junior", "factory mid", "factory senior", "factory 10x".
 metadata:
   layer: "1"
   role: worker
-  requires: "build spec tickets improve"
-  steps: "review ship handoff"
+  requires: "build factory-spec tickets factory-improve"
+  steps: "factory-review factory-ship factory-handoff"
   reads: "dispatch principles policy"
 ---
 
-# worker
+# factory-worker
 
 Your level sets your model tier and what you decide alone. Your mode sets the
 work.
@@ -27,6 +27,6 @@ itself `fog` or a frame; any other issue is build.
 | Step | Read |
 |---|---|
 | The task is an issue | `../dispatch/issue-start.md` |
-| The task is rough words | `../improve/SKILL.md` |
+| The task is rough words | `../factory-improve/SKILL.md` |
 | You have a level and no issue | your row in `../policy/seniority.md` |
 | A step needs another mode, or a brief names a skill | `../principles/seat-calls.md` |

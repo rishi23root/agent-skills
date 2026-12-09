@@ -2,7 +2,7 @@
 
 > Copy this folder into a project as `checks/` (or name another folder in the
 > factory profile). The reviewer reads every file here and applies it to each
-> diff. See `skills/review/SKILL.md`, "Project checks".
+> diff. See `skills/factory-review/SKILL.md`, "Project checks".
 
 A check is a rule about this project that a linter cannot express and you are
 tired of repeating in reviews.

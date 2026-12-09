@@ -28,7 +28,7 @@ first, above the status line. A helper replies as its brief says instead
 
 | Code | Meaning | Manager's next move |
 |---|---|---|
-| `DONE` | Acceptance checks met, with evidence | Start the review, without asking the owner, unless a verdict covers the head (`../ship/SKILL.md` says when a review is due) |
+| `DONE` | Acceptance checks met, with evidence | Start the review, without asking the owner, unless a verdict covers the head (`../factory-ship/SKILL.md` says when a review is due) |
 | `DONE_WITH_CONCERNS` | Built, but the worker doubts something | Read the concerns, then as `DONE` |
 | `NEEDS_CONTEXT` | A fact is missing. Work is paused, not failed | Answer, then resume the same worker |
 | `BLOCKED` | Cannot finish as briefed | Change the ticket, level or model |
@@ -53,7 +53,7 @@ Else they are the last lines of its report.
 ```
 
 - `at the gate`: a verdict covers the head and the checks are green
-  (`../ship/SKILL.md` holds the merge gate).
+  (`../factory-ship/SKILL.md` holds the merge gate).
 - `blocked`: the thread stopped, as [blocked.md](blocked.md)
   says.
 - `needs the owner`: an answer or a decision only the owner can give. The
@@ -88,5 +88,5 @@ sent: read it before you send):
   the path.
 - Never `DONE` with an open question.
 - `Review:` `due` after every push that changes the diff; the top session
-  starts it (`../ship/SKILL.md` says when). `none` when there is no
+  starts it (`../factory-ship/SKILL.md` says when). `none` when there is no
   PR, or the work was read-only.

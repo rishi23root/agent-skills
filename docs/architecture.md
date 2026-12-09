@@ -15,17 +15,17 @@ flowchart TD
     F[factory]
   end
   subgraph L1["Layer 1: Worker"]
-    W[worker]
+    W[factory-worker]
   end
   subgraph L2["Layer 2: Procedures"]
-    I[improve]
-    SP[spec]
+    I[factory-improve]
+    SP[factory-spec]
     TK[tickets]
     D[dispatch]
     B[build]
-    R[review]
-    SH[ship]
-    H[handoff]
+    R[factory-review]
+    SH[factory-ship]
+    H[factory-handoff]
     PR[principles]
     PO[policy]
   end
@@ -37,12 +37,12 @@ flowchart TD
 | Layer | Answers the question | Typed by you |
 |---|---|---|
 | 0 Manager | How much process does this task need, and is the result real? | `/factory` |
-| 1 Worker | Who does the work, at which level and in which mode, and what may it decide alone? | `/worker` |
-| 2 Procedures | How is one step done properly? | five of the ten: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
+| 1 Worker | Who does the work, at which level and in which mode, and what may it decide alone? | `/factory-worker` |
+| 2 Procedures | How is one step done properly? | five of the ten: `/factory-improve` `/factory-review` `/factory-spec` `/factory-ship` `/factory-handoff`. The rest are loaded only |
 
-`improve` is the front door: the procedure that answers "what is actually
+`factory-improve` is the front door: the procedure that answers "what is actually
 being asked, in this project, today?". `factory` and the worker load it when a
-task arrives as rough words. `review`, `spec`, `ship` and `handoff` can be
+task arrives as rough words. `factory-review`, `factory-spec`, `factory-ship` and `factory-handoff` can be
 typed too, for one step on work with no ticket. Each says what it does then
 under "Typed by the owner, with no ticket".
 
@@ -63,19 +63,19 @@ contract on top, and under it only the procedures that mode runs.
 
 ```mermaid
 flowchart TD
-  F[factory] --> I[improve]
-  F --> W[worker]
+  F[factory] --> I[factory-improve]
+  F --> W[factory-worker]
   W --> B[build mode] & P[plan mode] & FR[frame mode]
-  B --> B1[build] & B2[ship: PR, checks, start the review] & B3[review] & B4[handoff]
-  P --> P1[spec] & P2[tickets] & P3[dispatch: helpers] & P4[handoff]
-  FR --> F1[spec] & F2[tickets] & F3[dispatch: helpers] & F4[review] & F5[handoff]
+  B --> B1[build] & B2[factory-ship: PR, checks, start the review] & B3[factory-review] & B4[factory-handoff]
+  P --> P1[factory-spec] & P2[tickets] & P3[dispatch: helpers] & P4[factory-handoff]
+  FR --> F1[factory-spec] & F2[tickets] & F3[dispatch: helpers] & F4[factory-review] & F5[factory-handoff]
 ```
 
 Three things follow from this shape.
 
-1. **You can enter at any node.** `/factory` walks the whole tree. `/worker`
-   starts at one subtree. `/improve` is a single leaf. Each works alone.
-2. **A subtree shows what a mode is for.** Build mode lists no `spec` and no
+1. **You can enter at any node.** `/factory` walks the whole tree. `/factory-worker`
+   starts at one subtree. `/factory-improve` is a single leaf. Each works alone.
+2. **A subtree shows what a mode is for.** Build mode lists no `factory-spec` and no
    `tickets`, so planning is not among its steps. A level is not a subtree: it
    sets the tier and what the worker decides alone
    (`skills/policy/seniority.md`). This is guidance by structure, not a lock:
@@ -123,7 +123,7 @@ sequenceDiagram
   participant W as Issue thread (a worker)
   participant R as Reviewer (a helper, not the author)
   O->>F: task, any wording
-  F->>F: improve: brief, size, risk
+  F->>F: factory-improve: brief, size, risk
   F->>O: issues filed, open questions, "go ahead?"
   O->>F: go ahead on #N
   F->>W: brief (pointers, boundaries, done-when)
@@ -134,7 +134,7 @@ sequenceDiagram
     W->>W: fixes and evidence
     W->>R: recheck
   end
-  W->>W: ship: PR at the merge gate
+  W->>W: factory-ship: PR at the merge gate
   W->>F: report: status code and evidence
   F->>F: lesson for the next run
   F->>O: what was done, proof, what is open, cost
@@ -202,11 +202,11 @@ the list is read from under this heading.
 1. **Scale the process to the task.** The sizing table is the first decision.
    A trivial task runs no worker at all.
 2. **Everything is called by name.** No skill is triggered by a guess from
-   its description. Seven skills (`factory`, `worker`, `improve`, `review`,
-   `spec`, `ship`, `handoff`) are listed to the model so an agent can call one
+   its description. Seven skills (`factory`, `factory-worker`, `factory-improve`, `factory-review`,
+   `factory-spec`, `factory-ship`, `factory-handoff`) are listed to the model so an agent can call one
    by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`). Their
-   descriptions total 583 characters; with `factory-setup`, typed but not
-   listed, the eight typed skills total 652 (`node scripts/validate.mjs`). A brief
+   descriptions total 667 characters; with `factory-setup`, typed but not
+   listed, the eight typed skills total 736 (`node scripts/validate.mjs`). A brief
    names one by its phrase ("Naming a skill" in `skills/dispatch/helper-start.md`).
    When ten were listed, they cost about 285 tokens a session (2026-11-29).
    The other five core skills (`tickets`, `dispatch`, `build`, `principles`,

@@ -1,6 +1,6 @@
 # Review level
 
-"Who reviews" in `review` gives the level, its bar and the model floors.
+"Who reviews" in `factory-review` gives the level, its bar and the model floors.
 This page is for whoever starts a reviewer: how to apply the floors, the
 cases that table leaves out, and the lines a brief opens with.
 
@@ -14,7 +14,7 @@ ticket built on a frontier model is checked on a frontier model too. A row
 that names a smaller size overrides those floors; the level still sets the
 questions. A model below its row's size is not a review, whatever its brief
 says. None that strong can run: say so in the verdict; the merge gate of
-`ship` is then unmet.
+`factory-ship` is then unmet.
 
 Set each voice's reasoning for the task, or take the default of its row in the
 project's settings.
@@ -40,7 +40,7 @@ bar or rounds, and not which diff a later round reads. `spec` and
   lead's, since it planned and checked every piece; this takes the place of
   "More than one author". A sub-issue's PR is its own lead's. The review
   comes after the lead's checks and never stands in for one (read
-  `../ship/run.md` when you need who checks what).
+  `../factory-ship/run.md` when you need who checks what).
 - **A `senior` or `10x` author.** Review at `senior` level, by an agent that
   wrote none of the change. The model floor is the frontier tier at most: no
   review needs the apex tier.
@@ -81,7 +81,7 @@ After the three parts, in place of a Level line:
 
 ```
 **Skill:** `factory review`. Load it. It is not the `factory` skill: the whole
-phrase is in the description of the factory's `review` skill, never a built-in
+phrase is in the description of the factory's `factory-review` skill, never a built-in
 review skill. Use your skill loader on that skill, or read the file your skill list
 gives for it, by any means, a shell command included. Neither: find it by the
 phrase in a skills folder your harness reads. The right one has `dispatch/` and
@@ -90,7 +90,7 @@ review. No skill holds the phrase: say so and stop; never review from memory,
 and never search the whole disk.
 **Review:** at <level> level, author <level>. You are one voice: read
 `voice.md` in that skill's folder and work under it. Start no voice and load no
-`worker` skill. Begin your first reply, and your report, with one line: the
+`factory-worker` skill. Begin your first reply, and your report, with one line: the
 skill you loaded and its folder, your home folder written `~`. The report's
 `Worst` lines come right after it. A `../<skill>/<file>` in this brief is
 relative to that folder.
@@ -98,7 +98,7 @@ relative to that folder.
 ```
 
 Never write "you review as `senior`": a reviewer reads it as an order to load
-the `worker` skill.
+the `factory-worker` skill.
 
 **From a pack**, the brief has no **Skill:** line, and its **Review:** line
 reads:
@@ -106,7 +106,7 @@ reads:
 ```
 **Review:** at <level> level, author <level>. You are one voice, reviewing
 from a pack: load no skill. Read the `voice.md` of the pack's copy of
-`review`, where `PACK.md` says, and work under it; a `../<skill>/<file>` is
+`factory-review`, where `PACK.md` says, and work under it; a `../<skill>/<file>` is
 relative to the pack's copy of the skills. Read no file outside your
 workspace. Start no voice. Begin your first reply, and your report, with the
 path of that `voice.md`; the report's `Worst` lines come right after it.

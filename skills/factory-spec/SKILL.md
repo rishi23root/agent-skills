@@ -1,15 +1,15 @@
 ---
-name: spec
-description: Writes a spec from a brief and takes it through the spec gate.
+name: factory-spec
+description: Writes a spec from a brief and takes it through the spec gate. Answers to "factory spec".
 metadata:
   layer: "2"
   role: procedure
   requires: ""
-  steps: "improve"
-  reads: "dispatch review policy"
+  steps: "factory-improve"
+  reads: "dispatch factory-review policy"
 ---
 
-# spec
+# factory-spec
 
 **Owns:** Spec
 
@@ -20,7 +20,7 @@ builder who meets a hole fills it with a guess, and guesses compound.
 ## Typed by the owner, with no ticket
 
 A spec starts from a brief. When there is no accepted
-brief, read `../improve/SKILL.md`, write the brief and show it. Go on only when the owner
+brief, read `../factory-improve/SKILL.md`, write the brief and show it. Go on only when the owner
 accepts it and the size needs a spec. `trivial` or `small`: the brief is the
 spec; say so and stop.
 
@@ -86,7 +86,7 @@ on the ticket. The waiver is the record. Use it rarely.
 
 - For a choice that is expensive to reverse, or where the options differ in
   kind, use a council. Read
-  the `spec` row of `../review/pattern.md`, and `../review/council.md`, when
+  the `spec` row of `../factory-review/pattern.md`, and `../factory-review/council.md`, when
   the spec needs a council: the second says who starts the voices and where
   scores go. Read `../dispatch/helper-start.md` before you start a voice.
 - Ask the owner open questions in one batch, each with its options and their
@@ -99,7 +99,7 @@ on the ticket. The waiver is the record. Use it rarely.
   Escalate to the owner, with a frame-mode map of the options.
 
 A spec that changes an acceptance point of its issue gets one voice on the
-change: read `../review/requirements.md` when it does.
+change: read `../factory-review/requirements.md` when it does.
 
 Once Accepted, the spec changes only by a recorded decision. A builder who
 finds it wrong stops and reports, never quietly builds something else.

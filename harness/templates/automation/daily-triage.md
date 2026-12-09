@@ -21,7 +21,7 @@ Check every command and write first, as the principles skill's command-check.md 
    command. Find the factory scripts as the principles skill's locations.md says.
    For each PR, if they are installed, run harness/scripts/gate.mjs <PR>
    from the project's checkout for the gate in section 3 of
-   the ship skill, but keep its output off the PR; if not, check by
+   the `factory-ship` skill, but keep its output off the PR; if not, check by
    hand as that section says. Check its other conditions against the PR's
    record. Then put the PR in one group:
    - ready for the owner's word: every condition of section 3 holds, and the

@@ -22,7 +22,7 @@ Strongest first.
 | Helper | Tier | Effort | Effort at risk high |
 |---|---|---|---|
 | Read-only search, locating code, a read or a check output sent out below | fast | low | low |
-| A review voice whose row in `../review/pattern.md` names a size | that size | medium | high |
+| A review voice whose row in `../factory-review/pattern.md` names a size | that size | medium | high |
 | Any other review at risk normal | the level's tier (workhorse at `mid` level, frontier at `senior`), and at least the author's tier, frontier at most | medium | — |
 | Any other review at risk high | frontier | — | high |
 | A voice on a spec or decision council | frontier | high | high |

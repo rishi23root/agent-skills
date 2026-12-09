@@ -313,23 +313,23 @@ test('validate fails a core skill that references the harness add-on, and passes
   const clean = validate();
   assert.equal(clean.status, 0, clean.stderr);
   assert.match(clean.stdout, /2 harness skills/);
-  const ship = path.join(tmp, 'skills', 'ship', 'SKILL.md');
+  const ship = path.join(tmp, 'skills', 'factory-ship', 'SKILL.md');
   const text = fs.readFileSync(ship, 'utf8');
   fs.writeFileSync(ship, text + '\nRun harness/scripts/gate.mjs.\n');
   const a = validate();
   assert.equal(a.status, 1);
-  assert.match(a.stderr, /^FAIL ship: SKILL\.md:\d+ references harness\/; the core may not depend on the harness add-on$/m);
+  assert.match(a.stderr, /^FAIL factory-ship: SKILL\.md:\d+ references harness\/; the core may not depend on the harness add-on$/m);
   fs.writeFileSync(ship, text.replace('requires: "', 'requires: "runlog ') + '\nRead `../runlog/SKILL.md`.\n');
   const b = validate();
   assert.equal(b.status, 1);
-  assert.match(b.stderr, /^FAIL ship: requires "runlog", which does not exist in the core: a core skill may not use the harness add-on$/m);
+  assert.match(b.stderr, /^FAIL factory-ship: requires "runlog", which does not exist in the core: a core skill may not use the harness add-on$/m);
   fs.writeFileSync(ship, text.replace('requires: ""', 'requires: ""\n  optional: "runlog"') + 'If `../runlog/SKILL.md` is installed, read it.\n');
   const c = validate();
   assert.equal(c.status, 0, 'an optional harness skill is allowed: ' + c.stderr);
-  fs.writeFileSync(ship, text.replace('requires: ""', 'requires: ""\n  optional: "spec"') + 'If `../spec/SKILL.md` is installed, read it.\n');
+  fs.writeFileSync(ship, text.replace('requires: ""', 'requires: ""\n  optional: "factory-spec"') + 'If `../factory-spec/SKILL.md` is installed, read it.\n');
   const d = validate();
   assert.equal(d.status, 1);
-  assert.match(d.stderr, /^FAIL ship: optional "spec" is a core skill: use requires or reads$/m);
+  assert.match(d.stderr, /^FAIL factory-ship: optional "factory-spec" is a core skill: use requires or reads$/m);
 });
 
 test('validate fails on a skill path written for a receiver, in a skill or the add-on', () => {
@@ -344,8 +344,8 @@ test('validate fails on a skill path written for a receiver, in a skill or the a
 
   for (const [file, line] of [
     ['skills/dispatch/helper-start.md', '**Seat:** mid. Read <path>/mid/SKILL.md and work under it.'],
-    ['skills/review/level.md', 'Read <installed path>/review/SKILL.md.'],
-    ['harness/docs/t3.md', 'The brief names `<path>/review/SKILL.md`.'],
+    ['skills/factory-review/level.md', 'Read <installed path>/factory-review/SKILL.md.'],
+    ['harness/docs/t3.md', 'The brief names `<path>/factory-review/SKILL.md`.'],
     ['skills/dispatch/helper-start.md', 'Read <skills-path>/mid/SKILL.md.'],
     ['skills/dispatch/helper-start.md', 'Read <Path to the install>/mid/SKILL.md.'],
     ['skills/dispatch/helper-start.md', '**Seat:** mid. Read ~/.claude/skills/mid/SKILL.md and work under it.'],
@@ -405,6 +405,49 @@ test('install repairs and removes its own links that dangle after a skill moved 
   assert.equal(c.status, 1);
   assert.match(c.stderr, /were not installed by this script/);
   assert.ok(fs.lstatSync(path.join(target, 'runlog')).isSymbolicLink(), 'the foreign link is untouched');
+});
+
+test('install removes the old folder of a renamed skill, linked or copied', () => {
+  // A copy of the repository, so the installer writes no local.md into the checkout.
+  const tmp = tempDir('install-test-');
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
+  for (const e of ['scripts', 'skills', 'harness']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  const install = (...a) => node([path.join(tmp, 'scripts', 'install.mjs'), ...a], { cwd: tmp });
+  // The old name `review` was linked into the skills folder before the rename.
+  const oldLink = (dir) => fs.symlinkSync(path.join(tmp, 'skills', 'review'), path.join(dir, 'review'), 'junction');
+
+  const target = path.join(tmp, 'target');
+  fs.mkdirSync(target);
+  oldLink(target);
+  fs.mkdirSync(path.join(target, 'mine'));
+  fs.writeFileSync(path.join(target, 'mine', 'notes.txt'), 'not ours\n');
+  const a = install('--target', target);
+  assert.equal(a.status, 0, a.stderr);
+  assert.match(a.stdout, /^remove old link .*review$/m);
+  assert.throws(() => fs.lstatSync(path.join(target, 'review')), 'review was removed');
+  assert.ok(fs.existsSync(path.join(target, 'factory-review', 'SKILL.md')), 'factory-review is linked');
+  assert.ok(fs.existsSync(path.join(target, 'mine', 'notes.txt')), 'a folder the script did not make is left alone');
+
+  // The old name `ship` was copied before the rename.
+  const target2 = path.join(tmp, 'target2');
+  fs.mkdirSync(path.join(target2, 'ship'), { recursive: true });
+  fs.writeFileSync(path.join(target2, 'ship', '.agent-skills-copy'), 'installed by agent-skills/scripts/install.mjs\n');
+  const b = install('--target', target2, '--copy');
+  assert.equal(b.status, 0, b.stderr);
+  assert.match(b.stdout, /^remove old copy .*ship$/m);
+  assert.throws(() => fs.lstatSync(path.join(target2, 'ship')), 'ship was removed');
+  assert.ok(fs.existsSync(path.join(target2, 'factory-ship', 'SKILL.md')), 'factory-ship is copied');
+
+  // A dry run names the removal and changes nothing.
+  const target3 = path.join(tmp, 'target3');
+  fs.mkdirSync(target3);
+  oldLink(target3);
+  const c = install('--target', target3, '--dry-run');
+  assert.equal(c.status, 0, c.stderr);
+  assert.match(c.stdout, /remove old link/);
+  assert.ok(fs.lstatSync(path.join(target3, 'review')).isSymbolicLink(), 'the dry run kept the old link');
 });
 
 test('an option that is misspelled, glued with "=", or missing its value stops the script', () => {
@@ -1176,7 +1219,7 @@ test('validate fails on a tracked file that holds the name from local.md or git,
   assert.equal(none.status, 0, none.stderr);
   assert.match(none.stdout, /^note: personal-name check skipped: no owner line in a local\.md and no git user\.name$/m);
 
-  const note = path.join(tmp, 'skills', 'ship', 'local.md');
+  const note = path.join(tmp, 'skills', 'factory-ship', 'local.md');
   fs.writeFileSync(note, `- repo: \`${tmp}\`\n- owner: ${NAME}\n`);
   const bad = validate();
   assert.equal(bad.status, 1);
@@ -1213,7 +1256,7 @@ test('install writes the owner line only when asked, and keeps it on a later run
   for (const copy of [[], ['--copy']]) {
     const target = path.join(tmp, copy.length ? 'copied' : 'linked');
     const install = (...a) => node([path.join(tmp, 'scripts', 'install.mjs'), '--target', target, ...copy, ...a], { cwd: tmp });
-    const note = () => fs.readFileSync(path.join(target, 'ship', 'local.md'), 'utf8');
+    const note = () => fs.readFileSync(path.join(target, 'factory-ship', 'local.md'), 'utf8');
     if (!copy.length) {
       assert.equal(install().status, 0);
       assert.doesNotMatch(note(), /owner:/);

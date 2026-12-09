@@ -19,7 +19,7 @@ subagent by that name: it loads only what the seat uses. Pass it the seat's
 model from `.factory`: the file names none.
 
 Do not poll; the one timed look is for a voice's pending approval
-(`../review/council.md` says when). Before your turn ends, wait on any run
+(`../factory-review/council.md` says when). Before your turn ends, wait on any run
 you owe the owner a result from, as your harness page says: no wake may
 come. If you cannot wait, say that nothing will wake you, not that you will
 check. Stop unneeded
@@ -63,7 +63,7 @@ so it works in place.
   helper from another provider before a third try, on your level's tier,
   frontier at most. If that provider asks a person before each shell
   command, it runs none. It starts clean, with nothing of your
-  conversation. PR and spec councils stay in `../review/council.md`.
+  conversation. PR and spec councils stay in `../factory-review/council.md`.
 
 ## The helper brief
 
@@ -92,12 +92,12 @@ Keep a brief this short: a loose helper costs more than the read it saves. A
 provider that asks before each shell command also gets the lock in "A voice
 that runs nothing" in [choose-model.md](choose-model.md).
 
-**A reviewer or voice:** the lines in `../review/level.md` open its brief,
+**A reviewer or voice:** the lines in `../factory-review/level.md` open its brief,
 in place of the Task line and the `../<skill>/<file>` line. It starts clean
 (`../principles/independent-review.md`). It changes nothing on the branch,
 but may run checks in its own worktree of the PR's head. One that may run in
 a sandbox gets a review pack: its brief names the pack's folder where it
-would name the PR, and asks for the findings and verdict as text (`../review/voice.md` says how a voice
+would name the PR, and asks for the findings and verdict as text (`../factory-review/voice.md` says how a voice
 reviews from a pack). A mode that runs checks alone may allow edits, so
 a verdict for another head and patch than you sent is void.
 
@@ -112,12 +112,15 @@ its own under it.
 | Phrase | Skill | The receiver is |
 |---|---|---|
 | `factory orchestration` | `factory` | the orchestrator |
-| `factory improve` | `improve` | the brief writer |
-| `factory junior` | `worker` | the junior seat |
-| `factory mid` | `worker` | the mid seat |
-| `factory senior` | `worker` | the senior seat |
-| `factory 10x` | `worker` | the 10x seat |
-| `factory review` | `review` | a review voice |
+| `factory improve` | `factory-improve` | the brief writer |
+| `factory junior` | `factory-worker` | the junior seat |
+| `factory mid` | `factory-worker` | the mid seat |
+| `factory senior` | `factory-worker` | the senior seat |
+| `factory 10x` | `factory-worker` | the 10x seat |
+| `factory review` | `factory-review` | a review voice |
+| `factory spec` | `factory-spec` | the spec writer |
+| `factory ship` | `factory-ship` | the thread that takes a change to the merge gate |
+| `factory handoff` | `factory-handoff` | the handoff writer |
 
 Write the phrase and nothing about where the skill sits: no skill's file path
 in a brief, a task, a comment or a thread's first message, and no typed
@@ -130,7 +133,7 @@ relative to the skill the receiver loaded.
   stop that run; its work does not count. An install that links to a
   repository elsewhere is still an install. A voice that reviews from a pack
   loads no skill: check that its first line names the pack's `voice.md`
-  instead (`../review/level.md` gives its brief).
+  instead (`../factory-review/level.md` gives its brief).
 - **Not found** is a good answer: the receiver did not improvise. Send it no
   path of yours. Give the role to a provider or session that has the skills,
   or tell the owner which one lacks them.

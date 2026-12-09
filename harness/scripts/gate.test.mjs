@@ -297,13 +297,13 @@ test('the PR form fetches the commits it lacks, and says so when it cannot', () 
   assert.match(g.out, /FAIL {2}3\..*could not be fetched/);
 });
 
-// The verdict comment as skills/ship/pr-text.md shows it: the result first,
+// The verdict comment as skills/factory-ship/pr-text.md shows it: the result first,
 // the evidence collapsed, the verdict line last and outside every block. The
 // example is read from that file, so it cannot drift from what the gate reads.
 const FIXTURES = JSON.parse(fs.readFileSync(path.join(ROOT, 'harness', 'scripts', 'gate.fixtures.json'), 'utf8'));
 // A saved page, its stand-in verdict line filled with the record's own.
 const saved = (name, r) => FIXTURES[name].html.replaceAll('Factory-Review: APPROVE HEAD patch ID', r.approve);
-const SHAPES = fs.readFileSync(path.join(ROOT, 'skills', 'ship', 'pr-text.md'), 'utf8');
+const SHAPES = fs.readFileSync(path.join(ROOT, 'skills', 'factory-ship', 'pr-text.md'), 'utf8');
 const example = (heading) => SHAPES.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0].match(/^````markdown\n([\s\S]*?)\n````$/m)?.[1];
 const verdictComment = (kind, sha, patch) => example('Verdict comments')
   .replace(/^Factory-Review: .*$/m, `Factory-Review: ${kind} ${sha} patch ${patch}`);

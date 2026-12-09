@@ -107,16 +107,16 @@ const failsWith = (r, expected) => {
   assert.equal(r.status, 1, `passed:\n${r.stdout}`);
   assert.ok(r.stderr.includes(expected), r.stderr);
 };
-const SHIP = 'skills/ship/SKILL.md';
+const SHIP = 'skills/factory-ship/SKILL.md';
 const ARCH = 'docs/architecture.md';
 const SHIP_OWNS = '**Owns:** Merge gate; When a review starts, and who starts it (section "Start the review")';
 
 test('an Owns line passes, with CRLF too', () => {
   const r = validateChange(SHIP, (t) => t.replace(/\r?\n/g, '\r\n'));
   assert.equal(r.status, 0, r.stderr);
-  const probe = validateWith('skills/review/probe.md', '# Probe\r\n\r\n**Owns:** Merge gate\r\n');
+  const probe = validateWith('skills/factory-review/probe.md', '# Probe\r\n\r\n**Owns:** Merge gate\r\n');
   failsWith(probe, 'artifact "Merge gate" has 2 owners');
-  assert.ok(probe.stderr.includes('skills/review/probe.md:3'), probe.stderr);
+  assert.ok(probe.stderr.includes('skills/factory-review/probe.md:3'), probe.stderr);
 });
 
 test('an Owns line sits directly under the first heading, names its artifacts, and is the only one', () => {
@@ -128,14 +128,14 @@ test('an Owns line sits directly under the first heading, names its artifacts, a
 
 test('an Owns line names only an artifact in the validator\'s list', () => {
   const r = validateChange(SHIP, (t) => t.replace('**Owns:** Merge gate;', '**Owns:** Merge gates;'));
-  failsWith(r, 'skills/ship/SKILL.md:14: owns "Merge gates", which is not an artifact in the list');
+  failsWith(r, 'skills/factory-ship/SKILL.md:14: owns "Merge gates", which is not an artifact in the list');
   assert.ok(r.stderr.includes('artifact "Merge gate" has no owner'), r.stderr);
 });
 
 test('an artifact owned twice fails', () => {
-  const r = validateWith('skills/review/probe.md', '# Probe\n\n**Owns:** merge GATE\n');
+  const r = validateWith('skills/factory-review/probe.md', '# Probe\n\n**Owns:** merge GATE\n');
   failsWith(r, 'artifact "Merge gate" has 2 owners');
-  for (const where of ['skills/review/probe.md:3', 'skills/ship/SKILL.md:14']) assert.ok(r.stderr.includes(where), r.stderr);
+  for (const where of ['skills/factory-review/probe.md:3', 'skills/factory-ship/SKILL.md:14']) assert.ok(r.stderr.includes(where), r.stderr);
   const listed = validateChange(ARCH, (t) => t.replace('- Repo profile:', '- Merge gate: `templates/factory.md`\n- Repo profile:'));
   failsWith(listed, 'artifact "Merge gate" has 2 owners');
   assert.match(listed.stderr, /docs\/architecture\.md:\d+ and |and docs\/architecture\.md:\d+/);
@@ -148,20 +148,20 @@ test('an artifact whose Owns line is gone fails, and is named', () => {
 
 test('a file or a section an Owns line names must exist', () => {
   failsWith(validateChange(SHIP, (t) => t.replace('## Start the review', '## Starting the review')),
-    'skills/ship/SKILL.md:14: "When a review starts, and who starts it" names section "Start the review", which skills/ship/SKILL.md has no heading for');
-  failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and council.md, section', 'and counsel.md, section')),
+    'skills/factory-ship/SKILL.md:14: "When a review starts, and who starts it" names section "Start the review", which skills/factory-ship/SKILL.md has no heading for');
+  failsWith(validateChange('skills/factory-review/SKILL.md', (t) => t.replace('and council.md, section', 'and counsel.md, section')),
     '"Review pack" names counsel.md, which does not exist');
-  failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('section "Where a voice reads"', 'section "Where a voice looks"')),
-    'names section "Where a voice looks", which skills/review/council.md has no heading for');
+  failsWith(validateChange('skills/factory-review/SKILL.md', (t) => t.replace('section "Where a voice reads"', 'section "Where a voice looks"')),
+    'names section "Where a voice looks", which skills/factory-review/council.md has no heading for');
   // A "#" line in a code fence is not a heading.
   for (const fence of ['```', '~~~']) {
     failsWith(validateChange(SHIP, (t) => t.replace('## Start the review\n', `${fence}\n## Start the review\n${fence}\n`)),
-      'names section "Start the review", which skills/ship/SKILL.md has no heading for');
+      'names section "Start the review", which skills/factory-ship/SKILL.md has no heading for');
   }
   // A fence nested in a longer or other fence is text, not the end of it.
   for (const [outer, inner] of [['````', '```'], ['~~~~', '~~~'], ['```', '~~~']]) {
     failsWith(validateChange(SHIP, (t) => t.replace('## Start the review\n', `${outer}\n${inner}\n## Start the review\n${outer}\n`)),
-      'names section "Start the review", which skills/ship/SKILL.md has no heading for');
+      'names section "Start the review", which skills/factory-ship/SKILL.md has no heading for');
   }
 });
 
@@ -174,9 +174,9 @@ test('the brackets of an Owns item take only the given forms, so nothing in them
     ['(section "Start the review")', '(anything at all)'],
   ]) failsWith(validateChange(SHIP, (t) => t.replace(from, to)), shape);
   for (const to of ['and skills/missing/SKILL.md', 'and ../Missing/level.md', 'and nowhere/level.md']) {
-    failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and level.md', to)), shape);
+    failsWith(validateChange('skills/factory-review/SKILL.md', (t) => t.replace('and level.md', to)), shape);
   }
-  failsWith(validateChange('skills/review/SKILL.md', (t) => t.replace('and level.md', 'and ../nowhere/level.md')),
+  failsWith(validateChange('skills/factory-review/SKILL.md', (t) => t.replace('and level.md', 'and ../nowhere/level.md')),
     '"Reviewer\'s level" names ../nowhere/level.md, which does not exist');
 });
 
@@ -184,7 +184,7 @@ test('a contract file back in docs/contracts/ fails', () => {
   const dir = path.join(tmp, 'docs', 'contracts');
   fs.mkdirSync(dir);
   try {
-    failsWith(validateWith('docs/contracts/merge-gate.md', '# Merge gate\n\n**From, to:** ship to owner\n\n**Owned by:** `skills/ship/SKILL.md`\n'),
+    failsWith(validateWith('docs/contracts/merge-gate.md', '# Merge gate\n\n**From, to:** ship to owner\n\n**Owned by:** `skills/factory-ship/SKILL.md`\n'),
       'docs/contracts/: gone since decision #164');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -204,7 +204,7 @@ test('an owner in the architecture list must exist, and be listed once', () => {
   failsWith(validateChange(ARCH, (t) => t.replace('- Repo profile: `templates/factory.md`', '- Repo profile, in templates/factory.md')),
     'a list item here must be "- <artifact>: `<owner file>`"');
   // The repository root, a path outside it, and the skill folders, whose owners are Owns lines.
-  for (const to of ['.', '..', '../x.md', '/etc/hosts', 'skills/spec/SKILL.md', 'harness']) {
+  for (const to of ['.', '..', '../x.md', '/etc/hosts', 'skills/factory-spec/SKILL.md', 'harness']) {
     failsWith(validateChange(ARCH, (t) => t.replace('`templates/factory.md`', `\`${to}\``)),
       `: the owner of "Repo profile", ${to}, must be a path inside the repository and outside skills/ and harness/`);
   }
@@ -273,10 +273,10 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch, factory, review, ship, spec and worker read the folder, so
+  // The exemption goes with the role. dispatch, factory, factory-review, factory-ship, factory-spec and factory-worker read the folder, so
   // those links are dropped first: with one, the folder is reachable whatever
   // its role.
-  const links = ['dispatch', 'factory', 'review', 'ship', 'spec', 'worker'].map((name) => {
+  const links = ['dispatch', 'factory', 'factory-review', 'factory-ship', 'factory-spec', 'factory-worker'].map((name) => {
     const file = path.join(tmp, 'skills', name, 'SKILL.md');
     return { file, kept: fs.readFileSync(file, 'utf8') };
   });
@@ -288,38 +288,38 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
 });
 
 test('a steps edge that points up the layers fails', () => {
-  failsWith(validateChange('skills/worker/SKILL.md', (t) => t.replace('steps: "review ship handoff"', 'steps: "review ship handoff factory"')),
-    'worker: steps "factory" (layer 0) from layer 1; edges must point down');
+  failsWith(validateChange('skills/factory-worker/SKILL.md', (t) => t.replace('steps: "factory-review factory-ship factory-handoff"', 'steps: "factory-review factory-ship factory-handoff factory"')),
+    'factory-worker: steps "factory" (layer 0) from layer 1; edges must point down');
 });
 
 // A probe in a module of its own folder, off every start-up path.
-const PROBE = 'skills/handoff/probe.md';
+const PROBE = 'skills/factory-handoff/probe.md';
 const probe = (line) => validateWith(PROBE, `# Probe\n\n${line}\n`);
 const passed = (r) => assert.equal(r.status, 0, r.stderr);
 
 test('a link that quotes another module\'s section by name or number fails', () => {
   for (const [line, named] of [
-    ['As `../ship/SKILL.md`, "Start the review", says.', 'ship/SKILL.md by name'],
-    ['As [SKILL.md](../ship/SKILL.md), "No such heading", says.', 'ship/SKILL.md by name'],
-    ['The review that `../review/SKILL.md` gives under "Who reviews".', 'review/SKILL.md by name'],
-    ['As `ship` says under "Start the review".', 'ship/ by name'],
-    ['As `../ship/run-final.md`, rule 8, says.', 'ship/run-final.md by number'],
+    ['As `../factory-ship/SKILL.md`, "Start the review", says.', 'factory-ship/SKILL.md by name'],
+    ['As [SKILL.md](../factory-ship/SKILL.md), "No such heading", says.', 'factory-ship/SKILL.md by name'],
+    ['The review that `../factory-review/SKILL.md` gives under "Who reviews".', 'factory-review/SKILL.md by name'],
+    ['As `factory-ship` says under "Start the review".', 'factory-ship/ by name'],
+    ['As `../factory-ship/run-final.md`, rule 8, says.', 'factory-ship/run-final.md by number'],
     ['See section 3 of [start-thread.md](../dispatch/start-thread.md).', 'dispatch/start-thread.md by number'],
-    ['It is unmet (`ship`, gate condition 7).', 'ship/ by number'],
+    ['It is unmet (`factory-ship`, gate condition 7).', 'factory-ship/ by number'],
   ]) failsWith(probe(line), `${PROBE}:3: quotes a section of ${named}`);
 });
 
 test('a name the quoting file also has as a heading still counts', () => {
-  failsWith(probe('## Who reviews\n\nThe review that `../review/SKILL.md` gives under "Who reviews".'), `${PROBE}:5: quotes a section of review/SKILL.md by name`);
+  failsWith(probe('## Who reviews\n\nThe review that `../factory-review/SKILL.md` gives under "Who reviews".'), `${PROBE}:5: quotes a section of factory-review/SKILL.md by name`);
 });
 
 test('a whole-file pointer, a section of its own module and a code block pass', () => {
-  passed(probe('Read `../ship/SKILL.md` when you open the PR.'));
+  passed(probe('Read `../factory-ship/SKILL.md` when you open the PR.'));
   passed(probe('As [SKILL.md](SKILL.md), step 1, says. Then step 2.'));
-  passed(probe('```\nAs `../ship/run-final.md`, rule 8, says.\n```'));
+  passed(probe('```\nAs `../factory-ship/run-final.md`, rule 8, says.\n```'));
 });
 
-const FRAME = 'skills/worker/frame.md';
+const FRAME = 'skills/factory-worker/frame.md';
 
 test('a pointer with no gate on a start-up path fails', () => {
   failsWith(validateChange(FRAME, (t) => `${t}\nSee \`../principles/roles.md\`.\n`),
@@ -335,8 +335,8 @@ test('a gated pointer, a "## Start-up" one and one off every start-up path pass'
 });
 
 test('a listed exception whose pointer is gone fails', () => {
-  failsWith(validateChange('skills/worker/frame.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
-    'UNGATED_ALLOWED lists worker/frame.md -> principles/command-check.md');
+  failsWith(validateChange('skills/factory-worker/frame.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
+    'UNGATED_ALLOWED lists factory-worker/frame.md -> principles/command-check.md');
 });
 
 test('a policy value restated outside skills/policy/ fails, and the file that owns it is named', () => {
@@ -362,15 +362,15 @@ test('the review table\'s rows are not read for restated values', () => {
 });
 
 test('a skill in requires that none of its thread types reads at start fails', () => {
-  failsWith(validateChange('skills/factory/SKILL.md', (t) => t.replace('requires: "improve"', 'requires: "improve ship"').replace('steps: "worker spec tickets review ship"', 'steps: "worker spec tickets review"')),
-    'factory: requires "ship", whose SKILL.md is in none of its thread types\' start-up sets');
+  failsWith(validateChange('skills/factory/SKILL.md', (t) => t.replace('requires: "factory-improve"', 'requires: "factory-improve factory-ship"').replace('steps: "factory-worker factory-spec tickets factory-review factory-ship"', 'steps: "factory-worker factory-spec tickets factory-review"')),
+    'factory: requires "factory-ship", whose SKILL.md is in none of its thread types\' start-up sets');
   // A skill with no thread type of its own reads nothing at start.
-  failsWith(validateChange('skills/ship/SKILL.md', (t) => t.replace('requires: ""', 'requires: "review"').replace('steps: "review"', 'steps: ""')),
-    'ship: requires "review"');
+  failsWith(validateChange('skills/factory-ship/SKILL.md', (t) => t.replace('requires: ""', 'requires: "factory-review"').replace('steps: "factory-review"', 'steps: ""')),
+    'factory-ship: requires "factory-review"');
 });
 
 test('a thread type over its budget fails the build', () => {
-  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9071 |', '| 100 |')), 'orchestrator reads ');
 });
 
 test('AGENTS.md over its size cap fails', () => {
@@ -426,19 +426,19 @@ test('a model named under skills/, harness/policy/ or templates/ fails', () => {
   assert.equal(r.status, 0, r.stderr);
 });
 
-for (const written of ['worker/SKILL.md', '../review/SKILL.md', 'review/voice.md', 'skills/worker', '~/.agents/skills/worker/SKILL.md']) {
+for (const written of ['factory-worker/SKILL.md', '../factory-review/SKILL.md', 'factory-review/voice.md', 'skills/factory-worker', '~/.agents/skills/factory-worker/SKILL.md']) {
   test(`a brief template that holds the skill path ${written} fails`, () =>
     fails('```markdown\n**Task:** Read `' + written + '`.\n```', 'skills/dispatch/probe-brief.md:2: a skill\'s file path in a brief template', 'skills/dispatch/probe-brief.md'));
 }
 
 test('an automation prompt that holds a skill path fails', () =>
-  fails('```text\nRead skills/ship/SKILL.md.\n```', "harness/templates/automation/probe-brief.md:2: a skill's file path", 'harness/templates/automation/probe-brief.md'));
+  fails('```text\nRead skills/factory-ship/SKILL.md.\n```', "harness/templates/automation/probe-brief.md:2: a skill's file path", 'harness/templates/automation/probe-brief.md'));
 
 test('a seat file that names a skill by its bare name or path fails', () => {
   const seat = 'templates/seats/probe.md';
   const err = `${seat}:1: a seat file names a skill by its path or bare name`;
-  fails('Load the `review` skill and read its `voice.md`, then follow it.', err, seat);
-  fails('Read `../review/SKILL.md`, then follow it.', err, seat);
+  fails('Load the `factory-review` skill and read its `voice.md`, then follow it.', err, seat);
+  fails('Read `../factory-review/SKILL.md`, then follow it.', err, seat);
   const r = validateWith(seat, 'Load the skill that answers to `factory review` and read its `voice.md`, then follow it.\n');
   assert.equal(r.status, 0, r.stderr);
 });
@@ -449,12 +449,12 @@ test('a brief template may name a phrase and a file beside the loaded skill', ()
 });
 
 test("a skill whose description lost its phrase fails", () => {
-  const p = path.join(tmp, 'skills', 'review', 'SKILL.md');
+  const p = path.join(tmp, 'skills', 'factory-review', 'SKILL.md');
   const text = fs.readFileSync(p, 'utf8');
   fs.writeFileSync(p, text.replace(' Answers to "factory review".', ''));
   try {
     const r = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
     assert.equal(r.status, 1, r.stdout);
-    assert.ok(r.stderr.includes('the description of "review" must hold "factory review"'), r.stderr);
+    assert.ok(r.stderr.includes('the description of "factory-review" must hold "factory review"'), r.stderr);
   } finally { fs.writeFileSync(p, text); }
 });

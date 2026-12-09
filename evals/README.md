@@ -2,7 +2,7 @@
 
 The cases the skills must get right. Each has an input and the behaviour that
 must follow. They are run by hand: start a fresh session with the skills
-installed, give the input, and compare. Run them after changing `improve`,
+installed, give the input, and compare. Run them after changing `factory-improve`,
 `factory` or `dispatch`, and when trying a new model. Run them on a workhorse
 model as well as a frontier one.
 

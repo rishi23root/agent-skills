@@ -32,6 +32,6 @@ with a reason. Started is not approved. You neither approve nor merge the PR.
 |---|---|
 | Build | `../build/SKILL.md` |
 | Send an errand or start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
-| Open the PR and start the review | `../ship/SKILL.md` |
-| Review another's PR | `../review/SKILL.md` |
-| Context past about 60 percent, or bounced from review | `../handoff/SKILL.md` |
+| Open the PR and start the review | `../factory-ship/SKILL.md` |
+| Review another's PR | `../factory-review/SKILL.md` |
+| Context past about 60 percent, or bounced from review | `../factory-handoff/SKILL.md` |

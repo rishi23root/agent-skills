@@ -1,6 +1,6 @@
 # Recheck
 
-A later round of the fix loop in `review`, or the check of a fix with
+A later round of the fix loop in `factory-review`, or the check of a fix with
 nothing blocking. Each voice marks every finding still open, whichever voice
 raised it, and reads the thread's outcome for it as a claim to check:
 
@@ -23,7 +23,7 @@ head.
 
 The voices the review's `Voices:` line called for recheck, each on those
 files, at the same level. Inside a run the `catch-up` row of
-[pattern.md](pattern.md) applies instead (`ship` owns the run). A reviewer
+[pattern.md](pattern.md) applies instead (`factory-ship` owns the run). A reviewer
 whose session has ended is replaced on the same provider and model, given the
 earlier verdict. The replacement is the same voice and keeps its row
 ([verdict.md](verdict.md), "The table of voices").

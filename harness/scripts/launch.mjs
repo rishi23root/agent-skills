@@ -44,9 +44,9 @@
 // line as written, at any risk, or else what its Seat line maps to. Only the
 // optional Weight line (skills/tickets/ticket-format.md) takes the heavy row in
 // place of the level's, and never to a weaker tier.
-// An integration branch is skills/ship/run.md. A sub-issue's thread starts at
+// An integration branch is skills/factory-ship/run.md. A sub-issue's thread starts at
 // the seat on its Level line, and only into its run's integration branch
-// (skills/worker/split.md).
+// (skills/factory-worker/split.md).
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,7 +68,7 @@ const UNCHECKED = [
   'a BLOCKED: comment that freed the issue came from the thread whose link it follows (skills/dispatch/issue-start.md, section 2, point 1)',
   'the PR that a MERGED: comment names is merged, and the account that wrote it, or a FOLLOW-UP: comment the message names, has write access (the same point)',
   'an approval label set again on a reopened issue links a go-ahead that still holds (skills/tickets/SKILL.md, "States")',
-  'each issue on the One PR with line is open, approved, unlinked, with no open PR of its own, and held by no open blocker outside the group; not for a follow-up (skills/ship/run.md, rule 1)',
+  'each issue on the One PR with line is open, approved, unlinked, with no open PR of its own, and held by no open blocker outside the group; not for a follow-up (skills/factory-ship/run.md, rule 1)',
 ];
 
 class Unreadable extends Error {}
@@ -336,7 +336,7 @@ function firstMessage({ title, level, row, work, url, mode, runtimeMode, base, f
   };
   fill(/<title>/, title);
   // The skill is named by its phrase, never by where it sits.
-  policy(core('skills/dispatch/helper-start.md'), 'Naming a skill', 'Phrase', `factory ${level}`, [['Skill', /^worker$/]]);
+  policy(core('skills/dispatch/helper-start.md'), 'Naming a skill', 'Phrase', `factory ${level}`, [['Skill', /^factory-worker$/]]);
   fill(/<phrase>/, `factory ${level}`);
   fill(/<level>/g, level);
   // With no work mode the line goes: the worker then picks the mode itself.
@@ -615,7 +615,7 @@ function subIssue(mine, number, run) {
 }
 
 // The newest FOLLOW-UP: comment after the newest MERGED: one, both written
-// since this run's final PR was opened (skills/ship/run-child.md, rule 6).
+// since this run's final PR was opened (skills/factory-ship/run-child.md, rule 6).
 function followUpIn(comments, opened) {
   const said = (comments || []).filter((c) => TRUSTED.includes(c.authorAssociation) && c.createdAt > opened);
   const merged = said.findLastIndex((c) => /^\s*MERGED:/.test(c.body || ''));

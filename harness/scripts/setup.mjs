@@ -347,7 +347,7 @@ const AGENTS = [
 });
 const signed = AGENTS.filter((a) => a.state === 'signed in');
 const providers = uniq(signed.map((a) => a.provider).filter(Boolean));
-const GATE = 'The merge gate needs a reviewer from another provider than the builder\'s (condition 7 in the ship skill)';
+const GATE = 'The merge gate needs a reviewer from another provider than the builder\'s (condition 7 in the `factory-ship` skill)';
 const other = AGENTS.filter((a) => a.state !== 'signed in' && a.provider && !providers.includes(a.provider)).map((a) => `\`${a.login}\``);
 add('Providers', 'Two providers signed in', 'required', providers.length >= 2 ? 'ok' : 'unknown',
   AGENTS.map((a) => `${a.name}: ${a.state}`).join('; '),
