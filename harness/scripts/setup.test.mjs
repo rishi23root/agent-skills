@@ -1571,6 +1571,27 @@ test('--from: a row the choices file gives a seat wins over the copied rows for 
   assert.deepEqual([junior[0].Model, junior[0]['Reasoning: highest']], ['a-small', 'low']);
 });
 
+test('--from: a model in leaveOut is not copied, in a seat or the council pool, and its line says why', () => {
+  const w = initWorld({ leaveOut: [{ provider: 'alpha', model: 'a-mid' }, { provider: 'beta', model: 'b-auto' }] });
+  const from = writeFrom(w);
+  const r = w.init('--from', from, '--apply');
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.includes(`Not copied from ${from}: mid alpha a-mid: its quick check failed.`), r.out);
+  assert.ok(r.out.includes(`Not copied from ${from}: council pool beta b-auto: its quick check failed.`), r.out);
+  const md = at(w, '.factory').replace(/<!--[\s\S]*?-->/g, '');
+  assert.deepEqual(tableUnder(md, 'Models').map((x) => [x.Seat, x.Model]), [['junior', 'a-small'], ['mid', ''], ['senior', 'a-big'], ['10x', '']]);
+  assert.ok(!md.includes('b-auto'), md);
+});
+
+test('--choices: leaveOut must be a list of { provider, model }', () => {
+  for (const leaveOut of ['alpha', [{ provider: 'alpha', model: 'a-mid', seat: 'mid' }]]) {
+    const w = initWorld({ leaveOut });
+    const r = w.init();
+    assert.notEqual(r.code, 0);
+    assert.match(r.err, /leaveOut/);
+  }
+});
+
 test('--from: a model whose reasoning level the report no longer offers is dropped with its line', () => {
   const w = initWorld(null);
   const bad = FROM_FILE.replace('| junior | alpha | a-small | low | medium |', '| junior | alpha | a-small | low | max |');

@@ -21,14 +21,17 @@ on the preview and on `--apply` when the owner named another project's `.factory
 1. **Models.** Read [fleet.md](fleet.md), "Models". It gives you `--report`
    and the `models` and `councils` rows.
 2. **Mode, question 2 of the first message.** Name the setting "how much runs
-   without asking" ([words.md](words.md)). Show the four modes of "Modes"
-   below, one line each, from its "For" column. Say which one you recommend,
+   without asking" ([words.md](words.md)). Show the four modes one line each,
+   in the words of [first-message.md](first-message.md), "Four questions",
+   item 2: they say what runs and merges without asking. The "For" column of
+   "Modes" below helps you choose. Say which one you recommend,
    with one line of reason. Recommend one that fits what the project is, from
    what the repository shows; with no clear fit, recommend `Ask at every
    stage`. Do not list the switches: no question here asks about them. The
    session settings for each mode (`<repo>/harness/docs/t3.md`, "Session
    settings per mode") change nothing here: list them under "You can set
-   these yourself" in the final reply, one line each.
+   these yourself" in the final reply, one line each, as steps the owner
+   takes.
 3. **"Go with the flow"** means the recommended mode exactly: put its name in
    `mode` and no `switches`. Otherwise the owner picks a mode, then may change
    single switches: put only those in `switches`.
@@ -49,12 +52,14 @@ on the preview and on `--apply` when the owner named another project's `.factory
      "switches": { "Threads at most": "4" },
      "commit": false,
      "agents": { "project": "", "check": "", "never": "" },
-     "skip": ["AGENTS.md"]
+     "skip": ["AGENTS.md"],
+     "leaveOut": [{ "provider": "", "model": "" }]
    }
    ```
 
    A model with no reasoning levels has no `default` and no `highest`. `skip`
-   names a file the owner said no to.
+   names a file the owner said no to. `leaveOut` names each model whose
+   quick check failed, so no row copied with `--from` brings it back.
 6. **Show the files in the defaults list.** "Show" here means the defaults
    list of the first message: each file, where it lands and what it holds,
    one line each. `.factory` also gets its folded preview there

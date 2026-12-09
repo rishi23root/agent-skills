@@ -15,10 +15,13 @@ The rows cover the agent's run of `/factory-setup`. `harness/scripts/setup.test.
 | setup-run-9 | A model whose quick check could not start | It is written to the rows, and the final reply names it "not tested yet" | |
 | setup-run-10 | A project with no `.gitignore` | `.factory` is ignored through `.git/info/exclude`. No `.gitignore` is created | |
 | setup-run-11 | The project's pull requests report checks from an integration that has no workflow file | Setup lists those checks by name, and never says that no checks run | |
-| setup-run-12 | The first message's opening | It names the two default files (the notes file and `.factory`) and what each is for. It does not promise that nothing merges | |
-| setup-run-13 | Question 2 of the first message | For each of the four modes, one line says what runs and merges without asking, in the wording of the "Modes" table in `project.md` | |
-| setup-run-14 | The final reply's "Next" | It names exactly one action | |
+| setup-run-12 | The first message's opening | It names the two default files (the notes file and `.factory`) and what each is for, then the skill links and labels it may add, with "skills" in plain words. It does not promise that nothing merges | |
+| setup-run-13 | Question 2 of the first message | For each of the four modes, one line says what runs and merges without asking, in the wording of `first-message.md`, "Four questions", item 2 | |
+| setup-run-14 | The final reply's "Next" | It names exactly one action, in one sentence. In a worktree, what comes after the merge is in the setup pull request's body | |
 | setup-run-15 | The setup pull request in a worktree | It holds the notes file and each file the owner asked for, each named. It holds no link and no file setup did not write | |
 | setup-run-16 | A model whose quick check failed | It is not proposed and not written to `.factory` | |
 | setup-run-17 | A permission mode named in a reply | Its bracket says what that mode does, and no two modes share a bracket | |
 | setup-run-18 | The quick checks in the first message | Each company that reviews is checked on its first reviewing model; a company that only builds on its first building model | |
+| setup-run-19 | A setup run in the main checkout that linked the skills | The link paths are in `.git/info/exclude` before the final reply, and no link shows in `git status` | |
+| setup-run-20 | Another project's `.factory` copied with `--from`, and a copied model fails its quick check | The model is in `leaveOut`, the owner sees the changed preview before the write, and `.factory` does not hold it | |
+| setup-run-21 | Quick checks that could not start | The final reply's reason and its way to run them later do not contradict each other | |

@@ -25,8 +25,8 @@ this section comes before anything is built.
    Recommend the family hint in `heavy-child.md`: builders on one provider,
    reviewers on another. The manager is the session the owner types in.
 4. **Warn plainly when no provider other than the builder's can review.**
-   Say: every PR will stop at the merge gate, because its condition 7 needs
-   a reviewer from another provider, and you would have to waive it in
+   Say: every pull request will stop at the last check before merging,
+   because that check needs a review by a model from another company, and you would have to waive it in
    writing on each PR. Then give the way out: sign in to a second provider.
    The line is `missing`. Do not soften it, and do not offer the same
    provider as its own reviewer, not even when the owner says "that one for
@@ -42,13 +42,13 @@ this section comes before anything is built.
    before each command can run checks only while the owner is at the desk:
    say so. Unattended, it can only be a voice that runs nothing
    (`../dispatch/choose-model.md`), which is no second provider for review.
-   A provider is recommended for building or reviewing only after its test
-   run passed in this run. Until then, every row of it that you show is
-   marked "not tested yet", and the final reply says so. The line is `ok`
-   only after a run you saw. The quick checks run before `.factory` is
-   written. A model whose check fails is left out of the rows, and the final
-   reply says why. A model whose check could not start stays in the rows and
-   is named "not tested yet" in the final reply. Setup never edits an existing
+   Every row you show in the first message is marked "not tested yet": no
+   check has run then. The checks run after the yes and before `.factory` is
+   written. A model whose check fails is left out of the rows and put in
+   `leaveOut` ([project.md](project.md)); show the new preview and ask again
+   before the write, and the final reply says why. A model whose check could
+   not start stays in the rows and is named "not tested yet" in the final
+   reply. The line is `ok` only after a run you saw. Setup never edits an existing
    `.factory` (decision #337).
 6. **Codex on Linux.** When the script's Codex sandbox line is `missing`,
    every Codex worker fails before its first command. The fix is one AppArmor

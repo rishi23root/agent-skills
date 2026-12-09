@@ -930,7 +930,13 @@ function readChoices(file, report, seats) {
   const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
   if (!object(choices)) bad(`${file} is not a JSON object`);
   const only = (o, keys, where) => Object.keys(o).forEach((k) => keys.includes(k) || bad(`unknown key "${k}"${where}`));
-  only(choices, ['models', 'councils', 'mode', 'switches', 'commit', 'agents', 'skip'], '');
+  only(choices, ['models', 'councils', 'mode', 'switches', 'commit', 'agents', 'skip', 'leaveOut'], '');
+  // leaveOut: models whose quick check failed. No row copied with --from may bring one back.
+  if (choices.leaveOut !== undefined && !Array.isArray(choices.leaveOut)) bad('leaveOut must be a list of { provider, model }');
+  for (const row of choices.leaveOut || []) {
+    if (!object(row)) bad('leaveOut must be a list of { provider, model }');
+    only(row, ['provider', 'model'], ' in a row of leaveOut');
+  }
   for (const [list, keys] of [['models', ['seat']], ['councils', []]]) {
     for (const row of choices[list] || []) {
       only(row, [...keys, 'provider', 'model', 'default', 'highest'], ` in a row of ${list}`);
@@ -997,8 +1003,10 @@ function copyFrom(file, report, seats, choices) {
   }
   // A row that cannot run now is dropped. One with reasoning levels the model no longer offers is dropped too,
   // unless the model has no levels at all: then it is copied without its reasoning cells.
+  const left = (r) => (choices.leaveOut || []).some((x) => x.provider === r.provider && x.model === r.model);
   const copy = (where, r) => {
     const name = `${where} ${text(r.provider)} ${text(r.model)}`;
+    if (left(r)) { console.log(`Not copied from ${file}: ${name}: its quick check failed.`); return null; }
     const levels = report.can.get(r.provider)?.get(r.model);
     if (!levels) { console.log(`Not copied from ${file}: ${name}: it cannot run now.`); return null; }
     if ([r.usual, r.highest].some((v) => v && !levels.includes(v))) {

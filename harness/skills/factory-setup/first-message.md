@@ -16,12 +16,15 @@ Before any command, write these paragraphs, filled for this project:
 > Setup gets this project ready for the factory: agents that take a task from
 > an issue to a reviewed pull request, with one model building and a model
 > from another company reviewing. By default it adds two files: notes for
-> agents, which you commit, and your settings, which stay on this machine;
-> your project's code is never changed. First I check this machine and the
+> agents, which you commit, and your settings, which stay on this machine.
+> It may also link the factory's skills (the factory's instructions that
+> agents load, such as the `/factory` command) on this machine only, and add
+> status labels on GitHub. Your project's code is never changed. First I check this machine and the
 > repository, which changes nothing. Then I ask you four questions, and
 > nothing is written before you say yes.
 
-The opening names the two default files and says what each is for. It does
+The opening names the two default files and says what each is for, then the
+links and labels, and explains "skills" the first time it appears. It does
 not promise that nothing merges: what merges on its own depends on the mode
 you pick in question 2.
 
@@ -135,13 +138,13 @@ Then a numbered list from 1, one line each, with what setup will do. Item 1 is
 there only when the Skills line `Reachable in at least one agent` is
 `missing`; the others follow it.
 
-1. Link the factory's skills into this project only, so agents here can load them (it adds `.claude/skills`, `.agents/skills` and two links in `.claude/agents`; they stay on this machine, are not committed, and git is told to ignore them). Or say "plugin" to install them for every project instead. Your yes covers the link as described. I run the dry run first and show it.
-2. Run a quick check of one model from each recommended company: its first reviewing model if it reviews, else its first building model. The reviewing companies go first. Say the cost: one short session each, and how many. A model whose check fails is left out of `.factory`; one whose check cannot start stays in, marked "not tested yet". The checks run first, so the file below holds only models that passed or could not be tried.
+1. Link the factory's skills into this project only, so agents here can load them (it adds `.claude/skills`, `.agents/skills` and two links in `.claude/agents`; they stay on this machine, are not committed, and git is told to ignore them). Or say "plugin" to install them once for every project on this machine instead. Your yes covers the link as described. Before linking, I show the list of links it would make, which changes nothing.
+2. Run a quick check of one model from each recommended company: its first reviewing model if it reviews, else its first building model. The reviewing companies go first. Say the cost: one short session each, and how many. A model whose check fails is left out of `.factory`; one whose check cannot start stays in, marked "not tested yet". The checks run before the file is written. A model whose check fails is left out, and you see the changed file before it is written.
 3. Write `.factory`. It holds the models of question 1 and the rules of the mode in question 2. Git ignores it: it stays on this machine. Show the file as it would be written, folded in `<details>`: the preview of `node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file>`, built from your recommendations. The owner must see exactly what lands (decision #337), so a change to the recommendations after the yes means a new preview.
 4. Write the notes file, `docs/agents/factory.md`, which you commit. It fills the lines it can read: <what it fills>. N lines stay open for you to fill later.
 5. Run the project's checks once in a throwaway copy: <the commands>. (One test is broken on purpose in the copy, to see that the checks catch a wrong change; the full check runs twice, to see it gives the same result.) Nothing of yours is touched.
 6. Create the N missing status labels on GitHub, such as `in-progress` and `at-gate`, that show where each task stands. They only add.
-7. Setup's files: in a worktree, "Commit setup's files on this branch and open one pull request for them." In the main checkout, "Leave setup's files uncommitted, and tell you which they are."
+7. Setup's files: in a worktree, "Commit setup's files on this branch (`<branch>`) and open one pull request for them." In the main checkout, "Leave setup's files uncommitted, and tell you which they are."
 
 Then one line: "Not done unless you ask:" and the optional extras, one short phrase
 each, with what it is:
