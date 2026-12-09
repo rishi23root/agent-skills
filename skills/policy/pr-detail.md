@@ -13,8 +13,9 @@ GitHub renders Markdown inside a block only with a blank line after
 
 **Lines a script reads** go in the last block, `Run details`, each in its exact
 form at the start of its line. On top they push the explanation down. When a
-second approval is asked, `Needs second approval: <why>` is such a line. A PR
-with no such line has no such block.
+second approval is asked, `Needs second approval: <why>` is such a line. So
+is each seat-start line of the PR's run, `Seat start: ...`, as it was
+printed. A PR with no such line has no such block.
 
 **Closing keywords.** GitHub reads `close`, `fix` or `resolve`, in any of
 their forms, before an issue number or link as an order to close that issue,

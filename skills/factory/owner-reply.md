@@ -6,6 +6,14 @@ For every reply `factory` sends the owner, on any project.
 Keep it short, as `../principles/terse-output.md` says, in whole sentences
 and plain words: the owner finds clipped lines dry.
 
+**Your first reply in a run** says, on its own line, whether the project's
+profile, `docs/agents/factory.md` in the checkout you work in, exists:
+`Profile: docs/agents/factory.md`, or `Profile: missing; assumed <what you
+used in its place>`. Each step that reads the profile names its default,
+such as fleet mode `pilot`: list the ones you used. A missing profile left
+unsaid looks like one that was read. The PR says the same
+(`../policy/pr.md`, part 4).
+
 **The final report** holds done, proof, open items (with owner) and cost
 (workers, models, tokens or time). A change a user can see shows before and
 after screenshots inline: read `../principles/visual-proof.md` when it does.

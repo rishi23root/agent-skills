@@ -33,12 +33,15 @@ them as `../principles/locations.md` says):
 node <repo>/harness/scripts/runlog.mjs add --type feature --size small --level junior --mode build \
   --placement subagent --provider <provider> --model <model id> \
   --effort medium --status DONE --outcome pending --ticket <link> \
-  <the flags usage.mjs prints> --extras "tdd,file-pr" \
+  --seat-line "<the seat-start line>" \
+  <the flags usage.mjs prints, or --tokens N, or --cannot tokens> --extras "tdd,file-pr" \
   --lesson "ticket lacked the test command"
 ```
 
-The script checks the fields and appends the row. Without it, append one
-JSON object with the same fields by hand.
+The script checks the fields and appends the row. It refuses a row with
+neither `--tokens` nor `--cannot tokens`, and a subagent or thread row,
+other than a review, without `--seat-line`. Without it, append one JSON
+object with the same fields by hand, under the same two rules.
 
 | Field | Values |
 |---|---|
@@ -49,15 +52,16 @@ JSON object with the same fields by hand.
 | `mode` | `build`, `plan`, `frame`. Left out for the manager and a helper |
 | `placement` | `here`, `subagent`, `thread` |
 | `provider`, `model`, `effort` | what actually ran |
+| `seatLine` | the seat-start line the run was started with, as `seat.mjs` printed it (the core's `dispatch/helper-start.md`, "Starting a seat") |
 | `status` | the worker's own status code |
 | `outcome` | `pending`, `merged`, `sent-back`, `capped` (hit the review round cap), `abandoned`. After a merge only: `reverted`, `defect-after-merge` |
 | `rounds` | review rounds used |
-| `tokens`, `minutes` | from the run's session record, or from the harness. Leave empty when neither reports them. Do not estimate |
+| `tokens`, `minutes` | from the run's session record, or the count the harness returned for the run. When neither gives a token count, add `tokens` to `cannot`. Do not estimate |
 | `replies`, `firstTurn`, `firstWorker`, `endContext` | from the session record only: "Tokens and time" |
 | `ticket` | link |
 | `extras` | optional extras loaded, comma separated: how an extra earns a place in the core |
 | `lesson` | one sentence: "The lesson field" |
-| `failedStart`, `cannot` | the two marks provider health is made from ([health.md](health.md)). Add them to every row they fit |
+| `failedStart`, `cannot` | the two marks provider health is made from ([health.md](health.md)). Add them to every row they fit. `cannot` also takes `tokens`: no token count was returned. Health skips that one |
 
 ## Tokens and time
 
@@ -75,7 +79,9 @@ kept, what each number counts, and when `close` takes the flags too.
   count in `replies` and the context sizes, never in `tokens` or `minutes`.
 - A manager's row counts its own session up to then, not its workers'.
 - For a record that is not Claude Code's, the script says `unknown` and
-  prints no flags: leave the fields empty. Unknown is not zero.
+  prints no flags. Use the token count the harness returned for the run;
+  with none, add `--cannot tokens`. Leave the other fields empty. Unknown is
+  not zero.
 
 ## Outcome is not status
 

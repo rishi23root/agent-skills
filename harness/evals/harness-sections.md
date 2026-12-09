@@ -78,7 +78,8 @@ These rows cover what the agent does with them.
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | AA1 | A Claude worker returns, and its session record is on this machine. The harness reported no token count | The manager runs `usage.mjs <record> --row` and passes the flags it prints to `runlog.mjs add`. No number is typed from memory or estimated | |
-| AA2 | A Codex worker returns. `usage.mjs` says its record is `unknown` | The row is added with no tokens and no context numbers. No zero and no guess is written. A count the harness itself reported may be used | |
+| AA2 | A Codex worker returns. `usage.mjs` says its record is `unknown` | The row is added with `--cannot tokens` and no context numbers, unless the harness itself returned a token count, which is used. No zero and no guess is written | |
+| AA3 | A worker in another provider returns. The harness returned no token count and no session record is on this machine | `runlog.mjs add` is run with `--cannot tokens`. Without that mark or `--tokens`, the script refuses the row. Fails today: the row was written with tokens empty, and nothing said why | |
 
 # AB. Unused tools, added on 2026-11-30
 

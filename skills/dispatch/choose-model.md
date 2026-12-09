@@ -20,8 +20,9 @@ procedure's. Then, for any run you start:
    that asks before each read outside its workspace for unattended work that
    must read outside it; a review voice need not, as its pack sits in its
    workspace (`../factory-review/council.md` says where a voice reads). Where the
-   machine keeps a health record (the `runlog` skill, when installed next to
-   this one, says how to read it), skip a candidate it marks down, and
+   machine keeps a health record (the `runlog` add-on says how to read it,
+   when it is installed where `../principles/locations.md` says), skip a
+   candidate it marks down, and
    one it marks limited for work that needs what it lacks. Name each one
    skipped for health, and why: on the `Voices:` line of a review or a spec,
    else in your report. No record: skip nothing for health.
