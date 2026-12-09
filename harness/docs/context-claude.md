@@ -89,3 +89,20 @@ uses them.
 
 A T3 thread's first turn fell from 43,848 to 26,066 tokens with the 13 denied
 tools alone (30 Nov 2026). The user-level file is not tested in T3.
+
+9 Dec 2026, Claude Code 2.1.339, this repository with its trim, first turn in
+input tokens (#362):
+
+| Run | Tokens |
+|---|---|
+| `claude -p`, one-line prompt: smallest / middle / largest model | 16,682 / 15,856 / 15,929 |
+| The same on the largest model, with a thread's 1.8 KB brief as prompt | 16,580 |
+| A thread T3 started, on the largest model, from its record | 23,831 |
+| A native subagent of that thread, no seat file, smallest model, one-line prompt | 16,011 |
+| The `junior` / `review-voice` seat files, in a copy where setup wrote them | 6,382 / 4,615 |
+
+T3 adds about 7,250 tokens to a thread: its own instructions and tool list.
+No project file sets them. Auto memory, a switch only the owner sets, took
+2,767 tokens off the `claude -p` run when turned off for that run. This
+project has no seat files, so its juniors and Claude voices start as plain
+subagents: the `subagent` row of `skills/policy/budgets.md`, "First turn".

@@ -14,16 +14,20 @@ copy instead, whole.
 
 ## First turn
 
-Input tokens a session may take before its first step, with the provider's
-context trim applied. Over it: an update added something, or the trim is not
-read.
+Input tokens a session takes before its first step, with the provider's
+context trim applied. Each row is one way a session starts, and sits at most
+20 percent over its median (n). Over it: an update added something, or the
+trim is not read. Rows with a one-line prompt are measured with
+`context.mjs`; the others with `usage.mjs` on the session's record.
 
-| Seat | Provider | Budget |
-|---|---|---|
-| thread | claude | 19000 |
-| thread | codex | 13000 |
-| junior | claude | 8000 |
-| review-voice | claude | 6000 |
+| Seat | Provider | Start | Median (n) | Budget |
+|---|---|---|---|---|
+| thread | claude | `claude -p` in the project, a one-line prompt | 16,682 (1) | 19000 |
+| thread | codex | `codex exec` in the project, a one-line prompt | 11,044 (1) | 13000 |
+| t3-thread | claude | a thread T3 starts, with its brief | 24,899 (12) | 28000 |
+| subagent | claude | a subagent with no seat file, with its brief | 16,331 (46) | 19000 |
+| junior | claude | a subagent from `.claude/agents/junior.md`, a one-line prompt | 6,382 (1) | 7500 |
+| review-voice | claude | a subagent from `.claude/agents/review-voice.md`, a one-line prompt | 4,615 (1) | 5500 |
 
 ## Budgets
 

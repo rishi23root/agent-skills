@@ -9,9 +9,10 @@
 //   node harness/scripts/context.mjs --provider <name> --attribute
 //
 // The first form measures in the project, as its settings files are now. The
-// second starts a seat from its definition file. The third measures in an
-// empty folder, with one item of the provider's list off at a time, and prints
-// what each saves. The model is --model, else the junior row of the project's
+// second starts a seat from its definition file, .claude/agents/<seat>.md, and
+// measures nothing when that file is missing. The third measures in an empty
+// folder, with one item of the provider's list off at a time, and prints what
+// each saves. The model is --model, else the junior row of the project's
 // .factory, in its main checkout.
 //
 // Exit code 0: every measurement is under its budget. 1: one is over. 2: bad
@@ -178,9 +179,12 @@ function main() {
     }
     // A seat's definition file names its own model.
     const used = args.model || (args.agent && modelOf(provider, args.agent)?.model) || model;
-    const r = used
-      ? firstTurn(provider, { cwd: project, model: used, agent: args.agent })
-      : { why: 'no model: pass --model, or add a junior row to .factory' };
+    const seatFile = path.join(project, '.claude', 'agents', `${args.agent}.md`);
+    const r = args.agent && !fs.existsSync(seatFile)
+      ? { why: `no .claude/agents/${args.agent}.md: here the seat starts as a plain subagent, the subagent row` }
+      : used
+        ? firstTurn(provider, { cwd: project, model: used, agent: args.agent })
+        : { why: 'no model: pass --model, or add a junior row to .factory' };
     const budget = budgetFor(seat, provider);
     if (r.tokens) { measured++; if (budget && r.tokens > budget) over++; }
     console.log(`| ${seat} | ${provider} | ${used || ''} | ${r.tokens ?? r.why} | ${budget ?? 'none'} | ${!r.tokens ? 'not measured' : !budget ? 'no budget' : r.tokens > budget ? 'over' : 'ok'} |`);
