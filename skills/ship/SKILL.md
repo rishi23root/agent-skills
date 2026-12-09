@@ -35,9 +35,9 @@ settles the decision record before the review: read that file's last part.
 
 ## 1. Open the PR
 
-An issue thread may hand this section, section 2 and the review's start
-to a PR runner, a fresh subagent: read `../dispatch/pr-runner.md` before
-you open the PR.
+An issue thread hands this section, section 2 and the review's start to a
+PR runner, a fresh subagent, when `../dispatch/pr-runner.md` says: read it
+before you open the PR.
 
 Read `../policy/pr.md` and `../policy/pr-detail.md` before you open a PR or
 write on one, and write in their shape. When you write your first PR body in a
