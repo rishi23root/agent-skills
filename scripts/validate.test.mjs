@@ -328,7 +328,7 @@ test('a pointer with no gate on a start-up path fails', () => {
 
 test('a gated pointer, a "## Start-up" one and one off every start-up path pass', () => {
   passed(validateChange(FRAME, (t) => `${t}\nWhen you stop, read \`../principles/roles.md\`.\n`));
-  passed(validateChange(FRAME, (t) => `${t}\n## Start-up\n\nSee \`../principles/test-behaviour.md\`.\n`));
+  passed(validateChange(FRAME, (t) => `${t}\n## Start-up\n\nSee \`../principles/roles.md\`.\n`));
   const r = probe('See `../principles/roles.md`.');
   passed(r);
   assert.match(r.stdout, /note: \d+ pointers outside the start-up paths have no "read when" condition/);
@@ -370,7 +370,7 @@ test('a skill in requires that none of its thread types reads at start fails', (
 });
 
 test('a thread type over its budget fails the build', () => {
-  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9260 |', '| 100 |')), 'orchestrator reads ');
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9297 |', '| 100 |')), 'orchestrator reads ');
 });
 
 test('AGENTS.md over its size cap fails', () => {

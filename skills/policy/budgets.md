@@ -34,8 +34,8 @@ trim is not read. Rows with a one-line prompt are measured with
 | Thread type | Entry files | First step | Budget |
 |---|---|---|---|
 | review voice | factory-review/voice.md | none | 4006 |
-| orchestrator | factory/SKILL.md | none | 9260 |
+| orchestrator | factory/SKILL.md | none | 9297 |
 | worker build | factory-worker/SKILL.md factory-worker/build.md | The task is an issue + Build | 5049 |
 | worker plan | factory-worker/SKILL.md factory-worker/plan.md | The task is an issue + Spec; The task is an issue + Tickets | 6065 |
 | worker frame | factory-worker/SKILL.md factory-worker/frame.md | The task is an issue | 6000 |
-| worker typed | factory-worker/SKILL.md factory-worker/frame.md policy/seniority.md | The task is rough words | 7000 |
+| worker typed | factory-worker/SKILL.md factory-worker/frame.md policy/seniority.md | The task is rough words | 7127 |

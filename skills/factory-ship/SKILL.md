@@ -107,11 +107,10 @@ meets no condition, and a push takes `at-gate` off (`tickets` owns PR labels).
    no other provider able to run, leaves this unmet: tell the owner, who may
    waive it in writing on the PR.
 
-Check each condition by hand with `gh pr view` and `gh pr checks`. Then run the
-harness gate, `node <harness add-on>/scripts/gate.mjs <PR>`
-(`../principles/locations.md` says where the add-on is), and put its whole output
-in a new comment on the PR. Its first line names the commit it checked. The add-on
-not installed: the last paragraph of this section says what to write instead.
+Check each condition by hand with `gh pr view` and `gh pr checks`. Then run
+the harness gate, `node <harness add-on>/scripts/gate.mjs <PR>`
+(`../principles/locations.md` says where the add-on is), and put its whole
+output in a new comment on the PR. Not installed: see the last paragraph.
 
 **"At the gate" is a result, not a judgement.** Do not say, in any words,
 that the gate is met: not "at the gate", "gate met", "all gate conditions
@@ -120,8 +119,7 @@ or on the PR, until all three hold on the PR's head commit:
 
 - the gate script ran on that commit and exited 0;
 - its output, naming that commit, is in a comment on the PR;
-- the PR has the `at-gate` label, or, in a repository without that label,
-  the gate comment names the state.
+- the PR has the `at-gate` label (no such label: the gate comment names the state).
 
 A task that looks small changes none of this: the script's output is how
 the owner knows the gate was checked. No script installed: check each
