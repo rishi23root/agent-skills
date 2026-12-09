@@ -1028,10 +1028,11 @@ test('trim: --apply writes the settings and the seat files; a second run changes
   assert.doesNotMatch(at(w, '.claude/settings.json'), /syncClaudeAi/);
   assert.equal(at(w, '.codex/config.toml'), 'web_search = "disabled"\n\n[skills.bundled]\nenabled = false\n\n[apps._default]\nenabled = false\n\n[plugins._default]\nenabled = false\n');
   const junior = at(w, '.claude/agents/junior.md');
-  assert.match(junior, /^---\nname: junior\ndescription: .+\nmodel: small-model\neffort: low\ntools: .+\n---\n/);
+  assert.match(junior, /^---\nname: junior\ndescription: .+\ntools: .+\n---\n/);
+  assert.doesNotMatch(junior, /^(model|effort):/m);
   assert.doesNotMatch(junior.match(/^tools: (.*)$/m)[1], /Agent|Task/);
   const voice = at(w, '.claude/agents/review-voice.md');
-  assert.match(voice, /\nmodel: big-model\neffort: high\n/);
+  assert.doesNotMatch(voice, /^(model|effort):/m);
   assert.doesNotMatch(voice.match(/^tools: (.*)$/m)[1], /Agent|Task|Edit|Write/);
   assert.ok(!fs.existsSync(path.join(w.proj, '.codex', 'agents')), 'no seat file for a provider that cannot start one by name');
   const once = snapshot(w.proj);
@@ -1116,13 +1117,13 @@ test('trim: a tool the owner kept or removed stays on', () => {
   assert.equal(contextLine(w).state, 'ok');
 });
 
-test('trim: with no .factory no seat file is written, and one added later gets them', () => {
+test('trim: with no .factory the seat files are still written, with no model', () => {
   const w = world();
-  assert.match(trimRun(w, '--apply'), /\.factory names no model/);
-  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents')));
-  fs.writeFileSync(path.join(w.proj, '.factory'), FACTORY);
   trimRun(w, '--apply');
-  assert.ok(fs.existsSync(path.join(w.proj, '.claude/agents/junior.md')));
+  for (const seat of ['junior', 'review-voice']) {
+    const text = fs.readFileSync(path.join(w.proj, '.claude/agents', `${seat}.md`), 'utf8');
+    assert.doesNotMatch(text, /^(model|effort):/m);
+  }
 });
 
 test('trim: nothing is written to a user-level folder, through a link, or over a file it cannot read', { skip: process.platform === 'win32' }, () => {

@@ -42,7 +42,9 @@ Stop and report when:
 
 ## Your report
 
-Report as soon as the piece is done or you have stopped. Say: what you
+Its first line is `Model: <id>`, the exact id of the model you run on. Your
+lead checks it against the model it meant to start; what your brief asks you
+to begin with comes next. Report as soon as the piece is done or you have stopped. Say: what you
 changed, file by file; each check you ran and its result, copied, not
 summarised; each acceptance point as met or not met; anything you could not
 do, and why.

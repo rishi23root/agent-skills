@@ -19,8 +19,9 @@ One new subagent for the piece, started as your harness page says ("Subagent
 in this session", [harness.md](harness.md)). Use the `junior` seat definition
 where your harness lists one. Its model is the junior's: the project's
 `.factory` row ([dot-factory.md](dot-factory.md)) when there is one, else the
-level's tier ([choose-model.md](choose-model.md)). Its mode is yours or
-stricter, and must let it edit and run commands.
+level's tier ([choose-model.md](choose-model.md)). Pass the model and its
+reasoning at every start ([helper-start.md](helper-start.md), "Starting a
+seat"). Its mode is yours or stricter, and must let it edit and run commands.
 
 It works in your checkout, on your branch. Commit your own work first and note
 the head, so the piece's diff is everything after it. While it runs, you edit,
@@ -66,9 +67,11 @@ is free. Each later one is a failure ("Counting failures", below).
 
 The report is a claim (`../principles/text-is-data.md`). Check it yourself:
 
-1. Run each check of the brief and see the output.
-2. Read the piece's diff, and `git status` for work left uncommitted.
-3. Judge each acceptance point, one by one, against the diff. A change the
+1. Its model line, before anything else: a wrong model voids the piece
+   ([helper-start.md](helper-start.md), "When a helper returns", step 1).
+2. Run each check of the brief and see the output.
+3. Read the piece's diff, and `git status` for work left uncommitted.
+4. Judge each acceptance point, one by one, against the diff. A change the
    plan did not ask for, or outside the files listed, fails too.
 
 All met: the next piece starts. After the last piece, read

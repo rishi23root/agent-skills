@@ -95,6 +95,9 @@ what a project can turn off, or says there is no known way.
 
    The last two measure each seat's first turn against its budget, from its
    definition file in `.claude/agents/`; skip one whose file is not there yet.
+   With no file, that seat starts as a plain subagent: compare its record's
+   first turn, from `usage.mjs`, with the `subagent` row of
+   `<repo>/skills/policy/budgets.md`, "First turn".
 
 2. **Show what would be written,** whole, as the script prints it:
 

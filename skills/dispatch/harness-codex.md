@@ -22,6 +22,7 @@ The rules for these rows are in [harness.md](harness.md).
 | Settle an issue's thread after its PR merges | Nothing to settle |
 | Another machine | Not available |
 | Set a worker's permission mode on start | `--sandbox` and `--ask-for-approval` |
+| Set a seat's model and reasoning on start | The model and reasoning options `spawn_agent` lists. None listed: the subagent runs on your session's; say so in your report |
 | Place work that runs no command on a provider that asks before each command | n/a |
 | A value only the owner has | The owner runs the command in their own terminal |
 

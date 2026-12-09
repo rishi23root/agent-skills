@@ -65,9 +65,18 @@ test('a first turn over its budget is said, and the script exits 1', { skip }, (
 
 test('a seat is started by its name, on its own model and budget', { skip }, () => {
   const w = world();
+  fs.mkdirSync(path.join(w.proj, '.claude', 'agents'), { recursive: true }); fs.writeFileSync(path.join(w.proj, '.claude', 'agents', 'review-voice.md'), '---\nname: review-voice\n---\n');
   const r = w.run('--provider', 'claude', '--agent', 'review-voice');
   assert.match(r.out, new RegExp(`\\| review-voice \\| claude \\| big-claude \\| 1000 \\| ${budgetFor('review-voice', 'claude')} \\|`));
   assert.ok(w.made()[0].a.join(' ').includes('--agent review-voice'));
+});
+
+test('a seat with no definition file is not measured, and nothing runs', { skip }, () => {
+  const w = world();
+  const r = w.run('--provider', 'claude', '--agent', 'junior');
+  assert.equal(r.code, 2, r.out);
+  assert.match(r.out, /\| junior \| claude \| .* \| no \.claude\/agents\/junior\.md: .* \| not measured \|/);
+  assert.throws(() => w.made());
 });
 
 test('--attribute turns one item off at a time, in an empty folder, and prints each saving', { skip }, () => {

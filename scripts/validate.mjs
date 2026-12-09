@@ -340,7 +340,7 @@ const ARTIFACTS = [
   'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
   'Findings and verdict', 'Handoff note', 'Integration branch', 'Task split', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Owner reply', 'Picking the lead', 'Project settings file', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'Policy: switches', 'Project switches', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Owner reply', 'Picking the lead', 'Project settings file', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'Policy: switches', 'Project switches', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile', 'Seat start',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Thread signals', 'Worker brief', 'Worker report and status code',

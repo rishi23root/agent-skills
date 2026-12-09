@@ -22,5 +22,6 @@ The rules for these rows are in [harness.md](harness.md).
 | Settle an issue's thread after its PR merges | `t3_thread_organize` |
 | Another machine | Only an environment that is linked. Pass its environment id. A thread on a machine that is not linked cannot be read: its labels still show its state |
 | Set a worker's permission mode on start | `runtimeMode` on `delegate_task` or `t3_thread_launch` |
+| Set a seat's model and reasoning on start | `delegate_task`: `target.model`, and the reasoning in `target.options` under the id `orchestrator_capabilities` lists. Left out: yours. Native: your agent's page |
 | Place work that runs no command (a docs lookup, a spec or review voice on a pack) on a provider that asks before each command, such as Antigravity with no `auto` in its list | `delegate_task` with `runtimeMode: "auto-accept-edits"` set by hand, never full access, and a brief that forbids commands and edits (read "A voice that runs nothing" in [choose-model.md](choose-model.md) before you write it). Work that runs commands goes to the next candidate at `auto`. Tell the owner the missing `auto` is theirs to fix on that machine: you never change the machine setting or raise your own mode |
 | A value only the owner has | `request_secret` |

@@ -38,7 +38,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
-import { PROVIDERS, readPage, readToml, seatModel, tableUnder } from './context.mjs';
+import { PROVIDERS, readPage, readToml, tableUnder } from './context.mjs';
 import { mainCheckout, modelRows, readSettings } from './dot-factory.mjs';
 
 const argv = process.argv.slice(2);
@@ -1097,6 +1097,7 @@ function tomlAdd(textIn, items) {
 }
 
 // One definition file per seat that runs as a subagent, from templates/seats/.
+// The file names no model or reasoning: the lead passes both from .factory when it starts the seat.
 // Only for a provider whose page shows a subagent was started by that name.
 function seatFiles(provider, offered) {
   if (provider !== 'claude') return [];
@@ -1104,20 +1105,13 @@ function seatFiles(provider, offered) {
     const id = `seat:${seat}`;
     const file = `.claude/agents/${seat}.md`;
     const full = path.join(project, file);
-    let chosen;
-    try { chosen = seatModel(project, provider, seat); } catch (e) { return { id, seat, file, note: `not written: ${e.message}`, open: true }; }
-    if (fs.existsSync(full)) {
-      const stale = chosen && !readText(full)?.includes(chosen.model);
-      return { id, seat, file, note: stale ? `kept as it is; .factory now says ${chosen.model}` : 'already there' };
-    }
+    if (fs.existsSync(full)) return { id, seat, file, note: 'already there' };
     if (offered.includes(id)) return { id, seat, file, note: 'not written: you removed it' };
-    if (!chosen) return { id, seat, file, note: 'not written: .factory names no model for this seat and provider', open: true };
     const source = readText(path.join(ROOT, 'templates', 'seats', `${seat}.md`));
     const [, head, body] = source.match(/^---\n([\s\S]*?)\n---\n\n?([\s\S]*)$/);
     const field = (name) => head.match(new RegExp(`^${name}: (.*)$`, 'm'))[1];
-    const textOut = ['---', `name: ${seat}`, `description: ${field('description')}`, `model: ${chosen.model}`,
-      ...(chosen.effort ? [`effort: ${chosen.effort}`] : []), `tools: ${field('tools')}`, '---', '', body].join('\n');
-    return { id, seat, file, text: textOut, note: `new, model ${chosen.model}${chosen.effort ? `, reasoning ${chosen.effort}` : ''}` };
+    const textOut = ['---', `name: ${seat}`, `description: ${field('description')}`, `tools: ${field('tools')}`, '---', '', body].join('\n');
+    return { id, seat, file, text: textOut, note: 'new; the lead passes the model and reasoning from .factory' };
   });
 }
 

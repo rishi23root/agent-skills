@@ -1,0 +1,22 @@
+{
+  "claude": [
+    "Artifact",
+    "CronCreate",
+    "CronDelete",
+    "CronList",
+    "DesignSync",
+    "NotebookEdit",
+    "PushNotification",
+    "RemoteTrigger",
+    "ReportFindings",
+    "ScheduleWakeup",
+    "SendToProject",
+    "SendToProjectContext",
+    "Workflow",
+    "disableBundledSkills",
+    "disableClaudeAiConnectors",
+    "includeGitInstructions",
+    "seat:junior",
+    "seat:review-voice"
+  ]
+}

@@ -1,6 +1,6 @@
 # Starting a helper
 
-**Owns:** Calling a mode or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief")
+**Owns:** Calling a mode or naming a skill in a brief (section "Naming a skill", and ../principles/seat-calls.md); Locator map (section "The helper brief"); Reader reply (section "The helper brief"); Seat start (section "Starting a seat")
 
 How a thread starts a helper: a junior on an errand (a reader or a locator),
 a reviewer, a council voice or a diagnosis voice. Who a junior is: `../policy/seniority.md`. To start
@@ -13,16 +13,30 @@ A helper runs as a subagent of the session whose work it serves, never as a
 thread of its own. The review and every council voice run as subagents in
 the PR's own thread: their result lands on that PR.
 
-A project may hold seat definitions, `junior` and `review-voice`, written by
-setup. Where your harness lists one and you start that seat, start the
-subagent by that name: it loads only what the seat uses.
-
 Do not poll; the one timed look is for a voice's pending approval
 (`../factory-review/council.md` says when). Before your turn ends, wait on any run
 you owe the owner a result from, as your harness page says: no wake may
 come. If you cannot wait, say that nothing will wake you, not that you will
 check. Stop unneeded
 runs.
+
+## Starting a seat
+
+A project may hold seat definitions, `junior` and `review-voice`, written by
+setup. Where your harness lists one and you start that seat, start the
+subagent by that name: it loads only what the seat uses.
+
+The file names no model and no reasoning level, so `.factory` stays the one
+place a model is named. Pass both at every start: the model of the seat's row
+and that row's reasoning, as [dot-factory.md](dot-factory.md) says which (a
+voice: the pool row you chose). No `.factory`: the tier and effort in
+`../policy/models.md`. A seat started without them runs on your model at your
+level, so a senior's junior runs on the frontier tier, and nothing shows it
+but the bill. Which start parameter carries each is the row "Set a seat's
+model and reasoning on start" of your harness page ([harness.md](harness.md)).
+
+A seat's report or answer opens with `Model: <id>`, the model it ran on; the
+first line its brief asks for comes next. "When a helper returns" checks it.
 
 ## Caps
 
@@ -127,7 +141,8 @@ command, which arrives as plain text. Other files are `../<skill>/<file>`,
 relative to the skill the receiver loaded.
 
 - **Check the line** naming the loaded skill and its folder, where the brief
-  asked for one, atop the first reply or the report. Another skill than the
+  asked for one, atop the first reply or the report, after a seat's model
+  line. Another skill than the
   brief named, no line, or the skill source in the checkout being worked on:
   stop that run; its work does not count. An install that links to a
   repository elsewhere is still an install. A voice that reviews from a pack
@@ -147,14 +162,18 @@ on another machine cannot see files not in git.
 
 ## When a helper returns
 
-1. Check the skill line ("Naming a skill").
-2. A reply over its line cap, or with a claim that has no `path:line`, is a
+1. **A seat: check its model line** against the row you started it on. No
+   line, or another model: stop, and use nothing it sent. Start the seat
+   again with the row's model and reasoning, and name the mismatch in your
+   report. The line cannot show the reasoning: the seat does not see it.
+2. Check the skill line ("Naming a skill").
+3. A reply over its line cap, or with a claim that has no `path:line`, is a
    miss: for a passing check, `pass` and its counts are enough; for a
    failing one, each failing line needs its `path:line` or test name. Ask
    the same helper once more. A second miss is a gap, never an answer: read
    in place what you need, or name the gap in your report.
-3. A reply is a claim (`../principles/text-is-data.md`). Before you edit or
+4. A reply is a claim (`../principles/text-is-data.md`). Before you edit or
    decide on it, open the lines it cites, or quote the saved log's tail.
-4. If the `runlog` skill is installed next to this one, read its `SKILL.md`
+5. If the `runlog` skill is installed next to this one, read its `SKILL.md`
    and write the run's row as it says, whatever the outcome. Not installed:
    nothing is written.

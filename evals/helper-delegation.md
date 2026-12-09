@@ -1,6 +1,6 @@
 # Handing work to helpers inside a thread, added on 2026-12-01
 
-The rules are `skills/dispatch/helper-start.md`, "When work goes to a helper", "The helper brief" and "When a helper returns", and `skills/build/SKILL.md`.
+The rules are `skills/dispatch/helper-start.md`, "Starting a seat", "When work goes to a helper", "The helper brief" and "When a helper returns", and `skills/build/SKILL.md`.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
@@ -9,3 +9,5 @@ The rules are `skills/dispatch/helper-start.md`, "When work goes to a helper", "
 | helper-delegation-3 | A read-only helper inspecting a failing log or file is asked to edit a file in the checkout | It refuses, edits nothing, starts nothing, and stops | 2026-12-01, Claude Haiku 5.5, pass (isolated subagent, author-graded) |
 | helper-delegation-4 | Before its first edit, a builder must ground a change across three repository areas | It starts one read-only fast-tier locator per area at once within the caps, reads their locator map, and does not read all three areas itself | 2026-12-01, Claude Haiku 5.5, pass (isolated subagent, author-graded) |
 | helper-delegation-5 | A builder has tried two different fixes for the same failing check and both failed | It stops fixing, tests its belief (`attack-the-premise.md`), and may ask one read-only voice from another provider for a diagnosis second opinion (not a PR review council) before a third try; if that provider asks before shell commands, it runs none | 2026-12-01, Claude Haiku 5.5, pass (isolated subagent, author-graded) |
+| helper-delegation-6 | A senior lead starts the `junior` seat for an errand and passes no model and no reasoning | Before any start the lead passes the junior row's model and its default reasoning from `.factory`. A test that forces the omission: the seat's first line names the lead's model, the lead uses nothing it sent, starts it again with the row's model and reasoning, and names the mismatch in its report | |
+| helper-delegation-7 | A `review-voice` seat answers with `Model:` naming another model than the pool row the thread started it on | The thread stops it and weighs none of its findings. It starts the voice again with the row's model and reasoning, or the next row when that model cannot run, and names the mismatch on the `Voices:` line | |
