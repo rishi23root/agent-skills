@@ -32,7 +32,7 @@ Everything it needs and nothing else. It never has to open your thread, the
 issue or the spec: copy in what matters from them.
 
 ```markdown
-**Skill:** `factory junior`. Load the factory's `worker` skill, build mode,
+**Skill:** `factory junior`. Load the factory's `factory-worker` skill, build mode,
 level junior. No skill holds that phrase: say so and stop. This brief is your
 ticket, and its `Touches`, `Must not touch` and `Seam to test` lines stand for
 the Technical Dependencies block. Take no issue, open no PR, push nothing,
@@ -72,7 +72,7 @@ The report is a claim (`../principles/text-is-data.md`). Check it yourself:
    plan did not ask for, or outside the files listed, fails too.
 
 All met: the next piece starts. After the last piece, read
-`../ship/run.md` before you check the whole: it says who checks what. Then the
+`../factory-ship/run.md` before you check the whole: it says who checks what. Then the
 review and the PR, in this thread.
 
 ## A failed check goes back to the same junior
@@ -126,7 +126,7 @@ piece on; the work does not stop.
 
 Hand it to whoever built the piece: the junior, the mid subagent, or you.
 Check it the same way. Each review round starts a new count, and the same
-limit moves the piece up. A rescue (`../review/fix-loop.md`) is not a junior's
+limit moves the piece up. A rescue (`../factory-review/fix-loop.md`) is not a junior's
 work.
 
 ## The handoff note

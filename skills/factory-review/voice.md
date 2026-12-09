@@ -41,7 +41,7 @@ a plan from the diff.
 - Search the decision record for the diff's files. A new entry unlike the
   diff, or an old one broken with no new entry, is an unmet check.
 - Nothing was built that the plan did not ask for.
-- Edits stay inside `Touches`, or are ones `ship`'s docs pass allows, if
+- Edits stay inside `Touches`, or are ones `factory-ship`'s docs pass allows, if
   the PR says one ran.
 - Tests are at the agreed seam.
 

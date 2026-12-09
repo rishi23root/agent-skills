@@ -81,10 +81,10 @@ and its folder on the thread's first comment
 ([helper-start.md](helper-start.md), "Naming a skill").
 
 - `at-gate`: the thread ran its review before it set the label. Check the
-  merge gate on the PR's head yourself (read `../ship/SKILL.md` for it),
+  merge gate on the PR's head yourself (read `../factory-ship/SKILL.md` for it),
   and that the verdict record covers that head
-  (`../review/verdict.md`). Start no review: one is due only when no
-  verdict covers the head, as `ship` says. Then the merge is yours: offer
+  (`../factory-review/verdict.md`). Start no review: one is due only when no
+  verdict covers the head, as `factory-ship` says. Then the merge is yours: offer
   it to the owner or make it, as your own procedure says.
 - `ready-for-human`: as `NEEDS_CONTEXT` below.
 - `blocked`: as `BLOCKED` below.
@@ -93,7 +93,7 @@ A worker with no thread of its own, on a harness with no threads, ends with
 a report: read its status code ([report-format.md](report-format.md)).
 
 1. `DONE`: check the evidence the brief asked for is there
-   (`../principles/evidence.md`), then start the review at once, as `ship`
+   (`../principles/evidence.md`), then start the review at once, as `factory-ship`
    says. Missing: ask the same worker once. A second miss is a gap, never a
    pass.
 2. `DONE_WITH_CONCERNS`: decide whether the concerns block before review;

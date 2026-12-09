@@ -7,7 +7,7 @@ in, in any wording, and a reviewed pull request comes out, waiting for your
 word to merge. This repository holds the skills, their dependency graph, the
 scripts that enforce the rules, and the research behind the design.
 
-Status: **0.4.0.** It has run on real tickets, and three runs were
+Status: **0.5.0.** It has run on real tickets, and three runs were
 measured (issue #361). The design rests on measured findings and published
 practice, but nothing yet compares it like for like with another way of
 working. See [What is proven and what is not](#what-is-proven-and-what-is-not).
@@ -16,39 +16,39 @@ working. See [What is proven and what is not](#what-is-proven-and-what-is-not).
 
 You usually type one of two commands.
 
-- **`/improve <task>`** is only the front door. It works out what you are
+- **`/factory-improve <task>`** is only the front door. It works out what you are
   asking, checks it against the project as it is today, writes a clear brief
   for the next agent, and stops.
-- **`/factory <task>`** manages everything. It runs `improve`, files the work
+- **`/factory <task>`** manages everything. It runs `factory-improve`, files the work
   as issues on the tracker, each with its size, risk, level and open questions,
   and stops to ask for your go-ahead. Nothing is built before it. When you say
   "go ahead on #N", it starts one worker thread for that issue at the right level;
   that thread has the work reviewed by someone who did not write it and takes
   it to the merge gate. A trivial request is answered or done at once.
   `/factory #N` starts the thread for an issue you already approved.
-- **`/worker #N`** (`/worker #12`) runs one approved issue in this session,
+- **`/factory-worker #N`** (`/factory-worker #12`) runs one approved issue in this session,
   at the level and mode named on the issue, to one PR that closes it.
 
 Behind those is one **worker**, which you can also call directly. Its level
 (`junior`, `mid`, `senior` or `10x`) sets what it decides alone, and its mode
 (`build`, `plan` or `frame`) sets the kind of work. It loads the
-**procedures** one at a time, only when a step needs them. `improve` is one of
+**procedures** one at a time, only when a step needs them. `factory-improve` is one of
 them: the worker loads it when you hand it rough words. Whichever door you use, a PR's review starts by itself
 once its checks settle, without asking you first.
 
 ```mermaid
 flowchart LR
-  T[Task, any wording] --> I[improve<br/>understand, ground, brief]
+  T[Task, any wording] --> I[factory-improve<br/>understand, ground, brief]
   I --> S{size and risk}
   S -- trivial --> H[done in the session]
   S -- larger --> F[issues filed<br/>wait for your go-ahead]
-  F -- small --> J[worker: build]
-  F -- feature or project --> M[worker: plan]
-  F -- fog --> X[worker: frame] --> M
+  F -- small --> J[factory-worker: build]
+  F -- feature or project --> M[factory-worker: plan]
+  F -- fog --> X[factory-worker: frame] --> M
   M -. leaf tickets .-> J
-  J --> R[review<br/>not the author]
+  J --> R[factory-review<br/>not the author]
   R -- send back, capped --> J
-  R --> G[ship<br/>merge gate]
+  R --> G[factory-ship<br/>merge gate]
   G -. lesson .-> I
 ```
 
@@ -57,12 +57,12 @@ flowchart LR
 | Layer | Skill | How it is called | What it is |
 |---|---|---|---|
 | 0 Manager | `factory` | typed `/factory`; phrase "factory orchestration" | Runs the whole loop and owns the ledger |
-| 1 Worker | `worker` | typed `/worker`; phrases "factory junior", "factory mid", "factory senior", "factory 10x" | Builds, plans or frames one task at its level |
-| 2 Procedures | `improve` | typed `/improve`; phrase "factory improve" | The front door. Rough words in, agent brief out. Stops |
-| | `review` | typed `/review`; phrase "factory review" | Independent review on two axes, capped fix loop, and the council |
-| | `spec` | typed `/spec` | The spec and its gate |
-| | `ship` | typed `/ship` | PR, checks, review start, merge gate |
-| | `handoff` | typed `/handoff` | The note that lets a fresh session continue |
+| 1 Worker | `factory-worker` | typed `/factory-worker`; phrases "factory junior", "factory mid", "factory senior", "factory 10x" | Builds, plans or frames one task at its level |
+| 2 Procedures | `factory-improve` | typed `/factory-improve`; phrase "factory improve" | The front door. Rough words in, agent brief out. Stops |
+| | `factory-review` | typed `/factory-review`; phrase "factory review" | Independent review on two axes, capped fix loop, and the council |
+| | `factory-spec` | typed `/factory-spec`; phrase "factory spec" | The spec and its gate |
+| | `factory-ship` | typed `/factory-ship`; phrase "factory ship" | PR, checks, review start, merge gate |
+| | `factory-handoff` | typed `/factory-handoff`; phrase "factory handoff" | The note that lets a fresh session continue |
 | | `tickets` | loaded by another skill | Vertical slices with file ownership |
 | | `dispatch` | loaded by another skill | The orchestration layer: caps, placement, models, worker brief |
 | | `build` | loaded by another skill | One ticket, failing check first, observed proof |
@@ -74,27 +74,27 @@ flowchart LR
 Seven core skills are typed, and the same seven are listed to the model, so an
 agent can call one by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`).
 With the harness add-on's `factory-setup`, which is typed and not listed, eight
-skills are typed. Their descriptions total 652 characters, as
-`node scripts/validate.mjs` prints ("12 core skills, 2 harness skills, 652
-description chars for typed skills"). The seven listed ones alone total 583.
+skills are typed. Their descriptions total 736 characters, as
+`node scripts/validate.mjs` prints ("12 core skills, 2 harness skills, 736
+description chars for typed skills"). The seven listed ones alone total 667.
 The other five core skills are read by path only, so none is loaded until a
 step points at it. A brief names a skill by its phrase, never by a file path
 (the table under "Naming a skill" in `skills/dispatch/helper-start.md`).
 
 ### Cost at a glance
 
-What `node scripts/load.mjs` prints on 0.4.0: the skill text each thread type
+What `node scripts/load.mjs` prints on 0.5.0: the skill text each thread type
 is sent to at start, against its budget. It is an upper bound on what the
 skill text sends a thread to, not one run's reads.
 
 | Thread type | Start-up skill text | Files |
 |---|---|---|
-| review voice | 3,998 tokens | 5 |
-| orchestrator | 8,999 tokens | 11 |
-| worker build | 4,999 tokens | 10 |
-| worker plan | 5,959 tokens | 8 |
-| worker frame | 3,670 tokens | 6 |
-| worker typed | 6,666 tokens | 10 |
+| review voice | 4,004 tokens | 5 |
+| orchestrator | 9,070 tokens | 11 |
+| worker build | 5,048 tokens | 10 |
+| worker plan | 6,027 tokens | 8 |
+| worker frame | 3,732 tokens | 6 |
+| worker typed | 6,728 tokens | 10 |
 
 The first turn of a session is mostly the harness, not the skills. Median
 first turn of a top-level Claude thread: about 46K before the tool deny list
@@ -150,7 +150,7 @@ codex plugin add agent-skills@rishi23root
 
 These install for your user, in every project. To try one project first, add
 `--scope project` to the Claude Code command. Restart the agent session, then
-type `/factory` or `/improve` followed by a task.
+type `/factory` or `/factory-improve` followed by a task.
 
 Requirements: Node 20 or later, git, and an authenticated GitHub CLI (`gh`).
 
@@ -175,7 +175,7 @@ that project:
 | `<project>/.claude/skills` | Claude Code (also Cursor, Copilot and OpenCode) |
 | `<project>/.agents/skills` | Codex, Cursor, Antigravity, Gemini CLI, Copilot, OpenCode, Windsurf |
 
-Restart the agent session in that project, then type `/improve` or `/factory`
+Restart the agent session in that project, then type `/factory-improve` or `/factory`
 followed by a task (`$factory` in Codex, `@factory` in OpenCode). To remove:
 
 ```
@@ -222,7 +222,7 @@ as files beside the core.
 | `harness/skills/runlog` | One row per run, the lesson, and how a lesson becomes a change. `dispatch` and `factory` read it when it is installed next to them (their `optional` metadata) |
 | `harness/scripts/launch.mjs` | Prints whether an issue may start its thread, and its level, work mode, tier, model, permission mode, base ref, thread title and first message. Starts nothing. The dispatcher template runs it |
 | `harness/scripts/wait.mjs` | Waits, with no model, until a state label changes on the issues and PRs given, or one working label stands too long. Reads labels only. The orchestrator's one wait |
-| `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `ship` runs it when it is installed and checks by hand either way |
+| `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `factory-ship` runs it when it is installed and checks by hand either way |
 | `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows, logs smoke tests, and prints which providers are down or limited. The log is append-only |
 | `harness/scripts/review-pack.mjs` | Builds a review pack for one PR, for a reviewer in a sandbox: the diff, the PR body, the ticket, the patch id, worktrees of the head and the base, and each check's output on both. `--diff-only` builds the smaller one: the goal and the diff, the head alone. `--remove` deletes it |
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
@@ -246,7 +246,7 @@ leave them out.
 | The harness first turn fell with the deny list and the trims | Measured: top-level Claude median about 46K (n=130), then about 30K (n=177), then about 24–25K (n=21); subagents about 23K (n=420), then about 16K (n=47) (#361) |
 | The orchestrator's share of a run | Measured in three runs: 20–43% of each run's Claude tokens (#361). Three runs with different task sets, so no trend |
 | Tokens of other providers' threads | Not counted. 44, 59 and 51 non-Claude threads in the three runs, tokens unknown (#361) |
-| A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, by hand. The record of that run was deleted in `gh-164` |
+| A workhorse model can follow `factory-improve` and `factory` on five sample requests | Tried once on 2026-11-24, by hand. The record of that run was deleted in `gh-164` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |
 | The run log, install and gate scripts work (the run log and gate are in the harness add-on) | Run log and install were exercised locally. The gate script was run once against a real, already merged PR and correctly reported the gate as not met. It has not yet passed a PR. Its approval check (patch id and catch-up merges) passes tests on fixture repositories |

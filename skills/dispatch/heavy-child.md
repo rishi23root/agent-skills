@@ -8,7 +8,7 @@ model".
 
 **Heavy or case-sensitive work is the exception.** Heavy is wide, long or deep:
 a rescue, a wide change, a hard design choice. Case-sensitive is a change that
-cannot be rolled back once merged (`irreversible`, in `review`). Risk `high`
+cannot be rolled back once merged (`irreversible`, in `factory-review`). Risk `high`
 alone is neither. Such work goes to the strongest model of the heavy row's tier
 that can run, at effort high (not maximum); a `10x` ticket stays on its own
 tier. Never drop a tier for it: wait, or ask the owner. As an issue
@@ -27,7 +27,7 @@ the Boundaries line on starting runs: "You are the heavy child of this
 issue's thread. Build your part yourself in your own worktree, for that
 thread's PR. Start helpers only, as `../dispatch/roles.md` says. Start
 no builder and no thread." A reviewer or council voice is not such a child:
-it loads no `worker` skill, and takes the model [choose-model.md](choose-model.md) gives a
+it loads no `factory-worker` skill, and takes the model [choose-model.md](choose-model.md) gives a
 review.
 
 The tier and effort for each level. Which provider and model fill the tier,
@@ -60,10 +60,10 @@ What its rows cover:
 **Risk raises the review, not the builder.** The builder's tier comes from
 its level alone, also at risk `high` and on a rule another skill reads: a
 frontier voice reads every change before the default branch takes it
-(`../review/pattern.md`). Below `senior`, the frontier tier builds only the
+(`../factory-review/pattern.md`). Below `senior`, the frontier tier builds only the
 heavy or case-sensitive row, and a rescue: the fix after the rounds of review
 that did not clear, counted by the limit in `../policy/review.md`
-(`../review/fix-loop.md` says how).
+(`../factory-review/fix-loop.md` says how).
 
 Never run the strongest model at maximum effort by default: it costs far
 more and is reported to do worse.

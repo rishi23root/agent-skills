@@ -57,7 +57,7 @@ and `scripts/site.mjs`, which write the graph and site pages.
 ## Rules for this repository
 
 - **Never touch:** the generated files by hand (`docs/skill-graph.html`, `docs/index.html`); `skills/*/local.md`, `harness/skills/*/local.md` and `docs/skill-graph.md`, which are not in git; any user-level skills folder
-- **High risk here:** `skills/review/`, `skills/ship/` and `harness/scripts/gate.mjs` (the merge gate); `scripts/validate.mjs`; `.github/workflows/`; `.claude-plugin/plugin.json`
+- **High risk here:** `skills/factory-review/`, `skills/factory-ship/` and `harness/scripts/gate.mjs` (the merge gate); `scripts/validate.mjs`; `.github/workflows/`; `.claude-plugin/plugin.json`
 - **Merge method:** merge
 - **Early reviews:** while issue #254 is open, a PR whose review took the `early` row (`skills/policy/review.md`) adds its numbers there, as that issue says
 - **Release note:** raise `version` in `.claude-plugin/plugin.json`; installed plugin copies update only when it changes. A merge to `main` also republishes the site from `docs/`

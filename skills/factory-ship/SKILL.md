@@ -1,15 +1,15 @@
 ---
-name: ship
-description: Takes a change through PR and checks to the merge gate.
+name: factory-ship
+description: Takes a change through PR and checks to the merge gate. Answers to "factory ship".
 metadata:
   layer: "2"
   role: procedure
   requires: ""
-  steps: "review"
+  steps: "factory-review"
   reads: "dispatch policy principles"
 ---
 
-# ship
+# factory-ship
 
 **Owns:** Merge gate; When a review starts, and who starts it (section "Start the review")
 
@@ -65,23 +65,23 @@ tool when it has one (`../dispatch/harness.md`). Never a sleep loop.
 
 When the PR is open, its checks have settled, you are satisfied the work does
 the task and you have no fix left to push, a review is due, unless one is running or a `Factory-Review:` verdict
-still covers the head (`../review/verdict.md`; an `early` `COMMENT` into the
-default branch does not, `../review/pattern.md`). Start it now, unasked and
+still covers the head (`../factory-review/verdict.md`; an `early` `COMMENT` into the
+default branch does not, `../factory-review/pattern.md`). Start it now, unasked and
 without asking the owner: nobody else knows the PR is waiting, and gate
 condition 3 needs it. A docs pass that is due runs first. Who is a top
 session and who a worker: `../dispatch/roles.md`. Whoever starts it
 labels an issue thread's PR `under-review` (`tickets` owns PR labels).
 
 - **The top session** (a skill the owner typed, the manager, or the thread
-  that owns this PR) reads `../review/SKILL.md` and starts the voices it
-  picks, in the order `../review/council.md` gives, as
+  that owns this PR) reads `../factory-review/SKILL.md` and starts the voices it
+  picks, in the order `../factory-review/council.md` gives, as
   `../dispatch/helper-start.md` says. Can start no worker at all: report the
   review as due, as a worker does. Never review your own change.
 - **A worker** reports the review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.
 
 A fix pass leaves no verdict on its head, so the next review starts the same
-way (`../review/SKILL.md` holds the fix loop). A `junior` worker stops here; a `junior`
+way (`../factory-review/SKILL.md` holds the fix loop). A `junior` worker stops here; a `junior`
 issue thread goes on to the gate.
 
 ## 3. The merge gate
@@ -94,7 +94,7 @@ meets no condition, and a push takes `at-gate` off (`tickets` owns PR labels).
 2. Required checks are green. A repository with none passes with a note: a
    weak gate. Say so in the report.
 3. An independent review approved this commit, or an earlier one whose
-   verdict still covers it (`../review/verdict.md`). The reviewer is not
+   verdict still covers it (`../factory-review/verdict.md`). The reviewer is not
    the author.
 4. No Critical or Important finding is open. Every bot finding is fixed or
    dismissed with a reason.
@@ -103,7 +103,7 @@ meets no condition, and a push takes `at-gate` off (`tickets` owns PR labels).
    repository requires that. It catches up as [catch-up.md](catch-up.md) says.
 7. A model from a provider other than the author's reviewed, and so did
    every voice the review's `Voices:` line called for, at the level and on a
-   model `review` gives. Any part of that short, such as
+   model `factory-review` gives. Any part of that short, such as
    no other provider able to run, leaves this unmet: tell the owner, who may
    waive it in writing on the PR.
 

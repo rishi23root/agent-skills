@@ -1,6 +1,6 @@
 ---
-name: handoff
-description: Writes the note that lets a fresh session continue the work.
+name: factory-handoff
+description: Writes the note that lets a fresh session continue the work. Answers to "factory handoff".
 metadata:
   layer: "2"
   role: procedure
@@ -8,7 +8,7 @@ metadata:
   reads: "dispatch principles"
 ---
 
-# handoff
+# factory-handoff
 
 **Owns:** Handoff note
 

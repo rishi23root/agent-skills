@@ -27,9 +27,9 @@ test('a gated pointer is left out: a Procedures row and a "read when" clause', (
       'A bug you cannot explain: read [bugs.md](bugs.md) before your first', 'fix.', '',
       'Who may start whom is [roles.md](roles.md): read it when you first start a helper.', '',
       '## Procedures', '',
-      '| Step | Read |', '|---|---|', '| Open the PR | `../ship/SKILL.md` |',
+      '| Step | Read |', '|---|---|', '| Open the PR | `../factory-ship/SKILL.md` |',
     ].join('\n'),
-    'a/bugs.md': '# bugs', 'a/roles.md': '# roles', 'ship/SKILL.md': '# ship',
+    'a/bugs.md': '# bugs', 'a/roles.md': '# roles', 'factory-ship/SKILL.md': '# ship',
   });
   assert.deepEqual(names(startSet(roots, 'a/SKILL.md')), ['a/SKILL.md']);
   assert.deepEqual(ungated(roots), []);
@@ -85,7 +85,7 @@ test('the report has one row per thread type, and --check passes with each one u
   const rows = [...report.matchAll(/^(review voice|orchestrator|worker build|worker plan|worker frame|worker typed) +(\d+) files +(\d+) tokens +budget (\d+) +(over|under)$/gm)];
   assert.deepEqual(rows.map((r) => r[1]), ['review voice', 'orchestrator', 'worker build', 'worker plan', 'worker frame', 'worker typed']);
   assert.deepEqual(rows.map((r) => r[5]), rows.map(() => 'under'));
-  assert.deepEqual(rows.map((r) => Number(r[4])), [4000, 9000, 5000, 6000, 6000, 7000]);
+  assert.deepEqual(rows.map((r) => Number(r[4])), [4006, 9071, 5049, 6065, 6000, 7000]);
   assert.doesNotMatch(run('--check'), /reads \d+ tokens at start/); // exits 0, or run() throws
 });
 
@@ -94,7 +94,7 @@ test('--check exits 1 over budget, naming the file and the pointer that pulled i
   const repo = fileURLToPath(new URL('..', import.meta.url));
   for (const dir of ['scripts', 'skills', 'harness/skills']) fs.cpSync(path.join(repo, dir), path.join(root, dir), { recursive: true });
   const file = path.join(root, 'skills/policy/budgets.md');
-  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('| 9000 |', '| 100 |'));
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('| 9071 |', '| 100 |'));
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/load.mjs'), '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stderr, /^FAIL orchestrator reads \d+ tokens at start, budget 100; largest after its entry: [\w/-]+\.md \(\d+\), from [\w/-]+\.md:\d+$/m);
@@ -180,10 +180,10 @@ test('the worker rows resolve against the skill text', () => {
   const repo = fileURLToPath(new URL('..', import.meta.url));
   const roots = [path.join(repo, 'skills'), path.join(repo, 'harness/skills')];
   for (const [entry, first, reached] of [
-    ['worker/SKILL.md worker/build.md', 'Build', 'build/SKILL.md'],
-    ['worker/SKILL.md worker/plan.md', 'Spec; Tickets', 'worker/plan.md'],
-    ['worker/SKILL.md worker/frame.md', undefined, 'worker/frame.md'],
-    ['worker/SKILL.md worker/frame.md policy/seniority.md', 'The task is rough words', 'improve/SKILL.md'],
+    ['factory-worker/SKILL.md factory-worker/build.md', 'Build', 'build/SKILL.md'],
+    ['factory-worker/SKILL.md factory-worker/plan.md', 'Spec; Tickets', 'factory-worker/plan.md'],
+    ['factory-worker/SKILL.md factory-worker/frame.md', undefined, 'factory-worker/frame.md'],
+    ['factory-worker/SKILL.md factory-worker/frame.md policy/seniority.md', 'The task is rough words', 'factory-improve/SKILL.md'],
   ]) assert.ok(names(startSet(roots, entry, first)).includes(reached), `${entry}: ${reached}`);
 });
 

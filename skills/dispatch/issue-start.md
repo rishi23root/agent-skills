@@ -3,7 +3,7 @@
 **Owns:** Starting from an issue number
 
 What an issue thread does when a worker is given an issue number or link:
-`/worker #N`, or a brief whose Ticket line is an issue. The issue is the
+`/factory-worker #N`, or a brief whose Ticket line is an issue. The issue is the
 brief. Who may start whom is [role-issue-thread.md](role-issue-thread.md): read it when you
 first start a helper.
 
@@ -28,7 +28,7 @@ the default branch. Read
 
 A run another agent started on the issue is a started run: its first
 message is a starter's brief (read [brief.md](brief.md) if you cannot tell). A session
-the owner opened with `/worker #N` is not.
+the owner opened with `/factory-worker #N` is not.
 
 1. **Taken?** Stop if an open PR is linked to it, or a thread link that is
    not yours. An open final PR of a run (above) is not a PR
@@ -52,12 +52,12 @@ the owner opened with `/worker #N` is not.
    your task is a follow-up.
 3. **Take it.** Post your thread link on the issue, unless it is there, and
    set `in-progress` in place of `ready-for-agent`. A harness that cannot
-   tell you your link: post that a session under `worker` took it, with
+   tell you your link: post that a session under `factory-worker` took it, with
    the date. Before you plan or edit, read [signals.md](signals.md).
 4. **Work** at the level and in the mode on the issue's `Level` and `Mode`
-   lines, under `worker` and its mode file. When the issue has a `Seat` line
+   lines, under `factory-worker` and its mode file. When the issue has a `Seat` line
    and no `Level` line, read the old Seat lines in `../policy/seniority.md`.
-   Do not run `improve` or `factory`, and do not size it again: the issue's
+   Do not run `factory-improve` or `factory`, and do not size it again: the issue's
    block holds the scope, level and risk. Risk raises the review, not the
    level, so risk `high` alone does not move you up. A choice or a mode your
    level does not give you, or a stop condition in your mode file, means

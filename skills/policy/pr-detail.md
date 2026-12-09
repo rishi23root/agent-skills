@@ -30,7 +30,7 @@ one: reword the body and read the list again. It may not show what a commit
 message will close, so read those too before a merge.
 
 A run's final PR has its own outline:
-`../ship/run-final.md`. Any other PR has
+`../factory-ship/run-final.md`. Any other PR has
 these blocks, collapsed, in this order:
 
 ```markdown

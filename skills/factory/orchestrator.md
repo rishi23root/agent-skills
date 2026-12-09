@@ -39,8 +39,8 @@ cited here, not repeated: read that file when the step comes.
   `../dispatch/dot-factory.md` before your first start, when the main checkout
   has that file.
 - **A request that needs two or more PRs** goes through an integration
-  branch: read `../ship/run.md` and
-  `../ship/run-orchestrator.md` before its first issue starts. They say how many PRs, when issues may share one, which to start together,
+  branch: read `../factory-ship/run.md` and
+  `../factory-ship/run-orchestrator.md` before its first issue starts. They say how many PRs, when issues may share one, which to start together,
   and which PRs you merge yourself.
 - Order ready issues by their `Blocked by` lines first, then by `Touches`:
   two issues that touch one file run one after the other.
@@ -82,17 +82,17 @@ from the labels, and report it. What only you add:
   read it again. What you read an hour ago may have moved.
 - **When the base moves**, find each open PR that shares a file with what
   merged, and tell its thread which files will conflict
-  (`../ship/catch-up.md`). The thread catches up; you do not.
+  (`../factory-ship/catch-up.md`). The thread catches up; you do not.
 
 ## 4. Asking the owner to merge
 
-A child PR of your run you merge as `../ship/run-orchestrator.md` says, which
+A child PR of your run you merge as `../factory-ship/run-orchestrator.md` says, which
 also says when it needs an ask. Any other PR, the run's final PR included:
 
 Offer a PR for merge only when all of these hold now:
 
 1. A review verdict covers its current head, and you checked the gate on that head
-yourself (`../ship/SKILL.md` holds the gate). A thread's report is
+yourself (`../factory-ship/SKILL.md` holds the gate). A thread's report is
    a claim.
 2. Its required checks are green.
 3. You trial-merged the open PRs at the gate against the base and against
@@ -119,11 +119,11 @@ merge nothing, check the PR again as above, and ask again.
 You do. Who merges is a rule of `../dispatch/switches.md` that no switch
 removes (decision #358): read it before your first merge. An issue thread you
 started never merges, so it gets no merge word from you. Merge as
-`../ship/SKILL.md` says for a PR at the gate, then go to section 6.
+`../factory-ship/SKILL.md` says for a PR at the gate, then go to section 6.
 
 ## 6. After a merge
 
-After a child merge, the steps are in `../ship/run-orchestrator.md`.
+After a child merge, the steps are in `../factory-ship/run-orchestrator.md`.
 After a merge into the default branch:
 
 1. Read the state back from the tracker: the PR reads merged, its issue
@@ -136,7 +136,7 @@ After a merge into the default branch:
    more.
 3. Tell the threads of open PRs that share a file with it, as section 3
    says.
-4. Before you settle a thread, or remove a worktree or a branch, run the check `../ship/SKILL.md` makes before you remove one. It covers
+4. Before you settle a thread, or remove a worktree or a branch, run the check `../factory-ship/SKILL.md` makes before you remove one. It covers
    settling too. Then settle the merged issue's thread (`../dispatch/after-merge.md`).
 
 ## The ledger

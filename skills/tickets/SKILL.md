@@ -9,7 +9,7 @@ metadata:
   layer: "2"
   role: procedure
   requires: ""
-  reads: "principles ship improve"
+  reads: "principles factory-ship factory-improve"
 ---
 
 # tickets
@@ -36,7 +36,7 @@ Read the code the ticket changes, then add the block from
 [ticket-format.md](ticket-format.md). Read that format once per run and
 reuse it for every ticket you mark; read it again after a summary. The `ready-for-agent` label goes on only as "States" says.
 
-Its `Level` line names the lead's seat: read `../improve/lead.md` when you
+Its `Level` line names the lead's seat: read `../factory-improve/lead.md` when you
 pick it.
 
 Heavy or case-sensitive work gets the format's **Weight** line, and so does an
@@ -56,7 +56,7 @@ Risk `high`: `senior` checks the block before the label goes on.
 ## One PR per ticket
 
 Each ticket gets its own PR: small PRs review well and revert alone. The only
-exception is a group. Read `../ship/run.md` when the work is a run, or you
+exception is a group. Read `../factory-ship/run.md` when the work is a run, or you
 would group tickets: it says when a group is allowed, and when a request with
 several PRs goes through an integration branch.
 

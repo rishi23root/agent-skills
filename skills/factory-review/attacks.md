@@ -1,6 +1,6 @@
 # Attacks
 
-The fixed list for the attacks `review` calls for. Run each against the running
+The fixed list for the attacks `factory-review` calls for. Run each against the running
 product at the PR's head commit, aimed at what the diff changed, on a local
 or test instance with test data. Never aim an attack at production, real
 user data or someone else's service. A huge input is only as large as it

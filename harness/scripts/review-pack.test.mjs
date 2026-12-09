@@ -256,7 +256,7 @@ test('builds that start at the same moment: one gets the folder, the others stop
 });
 
 test('a body and a verdict comment in the collapsed shape reach the pack whole', () => {
-  const shapes = read(path.join(ROOT, 'skills', 'ship'), 'pr-text.md');
+  const shapes = read(path.join(ROOT, 'skills', 'factory-ship'), 'pr-text.md');
   const example = (heading) => shapes.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0].match(/^````markdown\n([\s\S]*?)\n````$/m)?.[1];
   const body = example('The PR body');
   const comment = example('Verdict comments');
@@ -282,7 +282,7 @@ test('the pack goes inside the checkout it is built in, and the checkout stays c
 function skillsFolder(root) {
   const real = path.join(root, 'real-skills');
   const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(real, file)), { recursive: true }); fs.writeFileSync(path.join(real, file), text); };
-  write('review/SKILL.md', 'Read [this](../principles/one.md).\n');
+  write('factory-review/SKILL.md', 'Read [this](../principles/one.md).\n');
   write('principles/one.md', 'See ../dispatch/harness.md.\n');
   write('dispatch/harness.md', 'No links here.\n');
   write('unrelated/SKILL.md', 'Nothing links to this skill.\n');
@@ -298,21 +298,21 @@ test('--skills copies review and every skill its files link to, as files, and th
   const r = f.pack('7', '--skills', install);
   assert.equal(r.status, 0, r.stderr);
   const dir = r.stdout.trim();
-  for (const file of ['review/SKILL.md', 'principles/one.md', 'dispatch/harness.md']) {
+  for (const file of ['factory-review/SKILL.md', 'principles/one.md', 'dispatch/harness.md']) {
     const p = path.join(dir, 'skills', file);
     assert.ok(fs.existsSync(p), `missing skills/${file}`);
     assert.ok(!fs.lstatSync(path.dirname(p)).isSymbolicLink(), `skills/${file} is a copy, not a link out of the pack`);
   }
   assert.ok(!fs.existsSync(path.join(dir, 'skills', 'unrelated')), 'a skill nothing links to stays out');
-  assert.match(read(dir, 'PACK.md'), /`review\/`, `principles\/`, `dispatch\/`\. Read `skills\/review\/voice\.md` here, not in your install, and no file outside this pack\./);
+  assert.match(read(dir, 'PACK.md'), /`factory-review\/`, `principles\/`, `dispatch\/`\. Read `skills\/factory-review\/voice\.md` here, not in your install, and no file outside this pack\./);
   assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '');
 });
 
-test('--skills naming a folder with no review skill is refused before anything is built', () => {
+test('--skills naming a folder with no `factory-review` skill is refused before anything is built', () => {
   const f = fixture();
   const r = f.pack('7', '--skills', f.root);
   assert.equal(r.status, 2);
-  assert.match(r.stderr, /has no review\/SKILL\.md/);
+  assert.match(r.stderr, /has no factory-review\/SKILL\.md/);
   assert.deepEqual(fs.readdirSync(f.clone).filter((x) => x.startsWith('.review-pack')), []);
 });
 
@@ -354,7 +354,7 @@ test('an issue in both the closing list and the body is in the ticket once', () 
 test('a link to a file, not a skill folder, is not copied, and the build goes on', () => {
   const f = fixture();
   const install = skillsFolder(f.root);
-  fs.appendFileSync(path.join(f.root, 'real-skills', 'review', 'SKILL.md'), 'See ../notes/x.\n');
+  fs.appendFileSync(path.join(f.root, 'real-skills', 'factory-review', 'SKILL.md'), 'See ../notes/x.\n');
   fs.writeFileSync(path.join(install, 'notes'), 'a file\n');
   const r = f.pack('7', '--skills', install);
   assert.equal(r.status, 0, r.stderr);
@@ -362,7 +362,7 @@ test('a link to a file, not a skill folder, is not copied, and the build goes on
 });
 
 for (const [what, broken] of [
-  ['a link to nothing inside a skill', (root, install) => fs.symlinkSync(path.join(root, 'gone'), path.join(root, 'real-skills', 'review', 'gone.md'))],
+  ['a link to nothing inside a skill', (root, install) => fs.symlinkSync(path.join(root, 'gone'), path.join(root, 'real-skills', 'factory-review', 'gone.md'))],
   ['a linked skill that is a link to nothing', (root, install) => { fs.rmSync(path.join(install, 'dispatch')); fs.symlinkSync(path.join(root, 'gone'), path.join(install, 'dispatch')); }],
 ]) {
   test(`${what} stops the build with exit 2 and says how to remove the partial pack`, () => {

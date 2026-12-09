@@ -60,7 +60,7 @@ so does a label they set. Three exceptions:
   `needs-owner`.
 - Inside a run whose final PR is open, its orchestrator may set the label
   again on an issue it reopens for a follow-up
-  (`../ship/run-orchestrator.md`), for work inside that issue's
+  (`../factory-ship/run-orchestrator.md`), for work inside that issue's
   `Touches`, with a link to the go-ahead the issue already has.
 
 **Work found on the way.** The project's `File issues` switch says what you do

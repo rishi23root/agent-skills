@@ -231,9 +231,9 @@ Sources:
 | Pattern | Who | Here |
 |---|---|---|
 | A fresh context for every worker | Pocock, Superpowers, Anthropic | `dispatch`: the worker brief is all a worker gets |
-| The reviewer is not the author | All four | `review`, and the gate |
-| Review against the written spec | Pocock, Superpowers | `review`: the Spec axis |
-| Spec and tickets are durable files with behavioural acceptance | Pocock, Superpowers, Anthropic | `spec`, `tickets` |
+| The reviewer is not the author | All four | `factory-review`, and the gate |
+| Review against the written spec | Pocock, Superpowers | `factory-review`: the Spec axis |
+| Spec and tickets are durable files with behavioural acceptance | Pocock, Superpowers, Anthropic | `factory-spec`, `tickets` |
 | Small descriptions, thin skill files, detail in references | Pocock, Anthropic | Size limits in `validate.mjs` |
 | Skills are composed from small parts | Pocock, Theo, Superpowers | Layers 2 and 3 |
 | The orchestrator passes pointers, not content | Pocock, Superpowers, Anthropic | `dispatch` section 5 |
@@ -255,20 +255,20 @@ Sources:
 | Idea | From | Where it lives here |
 |---|---|---|
 | Label state machine and `ready-for-agent` | Pocock | `tickets` |
-| Tickets as behaviour, no file paths in the body | Pocock | `tickets`, `improve/brief-format.md` |
+| Tickets as behaviour, no file paths in the body | Pocock | `tickets`, `factory-improve/brief-format.md` |
 | The frontier of unblocked tickets | Pocock | `tickets`, `dispatch` |
 | Per-repo facts in a file written once | Pocock | `templates/factory.md` |
-| Two review axes | Pocock | `review` |
-| A merge gate of checkable conditions, and "leave it open" | Theo | `ship`, `harness/scripts/gate.mjs` |
-| Stop at the gate by default, merge only on a word | Theo (`full-stop`, `full-send`) | `ship` |
-| Council of three providers | Theo | `review/council.md` |
-| Known fixes before the voices, answers checked as they arrive, a score out of 10 per round | Theo | `review/council.md`, `review/verdict.md` |
+| Two review axes | Pocock | `factory-review` |
+| A merge gate of checkable conditions, and "leave it open" | Theo | `factory-ship`, `harness/scripts/gate.mjs` |
+| Stop at the gate by default, merge only on a word | Theo (`full-stop`, `full-send`) | `factory-ship` |
+| Council of three providers | Theo | `factory-review/council.md` |
+| Known fixes before the voices, answers checked as they arrive, a score out of 10 per round | Theo | `factory-review/council.md`, `factory-review/verdict.md` |
 | Status codes for worker reports | Superpowers | `dispatch/report-format.md` |
 | A ledger in a file | Superpowers | `factory` |
-| A capped fix loop that escalates | Superpowers | `review` |
+| A capped fix loop that escalates | Superpowers | `factory-review` |
 | Subtract before you add | Gebert (`ponytail`) | `build`: the ladder |
 | Reproduce and rank causes before patching | Brussee (`caveman`), Pocock | `build`, `mid` |
 | Objective, output format, tools, boundaries | Anthropic | `dispatch`: the worker brief |
-| Scale effort to complexity | Anthropic | `improve/sizing.md` |
+| Scale effort to complexity | Anthropic | `factory-improve/sizing.md` |
 | Hooks for rules that must always hold | Anthropic | `validation.md`, next steps |
 | Evaluation scenarios, tested on weak and strong models | Anthropic | `evals/` |

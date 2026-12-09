@@ -350,15 +350,15 @@
 <script type="application/json" id="walk-steps">
 [
   { "title": "You type a task",
-    "text": "You type /factory and a task in your own words. {factory}, the manager, loads {improve}, which turns your words into a clear brief with a size and a risk." },
+    "text": "You type /factory and a task in your own words. {factory}, the manager, loads {factory-improve}, which turns your words into a clear brief with a size and a risk." },
   { "title": "The manager picks a level and a mode",
-    "text": "{factory} gives the work to a {worker} at the lowest level that can do it well: junior for one small task, mid for a feature, senior for a project or when the goal itself is unclear. The mode is the kind of work: build, plan or frame." },
+    "text": "{factory} gives the work to a {factory-worker} at the lowest level that can do it well: junior for one small task, mid for a feature, senior for a project or when the goal itself is unclear. The mode is the kind of work: build, plan or frame." },
   { "title": "The worker builds it",
-    "text": "Here a {worker} at mid level plans a feature. It loads {tickets} to slice the work into small pieces. It builds none of them: each becomes a child ticket with the level that fits, and another {worker} makes it with {build} and proves it works." },
+    "text": "Here a {factory-worker} at mid level plans a feature. It loads {tickets} to slice the work into small pieces. It builds none of them: each becomes a child ticket with the level that fits, and another {factory-worker} makes it with {build} and proves it works." },
   { "title": "Someone else reviews it",
-    "text": "{review} checks the change, and the reviewer is never the author. A problem goes back to whoever owns the pull request to be fixed, for a capped number of rounds." },
+    "text": "{factory-review} checks the change, and the reviewer is never the author. A problem goes back to whoever owns the pull request to be fixed, for a capped number of rounds." },
   { "title": "It waits for your word",
-    "text": "{ship} opens the pull request and brings it to the merge gate, where it waits until you say merge. {factory} reports back to you." }
+    "text": "{factory-ship} opens the pull request and brings it to the merge gate, where it waits until you say merge. {factory} reports back to you." }
 ]
 </script>
 
@@ -662,9 +662,9 @@ function overview() {
   var h = '<h2>Who calls whom</h2><p>A small set of agent skills that work like a software team. You give a task in plain words and get back a reviewed pull request that waits for your word to merge.</p>';
   h += '<h3>How it works</h3><ol class="steps">' +
     '<li>You type <b>/factory</b> and a task. It is the manager.</li>' +
-    '<li><b>improve</b> turns the task into a clear brief and decides how big it is.</li>' +
+    '<li><b>factory-improve</b> turns the task into a clear brief and decides how big it is.</li>' +
     '<li>A <b>worker</b>, at junior, mid or senior level, does the work. It loads a procedure only when a step needs it.</li>' +
-    '<li><b>review</b> checks the change, never by its author. <b>ship</b> takes it to the merge gate.</li></ol>';
+    '<li><b>factory-review</b> checks the change, never by its author. <b>factory-ship</b> takes it to the merge gate.</li></ol>';
   h += '<p class="muted">Press <b>Follow one task</b> to walk through these steps in the graph. Hover a circle to see its links, or click it for details. A ringed circle is a skill you can type yourself. The second button at the top adds the skills of the optional harness add-on.</p>';
   h += '<h3>Start here</h3><ul>' + nodes.filter(function (n) { return n.typed && n.kind !== 'addon'; }).map(function (n) { return item(n, '/' + n.label); }).join('') + '</ul>';
   return h + '<p class="muted foot">' + nodes.length + ' nodes and ' + edges.length +

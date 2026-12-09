@@ -21,7 +21,7 @@ one PR holds both.
 File one sub-issue per feature only when both of these hold:
 
 - The task is several features that depend on each other.
-- Together they are too large to review as one diff (read `../ship/SKILL.md`
+- Together they are too large to review as one diff (read `../factory-ship/SKILL.md`
   when you judge it: it says what one reviewer can judge whole).
 
 In doubt, inside the thread. Before you file them, write on the task why it
@@ -31,7 +31,7 @@ could not stay one thread.
 billing, invoices, reports. Each is a diff one reviewer can judge whole, and
 all five together are not. Five sub-issues, built into one integration
 branch, with one integration PR: that is what gets reviewed as a whole, and
-what the owner sees (`../ship/run.md`).
+what the owner sees (`../factory-ship/run.md`).
 
 Each sub-issue is a ticket in the usual format, with these lines:
 
@@ -41,5 +41,5 @@ Each sub-issue is a ticket in the usual format, with these lines:
 - `Base:` the run's integration branch.
 
 You start no thread for them: the orchestrator does, and runs the branch.
-You stay the task's lead. Read `../ship/run.md` before the
+You stay the task's lead. Read `../factory-ship/run.md` before the
 first check: it says who checks what, in both forms.

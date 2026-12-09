@@ -97,7 +97,7 @@ The rule is `skills/dispatch/heavy-child.md`. On this machine:
 |---|---|
 | Model | Claude Opus 5.5, the strongest frontier model that has run here |
 | Effort | `high`. Not `xhigh`, `max` or `ultrathink`: high is not maximum, and `heavy-child.md` keeps the maximum off by default |
-| Skill | exact name `worker`, level `senior`. How a child loads it is in `harness/docs/t3.md` |
+| Skill | exact name `factory-worker`, level `senior`. How a child loads it is in `harness/docs/t3.md` |
 
 When Claude Opus 5.5 is under the quota floor or fails to start, take a peer
 from the frontier row of "Current examples" at effort high. Never a lower tier.
@@ -111,7 +111,7 @@ child task now. No quota shown: say so in the run row.
 ## Council voices on this machine
 
 How many voices is set by the rows in `skills/policy/review.md`; how their answers merge is
-`skills/review/council.md`.
+`skills/factory-review/council.md`.
 On this machine:
 
 - **One model per provider.** Each voice is the strongest model its provider
