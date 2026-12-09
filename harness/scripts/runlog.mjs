@@ -5,7 +5,9 @@
 //        --provider anthropic --model <id> --effort medium --status DONE [--ticket <link>] \
 //        [--tokens N] [--minutes N] [--rounds N] [--outcome pending] [--lesson "..."]
 //        [--replies N] [--first-turn N] [--first-worker N] [--end-context N]
-//        [--failed-start] [--cannot network,code-host]
+//        [--failed-start] [--cannot network,code-host,tokens]
+//        [--seat-line "Seat start: ..."]
+//        A row needs --tokens N, or --cannot tokens when the harness returned no count.
 //   node harness/scripts/runlog.mjs smoke --provider <name> --model <id> --result pass|fail [--cannot ...]
 //   node harness/scripts/runlog.mjs health [--provider <name> [--model <id>]]
 //   node harness/scripts/runlog.mjs close --ticket <link> --outcome merged [--rounds N]
@@ -34,7 +36,8 @@ const ENUMS = {
   outcome: ['pending', 'merged', 'sent-back', 'capped', 'abandoned', ...POST_MERGE],
 };
 // What a worker that did start could not do.
-const LIMITS = ['network', 'code-host', 'git-write', 'outside-write', 'child-process', 'unattended'];
+// `tokens`: the harness returned no token count for the run. It marks the record, not the provider, so health() skips it.
+const LIMITS = ['network', 'code-host', 'git-write', 'outside-write', 'child-process', 'unattended', 'tokens'];
 // Failed starts in a row that mark a provider or a model down.
 const DOWN_AFTER = 3;
 const PASSED = ['DONE', 'DONE_WITH_CONCERNS'];
@@ -106,7 +109,7 @@ const health = (items) => {
     // A passing run may never have needed what an earlier one lacked, so only a
     // smoke test, which is a fresh check, drops a limit.
     if (e.smoke && e.passed) limits.clear();
-    for (const name of e.cannot) limits.set(name, e);
+    for (const name of e.cannot) if (name !== 'tokens') limits.set(name, e);
   }
   const last = items.at(-1);
   if (down) return { state: 'down', last, shown: down };
@@ -126,9 +129,22 @@ if (cmd === 'add') {
   if (a['failed-start'] !== undefined && a['failed-start'] !== true) die('--failed-start takes no value');
   if (a['failed-start'] && a.status !== 'BLOCKED') die('--failed-start needs --status BLOCKED');
   if (a['failed-start'] && a.cannot !== undefined) die('a failed start never ran: leave out --cannot');
+  const limits = cannot(a.cannot);
+  if (!a['failed-start']) {
+    const none = limits.includes('tokens');
+    if (a.tokens === undefined && !none) die('give --tokens <the count the harness returned>, or --cannot tokens when it returned none');
+    if (a.tokens !== undefined && none) die('--tokens and --cannot tokens contradict each other');
+  }
+  const seatLine = a['seat-line'];
+  if (seatLine !== undefined && (typeof seatLine !== 'string' || !seatLine.startsWith('Seat start: ') || /[\r\n]/.test(seatLine))) {
+    die('--seat-line takes the seat-start line as harness/scripts/seat.mjs prints it');
+  }
+  if (['subagent', 'thread'].includes(a.placement) && a.type !== 'review' && seatLine === undefined) {
+    die('a seat run needs --seat-line "<the seat-start line>": harness/scripts/seat.mjs prints it');
+  }
   const row = {
     t: new Date().toISOString(), type: a.type, size: a.size, level: a.level, mode: a.mode ?? null, placement: a.placement,
-    provider: provider(a.provider), model: a.model, effort: a.effort, status: a.status, outcome: a.outcome,
+    provider: provider(a.provider), model: a.model, effort: a.effort, seatLine: typeof seatLine === 'string' ? seatLine : null, status: a.status, outcome: a.outcome,
     rounds: num(a.rounds, 'rounds'),
     ...Object.fromEntries(Object.entries(MEASURED).map(([flag, field]) => [field, num(a[flag], flag)])),
     ticket: typeof a.ticket === 'string' ? a.ticket : null,

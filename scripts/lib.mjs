@@ -87,3 +87,37 @@ export function parseArgs(argv) {
   }
   return out;
 }
+
+// Where the repository and an add-on skill are, seen from an installed
+// skill's folder. The rule is skills/principles/locations.md, and
+// scripts/locations.test.mjs builds the three install layouts (linked,
+// copied, plugin) to check it. Paths are taken as written, never through
+// realpath: an agent reads `../x` next to the link, not next to its target.
+const REPO_NOTE = /^- repo:[ \t]*`([^`\r\n]+)`/m;
+// { dir, by }: the `repo` line of local.md next to the skill (by 'local.md'),
+// else the nearest folder at most three levels above the skill that holds
+// scripts/lib.mjs (by 'plugin'). null: the scripts are not installed.
+export function repoFor(skillDir) {
+  try {
+    const repo = fs.readFileSync(path.join(skillDir, 'local.md'), 'utf8').match(REPO_NOTE)?.[1];
+    if (repo && fs.existsSync(path.join(repo, 'scripts'))) return { dir: path.resolve(repo), by: 'local.md' };
+  } catch { /* no local.md: try the plugin layout */ }
+  let dir = path.resolve(skillDir);
+  for (let up = 0; up < 3; up++) {
+    dir = path.dirname(dir);
+    if (fs.existsSync(path.join(dir, 'scripts', 'lib.mjs'))) return { dir, by: 'plugin' };
+  }
+  return null;
+}
+// An add-on skill's folder (`runlog`, `factory-setup`): next to the skill, or
+// in a plugin install under harness/skills/ of the repository. null: not
+// installed. A clone found through local.md does not count: there the add-on
+// is installed only when it was linked or copied next to the core skills.
+export function addOnFor(skillDir, name) {
+  const next = path.join(path.dirname(path.resolve(skillDir)), name);
+  if (fs.existsSync(path.join(next, 'SKILL.md'))) return next;
+  const repo = repoFor(skillDir);
+  if (repo?.by !== 'plugin') return null;
+  const inPlugin = path.join(repo.dir, 'harness', 'skills', name);
+  return fs.existsSync(path.join(inPlugin, 'SKILL.md')) ? inPlugin : null;
+}

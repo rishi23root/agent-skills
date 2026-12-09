@@ -161,8 +161,11 @@ test('--command keeps only sessions that began with that command, --until by sta
 
 const log = () => path.join(dir(), 'log.jsonl');
 const runlog = (file, ...args) => run('runlog.mjs', args, { AGENT_RUNLOG: file });
+// A row needs a token count or the mark `--cannot tokens`: unless the test
+// passes one of those itself, the row gets `--tokens 1`.
+const hasTokenMark = (extra) => extra.some((x, i) => x === '--tokens' || x === '--failed-start' || (x === '--cannot' && /(^|,)tokens(,|$)/.test(extra[i + 1] ?? '')));
 const add = (file, ...extra) => runlog(file, 'add', '--type', 'bug', '--size', 'small', '--level', 'mid', '--mode', 'build', '--placement', 'here',
-  '--provider', 'anthropic', '--model', 'm', '--effort', 'medium', '--status', 'DONE', '--ticket', 't1', ...extra);
+  '--provider', 'anthropic', '--model', 'm', '--effort', 'medium', '--status', 'DONE', '--ticket', 't1', ...(hasTokenMark(extra) ? [] : ['--tokens', '1']), ...extra);
 const lines = (file) => fs.readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse);
 
 test('runlog writes level and mode, and still lists an old row by its seat', () => {
@@ -187,7 +190,7 @@ test('summary gives the medians of the measured rows, and a dash for none', () =
   const f = log();
   add(f, '--first-turn', '100', '--first-worker', '300', '--end-context', '500', '--replies', '4');
   add(f);
-  add(f, '--model', 'n');
+  add(f, '--model', 'n', '--cannot', 'tokens');
   const out = runlog(f, 'summary').stdout;
   assert.match(out, /median first turn \| median at first worker \| median end \| median replies/);
   assert.match(out, /bug \| m .*\| 100 \| 300 \| 500 \| 4 \|/);
