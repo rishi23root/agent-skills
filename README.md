@@ -7,9 +7,10 @@ in, in any wording, and a reviewed pull request comes out, waiting for your
 word to merge. This repository holds the skills, their dependency graph, the
 scripts that enforce the rules, and the research behind the design.
 
-Status: **v0.1, not yet run on a real ticket.** The design rests on measured
-findings and published practice, but the whole pipeline has yet to pass its
-pilot. See [What is proven and what is not](#what-is-proven-and-what-is-not).
+Status: **0.4.0.** It has run on real tickets, and three runs were
+measured (issue #361). The design rests on measured findings and published
+practice, but nothing yet compares it like for like with another way of
+working. See [What is proven and what is not](#what-is-proven-and-what-is-not).
 
 ## The idea
 
@@ -53,38 +54,60 @@ flowchart LR
 
 ## The skills
 
-| Layer | Skill | You type it | What it is |
+| Layer | Skill | How it is called | What it is |
 |---|---|---|---|
-| 0 Manager | `factory` | yes | Runs the whole loop and owns the ledger |
-| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid, senior or 10x |
-| 2 Procedures | `improve` | yes | The front door. Rough words in, agent brief out. Stops |
-| | `spec` | yes | The spec and its gate |
-| | `tickets` | no | Vertical slices with file ownership |
-| | `dispatch` | no | The orchestration layer: caps, placement, models, worker brief |
-| | `build` | no | One ticket, failing check first, observed proof |
-| | `review` | yes | Independent review on two axes, capped fix loop, and the council |
-| | `ship` | yes | PR, checks, review start, merge gate |
-| | `handoff` | yes | The note that lets a fresh session continue |
-| | `principles` | no | Short rules that several skills share, one file each |
-| | `policy` | no | The values the owner tunes, one file each |
+| 0 Manager | `factory` | typed `/factory`; phrase "factory orchestration" | Runs the whole loop and owns the ledger |
+| 1 Worker | `worker` | typed `/worker`; phrases "factory junior", "factory mid", "factory senior", "factory 10x" | Builds, plans or frames one task at its level |
+| 2 Procedures | `improve` | typed `/improve`; phrase "factory improve" | The front door. Rough words in, agent brief out. Stops |
+| | `review` | typed `/review`; phrase "factory review" | Independent review on two axes, capped fix loop, and the council |
+| | `spec` | typed `/spec` | The spec and its gate |
+| | `ship` | typed `/ship` | PR, checks, review start, merge gate |
+| | `handoff` | typed `/handoff` | The note that lets a fresh session continue |
+| | `tickets` | loaded by another skill | Vertical slices with file ownership |
+| | `dispatch` | loaded by another skill | The orchestration layer: caps, placement, models, worker brief |
+| | `build` | loaded by another skill | One ticket, failing check first, observed proof |
+| | `principles` | loaded by another skill | Short rules that several skills share, one file each |
+| | `policy` | loaded by another skill | The values the owner tunes, one file each |
+| Harness add-on | `factory-setup` | typed `/factory-setup`; not listed to the model | The first-run interview |
+| | `runlog` | loaded by `dispatch` and `factory` when installed | The run log and how a lesson becomes a change |
 
-You type seven skills. Their descriptions total 500 characters. The same seven
-are listed to the model, so an agent can call one by name. The rest are read
-by path only, so none is loaded until a step points at it.
+Seven skills are typed, and the same seven are listed to the model, so an
+agent can call one by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`).
+Their descriptions total 652 characters (`node scripts/validate.mjs` prints
+"12 core skills, 2 harness skills, 652 description chars for typed skills").
+The other five core skills are read by path only, so none is loaded until a
+step points at it. A brief names a skill by its phrase, never by a file path
+(the table under "Naming a skill" in `skills/dispatch/helper-start.md`).
 
 ### Cost at a glance
 
-| You type | Reads at once | Upper bound if it loaded everything |
-|---|---|---|
-| `/improve` | about 2,300 tokens | about 2,300 |
-| `/worker` | about 500, plus the procedures it uses | about 5,600 in build mode |
-| `/factory` | about 1,600, plus one stage at a time | about 19,500 |
+What `node scripts/load.mjs` prints on 0.4.0: the skill text each thread type
+is sent to at start, against its budget. It is an upper bound on what the
+skill text sends a thread to, not one run's reads.
 
-The table's figures are bytes divided by 4, not measurements. The standing
-cost is measured: the ten skills listed then added about 285 tokens to every
-Claude Code session (2026-11-29). `claude plugin details` reports an always-on cost
-for all the skills, but it counts every description and ignores
-`disable-model-invocation`. Run `/context` in a session for the real cost.
+| Thread type | Start-up skill text | Files |
+|---|---|---|
+| review voice | 3,998 tokens | 5 |
+| orchestrator | 8,999 tokens | 11 |
+| worker build | 4,999 tokens | 10 |
+| worker plan | 5,959 tokens | 8 |
+| worker frame | 3,670 tokens | 6 |
+| worker typed | 6,666 tokens | 10 |
+
+The first turn of a session is mostly the harness, not the skills. Median
+first turn of a top-level Claude thread: about 46K before the tool deny list
+(#79), about 30K after it, and about 24–25K after the 2026-12-08 trims
+(Opus 24,185, n=9; Sonnet 24,899, n=12). Subagents: about 23K, then about 16K
+(n=47). Start-up text is about 5% of a builder's tokens: in the one median
+builder measured, the PR, review and report phase took 59%. Source for all of
+these: the token report on issue #361 (three runs, one task for the builder
+case).
+
+The standing cost of the listed skills was measured once: the ten skills
+listed then added about 285 tokens to every Claude Code session (2026-11-29).
+`claude plugin details` reports an always-on cost for all the skills, but it
+counts every description and ignores `disable-model-invocation`. Run
+`/context` in a session for the real cost.
 
 The full dependency graph is
 [online](https://rishi23root.github.io/agent-skills/skill-graph.html), built
@@ -216,7 +239,11 @@ leave them out.
 | Claim | Status |
 |---|---|
 | Fewer always-loaded skills cut context cost (25 live to 7, 4,539 to 2,039 description chars) | Measured, see findings |
-| One thread per ticket raises total tokens | Reasoned, not yet measured |
+| One thread per ticket raises total tokens | Totals per run and per builder are measured (issue #361, three runs, one task for the builder case). No like-for-like comparison of one thread per ticket against one session exists, so the claim itself is still not measured |
+| Start-up skill text is a small share of a builder's tokens | Measured on one task: about 5% (#361, one median builder). 96–98% of builder tokens are cache reads of a growing context |
+| The harness first turn fell with the deny list and the trims | Measured: top-level Claude median about 46K, then about 30K, then about 24–25K; subagents about 23K, then about 16K (#361, n shown there) |
+| The orchestrator's share of a run | Measured in three runs: 20–43% of each run's Claude tokens (#361). Three runs with different task sets, so no trend |
+| Tokens of other providers' threads | Not counted. 44, 59 and 51 non-Claude threads in the three runs, tokens unknown (#361) |
 | A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, by hand. The record of that run was deleted in `gh-164` |
 | Rules written only as prose are not followed reliably | Observed, and the reason for the scripts here |
 | The skills are internally consistent (names, layers, links, sizes) | Checked by `validate.mjs` on every push |
