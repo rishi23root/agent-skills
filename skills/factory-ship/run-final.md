@@ -20,7 +20,7 @@ default branch with no conflict, and the task's lead has checked the whole
 or the `final` row of `../factory-review/pattern.md`, which gives the voices of each
 stage, the bar and the cap. Every voice is fresh, with a clean context. The
 review pack holds the request and the text of every issue, since the PR has no
-closing keyword. In every stage the level is what `review` says for more than
+closing keyword. In every stage the level is what `factory-review` says for more than
 one author (`../factory-review/level.md`), and at least one voice is from a provider
 that built none of it.
 

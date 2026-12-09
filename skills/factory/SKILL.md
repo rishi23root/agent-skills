@@ -45,7 +45,7 @@ owner to fix it.
    `../dispatch/issue-start.md` and follow it, not this loop. Read
    `../dispatch/roles.md` only if you cannot tell which you are. The owner typing
    `/factory #N`, or saying "go ahead on #N" at any point in this session,
-   makes you the orchestrator: go to "The go-ahead", with no `improve` or
+   makes you the orchestrator: go to "The go-ahead", with no `factory-improve` or
    sizing. Otherwise run `../factory-improve/SKILL.md` on the task. You get a size, a
    risk and, unless it was a plain question, a brief with a suggested level.
    `trivial` goes to step 3, anything larger to step 2.
@@ -78,7 +78,7 @@ owner to fix it.
    uncommitted with the check you ran. Do not commit to the default branch,
    and do not push. Go to step 8: no worker, no review thread, no log row.
    When you pick a level, read `../factory-improve/lead.md`. `small` goes to one
-   `worker` in build mode. `feature` and `project` are plan mode, starting
+   `factory-worker` in build mode. `feature` and `project` are plan mode, starting
    with the spec gate (read `../factory-spec/SKILL.md` when that gate starts: it
    lists the exemptions). `fog` is frame mode, which frames it and hands
    back; then size it again.

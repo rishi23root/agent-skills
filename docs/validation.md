@@ -104,19 +104,19 @@ which is which.
 | An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/factory-review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/factory-review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/factory-ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
-| A review is at the level one above the author (a `senior` or `10x` author is reviewed at `senior`), and the reviewer loads no `worker` skill | `skills/factory-review/SKILL.md`, "Who reviews", `skills/factory-review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
+| A review is at the level one above the author (a `senior` or `10x` author is reviewed at `senior`), and the reviewer loads no `factory-worker` skill | `skills/factory-review/SKILL.md`, "Who reviews", `skills/factory-review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
 | Project rules are applied to every diff | The project's `checks/` folder, read by the reviewer | Prose, with a fixed PASS or FAIL output |
 | A skill is changed only after three matching lessons and the owner's yes | `harness/skills/runlog/reflect.md` | Prose |
-| Required checks green, approval on the head commit, no changes requested, no conflicts | `harness/scripts/gate.mjs` reads the PR, when the add-on is installed. Without it, `ship` checks each by hand | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
-| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "What a child may edit", and `skills/factory-worker/build.md`. It starts helpers, the reviewer `ship` calls for among them. The children that may edit are listed in `roles.md`. Nothing stops an agent that ignores the files | Prose |
-| A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
+| Required checks green, approval on the head commit, no changes requested, no conflicts | `harness/scripts/gate.mjs` reads the PR, when the add-on is installed. Without it, `factory-ship` checks each by hand | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
+| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "What a child may edit", and `skills/factory-worker/build.md`. It starts helpers, the reviewer `factory-ship` calls for among them. The children that may edit are listed in `roles.md`. Nothing stops an agent that ignores the files | Prose |
+| A review starts by itself once a PR is open and its checks settle | Instruction in `factory-ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
 | The author does not review their own work | Reviewer is started fresh, by the top session (`skills/factory-ship/SKILL.md`, "Start the review"; `skills/dispatch/roles.md`) | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
-| The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
+| The gate script is run, when the add-on is installed | Instruction in `factory-ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
-| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/factory-ship/run-orchestrator.md`) | Instruction in `ship` | **Prose only** |
+| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/factory-ship/run-orchestrator.md`) | Instruction in `factory-ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
 | No role and no thread runs at full access (decision #155) | `skills/dispatch/roles.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 
@@ -130,7 +130,7 @@ and third need the harness add-on.
    harness knows (model, tokens, time), so the row no longer depends on the
    manager remembering.
 2. **Branch protection.** Require the CI checks and one approval on the
-   default branch. Then the gate holds even if an agent ignores `ship`.
+   default branch. Then the gate holds even if an agent ignores `factory-ship`.
 3. **A CI job that runs `harness/scripts/gate.mjs`** and reports it as a status check.
 4. **A `Touches` check in CI.** Compare the PR's changed files with the
    `Touches` line of its ticket and fail on anything outside.
@@ -143,7 +143,7 @@ and third need the harness add-on.
 - **Behaviour:** the scenarios in `evals/`, and for the add-on in
   `harness/evals/`, one file per section. Each gives an input and the
   behaviour that must result. Run them by hand against a new model or after
-  changing `improve`, `factory` or `dispatch`, on a weak model as well as a
+  changing `factory-improve`, `factory` or `dispatch`, on a weak model as well as a
   strong one. A skill that only works on the strongest model is too vague.
 - **In use:** the lesson line in each report, and the run log's `lesson`
   field when the add-on is installed. The same lesson three times means

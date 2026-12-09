@@ -32,7 +32,7 @@ Everything it needs and nothing else. It never has to open your thread, the
 issue or the spec: copy in what matters from them.
 
 ```markdown
-**Skill:** `factory junior`. Load the factory's `worker` skill, build mode,
+**Skill:** `factory junior`. Load the factory's `factory-worker` skill, build mode,
 level junior. No skill holds that phrase: say so and stop. This brief is your
 ticket, and its `Touches`, `Must not touch` and `Seam to test` lines stand for
 the Technical Dependencies block. Take no issue, open no PR, push nothing,

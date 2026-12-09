@@ -47,7 +47,7 @@ still decides what blocks.
 | `mid` | `junior` | The cause, and the code around the ticket | Is the cause fixed, or only the symptom? Does the change fit the code it sits in? Is the test on behaviour, at the seam the ticket names? |
 | `senior` | `mid`, `senior` or `10x` | What lies outside the feature. Whether the design is the right kind | Does it agree with the spec, and use its terms? Does it hold where it meets other modules, shared data and work in flight? Can it be merged, and rolled back, safely? Would a different shape make this simpler? What could be deleted? What here is expensive to reverse? |
 
-A level is the bar you judge with, not a role you take: load no `worker`
+A level is the bar you judge with, not a role you take: load no `factory-worker`
 skill, even when a brief says to, and say so in your report. A top-session
 worker reviewing the level below it does the same. The risk rating comes from
 the brief or ticket; do not re-derive it.
@@ -59,7 +59,7 @@ brief. At least one voice is from another provider
 (`../principles/independent-review.md`). Before you review, pick the row and
 write the `Voices:` line ([council.md](council.md)); a council voice skips
 this. No other provider above these floors and the quota floor: a fresh agent
-on the strongest model reports "same provider" (a gap at `ship`'s merge gate).
+on the strongest model reports "same provider" (a gap at `factory-ship`'s merge gate).
 
 ## Recording the verdict
 

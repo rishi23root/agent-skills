@@ -651,7 +651,7 @@ test('an issue with Level and Mode lines prints both, with the level\'s row in t
   const o = allowed({ issues: [ready(body({ level: 'senior', work: 'plan' }))] });
   assert.deepEqual([o.level, o.mode, o.tier, o.effort], ['senior', 'plan', 'frontier', 'high']);
   assert.ok(!('seat' in o));
-  assert.match(o.message, /^\*\*Skill:\*\* `factory senior`, the factory's `worker` skill/m);
+  assert.match(o.message, /^\*\*Skill:\*\* `factory senior`, the factory's `factory-worker` skill/m);
   assert.match(o.message, /^\*\*Level:\*\* senior$/m);
   assert.match(o.message, /^\*\*Mode:\*\* plan$/m);
   assert.match(o.message, /^\*\*Your level's row:\*\* tier frontier\. Decides alone: .+\. Escalates to: 10x, or the owner.+\.$/m);
@@ -871,7 +871,7 @@ test('the message is the brief of dispatch, with no line of the issue and no pat
   const shown = html.replace(/<[^>]+>/g, '').split('\n').map((l) => l.replace(/^[\w ()]+:\s*/, '').trim()).filter((l) => l.length > 3 && l !== 'Technical Dependencies');
   for (const line of shown) assert.ok(!message.includes(line), `the message repeats: ${line}`);
   assert.ok(!message.includes(SECRET));
-  assert.match(message, /^\*\*Skill:\*\* `factory mid`, the factory's `worker` skill/m);
+  assert.match(message, /^\*\*Skill:\*\* `factory mid`, the factory's `factory-worker` skill/m);
   assert.match(message, /No skill holds it:\s+say so and stop/);
   // The skill is named by its phrase: no skill file and no skill folder.
   assert.doesNotMatch(message, /SKILL\.md|(?<!\.\.\/)\b(?:skills\/|worker\/)/);

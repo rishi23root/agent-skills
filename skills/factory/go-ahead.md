@@ -24,7 +24,7 @@ the issue, its comments and its linked PRs. You build nothing here.
    children; a child it marks `ready-for-agent` starts the same way, with no
    go-ahead of its own. A gate or cap that does not pass leaves the issue
    `ready-for-agent`: say what it waits for. No threads in this harness: run
-   it as one subagent in its own checkout, or give the owner `/worker #N` to
+   it as one subagent in its own checkout, or give the owner `/factory-worker #N` to
    type in a new session and leave the labels: that session takes the issue.
 4. Unless you handed it to the owner, post the run's link on the issue and set
    `in-progress` in its place. The thread owns its work to the merge gate. You

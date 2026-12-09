@@ -4,7 +4,7 @@
 
 Several strong models, each from a different provider, get the same question
 and evidence and answer apart, never seeing each other's answers: models of
-one family share blind spots. `review`, `spec`, frame mode and intake use it
+one family share blind spots. `factory-review`, `factory-spec`, frame mode and intake use it
 (intake's brief and steps: [requirements.md](requirements.md)).
 
 ## How many voices
@@ -23,7 +23,7 @@ when it has one: read `../dispatch/dot-factory.md` before you pick.
 **The ladder**, on the rows that name one. A cheaper voice finds most of what
 is wrong before the scarce tier reads.
 
-- The row sets each voice's size, at any risk; the level stays what `review`
+- The row sets each voice's size, at any risk; the level stays what `factory-review`
   says. On a ladder the top-tier voice is from a provider other than the
   author's.
 - Choose the top-tier voice's provider first, and keep it for that voice: a
@@ -62,7 +62,7 @@ the record says which and why.
    checks), with the same question and evidence, a clean context and nothing
    from the others: for a review, the task, plan and diff and what its
    row gives ([pattern.md](pattern.md)); for a spec, the brief, the options and what the
-   code shows. A review voice reports as `review` says, or on a `task, plan,
+   code shows. A review voice reports as `factory-review` says, or on a `task, plan,
    diff` row as its brief says. A spec voice scores every option as its row says, with
    reasons.
 3. **Read-only.** A voice works as [voice.md](voice.md) says under "Reviewing
@@ -91,7 +91,7 @@ it:
   the PR body, the ticket's body and each of its comments, the patch id,
   head and base worktrees, each check's output on both, the screenshots
   attached to the PR's body and comments (`screenshots/`), an index, and a copy
-  of the installed `review` skill with every skill its files link to. The
+  of the installed `factory-review` skill with every skill its files link to. The
   thread copies into `screenshots/` each one `PACK.md` marks missing. A pack
   built by hand holds each of these too: a view of the ticket's comments
   alone leaves out its body, and a voice with no check output cannot tell a
@@ -135,7 +135,7 @@ the council; no separate synthesizer runs.
   ([verdict.md](verdict.md)): fix; decline, with a reason from the code, a
   run or the ticket's scope; a new issue, for a sound finding outside the
   ticket's scope; or ask the owner. A blocking finding (Critical or
-  Important, proved as `review` says) is fixed or goes to the owner, never
+  Important, proved as `factory-review` says) is fixed or goes to the owner, never
   declined.
 - **Then one plan**, from all the outcomes together, not from the first good
   point, fixed in one pass ([fix-loop.md](fix-loop.md)). Keeping the change

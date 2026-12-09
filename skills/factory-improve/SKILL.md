@@ -16,8 +16,8 @@ brief the next agent builds from. You do not design the diff, open issues or
 edit the product. You start no workers, except that a top session may start
 the read-only locators in step 3.
 
-Typed alone (`/improve`): show the brief and stop; file nothing. Called by
-`factory`, a worker or `spec`: return the brief to it. The caller does not build
+Typed alone (`/factory-improve`): show the brief and stop; file nothing. Called by
+`factory`, a worker or `factory-spec`: return the brief to it. The caller does not build
 past an open question: a top session asks the owner; a worker reports the
 question and stops.
 

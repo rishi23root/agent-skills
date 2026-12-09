@@ -2,7 +2,7 @@
 
 **Owns:** Project decision record (section "The decision record")
 
-For `ship`, "Docs pass": read this when the change alters what a user sees
+For `factory-ship`, "Docs pass": read this when the change alters what a user sees
 or how they use the project. For any other change, read only "The decision
 record".
 

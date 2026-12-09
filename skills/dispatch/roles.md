@@ -22,7 +22,7 @@ Read the file of the role you need: what it may start, builds and runs in.
 Work that needs another PR becomes another issue. Whoever finds it files it, as
 `../tickets/states.md` says for work found on the way, and starts nothing for
 it. A lead splits its own task inside its thread; it files sub-issues only as
-`worker` plan mode says, and starts no thread for them. An issue thread that
+`factory-worker` plan mode says, and starts no thread for them. An issue thread that
 needs such work files the issue; a helper says so in its report. Three runs edit
 without being an issue thread, and only
 these three:
@@ -52,19 +52,19 @@ these three:
   the owner said go ahead on in the orchestrator's session. An agent starts a
   thread for nothing else.
 - **A thread started on an approved issue** is that issue's thread, whatever
-  skill its first message names. It loads `worker`, at the level and mode on
+  skill its first message names. It loads `factory-worker`, at the level and mode on
   the issue.
 - **A session the owner opens** with `factory` is the orchestrator. Under
-  `worker`, it is the issue thread for its task.
+  `factory-worker`, it is the issue thread for its task.
 - **A run** is an orchestrator's delivery of one request that needs several
-  PRs, on an integration branch (`ship` owns it). The dispatcher never runs
+  PRs, on an integration branch (`factory-ship` owns it). The dispatcher never runs
   one. In one, the orchestrator's own commits are the branch's empty opening
   commit and its merges.
 - **Older names.** "Manager" in other files means the orchestrator. A "top
   session" includes an issue thread: it starts its own review and answers to
   the owner. "Worker" means a run that can start nothing: a helper, or an
   issue run as a subagent that its harness lets start none. The worker brief
-  and the worker report are what an issue thread gets and sends. The `worker`
+  and the worker report are what an issue thread gets and sends. The `factory-worker`
   skill keeps its own name: an issue thread works under it.
 
 ## Modes

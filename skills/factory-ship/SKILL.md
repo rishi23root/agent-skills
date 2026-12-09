@@ -1,6 +1,6 @@
 ---
 name: factory-ship
-description: Takes a change through PR and checks to the merge gate.
+description: Takes a change through PR and checks to the merge gate. Answers to "factory ship".
 metadata:
   layer: "2"
   role: procedure
@@ -103,7 +103,7 @@ meets no condition, and a push takes `at-gate` off (`tickets` owns PR labels).
    repository requires that. It catches up as [catch-up.md](catch-up.md) says.
 7. A model from a provider other than the author's reviewed, and so did
    every voice the review's `Voices:` line called for, at the level and on a
-   model `review` gives. Any part of that short, such as
+   model `factory-review` gives. Any part of that short, such as
    no other provider able to run, leaves this unmet: tell the owner, who may
    waive it in writing on the PR.
 

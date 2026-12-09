@@ -426,7 +426,7 @@ test('a model named under skills/, harness/policy/ or templates/ fails', () => {
   assert.equal(r.status, 0, r.stderr);
 });
 
-for (const written of ['factory-worker/SKILL.md', '../factory-review/SKILL.md', 'factory-review/voice.md', 'skills/worker', '~/.agents/skills/factory-worker/SKILL.md']) {
+for (const written of ['factory-worker/SKILL.md', '../factory-review/SKILL.md', 'factory-review/voice.md', 'skills/factory-worker', '~/.agents/skills/factory-worker/SKILL.md']) {
   test(`a brief template that holds the skill path ${written} fails`, () =>
     fails('```markdown\n**Task:** Read `' + written + '`.\n```', 'skills/dispatch/probe-brief.md:2: a skill\'s file path in a brief template', 'skills/dispatch/probe-brief.md'));
 }
@@ -437,7 +437,7 @@ test('an automation prompt that holds a skill path fails', () =>
 test('a seat file that names a skill by its bare name or path fails', () => {
   const seat = 'templates/seats/probe.md';
   const err = `${seat}:1: a seat file names a skill by its path or bare name`;
-  fails('Load the `review` skill and read its `voice.md`, then follow it.', err, seat);
+  fails('Load the `factory-review` skill and read its `voice.md`, then follow it.', err, seat);
   fails('Read `../factory-review/SKILL.md`, then follow it.', err, seat);
   const r = validateWith(seat, 'Load the skill that answers to `factory review` and read its `voice.md`, then follow it.\n');
   assert.equal(r.status, 0, r.stderr);

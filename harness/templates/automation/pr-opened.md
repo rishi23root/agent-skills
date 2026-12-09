@@ -38,7 +38,7 @@ Check every command and write first, as the principles skill's command-check.md 
    If it never is, do not run the gate, and say so on the PR. If the factory
    scripts are installed (find them as the principles skill's locations.md says),
    run harness/scripts/gate.mjs <PR> for the gate in section 3 of
-   the ship skill. If it finds no approval for a head your verdict
+   the `factory-ship` skill. If it finds no approval for a head your verdict
    approves, run it once more. Post the last run's output on the PR. A gate
    that is not met is a normal result. If the scripts are not installed, say
    so on the PR.

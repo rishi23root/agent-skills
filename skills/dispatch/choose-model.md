@@ -78,7 +78,7 @@ and what to look at after it.
   post, call a harness tool or start an agent. A mode that stops commands may
   still let edits and posting through, so the brief is the lock.
 - **It proves nothing by a run.** An attack that needs one is `not run`, and
-  a finding blocks only where `review` says reading is enough.
+  a finding blocks only where `factory-review` says reading is enough.
 - **Check it:** its claims against the pack or the files, and that the
   checkout, the pack's trees and the PR did not change.
 - **It asks a person to approve something:** stop it, clean up, record why on

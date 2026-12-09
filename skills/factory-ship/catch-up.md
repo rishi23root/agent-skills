@@ -1,6 +1,6 @@
 # Catching up a moved base
 
-For `ship`, gate condition 6. The thread that owns the PR catches it up, in
+For `factory-ship`, gate condition 6. The thread that owns the PR catches it up, in
 that thread, as `dispatch` says for work an open thread owns.
 
 ## When

@@ -201,7 +201,7 @@ if (Array.isArray(required) && required.length) {
 
 // 3. An independent review approved this commit, or a verdict still covers it.
 // GitHub does not let an account approve its own PR, so when author and
-// reviewer share one account the review skill records its verdict as a
+// reviewer share one account the `factory-review` skill records its verdict as a
 // comment line: `Factory-Review: APPROVE <head commit> patch <patch id>`. Only
 // a comment from someone with write access to the repository counts.
 // `judge` says when an older verdict still covers the head: an unchanged

@@ -117,6 +117,9 @@ its own under it.
 | `factory senior` | `factory-worker` | the senior seat |
 | `factory 10x` | `factory-worker` | the 10x seat |
 | `factory review` | `factory-review` | a review voice |
+| `factory spec` | `factory-spec` | the spec writer |
+| `factory ship` | `factory-ship` | the thread that takes a change to the merge gate |
+| `factory handoff` | `factory-handoff` | the handoff writer |
 
 Write the phrase and nothing about where the skill sits: no skill's file path
 in a brief, a task, a comment or a thread's first message, and no typed

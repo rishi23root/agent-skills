@@ -37,12 +37,12 @@ flowchart TD
 | Layer | Answers the question | Typed by you |
 |---|---|---|
 | 0 Manager | How much process does this task need, and is the result real? | `/factory` |
-| 1 Worker | Who does the work, at which level and in which mode, and what may it decide alone? | `/worker` |
-| 2 Procedures | How is one step done properly? | five of the ten: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
+| 1 Worker | Who does the work, at which level and in which mode, and what may it decide alone? | `/factory-worker` |
+| 2 Procedures | How is one step done properly? | five of the ten: `/factory-improve` `/factory-review` `/factory-spec` `/factory-ship` `/factory-handoff`. The rest are loaded only |
 
-`improve` is the front door: the procedure that answers "what is actually
+`factory-improve` is the front door: the procedure that answers "what is actually
 being asked, in this project, today?". `factory` and the worker load it when a
-task arrives as rough words. `review`, `spec`, `ship` and `handoff` can be
+task arrives as rough words. `factory-review`, `factory-spec`, `factory-ship` and `factory-handoff` can be
 typed too, for one step on work with no ticket. Each says what it does then
 under "Typed by the owner, with no ticket".
 
@@ -73,9 +73,9 @@ flowchart TD
 
 Three things follow from this shape.
 
-1. **You can enter at any node.** `/factory` walks the whole tree. `/worker`
-   starts at one subtree. `/improve` is a single leaf. Each works alone.
-2. **A subtree shows what a mode is for.** Build mode lists no `spec` and no
+1. **You can enter at any node.** `/factory` walks the whole tree. `/factory-worker`
+   starts at one subtree. `/factory-improve` is a single leaf. Each works alone.
+2. **A subtree shows what a mode is for.** Build mode lists no `factory-spec` and no
    `tickets`, so planning is not among its steps. A level is not a subtree: it
    sets the tier and what the worker decides alone
    (`skills/policy/seniority.md`). This is guidance by structure, not a lock:
@@ -202,8 +202,8 @@ the list is read from under this heading.
 1. **Scale the process to the task.** The sizing table is the first decision.
    A trivial task runs no worker at all.
 2. **Everything is called by name.** No skill is triggered by a guess from
-   its description. Seven skills (`factory`, `worker`, `improve`, `review`,
-   `spec`, `ship`, `handoff`) are listed to the model so an agent can call one
+   its description. Seven skills (`factory`, `factory-worker`, `factory-improve`, `factory-review`,
+   `factory-spec`, `factory-ship`, `factory-handoff`) are listed to the model so an agent can call one
    by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`). Their
    descriptions total 583 characters; with `factory-setup`, typed but not
    listed, the eight typed skills total 652 (`node scripts/validate.mjs`). A brief

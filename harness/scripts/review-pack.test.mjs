@@ -308,7 +308,7 @@ test('--skills copies review and every skill its files link to, as files, and th
   assert.equal(f.g('status', '--porcelain', '--untracked-files=all'), '');
 });
 
-test('--skills naming a folder with no review skill is refused before anything is built', () => {
+test('--skills naming a folder with no `factory-review` skill is refused before anything is built', () => {
   const f = fixture();
   const r = f.pack('7', '--skills', f.root);
   assert.equal(r.status, 2);

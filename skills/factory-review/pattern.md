@@ -24,8 +24,8 @@ and change a row there.
   not small.
 - **Mid-size** is the workhorse tier, or the author's model when that is
   stronger, frontier at most. **Top-tier** is the frontier tier. **The level's** is the floor
-  `review` gives under "Who reviews".
-- **Full** is a review as `review` says: the whole diff, the ticket, head and
+  `factory-review` gives under "Who reviews".
+- **Full** is a review as `factory-review` says: the whole diff, the ticket, head and
   base, the checks run, the attacks.
 - **Task, plan, diff** is those three parts of the brief
   ([level.md](level.md)), the ticket if there is one, the PR
