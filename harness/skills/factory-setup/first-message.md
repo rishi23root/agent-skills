@@ -153,7 +153,7 @@ each, with what it is:
 - a review that starts whenever a pull request opens
 - a daily sort of new issues
 - a check in CI that fails when code imports across the project's layers
-- turning off 13 Claude Code tools the factory never uses, in every project (you add it to your own settings by hand). Show this item only when the line `Unused Claude Code tools denied` is `missing`
+- turning off the <n> Claude Code tools the factory never uses (the number on the check's `Unused Claude Code tools denied (<n>)` line), in every project (you add it to your own settings by hand). Show this item only when the line `Unused Claude Code tools denied` is `missing`
 - the files that many tasks edit at once, named only when the check script names some; otherwise leave this item out
 
 ## The last line
