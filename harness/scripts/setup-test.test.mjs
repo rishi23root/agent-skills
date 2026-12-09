@@ -268,6 +268,19 @@ test('.claude/agents/junior.md in the project but not on the base: only the base
   assert.equal(found(r.result, BASE), 'not on main: .claude/agents/junior.md');
 });
 
+test('.claude/agents/junior.md as a symbolic link, not on the base: the base check is ok', () => {
+  const w = world({ uncommitted: ['.claude/agents/junior.md'] });
+  const target = path.join(w.tmp, 'junior-target.md');
+  fs.writeFileSync(target, '# junior\n');
+  const link = path.join(w.proj, '.claude/agents/junior.md');
+  fs.rmSync(link);
+  fs.symlinkSync(target, link);
+  const r = w.run();
+  assert.equal(r.code, 0);
+  assert.deepEqual(notOk(r.result), []);
+  assert.match(found(r.result, BASE), /^all \d+ on main$/);
+});
+
 test('no PR with the title: exit 1 and the message', () => {
   const w = world({ answers: { 'gh pr list *': say([{ number: 4, title: 'Something else' }]) } });
   const r = w.run();

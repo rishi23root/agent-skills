@@ -196,13 +196,16 @@ function baseFiles(main, base) {
   return null;
 }
 
-// Check 6.
+// Check 6. The docs file, and each optional setup file that is a regular file
+// in the project folder, must be on the base. A symbolic link is not a project
+// file: the skills installer's links point to this machine's folders, so they
+// lead nowhere in another clone and are never required on the base.
 function checkBase(ctx) {
   const base = ctx.pr.baseRefName;
   const name = `Setup's files on ${base}`;
   const files = baseFiles(ctx.main, base);
   if (!files) return { check: name, state: 'unknown', found: 'the base branch could not be read' };
-  const present = SETUP_FILES.filter((f) => fs.existsSync(path.join(ctx.dir, f)) && fs.statSync(path.join(ctx.dir, f)).isFile());
+  const present = SETUP_FILES.filter((f) => fs.lstatSync(path.join(ctx.dir, f), { throwIfNoEntry: false })?.isFile());
   const required = [BASE_REQUIRED, ...present];
   const absent = required.filter((f) => !files.has(f));
   return row(name, !absent.length, absent.length ? `not on ${base}: ${absent.join(', ')}` : `all ${required.length} on ${base}`);

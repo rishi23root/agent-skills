@@ -44,7 +44,10 @@ this section comes before anything is built.
    A provider is recommended for building or reviewing only after its test
    run passed in this run. Until then, every row of it that you show is
    marked "not tested yet", and the final reply says so. The line is `ok`
-   only after a run you saw.
+   only after a run you saw. The rows the owner accepted are written on the
+   first yes (see "Models"); a row whose test run fails is removed from
+   `.factory`, with the owner told why, and a row that could not be tested
+   stays and is named "not tested yet" in the final reply's "Not ready" part.
 6. **Codex on Linux.** When the script's Codex sandbox line is `missing`,
    every Codex worker fails before its first command. The fix is one AppArmor
    profile and one reload, both as root, so both are the owner's:

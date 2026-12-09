@@ -39,7 +39,7 @@ from what the check script found. Leave out a file that already exists, and say
 | `AGENTS.md` | short instructions any coding agent reads | only if you ask, and only when there is none |
 | `decisions.md` and one line in `.gitattributes` | a record of why things are as they are | only if you ask |
 | `.claude/agents/junior.md`, `.claude/agents/review-voice.md`, `.claude/settings.json`, `.codex/config.toml`, `docs/agents/context-trim.json` | make each agent start with less to read, by turning off tools the factory does not use. Also applies to your own chats here | only if you ask |
-| `.claude/skills`, `.agents/skills` | links to the factory's skills, so agents here can load them | yes, when no agent can load them yet; links only |
+| `.claude/skills`, `.agents/skills`, and two links in `.claude/agents` | links to the factory's skills, and to the instructions for the model for small tasks and for a reviewing model, so agents here can load them | yes, when no agent can load them yet; links on this machine only, not committed |
 
 Under the table, write: "Nothing else in your project changes."
 
@@ -94,7 +94,7 @@ Under this heading, write: "On yes, I also do these. Name one to change it:"
 Then a numbered list, one line each, with what setup will do. Item 0 is there
 only when the Skills line `Reachable in at least one agent` is `missing`:
 
-0. Link the factory's skills into this project only, so agents here can load them (adds `.claude/skills` and `.agents/skills`, links only; I show the dry run first). Or say "plugin" to install them for every project instead.
+0. Link the factory's skills into this project only, so agents here can load them (adds `.claude/skills`, `.agents/skills` and two links in `.claude/agents`, links only; all stay on this machine, are not committed, and git is told to ignore them; I show the dry run first). Or say "plugin" to install them for every project instead.
 1. Keep `.factory` on this machine only: git ignores it.
 2. Write the notes file with the lines it can fill, and leave the rest marked "not set".
 3. Test each recommended company's first model with one short run, the reviewing companies first (say the cost: one short session each, and how many).

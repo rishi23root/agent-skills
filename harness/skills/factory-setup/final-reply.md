@@ -14,11 +14,22 @@ default branch, not from the manager's report (decision #372).
 - In a worktree (its folder differs from `git rev-parse --path-format=absolute
   --git-common-dir` without its last `/.git`), do this after the writes. List
   the files setup wrote or changed (`git status --porcelain`; git ignores
-  `.factory`). Commit exactly those on the worktree branch, with the Machine
+  `.factory`), and leave out every symbolic link: a path is a link when
+  `test -L <path>` succeeds. The skills installer's links in
+  `.claude/skills`, `.agents/skills` and `.claude/agents` point to this
+  machine's folders and lead nowhere in another clone, so they stay
+  uncommitted. Commit the rest on the worktree branch, with the Machine
   section's identity or the `GIT_AUTHOR_*` and `GIT_COMMITTER_*` variables.
   Push the branch and open one pull request into the default branch, titled
-  "Add factory setup files", its body naming each file and its purpose. The
-  owner's first answer covers this.
+  "Add factory setup files", its body naming each file and its purpose, and
+  saying that the links are this machine's install. The owner's first answer
+  covers this.
+- After that commit, add each link folder (`.claude/skills/`,
+  `.agents/skills/`, and each linked file in `.claude/agents/`) to the main
+  checkout's `.git/info/exclude`, unless `git check-ignore -q` says git
+  already ignores it. Then later tasks do not show these links as changes.
+  This is a write inside the project: the owner's yes to default 0 in
+  [first-message.md](first-message.md) covers it.
 - In the main checkout, commit nothing. Name the uncommitted files, and say
   the test run needs them on the default branch first.
 
