@@ -120,8 +120,9 @@ that "yes" accepts the recommendation.
 
 3. **What agents must never touch.** Name the paths you would propose, from
    what the repository shows, and ask: "Keep agents away from <paths>?" With
-   none, write: "I found nothing to fence off. Should agents keep away from any
-   path?" Never write "the usual".
+   none, write: "I found nothing to fence off. Leave it at that? Or name the
+   paths agents must keep away from." Then a yes means none. Never write "the
+   usual".
 
 4. **How pull requests are merged.** Name the method the repository allows or
    used last, and ask: "Merge pull requests by <method>, as your last ones
@@ -139,7 +140,7 @@ there only when the Skills line `Reachable in at least one agent` is
 `missing`; the others follow it.
 
 1. Link the factory's skills into this project only, so agents here can load them (it adds `.claude/skills`, `.agents/skills` and two links in `.claude/agents`; they stay on this machine, are not committed, and git is told to ignore them). Or say "plugin" to install them once for every project on this machine instead. Your yes covers the link as described. Before linking, I show the list of links it would make, which changes nothing.
-2. Run a quick check of one model from each recommended company: its first reviewing model if it reviews, else its first building model. The reviewing companies go first. Say the cost: one short session each, and how many. A model whose check fails is left out of `.factory`; one whose check cannot start stays in, marked "not tested yet". The checks run before the file is written. A model whose check fails is left out, and you see the changed file before it is written.
+2. Run a quick check of one model from each recommended company: its first reviewing model if it reviews, else its first building model. The reviewing companies go first. Say the cost: one short session each, and how many. The checks run before `.factory` is written. A model whose check fails is left out, and you see the changed file before it is written; one whose check cannot start stays in, marked "not tested yet".
 3. Write `.factory`. It holds the models of question 1 and the rules of the mode in question 2. Git ignores it: it stays on this machine. Show the file as it would be written, folded in `<details>`: the preview of `node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file>`, built from your recommendations. The owner must see exactly what lands (decision #337), so a change to the recommendations after the yes means a new preview.
 4. Write the notes file, `docs/agents/factory.md`, which you commit. It fills the lines it can read: <what it fills>. N lines stay open for you to fill later.
 5. Run the project's checks once in a throwaway copy: <the commands>. (One test is broken on purpose in the copy, to see that the checks catch a wrong change; the full check runs twice, to see it gives the same result.) Nothing of yours is touched.
