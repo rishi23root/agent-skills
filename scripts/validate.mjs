@@ -775,7 +775,14 @@ const plugin = readJson('.claude-plugin/plugin.json');
 const market = readJson('.claude-plugin/marketplace.json');
 if (plugin) {
   if (!/^\d+\.\d+\.\d+$/.test(plugin.version || '')) errors.push('.claude-plugin/plugin.json: version must be x.y.z (installed copies update only when it changes)');
-  if (plugin.skills !== './skills/') errors.push('.claude-plugin/plugin.json: skills must be "./skills/", so every skill folder ships');
+  const lists = (key, want) => [].concat(plugin[key] || []).includes(want);
+  for (const dir of ['./skills/', './harness/skills/']) {
+    if (!lists('skills', dir)) errors.push(`.claude-plugin/plugin.json: skills must list "${dir}", so every skill folder ships`);
+  }
+  const seatDir = path.join(ROOT, '.claude', 'agents');
+  for (const f of fs.existsSync(seatDir) ? fs.readdirSync(seatDir).filter((n) => n.endsWith('.md')) : []) {
+    if (!lists('agents', './.claude/agents/' + f)) errors.push(`.claude-plugin/plugin.json: agents must list "./.claude/agents/${f}", so the seat ships`);
+  }
 }
 if (plugin && market) {
   const entry = (market.plugins || []).find((p) => p.name === plugin.name);
