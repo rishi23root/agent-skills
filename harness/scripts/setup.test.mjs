@@ -225,7 +225,7 @@ test('an unprotected branch: the owner names the checks, and only then is there 
   const a = find(asked.rows, 'protected');
   assert.equal(a.state, 'missing');
   assert.doesNotMatch(a.fix, /gh api/, 'no command is built from checks the script only saw');
-  assert.match(a.fix, /--require-check <name>, once per check\. The newest pull request ran: validate, lint$/);
+  assert.match(a.fix, /--require-check <name>, once per check\. The last pull requests ran: validate, lint$/);
   assert.equal(asked.code, 0, 'a guard is optional: it never fails the script');
 
   const b = find(world({ answers }).rows('--require-check', 'validate').rows, 'protected');
@@ -669,7 +669,7 @@ test('providers: two signed in is ok, one is unknown, and able-to-run is never c
   const two = world().rows();
   const a = find(two.rows, 'Two providers signed in');
   assert.equal(a.state, 'ok');
-  assert.match(a.found, /Claude Code \(Anthropic\): signed in; Codex \(OpenAI\): signed in; Cursor \(several providers\): not signed in/);
+  assert.match(a.found, /Claude Code \(Anthropic\): signed in; Codex \(OpenAI\): signed in; Cursor \(several providers\): not signed in; Antigravity and others: not checked here, the app's own list of providers is the answer$/);
   const run = find(two.rows, 'can run a review');
   assert.deepEqual([run.need, run.state], ['required', 'unknown']);
   assert.match(run.fix, /condition 7/);
@@ -778,10 +778,11 @@ test('--move-state asks git: a .factory rule that a later line takes back is add
   assert.equal(ignore(), `${BACK}.factory\n`);
   // A rule kept on this machine only does not count.
   fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory-state/\n');
+  // This checkout's exclude file counts too: .factory is this machine's own file.
   fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
   fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
   move();
-  assert.equal(ignore(), '.factory-state/\n.factory\n');
+  assert.equal(ignore(), '.factory-state/\n', 'the exclude file already ignores .factory: no line is added');
 });
 
 test('the settings file line: missing, the old folder with its move command, present', () => {
@@ -807,7 +808,7 @@ test('a .factory the project neither ignores nor tracks is reported; ignored or 
   sh('git', ['config', '--unset', 'core.excludesFile'], { cwd: w.proj, env: w.env });
   fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
   fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
-  assert.equal(line().state, 'missing', 'the local exclude file');
+  assert.equal(line().state, 'ok', 'the repository\'s exclude file counts');
   fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n!.factory\n');
   assert.equal(line().state, 'missing', 'a rule taken back');
   fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n');
@@ -889,21 +890,93 @@ test('run log: a folder, or a file where a folder is needed, is missing', () => 
   }
 });
 
-test('test run: ok once a run is logged for this repository, else the command to type', () => {
-  const none = find(world().rows().rows, 'factory run is logged');
-  assert.equal(none.state, 'missing');
-  assert.match(none.fix, /type: \/factory Setup test run\./);
-  assert.match(none.fix, /Do not merge\./);
+// The setup test PR as the test-run fixture gives it: the files are on main of a
+// bare origin, and the run log holds the build and review rows for the PR.
+const TR_SHA = 'd1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0';
+const TR_PATCH = '0123456789abcdef0123456789abcdef01234567';
+const TR_URL = 'https://github.com/octo/demo/pull/5';
+const TR_FACTORY = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | claudeAgent | claude-haiku-5-5 | | |\n';
+// A project whose setup test PR passes every check, unless `pr` or `answers` change it.
+function testRunWorld({ pr = {}, answers = {} } = {}) {
+  const w = world({
+    files: { '.factory': TR_FACTORY, 'docs/agents/factory.md': '# Factory profile\n' },
+    answers: {
+      'gh pr list *': say([{ number: 5, title: 'Setup test run' }]),
+      'gh pr view 5 *': say({
+        number: 5, url: TR_URL, title: 'Setup test run', baseRefName: 'main', headRefOid: TR_SHA, body: '',
+        labels: [{ name: 'at-gate' }], comments: [{ body: `Factory-Review: APPROVE ${TR_SHA.slice(0, 7)} patch ${TR_PATCH}` }],
+        closingIssuesReferences: [{ number: 7 }], ...pr,
+      }),
+      ...answers,
+    },
+  });
+  w.env.AGENT_RUNLOG = path.join(w.tmp, 'runs.jsonl');
+  fs.writeFileSync(w.env.AGENT_RUNLOG, [
+    { type: 'feature', level: 'junior', mode: 'build', provider: 'anthropic', model: 'claude-haiku-5-5', tokens: 1200, ticket: TR_URL },
+    { type: 'review', level: 'mid', mode: null, provider: 'openai', model: 'gpt-6-luna', tokens: 800, ticket: TR_URL },
+  ].map((r) => JSON.stringify(r)).join('\n') + '\n');
+  // The setup files are on main of a bare origin, so the base check can read them.
+  const git = (...a) => sh('git', a, { cwd: w.proj, env: w.env });
+  const origin = path.join(w.tmp, 'origin.git');
+  sh('git', ['init', '--quiet', '--bare', '--initial-branch=main', origin], { env: w.env });
+  git('add', '-A');
+  git('commit', '--quiet', '-m', 'base');
+  git('remote', 'add', 'origin', origin);
+  git('push', '--quiet', 'origin', 'main');
+  return w;
+}
 
-  const w = world();
-  const log = path.join(w.tmp, 'runs.jsonl');
-  fs.writeFileSync(log, [
-    { type: 'docs', ticket: 'https://github.com/octo/demo/pull/3' },
-    { kind: 'close', ticket: 'https://github.com/octo/demo/pull/3' },
-    { type: 'docs', ticket: 'https://github.com/octo/other/pull/9' },
-  ].map((r) => JSON.stringify(r)).join('\n') + '\nnot json\n');
-  const some = find(world({ env: { AGENT_RUNLOG: log } }).rows().rows, 'factory run is logged');
-  assert.deepEqual([some.state, some.found], ['ok', '1 logged run for octo/demo']);
+test('test run: a PR that passes every check is ok; one that fails a check is missing and names it', () => {
+  const ok = find(testRunWorld().rows().rows, 'setup test run passed');
+  assert.deepEqual([ok.need, ok.state, ok.found, ok.fix], ['optional', 'ok', 'PR #5 passed all 6 checks', '']);
+
+  const label = find(testRunWorld({ pr: { labels: [] } }).rows().rows, 'setup test run passed');
+  assert.deepEqual([label.state, label.found], ['missing', 'PR #5: not ok: The at-gate label']);
+  assert.match(label.fix, /setup-test\.mjs --pr 5` shows each check$/);
+});
+
+test('test run: with no setup test PR, the line is missing and its fix is the task to type', () => {
+  const r = find(world({ answers: { 'gh pr list *': say([]) } }).rows().rows, 'setup test run passed');
+  assert.deepEqual([r.need, r.state, r.found], ['optional', 'missing', 'no setup test PR yet']);
+  assert.match(r.fix, /^After setup's files are merged into main, in a fresh session type: \/factory Setup test run\. This task tests the factory itself, so run every step/);
+  assert.match(r.fix, /Title the PR "Setup test run" and say in it that it is a setup test, to be closed without merging\.$/);
+});
+
+test('test run: when the PRs cannot be read, the line is unknown and its fix is the checker command', () => {
+  const r = find(world({ answers: { 'gh pr list *': null } }).rows().rows, 'setup test run passed');
+  assert.equal(r.state, 'unknown');
+  assert.match(r.found, /the PRs cannot be listed/);
+  assert.match(r.fix, /\/harness\/scripts\/setup-test\.mjs$/);
+});
+
+test('PR checks: the names of the last pull requests are ok, without a workflow file', () => {
+  const check = (prs) => find(world({ answers: { 'gh pr list *': say(prs) } }).rows().rows, 'Checks that run on pull requests');
+  const one = check([{ number: 2, statusCheckRollup: [{ context: 'ci/build' }, { context: 'ci/lint' }] }]);
+  assert.deepEqual([one.need, one.state, one.found, one.fix], ['optional', 'ok', 'ci/build, ci/lint, reported on the last 1 pull requests', '']);
+  // Names are listed once each, in the order they are first seen, across every pull request.
+  const two = check([{ number: 2, statusCheckRollup: [{ context: 'ci/build' }] }, { number: 1, statusCheckRollup: [{ name: 'deploy' }, { context: 'ci/build' }] }]);
+  assert.equal(two.found, 'ci/build, deploy, reported on the last 2 pull requests');
+});
+
+test('PR checks: pull requests that ran no checks are missing, and the fix says why it matters', () => {
+  const r = find(world({ answers: { 'gh pr list *': say([{ number: 2, statusCheckRollup: [] }, { number: 1, statusCheckRollup: [] }]) } }).rows().rows, 'Checks that run on pull requests');
+  assert.deepEqual([r.need, r.state, r.found], ['optional', 'missing', 'the last 2 pull requests reported no checks']);
+  assert.match(r.fix, /^A builder learns it is wrong from these checks\. .*a task you can give \/factory$/);
+});
+
+test('PR checks: with no pull request, the workflow files are named; with none, that is missing', () => {
+  const files = { '.github/workflows/ci.yml': 'on: push\n', '.github/workflows/release.yaml': 'on: tag\n' };
+  const named = find(world({ answers: { 'gh pr list *': say([]) }, files }).rows().rows, 'Checks that run on pull requests');
+  assert.deepEqual([named.state, named.found], ['unknown', 'no pull request yet; workflow files: ci.yml, release.yaml']);
+  const none = find(world({ answers: { 'gh pr list *': say([]) } }).rows().rows, 'Checks that run on pull requests');
+  assert.deepEqual([none.state, none.found], ['missing', 'no pull request yet, and no workflow file']);
+});
+
+test('labels: the absent count comes first, with the names', () => {
+  const r = find(world({ answers: { 'gh label list *': say(LABELS.slice(2).map((name) => ({ name }))) } }).rows().rows, 'Tracker labels');
+  assert.equal(r.state, 'missing');
+  assert.match(r.found, /^2 of 12 absent: /);
+  for (const name of LABELS.slice(0, 2)) assert.ok(r.found.includes(name), name);
 });
 
 const UNUSED = ['Artifact', 'Workflow', 'ScheduleWakeup', 'ReportFindings', 'NotebookEdit', 'CronCreate', 'CronDelete', 'CronList',
@@ -1298,7 +1371,9 @@ test('init: an empty repository gets the files and the git lines, and a second r
   assert.equal(preview.code, 0, preview.err);
   assert.equal(snapshot(w.proj), empty, 'the preview writes nothing');
   assert.equal(w.init('--apply').code, 0);
-  assert.equal(at(w, '.gitignore'), '.factory\n');
+  // No .gitignore is created in a project that had none: the line goes to the exclude file.
+  assert.ok(!fs.existsSync(path.join(w.proj, '.gitignore')));
+  assert.match(at(w, '.git/info/exclude'), /^\.factory$/m);
   assert.equal(at(w, '.gitattributes'), 'decisions.md merge=union\n');
   assert.equal(at(w, 'decisions.md'), fs.readFileSync(path.join(ROOT, 'templates', 'decision.md'), 'utf8'));
   assert.match(at(w, 'AGENTS.md'), /What it is:\*\* A demo\.\n.*`npm test`\n.*Never touch:\*\* not set\n/);
@@ -1424,10 +1499,103 @@ test('init: a file that is a link out of the project is not written', { skip: pr
 
 test('init: a .factory that is there but not ignored gets the line, and the file stays', () => {
   const w = initWorld(null, { '.factory': '## Notes\n' });
-  assert.match(w.init().out, /\.gitignore: add the line `\.factory`/);
+  assert.match(w.init().out, /\.git\/info\/exclude: add the line `\.factory`/);
   assert.equal(w.init('--apply').code, 0);
-  assert.equal(at(w, '.gitignore'), '.factory\n');
+  assert.ok(!fs.existsSync(path.join(w.proj, '.gitignore')));
+  assert.match(at(w, '.git/info/exclude'), /^\.factory$/m);
   assert.equal(at(w, '.factory'), '## Notes\n');
+});
+
+test('init: with no .gitignore, the line goes to the exclude file and no .gitignore is made; the next check reads it ok', () => {
+  const w = initWorld();
+  assert.equal(w.init('--apply').code, 0);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.gitignore')));
+  assert.match(at(w, '.git/info/exclude'), /^\.factory$/m);
+  assert.equal(find(w.rows().rows, 'Settings file').state, 'ok');
+});
+
+test('init: with a .gitignore already there, the line goes there, and the exclude file is left alone', () => {
+  const w = initWorld(CHOICES, { '.gitignore': 'node_modules/\n' });
+  assert.equal(w.init('--apply').code, 0);
+  assert.equal(at(w, '.gitignore'), 'node_modules/\n.factory\n');
+  assert.doesNotMatch(at(w, '.git/info/exclude'), /^\.factory$/m);
+});
+
+test('init: in a worktree, the line goes to the exclude file of the main checkout\'s git folder', () => {
+  const w = initWorld();
+  sh('git', ['commit', '--quiet', '--allow-empty', '-m', 'base'], { cwd: w.proj, env: w.env });
+  const wt = path.join(w.tmp, 'wt');
+  sh('git', ['worktree', 'add', '--quiet', '-b', 'side', wt], { cwd: w.proj, env: w.env });
+  const base = ['--init', '--report', w.input('report.json', REPORT), '--choices', w.input('choices.json', CHOICES), '--apply'];
+  const r = node([SETUP, '--project', wt, ...base], { env: w.env });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /\.git\/info\/exclude: add the line `\.factory`/);
+  assert.ok(fs.existsSync(path.join(w.proj, '.factory')));
+  assert.match(fs.readFileSync(path.join(w.proj, '.git', 'info', 'exclude'), 'utf8'), /^\.factory$/m);
+  assert.ok(!fs.existsSync(path.join(wt, '.gitignore')));
+  assert.ok(!fs.existsSync(path.join(w.proj, '.gitignore')));
+});
+
+// Another project's .factory, for --from: a seat with a row that cannot run, notes and a council pool.
+const FROM_FILE = [
+  '# Factory settings', '', '## Models', '',
+  '| Seat | Provider | Model | Reasoning: default | Reasoning: highest |', '|---|---|---|---|---|',
+  '| junior | alpha | a-small | low | medium |',
+  '| junior | gamma | g-off | | |',
+  '| mid | alpha | a-mid | low | high |',
+  '| senior | alpha | a-big | high | max |', '',
+  '## Councils', '', '| Provider | Model | Reasoning: default | Reasoning: highest |', '|---|---|---|---|', '| beta | b-auto | | |', '',
+  '## Notes', '', '<!-- kept -->', '- Rule one.', '- Rule two.', '', '## Other', '', 'Not notes.', '',
+].join('\n');
+const writeFrom = (w, text = FROM_FILE) => { const f = path.join(w.tmp, 'other.md'); fs.writeFileSync(f, text); return f; };
+
+test('--from: copies the rows that can run and the notes, and says how many, with the row that cannot run named', () => {
+  const w = initWorld(null);
+  const from = writeFrom(w);
+  const r = w.init('--from', from, '--apply');
+  assert.equal(r.code, 0, r.err);
+  assert.ok(r.out.includes(`Copied from ${from}: 3 model rows, 1 council rows, 2 lines of notes.`), r.out);
+  assert.ok(r.out.includes(`Not copied from ${from}: junior gamma g-off: it cannot run now.`), r.out);
+  const md = at(w, '.factory').replace(/<!--[\s\S]*?-->/g, '');
+  assert.deepEqual(tableUnder(md, 'Models').map((x) => [x.Seat, x.Model]), [['junior', 'a-small'], ['mid', 'a-mid'], ['senior', 'a-big'], ['10x', '']]);
+  assert.deepEqual(tableUnder(md, 'Councils').map((x) => x.Model), ['b-auto']);
+  assert.match(at(w, '.factory'), /## Notes\n[\s\S]*- Rule one\.\n- Rule two\.\n/);
+  assert.ok(!at(w, '.factory').includes('Not notes'), 'the text under the next heading is not copied');
+});
+
+test('--from: a row the choices file gives a seat wins over the copied rows for that seat', () => {
+  const w = initWorld({ models: [row('junior', 'a-small')] });
+  assert.equal(w.init('--from', writeFrom(w), '--apply').code, 0);
+  const junior = tableUnder(at(w, '.factory').replace(/<!--[\s\S]*?-->/g, ''), 'Models').filter((x) => x.Seat === 'junior');
+  assert.equal(junior.length, 1);
+  assert.deepEqual([junior[0].Model, junior[0]['Reasoning: highest']], ['a-small', 'low']);
+});
+
+test('--from: a model whose reasoning level the report no longer offers is dropped with its line', () => {
+  const w = initWorld(null);
+  const bad = FROM_FILE.replace('| junior | alpha | a-small | low | medium |', '| junior | alpha | a-small | low | max |');
+  const r = w.init('--from', writeFrom(w, bad));
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /junior alpha a-small: its reasoning level is not one it offers now\./);
+});
+
+test('--from: without --report it is a usage error; an unreadable file is one too; a .factory that exists is kept', () => {
+  const w = world();
+  const from = writeFrom(w);
+  const noReport = w.setup('--init', '--from', from);
+  assert.equal(noReport.code, 2);
+  assert.match(noReport.err, /--from needs --report, so each copied row is checked against what can run/);
+
+  const init = initWorld(null);
+  const missing = init.init('--from', path.join(init.tmp, 'absent.md'));
+  assert.equal(missing.code, 2);
+  assert.match(missing.err, /--from .*absent\.md: the file cannot be read/);
+
+  const kept = initWorld(null, { '.factory': '## Notes\n' });
+  const r = kept.init('--from', writeFrom(kept), '--apply');
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /--from not used: \.factory exists/);
+  assert.equal(at(kept, '.factory'), '## Notes\n');
 });
 
 // A project with a history: one commit per entry, each writing the files named.

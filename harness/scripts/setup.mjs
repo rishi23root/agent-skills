@@ -9,7 +9,7 @@
 //   node harness/scripts/setup.mjs --codex-apparmor
 //   node harness/scripts/setup.mjs --trim [--apply] [--provider <name>] [--keep <item>]... [--project <dir>]
 //   node harness/scripts/setup.mjs --move-state [--project <dir>]
-//   node harness/scripts/setup.mjs --init [--report <file>] [--choices <file>] [--apply] [--project <dir>]
+//   node harness/scripts/setup.mjs --init [--report <file>] [--choices <file>] [--from <file>] [--apply] [--project <dir>]
 //
 // Give --require-check once per check. Each value is one name, taken whole:
 // a matrix job such as `test (ubuntu-latest, 18.x)` holds a comma.
@@ -30,7 +30,12 @@
 // their git lines), and writes the absent ones with --apply. --report is what
 // the harness says can run, --choices what the owner agreed to
 // (harness/skills/factory-setup/project.md, "Project files"). A file that
-// exists is never overwritten.
+// exists is never overwritten. --from <file> takes the model rows and notes that
+// another project's .factory holds and that can run now, when .factory does not
+// exist yet; it needs --report.
+// The Project section's "Checks that run on pull requests" line names the checks
+// the last five pull requests ran. The Test run line comes from setup-test.mjs,
+// the checks of the setup test PR.
 //
 // Exit code 0: no required line is missing. 1: at least one is. 2: bad usage.
 import fs from 'node:fs';
@@ -40,13 +45,14 @@ import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
 import { PROVIDERS, readPage, readToml, tableUnder } from './context.mjs';
 import { mainCheckout, modelRows, readSettings } from './dot-factory.mjs';
+import { checkSetupTest } from './setup-test.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
 // An option that is misspelled or has no value must not be dropped in silence:
 // the table would then answer a question the owner did not ask.
-const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false, trim: false, apply: false, provider: true, keep: true, 'move-state': false, init: false, report: true, choices: true };
-const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor | --trim [--apply] [--provider <name>] [--keep <item>]... | --move-state [--project <dir>] | --init [--report <file>] [--choices <file>] [--apply] [--project <dir>]`); process.exit(2); };
+const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false, trim: false, apply: false, provider: true, keep: true, 'move-state': false, init: false, report: true, choices: true, from: true };
+const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor | --trim [--apply] [--provider <name>] [--keep <item>]... | --move-state [--project <dir>] | --init [--report <file>] [--choices <file>] [--from <file>] [--apply] [--project <dir>]`); process.exit(2); };
 if (args._.length) usage(`unexpected argument: ${args._[0]}`);
 for (const [name, value] of Object.entries(args)) {
   if (name === '_') continue;
@@ -65,6 +71,8 @@ const want = every('--require-check');
 if (!args.trim && (args.keep || args.provider)) usage('--keep and --provider belong to --trim');
 if (!args.trim && !args.init && args.apply) usage('--apply belongs to --trim and --init');
 if (!args.init && (args.report || args.choices)) usage('--report and --choices belong to --init');
+if (args.from && !args.init) usage('--from belongs to --init');
+if (args.from && !args.report) usage('--from needs --report, so each copied row is checked against what can run');
 if (args.provider && !(args.provider in PROVIDERS)) usage(`unknown provider: ${args.provider}`);
 const project = path.resolve(args.project || process.cwd());
 if (!fs.existsSync(project)) usage('no such folder: ' + project);
@@ -350,7 +358,7 @@ const providers = uniq(signed.map((a) => a.provider).filter(Boolean));
 const GATE = 'The merge gate needs a reviewer from another provider than the builder\'s (condition 7 in the `factory-ship` skill)';
 const other = AGENTS.filter((a) => a.state !== 'signed in' && a.provider && !providers.includes(a.provider)).map((a) => `\`${a.login}\``);
 add('Providers', 'Two providers signed in', 'required', providers.length >= 2 ? 'ok' : 'unknown',
-  AGENTS.map((a) => `${a.name}: ${a.state}`).join('; '),
+  `${AGENTS.map((a) => `${a.name}: ${a.state}`).join('; ')}; Antigravity and others: not checked here, the app's own list of providers is the answer`,
   providers.length >= 2 ? '' : `${GATE}. ${other.length ? `Sign in to another provider (${other.join(' or ')}), or let` : 'Let'} the setup skill ask the harness which providers it can run${signed.some((a) => !a.provider) ? ', Cursor\'s among them' : ''}`);
 add('Providers', 'A provider other than the builder\'s can run a review', 'required', 'unknown', 'signed in is not able to run, and a script cannot start a worker',
   `${GATE}. The factory-setup skill asks the harness and, on a yes, proves it with one small read-only run`);
@@ -394,6 +402,33 @@ add('Project', 'Agent instructions and a decision record', 'optional', absent.le
   absent.length ? 'The factory-setup skill shows them and writes them on a yes: "Project files" in harness/skills/factory-setup/project.md' : '');
 add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a script does not run a project\'s commands',
   'The factory-setup skill runs them on a yes: "Verification" in harness/skills/factory-setup/project.md');
+// The checks the last five pull requests ran, as GitHub reports them. The
+// protection line names them too, so they are read here, once.
+const PR_CHECKS = 'Checks that run on pull requests';
+const PR_FIX = 'A builder learns it is wrong from these checks. Setup changes no code: adding a check that runs on every pull request is a task you can give /factory';
+const textList = (xs) => xs.map(text).join(', ');
+let prNames = [];
+let prCount = 0;
+if (!slug) add('Project', PR_CHECKS, 'optional', 'unknown', 'the repository could not be read', 'Fix the GitHub lines above, then run this again');
+else {
+  const listed = run('gh', ['pr', 'list', '--repo', slug, '--state', 'all', '--limit', '5', '--json', 'number,statusCheckRollup']);
+  const prs = listed.ok ? json(listed) : null;
+  if (!Array.isArray(prs)) add('Project', PR_CHECKS, 'optional', 'unknown', 'the pull requests could not be read', 'Fix the GitHub lines above, then run this again');
+  else {
+    prCount = prs.length;
+    prNames = uniq(prs.flatMap((p) => (p.statusCheckRollup || []).map((c) => c.name || c.context).filter(Boolean)));
+    if (prNames.length) add('Project', PR_CHECKS, 'optional', 'ok', `${textList(prNames)}, reported on the last ${prCount} pull requests`);
+    else if (prCount) add('Project', PR_CHECKS, 'optional', 'missing', `the last ${prCount} pull requests reported no checks`, PR_FIX);
+    else {
+      // No pull request yet: the workflow files say what will run.
+      let files = [];
+      try { files = fs.readdirSync(path.join(topFolder(), '.github', 'workflows')).filter((f) => /\.ya?ml$/.test(f)).sort(); } catch { /* no folder */ }
+      if (files.length) add('Project', PR_CHECKS, 'optional', 'unknown', `no pull request yet; workflow files: ${textList(files)}`,
+        'Open a pull request, then run this again: the checks it ran are named here');
+      else add('Project', PR_CHECKS, 'optional', 'missing', 'no pull request yet, and no workflow file', PR_FIX);
+    }
+  }
+}
 if (inRepo) hotFiles(topFolder());
 
 // ---- 8. repository guards ---------------------------------------------------
@@ -412,12 +447,12 @@ if (!slug || !branch) {
     .flatMap((r) => r.parameters?.required_status_checks || []).map((c) => c.context));
   const check = `\`${plain(branch) ? branch : 'default branch'}\` protected: checks required, administrators included`;
   // Which checks to require is the owner's call. The script only says what
-  // the newest pull request ran, as text: a check seen on the default branch
+  // the last pull requests ran, as text: a check seen on the default branch
   // can be one that runs after a merge, and requiring it would block every PR.
+  // The names come from the Project section's pull request line.
   const nameThem = () => {
-    const pr = json(run('gh', ['pr', 'list', '--repo', slug, '--state', 'all', '--limit', '1', '--json', 'statusCheckRollup']));
-    const ran = named(uniq((pr?.[0]?.statusCheckRollup || []).map((c) => c.name || c.context).filter(Boolean)));
-    return `Name the checks a pull request must pass, then run this again with --require-check <name>, once per check${ran ? `. The newest pull request ran: ${ran}` : ''}`;
+    const ran = named(prNames);
+    return `Name the checks a pull request must pass, then run this again with --require-check <name>, once per check${ran ? `. The last pull requests ran: ${ran}` : ''}`;
   };
   const bypass = `A ruleset can let administrators bypass it, and a script cannot read that list. In ${settings}, under Rules, confirm the bypass list is empty`;
   const p = classic.ok ? json(classic) : null;
@@ -469,7 +504,7 @@ if (!slug || !branch) {
     const odd = absent.filter((l) => !plain(l)).length;
     if (!list.ok) add('Guards', 'Tracker labels', 'optional', 'unknown', 'the labels could not be read', `Open the labels page in ${settings} and compare with: ${named(labels)}`);
     else add('Guards', 'Tracker labels', 'optional', absent.length ? 'missing' : 'ok',
-      absent.length ? `absent: ${named(absent)}` : `all ${labels.length} present`,
+      absent.length ? `${absent.length} of ${labels.length} absent: ${named(absent)}` : `all ${labels.length} present`,
       [...absent.filter(plain).map((l) => `gh label create "${l}" --repo ${slug}`),
         ...(odd ? [`${odd} name${odd > 1 ? 's' : ''} in the profile's "Used here" column hold${odd > 1 ? '' : 's'} characters that are not safe in a command: correct the column, or create the label by hand in ${settings}`] : [])].join(' ; '));
   }
@@ -513,22 +548,49 @@ add('Run log', 'A row can be written', 'required', canLog ? 'ok' : 'missing',
     : `Make ${shown(logText !== null ? logFile : logDir, 'the run log\'s folder')} writable, or set AGENT_RUNLOG to a file you can write`);
 
 // ---- 11. test run -----------------------------------------------------------
-const TEST_TASK = '/factory Setup test run. Add the file docs/agents/setup-test.md holding one line with today\'s date. Treat it as size small, not trivial: '
-  + 'build it on a branch, have it reviewed by a model from another provider, take the PR to the merge gate and stop. Do not merge. '
-  + 'Say in the PR that it is a setup test, to be closed without merging.';
-const logged = slug ? logLines.filter((l) => { try { const r = JSON.parse(l); return r.kind !== 'close' && String(r.ticket || '').includes(`github.com/${slug}/`); } catch { return false; } }).length : 0;
-add('Test run', 'A factory run is logged for this repository', 'optional', logged ? 'ok' : slug ? 'missing' : 'unknown',
-  logged ? `${logged} logged run${logged > 1 ? 's' : ''} for ${slug}` : slug ? 'none in the run log' : 'the repository could not be read',
-  logged ? '' : `In a fresh session, type: ${TEST_TASK}`);
+// The task is the setup test: the PR it makes is what setup-test.mjs checks.
+const TEST_TASK = '/factory Setup test run. This task tests the factory itself, so run every step of the normal path and skip none for being small. First read the project\'s notes file, docs/agents/factory.md: if it is missing, stop and say that setup\'s files are not on this branch yet. Add the file docs/agents/setup-test.md holding one line with today\'s date. File an issue for it, unless .factory sets File issues to off. Build it on a branch with the first model row for its seat in .factory; if you use another row, say which and why in the PR on a line starting "Model row:". Have it reviewed by a model from another provider, post the verdict on the PR, run the gate script, set the at-gate label, and log the build and the review in the run log, each with its token count. Then stop: do not merge. Title the PR "Setup test run" and say in it that it is a setup test, to be closed without merging.';
+const TEST_NAME = 'The setup test run passed its checks';
+const TEST_CHECKER = `node ${repoPath}/harness/scripts/setup-test.mjs`;
+if (!slug) add('Test run', TEST_NAME, 'optional', 'unknown', 'the repository could not be read', 'Fix the GitHub lines above, then run this again');
+else {
+  let result = null;
+  try {
+    result = checkSetupTest({ project });
+  } catch (e) {
+    add('Test run', TEST_NAME, 'optional', 'unknown', text(e.message), TEST_CHECKER);
+  }
+  if (result && !result.pr) add('Test run', TEST_NAME, 'optional', 'missing', 'no setup test PR yet',
+    `After setup's files are merged into ${branch ?? 'the default branch'}, in a fresh session type: ${TEST_TASK}`);
+  else if (result) {
+    const n = result.pr.number;
+    const notOk = result.rows.filter((r) => r.state !== 'ok').map((r) => text(r.check));
+    if (!notOk.length) add('Test run', TEST_NAME, 'optional', 'ok', `PR #${n} passed all ${result.rows.length} checks`);
+    else add('Test run', TEST_NAME, 'optional', 'missing', `PR #${n}: not ok: ${notOk.join('; ')}`,
+      `\`${TEST_CHECKER} --pr ${n}\` shows each check`);
+  }
+}
 
 // ---- the project's .factory ---------------------------------------------------
 // git is asked, never the text of a file: a later "!" line takes a rule back.
-// Only the project's own .gitignore counts, since a rule kept on this machine
-// (a global exclude, .git/info/exclude) is not there on the next one.
-// -v prints "<file>:<line>:<pattern>".
+// The project's .gitignore counts, and so does the repository's info/exclude:
+// .factory is this machine's own file, so this checkout's exclude file is a
+// right place for its rule. A global exclude does not count: it is not in the
+// repository. -v prints "<source>:<line>:<pattern>".
 function ignoredByProject(main, name) {
-  return /^\.gitignore:\d+:(?!!)/.test(run('git', ['check-ignore', '--no-index', '-v', name], { cwd: main }).out);
+  const hit = /^(.+?):\d+:(?!!)/.exec(run('git', ['check-ignore', '--no-index', '-v', name], { cwd: main }).out);
+  return !!hit && (hit[1] === '.gitignore' || hit[1].endsWith('info/exclude'));
 }
+// The file that holds this checkout's ignore lines: the project's .gitignore
+// when it has one, else the info/exclude file of the repository's common git
+// folder. Called only inside a repository. Its folder is made when a line is written.
+function ignoreFile(main) {
+  const own = path.join(main, '.gitignore');
+  if (fs.existsSync(own)) return own;
+  return path.join(path.resolve(main, run('git', ['rev-parse', '--git-common-dir'], { cwd: main }).out), 'info', 'exclude');
+}
+// The name a note or a message shows for that file: relative to the checkout.
+function ignoreName(main, file) { return posix(path.relative(main, file)); }
 // The file itself is tracked: the owner shares it. Files tracked inside the old
 // folder are not that choice.
 function committedSettings(main) {
@@ -545,15 +607,16 @@ function settingsFile(main) {
   const committed = inGit && committedSettings(main);
   const loose = inGit && !committed && !ignoredByProject(main, '.factory');
   add('Project', 'Settings file `.factory`', 'optional', found && !folder && !loose ? 'ok' : 'missing',
-    folder ? 'the old state folder holds the name' : loose ? 'present, but the project\'s `.gitignore` does not ignore it'
+    folder ? 'the old state folder holds the name' : loose ? 'present, but git does not ignore it'
       : committed ? 'committed: shared with the project' : found ? 'present' : 'none: each seat runs on the model of the session that starts it',
     folder ? `node ${repoPath}/harness/scripts/setup.mjs --move-state --project ${projectPath}`
-      : loose ? 'Add the line `.factory` to `.gitignore`. To share the file instead, commit it'
+      : loose ? 'Add the line `.factory` to `.gitignore`, or to `.git/info/exclude` when the project has no `.gitignore`. To share the file instead, commit it'
         : found ? '' : 'The factory-setup skill asks for your models and a mode, then writes it: "Project files" in harness/skills/factory-setup/project.md');
 }
 
 // Adds lines at the end of a file, keeping every line it had.
 function appendLines(file, lines) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
   fs.writeFileSync(file, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`);
 }
@@ -577,8 +640,8 @@ function moveState(main) {
   });
   // Outside git nothing can be committed, so there is no rule to write. The
   // settings file's line goes last.
-  const ignore = path.join(main, '.gitignore');
   const inGit = run('git', ['rev-parse', '--git-dir'], { cwd: main }).ok;
+  const ignore = inGit ? ignoreFile(main) : null;
   const wanted = !inGit ? [] : [['.factory-state', '.factory-state/'], ...(committedSettings(main) ? [] : [['.factory', '.factory']])];
   // The old folder is gone before git is asked about the file's name.
   if (!kept.length) fs.rmdirSync(old);
@@ -587,14 +650,14 @@ function moveState(main) {
   if (lines.length) appendLines(ignore, lines);
   const still = missing.filter(([name]) => !ignoredByProject(main, name)).map(([name]) => name);
   if (still.length) {
-    console.error(`git still does not ignore ${still.join(', ')} by the project's .gitignore. Fix that file by hand.`);
+    console.error(`git still does not ignore ${still.join(', ')} by ${ignoreName(main, ignore)}. Fix that file by hand.`);
     return 1;
   }
   if (kept.length) {
     console.error(`Left in \`.factory/\`, because \`.factory-state/\` has the same name: ${kept.map(text).join(', ')}. Merge them by hand, then run this again.`);
     return 1;
   }
-  console.log(`Moved \`.factory/\` to \`.factory-state/\`.${lines.length ? ` Added to .gitignore: ${lines.join(', ')}.` : ''}`);
+  console.log(`Moved \`.factory/\` to \`.factory-state/\`.${lines.length ? ` Added to ${ignoreName(main, ignore)}: ${lines.join(', ')}.` : ''}`);
   return 0;
 }
 
@@ -911,7 +974,64 @@ function settingsText(choices) {
   });
   let out = fill(template, 'Models', models);
   if (choices.councils?.length) out = fill(out, 'Councils', choices.councils.map(cells));
-  return fill(out, 'Switches', Object.entries(switches));
+  out = fill(out, 'Switches', Object.entries(switches));
+  // The notes go under "## Notes", after the template's comment, which is the last thing in the file.
+  return choices.notes ? `${out.replace(/\n*$/, '\n')}\n${choices.notes}\n` : out;
+}
+
+// --from <file>: the model rows and notes of another project's .factory that
+// can run now. Returns the choices with them merged in, and the line that says
+// what was copied. A row the owner typed in --choices for a seat wins over the
+// copied rows for that seat; the same holds for councils.
+function copyFrom(file, report, seats, choices) {
+  const md = readText(path.resolve(file));
+  if (md === null) usage(`--from ${file}: the file cannot be read`);
+  const clean = md.replace(/<!--[\s\S]*?-->/g, '');
+  let seatRows;
+  let poolRows;
+  try {
+    seatRows = seats.flatMap((seat) => modelRows(clean, seat).map((r) => ({ ...r, seat })));
+    poolRows = modelRows(clean, null);
+  } catch (e) {
+    usage(`--from ${file}: ${e.message}`);
+  }
+  // A row that cannot run now is dropped. One with reasoning levels the model no longer offers is dropped too,
+  // unless the model has no levels at all: then it is copied without its reasoning cells.
+  const copy = (where, r) => {
+    const name = `${where} ${text(r.provider)} ${text(r.model)}`;
+    const levels = report.can.get(r.provider)?.get(r.model);
+    if (!levels) { console.log(`Not copied from ${file}: ${name}: it cannot run now.`); return null; }
+    if ([r.usual, r.highest].some((v) => v && !levels.includes(v))) {
+      if (levels.length) { console.log(`Not copied from ${file}: ${name}: its reasoning level is not one it offers now.`); return null; }
+      return { provider: r.provider, model: r.model, default: '', highest: '' };
+    }
+    return { provider: r.provider, model: r.model, default: r.usual, highest: r.highest };
+  };
+  const modelsOut = seatRows.flatMap((r) => { const c = copy(r.seat, r); return c ? [{ seat: r.seat, ...c }] : []; });
+  const councilsOut = poolRows.flatMap((r) => { const c = copy('council pool', r); return c ? [c] : []; });
+  // The notes: the text under "## Notes" up to the next "## " heading.
+  const lines = clean.split('\n');
+  const at = lines.findIndex((l) => /^## Notes\s*$/.test(l));
+  let notes = '';
+  if (at >= 0) {
+    const rest = lines.slice(at + 1);
+    const end = rest.findIndex((l) => l.startsWith('## '));
+    notes = (end < 0 ? rest : rest.slice(0, end)).join('\n').trim();
+  }
+  const merged = {
+    ...choices,
+    models: seats.flatMap((seat) => {
+      const mine = (choices.models || []).filter((r) => r.seat === seat);
+      return mine.length ? mine : modelsOut.filter((r) => r.seat === seat);
+    }),
+    councils: choices.councils?.length ? choices.councils : councilsOut,
+    notes,
+  };
+  const noteLines = notes ? notes.split('\n').length : 0;
+  return {
+    choices: merged,
+    line: `Copied from ${file}: ${modelsOut.length} model rows, ${councilsOut.length} council rows, ${noteLines} lines of notes.`,
+  };
 }
 
 // What an existing .factory lacks, and its rows that cannot run now.
@@ -964,11 +1084,16 @@ function init() {
   const main = mainCheckout(project);
   const seats = tableUnder(readText(path.join(ROOT, 'templates', 'dot-factory.md')), 'Models').map((r) => r.Seat);
   const report = args.report ? readReport(args.report) : null;
-  const choices = readChoices(args.choices, report, seats);
+  let choices = readChoices(args.choices, report, seats);
   const skip = new Set(choices.skip || []);
   console.log(`Project files for ${posix(top)}. ${args.apply ? 'Writing.' : 'Nothing is written without --apply.'}`);
-  if (main && path.resolve(main) !== path.resolve(top)) console.log(`This is a worktree. .factory and its .gitignore line go to the main checkout, ${posix(main)}: that copy is the one that counts. AGENTS.md, decisions.md and .gitattributes go to this worktree, ${posix(top)}, on its branch.`);
+  if (main && path.resolve(main) !== path.resolve(top)) console.log(`This is a worktree. .factory and its ignore line go to the main checkout, ${posix(main)}: that copy is the one that counts. AGENTS.md, decisions.md and .gitattributes go to this worktree, ${posix(top)}, on its branch.`);
+  // --from is read only when there is no .factory yet: an existing one is never changed.
+  let copied = null;
+  if (args.from && main && fs.lstatSync(path.join(main, '.factory'), { throwIfNoEntry: false })) console.log('--from not used: .factory exists');
+  else if (args.from) { copied = copyFrom(args.from, report, seats, choices); choices = copied.choices; }
   if (report) reportLines(report, choices, seats);
+  if (copied) console.log(copied.line);
 
   // Each write: { root, file, show, append }.
   const writes = [];
@@ -989,7 +1114,7 @@ function init() {
   else create(main, '.factory', settingsText(choices));
   // The ignore line, for a new file and for one that is there but loose.
   const keptLocal = settings ? settings.isFile() && !committedSettings(main) : writes.some((w) => w.name === '.factory');
-  if (inGit && keptLocal && !choices.commit && !ignoredByProject(main, '.factory')) append(main, '.gitignore', '.factory');
+  if (inGit && keptLocal && !choices.commit && !ignoredByProject(main, '.factory')) append(main, ignoreName(main, ignoreFile(main)), '.factory');
 
   const agents = choices.agents || {};
   const fact = (v) => String(v || 'not set').replace(/\s+/g, ' ').trim();
@@ -1015,7 +1140,7 @@ function init() {
     if (!args.apply) continue;
     if (w.append) appendLines(full, [w.textOut]);
     else fs.writeFileSync(full, w.textOut, { flag: 'wx' });
-    if (w.name === '.gitignore' && !ignoredByProject(w.root, '.factory')) { note(w.name, 'git still does not ignore .factory. Fix that file by hand'); failed++; }
+    if (w.append && w.textOut === '.factory' && !ignoredByProject(w.root, '.factory')) { note(w.name, 'git still does not ignore .factory. Fix that file by hand'); failed++; }
   }
   if (!writes.length) console.log('\nNothing to write.');
   return failed ? 1 : 0;
