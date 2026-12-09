@@ -26,8 +26,8 @@ trim is not read. Rows with a one-line prompt are measured with
 | thread | codex | `codex exec` in the project, a one-line prompt | 11,044 (1) | 13000 |
 | t3-thread | claude | a thread T3 starts, with its brief | 24,899 (12) | 28000 |
 | subagent | claude | a subagent with no seat file, with its brief | 16,331 (46) | 19000 |
-| junior | claude | a subagent from `.claude/agents/junior.md`, a one-line prompt | 6,382 (1) | 7500 |
-| review-voice | claude | a subagent from `.claude/agents/review-voice.md`, a one-line prompt | 4,615 (1) | 5500 |
+| junior | claude | a subagent from `.claude/agents/junior.md`, a one-line prompt | 10,170 (3) | 12000 |
+| review-voice | claude | a subagent from `.claude/agents/review-voice.md`, a one-line prompt | 8,401 (3) | 10000 |
 
 ## Budgets
 

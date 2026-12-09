@@ -101,7 +101,8 @@ input tokens (#362):
 | The same on the largest model, with a thread's 1.8 KB brief as prompt | 16,580 |
 | A thread T3 started, on the largest model, from its record | 23,831 |
 | A native subagent of that thread, no seat file, smallest model, one-line prompt | 16,011 |
-| The `junior` / `review-voice` seat files, in a copy where setup wrote them | 6,382 / 4,615 |
+| The `junior` / `review-voice` seat files, in a copy with no `AGENTS.md` or auto memory | 6,382 / 4,615 |
+| The same seat files in this repository, three runs each; auto memory off | 10,170 / 8,401; 8,199 / 6,430 |
 
 T3 adds about 7,250 tokens to a thread: its own instructions and tool list. No
 project file sets them. Auto memory, a switch only the owner sets, took 2,767
