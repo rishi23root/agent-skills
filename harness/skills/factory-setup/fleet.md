@@ -15,10 +15,11 @@ this section comes before anything is built.
 1. **Ask the harness what can run a worker now.** Signed out, disabled or
    reporting an error: not a candidate. The script's "signed in" line is a
    hint, not the answer.
-2. **Show the candidates as providers**, each with the tiers it can fill.
-   Two accounts or setups of one provider are one provider. Tiers and model
-   names are placed by `../dispatch/heavy-child.md`; write a model name
-   nowhere else.
+2. **Summarise the candidates as providers** in the first message, as
+   [first-message.md](first-message.md) says, each with the tiers it can
+   fill. The full list is shown only when the owner asks. Two accounts or
+   setups of one provider are one provider. Tiers and model names are placed
+   by `../dispatch/heavy-child.md`; write a model name nowhere else.
 3. **Put the choice in question 1 of the first message:** which provider
    manages, which builds, which reviews. It is not a batch of its own.
    Recommend the family hint in `heavy-child.md`: builders on one provider,
@@ -35,8 +36,8 @@ this section comes before anything is built.
    the defaults in the first message, and it costs one short session each.
    Use the smoke test in `../principles/smoke-test.md` for the builders' and
    reviewers' providers, the reviewer's first, each in its role's mode. The
-   manager's needs none: it is this session. Say first that each costs one
-   cold start. A model fails: try the next on that provider, then the next
+   manager's needs none: it is this session. A model fails: try the next on
+   that provider, then the next
    provider, and report each failure with its error. A provider that asks
    before each command can run checks only while the owner is at the desk:
    say so. Unattended, it can only be a voice that runs nothing
@@ -44,10 +45,11 @@ this section comes before anything is built.
    A provider is recommended for building or reviewing only after its test
    run passed in this run. Until then, every row of it that you show is
    marked "not tested yet", and the final reply says so. The line is `ok`
-   only after a run you saw. The rows the owner accepted are written on the
-   first yes (see "Models"); a row whose test run fails is removed from
-   `.factory`, with the owner told why, and a row that could not be tested
-   stays and is named "not tested yet" in the final reply's "Not ready" part.
+   only after a run you saw. The quick checks run before `.factory` is
+   written. A model whose check fails is left out of the rows, and the final
+   reply says why. A model whose check could not start stays in the rows and
+   is named "not tested yet" in the final reply. Setup never edits an existing
+   `.factory` (decision #337).
 6. **Codex on Linux.** When the script's Codex sandbox line is `missing`,
    every Codex worker fails before its first command. The fix is one AppArmor
    profile and one reload, both as root, so both are the owner's:
@@ -98,7 +100,9 @@ For the Project files section. `.factory` names the models; no skill does.
    project's `.factory`, run
    `node <repo>/harness/scripts/setup.mjs --init --report <file> --from <that path>`.
    Show what it copied and what it did not copy, and why. Ask for a path;
-   never search the disk for one.
+   never search the disk for one. Keep `--from <that path>` on every later
+   `--init` command of this run, the `--apply` one included: the copied notes
+   come only from that option.
 6. Pass on what the script says under the list, such as seats that share a
    model.
 7. **Typed again later,** run the script with `--init --report <file>` alone.
@@ -108,10 +112,10 @@ For the Project files section. `.factory` names the models; no skill does.
 ## Harness settings
 
 Never ask about these. Read "Settings the factory relies on" in
-`<repo>/harness/docs/t3.md`. List each row that applies to this harness in
-the final reply, under "You can set these yourself"
-([final-reply.md](final-reply.md), "The final reply"), one line each with its
-step. Then, for each row:
+`<repo>/harness/docs/t3.md`. List in the final reply only each row that
+applies to this harness and that the harness could not read, under "You can
+set these yourself" ([final-reply.md](final-reply.md), "The final reply"),
+one line each with its step. Then, for each row:
 
 - **The harness can report it:** read it. Its table line is `ok` when the
   harness has the row's value; else show its step in the reply.
@@ -222,9 +226,9 @@ the only check that every part works together.
   teaches nothing) and those files are merged ([final-reply.md](final-reply.md),
   "Land the files, then test"). In a worktree, that is after the setup PR is
   merged and `/factory-setup` is typed again.
-- Ask: "Start one test run now? It opens one tiny PR, has it reviewed by
-  another provider and stops at the merge gate. It costs one build and one
-  review."
+- Ask: "Start one test run now? It opens one small pull request, has a model
+  from another company review it, and stops before merging. It costs one
+  build and one review."
 - Its prompt is the command in the script's Test run line, word for word. It
   tells the manager what the test is for, to skip no step for being small,
   and to stop when the notes file is missing.

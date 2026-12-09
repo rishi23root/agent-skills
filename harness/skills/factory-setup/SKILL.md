@@ -112,9 +112,10 @@ For each section:
 3. For the others, read its part of the detail file. Put what it would ask
    into the first message: a decision among the four questions, the rest among
    the defaults. A `.factory` already there: read [fleet.md](fleet.md),
-   "Models", step 7. The `Hot files` line gets its offer every time, `ok`
-   included, under "Import rules in CI" in [project.md](project.md), "Hot
-   files", as one line under "Not done unless you ask".
+   "Models", step 7. The import check is offered every time, `ok` included,
+   under "Import rules in CI" in [project.md](project.md), "Hot files", as one
+   line under "Not done unless you ask". The `Hot files` line itself is
+   mentioned to the owner only when the script names hot files.
 4. After the answer, do each write in table order, announced and reported.
    Rerun the script when a later section depends on it.
 

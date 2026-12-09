@@ -10,12 +10,13 @@ switches), a very small `AGENTS.md`, and `decisions.md`. One script writes all
 of them, so do not write any by hand.
 
 ```
-node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file>
+node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file> [--from <file>]
 ```
 
 It prints each file whole and writes nothing. The same command with `--apply`
 writes them. It creates only what is absent, and never overwrites a file. Keep
-the two input files in a temporary folder, never in the project.
+the two input files in a temporary folder, never in the project. Keep `--from`
+on the preview and on `--apply` when the owner named another project's `.factory`.
 
 1. **Models.** Read [fleet.md](fleet.md), "Models". It gives you `--report`
    and the `models` and `councils` rows.
@@ -56,10 +57,11 @@ the two input files in a temporary folder, never in the project.
    names a file the owner said no to.
 6. **Show the files in the defaults list.** "Show" here means the defaults
    list of the first message: each file, where it lands and what it holds,
-   one line each. The whole text of each file is in the setup PR, which the
-   owner reads before it merges. On a yes, run the same command with
-   `--apply`, with both input files unchanged. A change after the yes means a
-   new preview and a new yes.
+   one line each. `.factory` also gets its folded preview there
+   ([first-message.md](first-message.md)). The whole text of each file is in
+   the setup PR, which the owner reads before it merges. On a yes, run the
+   same command with `--apply`, with both input files unchanged. A change
+   after the yes means a new preview and a new yes.
 7. **Commit nothing in this section.** [final-reply.md](final-reply.md),
    "Land the files, then test", commits the repository files at the end.
    `.factory` is never committed unless the owner asked.
@@ -160,8 +162,8 @@ first, so its facts are not guessed again each run. Its template is
    paths agents must never touch (question 3), and the merge method (question
    4, when the draft says "Confirm it"). "None" is an answer. Every other line
    still holding the template's own words is written as `not set`, so nobody
-   mistakes the template's words for a fact. The defaults list says which
-   lines stay open, so the owner can fill them later.
+   mistakes the template's words for a fact. The defaults list gives the
+   number of lines that stay open, so the owner knows how many to fill later.
 5. **Confirm the merge method** when the draft says "Confirm it": it was read
    from how the last PRs landed, a habit, not a rule. Question 4 of the first
    message asks it.
@@ -180,8 +182,9 @@ A hot file is one that most changes edit, so threads that run at once meet
 there. The check script reads them from the git history and prints one line
 each, with the usual fix.
 
-- **Report and propose.** Show each line, then open the file and say whether
-  the proposed fix suits it: the script guesses from the name.
+- **Report and propose.** When the script names hot files, show each line,
+  then open the file and say whether the fix suits it: the script guesses
+  from the name. Mention the hot files line only when it names some.
 - **Change no code.** Each fix the owner wants is a task they can give
   `/factory`.
 - **Import rules in CI.** Where the project's language has a tool that fails a

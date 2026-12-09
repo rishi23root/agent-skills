@@ -67,8 +67,9 @@ skills, or `/factory` cannot be typed anywhere.
 
 - Installing is the owner's decision. Say what the command changes before
   the yes: a plugin installs for the user, in every project; the linker adds
-  two skills folders to this project and nothing outside it. In the first
-  message this choice is a default ([first-message.md](first-message.md)), and
+  two skills folders and two links in `.claude/agents` to this project, and
+  writes a `local.md` into each skill folder it links from; nothing else
+  outside the project changes. In the first message this choice is a default ([first-message.md](first-message.md)), and
   the plugin is the owner's alternative.
 - Run the linker with `--dry-run` first and show what it printed.
 - Skip a line for an agent the owner does not use. One agent is enough.
