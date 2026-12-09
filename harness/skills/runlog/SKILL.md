@@ -27,7 +27,9 @@ metadata:
 
 A JSON Lines file, by default `~/agent-logs/task-stats.jsonl`. Set
 `AGENT_RUNLOG` for another path. When the factory scripts are installed (find
-them as `../principles/locations.md` says):
+them as `../principles/locations.md` says; in a plugin install that link does
+not resolve, and the repository is the folder three levels above this
+skill's folder):
 
 ```
 node <repo>/harness/scripts/runlog.mjs add --type feature --size small --level junior --mode build \
@@ -40,8 +42,10 @@ node <repo>/harness/scripts/runlog.mjs add --type feature --size small --level j
 
 The script checks the fields and appends the row. It refuses a row with
 neither `--tokens` nor `--cannot tokens`, and a subagent or thread row,
-other than a review, without `--seat-line`. Without it, append one JSON
-object with the same fields by hand, under the same two rules.
+other than a review or council voice, without `--seat-line`. It also
+refuses a seat line whose provider, model or reasoning differs from the
+row's. Without it, append one JSON object with the same fields by hand,
+under the same rules.
 
 | Field | Values |
 |---|---|

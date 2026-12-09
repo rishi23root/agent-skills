@@ -37,23 +37,28 @@ level, so a senior's junior runs on the frontier tier, and nothing shows it
 but the bill. Which start parameter carries each is the row "Set a seat's
 model and reasoning on start" of your harness page ([harness.md](harness.md)).
 
-**Before each start on a `## Models` row, write the seat-start line** in the
-thread or your reply, so the owner sees which row ran and why:
+**Before each seat start, write the seat-start line** in the thread or your
+reply, so the owner sees which row ran and why. A review or council voice,
+which comes from the `## Councils` pool, has none. The line is:
 
-`Seat start: <seat>, row <n> of <m>, <provider> <model>, reasoning <level>, reason: <why>`
+`Seat start: <seat>, row <n> of <m>, <provider> <model>, reasoning <level>`
 
-Take it from `seat.mjs` in the harness add-on's scripts
-(`../principles/locations.md` says where) and copy it as printed:
-`node <harness add-on>/scripts/seat.mjs <seat>`, with `--down <provider>`
-for each row that cannot run now, `--reasoning <level>` to raise it, and
-`--why "<reason>"`. The script refuses a row after the first, or a reasoning
-that is not the row's default, when no reason is given. A row your harness
+with `, reason: <why>` at its end when a reason is needed. Take it from
+`seat.mjs` in the harness add-on's scripts (`../principles/locations.md`
+says where) and copy it as printed: `node <harness add-on>/scripts/seat.mjs
+<seat>`, with `--down <provider>` or `--down <provider>/<model>` for each row
+that cannot run now, `--reasoning <level>` to change it, and `--why
+"<reason>"`. The script refuses a row after the first, or a reasoning that
+is not the row's default, when no reason is given. An issue thread's start
+takes the same line from `launch.mjs`, its `seatLine`. A row your harness
 cannot start as the kind of run the task needs, such as a subagent that
-edits, is a valid reason: say so in those words. Cost is not a reason. No
-script: write the line by hand in the same shape, with a reason in the same
-cases. Start the seat on exactly that row and reasoning. The same line goes
-in the PR's `Run details` block (`../policy/pr-detail.md`) and in the run's
-row in the run log (`--seat-line`).
+edits, is a valid reason: say so in those words. Cost is not a reason. Only
+where the add-on is not installed, write the line by hand in the same shape,
+with a reason in the same cases. Start the seat on exactly that row and
+reasoning. The same line goes in the PR's `Run details` block
+(`../policy/pr-detail.md`) and in the run's row in the run log
+(`--seat-line`), which refuses a line whose provider, model or reasoning
+differs from the row it logs.
 
 A seat's report or answer opens with `Model: <id>`, the model it ran on; the
 first line its brief asks for comes next. "When a helper returns" checks it.
@@ -182,7 +187,7 @@ on another machine cannot see files not in git.
 
 ## When a helper returns
 
-1. **A seat: check its model line** against the row you started it on. No
+1. **A seat: check its model line** against the row of your seat-start line. No
    line, or another model: stop, and use nothing it sent. Start the seat
    again with the row's model and reasoning, and name the mismatch in your
    report. The line cannot show the reasoning: the seat does not see it.

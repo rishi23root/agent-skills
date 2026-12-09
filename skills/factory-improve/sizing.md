@@ -23,7 +23,8 @@ When two rows fit, take the smaller and say what would move it up.
 **A size the owner states stands.** When the owner's message names a size,
 use that row and run every stage it lists, even when the task looks smaller.
 Do not argue it down by cost: the owner may be testing the path that size
-takes.
+takes. Write `(set by the owner)` after the size on the brief's Size line,
+so the owner sees it held.
 
 Count every file the repository's rules force the change to touch: tests,
 generated files, a changelog. A one-line fix that must also update a test and

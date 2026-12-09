@@ -11,8 +11,8 @@ profile, `docs/agents/factory.md` in the checkout you work in, exists:
 `Profile: docs/agents/factory.md`, or `Profile: missing; assumed <what you
 used in its place>`. Each step that reads the profile names its default,
 such as fleet mode `pilot`: list the ones you used. A missing profile left
-unsaid looks like one that was read. The PR says the same
-(`../policy/pr.md`, part 4).
+unsaid looks like one that was read. A missing profile goes in the PR too
+(`../policy/pr.md`).
 
 **The final report** holds done, proof, open items (with owner) and cost
 (workers, models, tokens or time). A change a user can see shows before and
