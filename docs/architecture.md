@@ -205,7 +205,8 @@ the list is read from under this heading.
    its description. Seven skills (`factory`, `worker`, `improve`, `review`,
    `spec`, `ship`, `handoff`) are listed to the model so an agent can call one
    by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`). Their
-   descriptions total 652 characters (`node scripts/validate.mjs`). A brief
+   descriptions total 583 characters; with `factory-setup`, typed but not
+   listed, the eight typed skills total 652 (`node scripts/validate.mjs`). A brief
    names one by its phrase ("Naming a skill" in `skills/dispatch/helper-start.md`).
    When ten were listed, they cost about 285 tokens a session (2026-11-29).
    The other five core skills (`tickets`, `dispatch`, `build`, `principles`,

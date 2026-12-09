@@ -71,10 +71,12 @@ flowchart LR
 | Harness add-on | `factory-setup` | typed `/factory-setup`; not listed to the model | The first-run interview |
 | | `runlog` | loaded by `dispatch` and `factory` when installed | The run log and how a lesson becomes a change |
 
-Seven skills are typed, and the same seven are listed to the model, so an
+Seven core skills are typed, and the same seven are listed to the model, so an
 agent can call one by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`).
-Their descriptions total 652 characters (`node scripts/validate.mjs` prints
-"12 core skills, 2 harness skills, 652 description chars for typed skills").
+With the harness add-on's `factory-setup`, which is typed and not listed, eight
+skills are typed. Their descriptions total 652 characters, as
+`node scripts/validate.mjs` prints ("12 core skills, 2 harness skills, 652
+description chars for typed skills"). The seven listed ones alone total 583.
 The other five core skills are read by path only, so none is loaded until a
 step points at it. A brief names a skill by its phrase, never by a file path
 (the table under "Naming a skill" in `skills/dispatch/helper-start.md`).
@@ -96,9 +98,9 @@ skill text sends a thread to, not one run's reads.
 
 The first turn of a session is mostly the harness, not the skills. Median
 first turn of a top-level Claude thread: about 46K before the tool deny list
-(#79), about 30K after it, and about 24–25K after the 2026-12-08 trims
-(Opus 24,185, n=9; Sonnet 24,899, n=12). Subagents: about 23K, then about 16K
-(n=47). Start-up text is about 5% of a builder's tokens: in the one median
+(#79; n=130), about 30K after it (n=177), and about 24–25K after the
+2026-12-08 trims (n=21: Opus 24,185, n=9; Sonnet 24,899, n=12). Subagents:
+about 23K (n=420), then about 16K (n=47). Start-up text is about 5% of a builder's tokens: in the one median
 builder measured, the PR, review and report phase took 59%. Source for all of
 these: the token report on issue #361 (three runs, one task for the builder
 case).
@@ -241,7 +243,7 @@ leave them out.
 | Fewer always-loaded skills cut context cost (25 live to 7, 4,539 to 2,039 description chars) | Measured, see findings |
 | One thread per ticket raises total tokens | Totals per run and per builder are measured (issue #361, three runs, one task for the builder case). No like-for-like comparison of one thread per ticket against one session exists, so the claim itself is still not measured |
 | Start-up skill text is a small share of a builder's tokens | Measured on one task: about 5% (#361, one median builder). 96–98% of builder tokens are cache reads of a growing context |
-| The harness first turn fell with the deny list and the trims | Measured: top-level Claude median about 46K, then about 30K, then about 24–25K; subagents about 23K, then about 16K (#361, n shown there) |
+| The harness first turn fell with the deny list and the trims | Measured: top-level Claude median about 46K (n=130), then about 30K (n=177), then about 24–25K (n=21); subagents about 23K (n=420), then about 16K (n=47) (#361) |
 | The orchestrator's share of a run | Measured in three runs: 20–43% of each run's Claude tokens (#361). Three runs with different task sets, so no trend |
 | Tokens of other providers' threads | Not counted. 44, 59 and 51 non-Claude threads in the three runs, tokens unknown (#361) |
 | A workhorse model can follow `improve` and `factory` on five sample requests | Tried once on 2026-11-24, by hand. The record of that run was deleted in `gh-164` |
