@@ -38,7 +38,7 @@ test('the first row is printed', () => {
 test('a row down without a reason is refused, and the next row needs --why', () => {
   const r = at('junior', '--down', 'a');
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /row 2 is not the first.*--why/);
+  assert.equal(r.stderr, 'row 2 is not the first: say why with --why "<reason>"\n');
   const ok = at('junior', '--down', 'a', '--why', 'a cannot edit files');
   assert.equal(ok.status, 0, ok.stderr);
   assert.equal(ok.stdout, 'Seat start: junior, row 2 of 3, b m2, reasoning low, reason: a cannot edit files\n');
@@ -53,7 +53,7 @@ test('a --down of provider/model takes the same next row', () => {
 test('a reasoning that is not the default needs --why', () => {
   const r = at('junior', '--reasoning', 'medium');
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /--why/);
+  assert.equal(r.stderr, 'reasoning medium is not the row\'s default low: say why with --why "<reason>"\n');
   const ok = at('junior', '--reasoning', 'medium', '--why', 'a hard bug');
   assert.equal(ok.status, 0, ok.stderr);
   assert.equal(ok.stdout, 'Seat start: junior, row 1 of 3, a m1, reasoning medium, reason: a hard bug\n');
@@ -68,7 +68,7 @@ test('a reasoning above the highest of the row is refused', () => {
 test('every row down with a reason prints the no-row line', () => {
   const r = at('junior', '--down', 'a', '--down', 'b', '--down', 'c', '--why', 'nothing can run');
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout, 'Seat start: junior, no row, reason: every row is down: nothing can run\n');
+  assert.equal(r.stdout, "Seat start: junior, no row, this session's own model, reason: every row is down: nothing can run\n");
   assert.equal(at('junior', '--down', 'a', '--down', 'b', '--down', 'c').status, 1);
 });
 
@@ -81,11 +81,17 @@ test('no .factory prints the no-.factory line', () => {
 test('a seat with no rows prints the has-no-row line', () => {
   const r = at('mid');
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(r.stdout, 'Seat start: mid, no row, reason: .factory has no row for mid\n');
+  assert.equal(r.stdout, "Seat start: mid, no row, this session's own model, reason: .factory has no row for mid\n");
 });
 
 test('a seat outside the four is refused', () => {
   const r = at('boss');
   assert.equal(r.status, 1);
   assert.match(r.stderr, /usage:/);
+});
+
+test('a row with empty reasoning cells prints reasoning default', () => {
+  const r = seat('junior', '--dir', project('## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | a | m1 | | |\n'));
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, 'Seat start: junior, row 1 of 1, a m1, reasoning default\n');
 });

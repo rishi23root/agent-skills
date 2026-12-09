@@ -71,7 +71,7 @@ try {
   fail(`cannot read .factory: ${e.message}`);
 }
 if (rows.length === 0) {
-  console.log(`Seat start: ${seat}, no row, reason: .factory has no row for ${seat}`);
+  console.log(`Seat start: ${seat}, no row, this session's own model, reason: .factory has no row for ${seat}`);
   process.exit(0);
 }
 
@@ -79,7 +79,7 @@ const isDown = (r) => down.includes(r.provider) || down.includes(`${r.provider}/
 const index = rows.findIndex((r) => !isDown(r));
 if (index === -1) {
   if (!why) refuse(`every row is down: say why with --why "<reason>"`);
-  console.log(`Seat start: ${seat}, no row, reason: every row is down: ${why}`);
+  console.log(`Seat start: ${seat}, no row, this session's own model, reason: every row is down: ${why}`);
   process.exit(0);
 }
 
@@ -92,7 +92,10 @@ if (reasoning !== undefined && (!row.highest || REASONING.indexOf(reasoning) > R
 const used = reasoning ?? row.usual;
 const differs = reasoning !== undefined && reasoning !== row.usual;
 if ((n > 1 || differs) && !why) {
-  refuse(`row ${n} is not the first, or reasoning ${used} is not the default ${row.usual}: say why with --why "<reason>"`);
+  const say = ` say why with --why "<reason>"`;
+  if (n > 1 && differs) refuse(`row ${n} is not the first, or reasoning ${used} is not the default ${row.usual}:${say}`);
+  if (n > 1) refuse(`row ${n} is not the first:${say}`);
+  refuse(`reasoning ${used} is not the row's default ${row.usual}:${say}`);
 }
 const reason = why ? `, reason: ${why}` : '';
-console.log(`Seat start: ${seat}, row ${n} of ${m}, ${row.provider} ${row.model}, reasoning ${used || 'none'}${reason}`);
+console.log(`Seat start: ${seat}, row ${n} of ${m}, ${row.provider} ${row.model}, reasoning ${used || 'default'}${reason}`);
