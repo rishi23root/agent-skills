@@ -38,7 +38,7 @@ flowchart TD
 |---|---|---|
 | 0 Manager | How much process does this task need, and is the result real? | `/factory` |
 | 1 Worker | Who does the work, at which level and in which mode, and what may it decide alone? | `/worker` |
-| 2 Procedures | How is one step done properly? | five of ten: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
+| 2 Procedures | How is one step done properly? | five of the ten: `/improve` `/review` `/spec` `/ship` `/handoff`. The rest are loaded only |
 
 `improve` is the front door: the procedure that answers "what is actually
 being asked, in this project, today?". `factory` and the worker load it when a
@@ -202,15 +202,21 @@ the list is read from under this heading.
 1. **Scale the process to the task.** The sizing table is the first decision.
    A trivial task runs no worker at all.
 2. **Everything is called by name.** No skill is triggered by a guess from
-   its description. Seven skills (the manager, the worker and the typed
-   procedures) are listed to the model so an agent can call one by name
-   (the `MODEL_INVOKED` list in `scripts/validate.mjs`). When ten were listed,
-   they cost about 285 tokens a session. The rest are read by path
-   only and cost nothing until read. The first rule came from a measured
+   its description. Seven skills (`factory`, `worker`, `improve`, `review`,
+   `spec`, `ship`, `handoff`) are listed to the model so an agent can call one
+   by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`). Their
+   descriptions total 583 characters; with `factory-setup`, typed but not
+   listed, the eight typed skills total 652 (`node scripts/validate.mjs`). A brief
+   names one by its phrase ("Naming a skill" in `skills/dispatch/helper-start.md`).
+   When ten were listed, they cost about 285 tokens a session (2026-11-29).
+   The other five core skills (`tickets`, `dispatch`, `build`, `principles`,
+   `policy`) are read by path only and cost nothing until read. The first rule came from a measured
    audit, in `research/notes.md`.
-3. **Few doors.** Seven typed skills: the manager, the worker and five
-   procedures that make sense as a single step. The other five are reached
-   through them.
+3. **Few doors.** Seven typed skills, the same seven that are listed to the
+   model: the manager, the worker and five procedures that make sense as a
+   single step. The other five core skills are reached through them. The
+   harness add-on's `factory-setup` is typed too, and is not listed to the
+   model.
 4. **One copy of each rule.** A format or a number lives in one file; others
    link to it. A rule two or more skills rely on is a file in
    `skills/principles/`, and the validator fails on one nothing cites.

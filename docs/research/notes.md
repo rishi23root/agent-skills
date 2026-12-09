@@ -41,6 +41,13 @@ Source: the owner's improvement log (Nov 16-24 2026), operating-model notes and 
 | 21 | Nov 17 | Operating-model limits | WIP: pilot 1 build / 1 review / 0 clones; steady max 4 builds / 2 reviews / hard cap 6 agents; 5-point clone gate | Only the manager seat may fan out, and only when all gates pass | Reasoned / not yet tested |
 | 22 | Nov 17 | Context handoff | 50-65% window; PR size aim ~100-200 lines (small-change benchmark) | Write a memory note, resume with `freshContext: true` | Reasoned / not yet tested |
 | 23 | Nov 21 | Worker backroom host limits | 8-12 GB RAM; capped at 2 concurrent turns, worktrees on NVMe | Size concurrency to the host | Reasoned / not yet tested |
+| 24 | 2026-12-09 | Start-up skill text per thread type, `load.mjs` on 0.3.0 and 0.4.0 (issue #361) | 0.4.0: 3.7K–9.0K tokens per thread type, 0–600 more than 0.3.0. Hand counts for 0.1.3 and 0.2.0: 1.6K–9.0K. Today's pointer rule on the old trees would send every thread type to 32K–55K | Gating work removed reach, not start-up size; budgets are checked against records (#362) | Measured for 0.3.0 and 0.4.0; hand counts for older versions; the old-tree bound is on paper |
+| 25 | 2026-12-09 | First turn of a Claude session, from usage records (#361) | Top-level, median: about 46K before #79's deny list (n=130, Opus and Sonnet), about 30K after it (n=177), about 24–25K after the 2026-12-08 trims (n=21). Subagents: about 23K (n=420), then about 16K (n=47). The drop after #79 was about 16K per top-level thread, against #79's measured 19.7K, and the difference is not explained | #79's saving is in place; the 2026-12-08 trims lowered the first turn further | Measured, one machine |
+| 26 | 2026-12-09 | Where a builder's tokens go (#361) | 96–98% of a builder's tokens are cache reads. In the one median builder of the #130 run (5.21M tokens), start-up and first reads took 5%, build and checks 36%, and the PR, review and report phase 59% in 17 of 37 replies | Start-up text is not the lever; the builder's last phase is (#363) | Measured, one task |
+| 27 | 2026-12-09 | The orchestrator's share of a run (#361) | 20–43% of each run's Claude tokens. In the #164 run it used 215.5M tokens and its context peaked at 633K | Bound the orchestrator's context: suggested on #361, not yet a rule | Measured, three runs, one orchestrator session each |
+| 28 | 2026-12-09 | Live trial of a junior subagent on 0.4.0 (#361) | A one-line rename took 5 replies and 106K tokens, first turn 17.0K. It read 2 of the 10 files the start-up text lists for a build, about 640 of 4,999 tokens | Check the first-turn budgets against the records (#362) | Single case: n=1, trivial task |
+| 29 | 2026-12-09 | Tokens per merged child PR across three runs (#361) | Claude tokens per merged child PR: 35.4M, 10.8M and 14.8M. Non-Claude threads (44, 59 and 51) are not counted | None: the task sets differ, so no difference counts as an improvement | Measured totals; no comparison possible |
+| 30 | 2026-12-09 | One thread per issue, measured totals (#361). Finding 12 stays as the record of its date | Totals per run and per builder are measured (rows 26 and 27). No like-for-like comparison of one thread per ticket against one session exists | None yet | Totals measured; the claim is still not tested |
 
 ### Research behind the operating model
 
@@ -66,6 +73,11 @@ The notes name Brooks's law (adding agents adds coordination cost) as the reason
 - 82,788 tokens, 61 s, 17 calls is one subagent run.
 - The 15 deploys -> 1 saving is one batch.
 - Provider quota snapshots (Nov 21) are already stale.
+- Token numbers from #361 (2026-12-09), which names its own limits:
+  - The task sets differ between the three runs, so none of their differences counts as an improvement.
+  - Other providers' threads (44, 59 and 51 per run) are not counted: their tokens are unknown.
+  - The live trial is one trivial task (n=1).
+  - Start-up sizes before 0.3.0 are hand counts, not the output of a script that existed then.
 
 ## Part 2. Industry patterns
 

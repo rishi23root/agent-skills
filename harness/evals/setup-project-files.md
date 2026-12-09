@@ -1,7 +1,7 @@
 # Setup's project files, added on 2026-12-09
 
 `harness/scripts/setup.test.mjs` covers what `--init` lists, writes and keeps.
-These rows cover the agent's run of `/factory setup`.
+These rows cover the agent's run of `/factory-setup`.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
