@@ -41,9 +41,10 @@ The orchestrator still waits on the issue's label (decision #336).
 2. Write the Task and Plan parts every review brief opens with: read
    `../review/level.md` before you write them. The runner adds the Diff
    part once the PR and the pack exist.
-3. Start the runner as a subagent ("Subagent in this session", on your
-   harness page), on the junior's model ([choose-model.md](choose-model.md)).
-   Never from the `junior` seat definition: that seat cannot start a voice.
+3. Start the runner as a subagent of your own provider ("Subagent in this
+   session", on your harness page), so it can wait on the checks, on that
+   provider's junior model ([choose-model.md](choose-model.md)). Never from
+   the `junior` seat definition: that seat cannot start a voice.
 
 ## The brief
 
@@ -96,9 +97,9 @@ You act for the PR's thread in these steps only. Check every command first
    write each voice's brief, and add the Diff part. A later round also reads
    `../review/recheck.md` first. Start each voice the brief names for the stage
    or row now due: on a ladder, the checks first, and the top-tier voice only
-   after every check cleared. A pack of an earlier row on the same head is
-   removed first, as `council.md` says. Do your harness's look for a voice's
-   pending approval.
+   after every check cleared. A ladder's next stage reads the row's pack
+   again. A pack of an earlier row on the same head is removed first, as
+   `council.md` says. Do your harness's look for a voice's pending approval.
 5. **Wait for the voices** as your harness page's "Wait for a worker" row
    says for a subagent or a delegate, never by a loop of reads. A voice
    still running is no answer: return only once each one has answered, or
@@ -109,15 +110,17 @@ You act for the PR's thread in these steps only. Check every command first
    voice loads none. Read `../review/verdict.md` before you check the rest. A
    missing answer for a point, or a verdict in other words, gets one ask to
    that voice, as that file says.
-7. **Record, or hand back.** Read `../review/pattern.md` before you write a
-   record: an `early` row into the default branch records `COMMENT`, never
-   `APPROVE`.
-   - Every voice approved, at its row's bar, with no finding and no
-     suspicion: post the record as `verdict.md` says. A ladder stage or a
-     row of the brief is still to run: start it, from step 4. The last
-     stage of the last row cleared: run the
-     harness gate, where it is installed (`../principles/locations.md`
-     says where).
+7. **Next stage, record, or hand back.** Read `../review/pattern.md`
+   before you write a record. Between stages and rows you post no record,
+   except for an `early` row into the default branch with no finding and
+   no suspicion: its record says `COMMENT`, never `APPROVE`.
+   - Every voice of the stage now due approved, at its row's bar, and a
+     ladder stage or a row of the brief is still to run: start it, from
+     step 4. Keep its findings and suspicions for the return.
+   - The last stage of the last row cleared, and no voice of any stage
+     raised a finding or a suspicion: post the record as `verdict.md`
+     says. Then run the harness gate, where it is installed
+     (`../principles/locations.md` says where).
    - Anything else: post no record. On a send-back, set `changes-asked` on
      the issue, then on the PR.
 
@@ -153,9 +156,9 @@ the gate's output on the PR before you act on them.
   `at-gate` and report, as [report-format.md](report-format.md) says.
 - **Findings, suspicions or a send-back:** read the reports you need from
   its folder. Weigh every finding and suspicion, and post the record as
-  `../review/council.md` and `../review/verdict.md` say. The round
-  cleared: run the harness gate and go on as in the first bullet. Else fix
-  as `../review/fix-loop.md` says.
+  `../review/council.md` and `../review/verdict.md` say. Every stage
+  and row of the brief ran and cleared: run the harness gate and go on as
+  in the first bullet. Else fix as `../review/fix-loop.md` says.
 - **The next round:** send the new head, the PR and the earlier rounds to
   the same runner where your harness can continue it, else to a fresh one
   with this brief.
