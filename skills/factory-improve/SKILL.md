@@ -8,7 +8,7 @@ metadata:
   reads: "dispatch principles"
 ---
 
-# improve
+# factory-improve
 
 The factory's front door. Someone describes work in their own words. You work
 out what they ask, check it against the project as it is today, and write the

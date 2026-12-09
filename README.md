@@ -7,7 +7,7 @@ in, in any wording, and a reviewed pull request comes out, waiting for your
 word to merge. This repository holds the skills, their dependency graph, the
 scripts that enforce the rules, and the research behind the design.
 
-Status: **0.4.0.** It has run on real tickets, and three runs were
+Status: **0.5.0.** It has run on real tickets, and three runs were
 measured (issue #361). The design rests on measured findings and published
 practice, but nothing yet compares it like for like with another way of
 working. See [What is proven and what is not](#what-is-proven-and-what-is-not).
@@ -38,17 +38,17 @@ once its checks settle, without asking you first.
 
 ```mermaid
 flowchart LR
-  T[Task, any wording] --> I[improve<br/>understand, ground, brief]
+  T[Task, any wording] --> I[factory-improve<br/>understand, ground, brief]
   I --> S{size and risk}
   S -- trivial --> H[done in the session]
   S -- larger --> F[issues filed<br/>wait for your go-ahead]
-  F -- small --> J[worker: build]
-  F -- feature or project --> M[worker: plan]
-  F -- fog --> X[worker: frame] --> M
+  F -- small --> J[factory-worker: build]
+  F -- feature or project --> M[factory-worker: plan]
+  F -- fog --> X[factory-worker: frame] --> M
   M -. leaf tickets .-> J
-  J --> R[review<br/>not the author]
+  J --> R[factory-review<br/>not the author]
   R -- send back, capped --> J
-  R --> G[ship<br/>merge gate]
+  R --> G[factory-ship<br/>merge gate]
   G -. lesson .-> I
 ```
 
@@ -60,9 +60,9 @@ flowchart LR
 | 1 Worker | `factory-worker` | typed `/factory-worker`; phrases "factory junior", "factory mid", "factory senior", "factory 10x" | Builds, plans or frames one task at its level |
 | 2 Procedures | `factory-improve` | typed `/factory-improve`; phrase "factory improve" | The front door. Rough words in, agent brief out. Stops |
 | | `factory-review` | typed `/factory-review`; phrase "factory review" | Independent review on two axes, capped fix loop, and the council |
-| | `factory-spec` | typed `/factory-spec` | The spec and its gate |
-| | `factory-ship` | typed `/factory-ship` | PR, checks, review start, merge gate |
-| | `factory-handoff` | typed `/factory-handoff` | The note that lets a fresh session continue |
+| | `factory-spec` | typed `/factory-spec`; phrase "factory spec" | The spec and its gate |
+| | `factory-ship` | typed `/factory-ship`; phrase "factory ship" | PR, checks, review start, merge gate |
+| | `factory-handoff` | typed `/factory-handoff`; phrase "factory handoff" | The note that lets a fresh session continue |
 | | `tickets` | loaded by another skill | Vertical slices with file ownership |
 | | `dispatch` | loaded by another skill | The orchestration layer: caps, placement, models, worker brief |
 | | `build` | loaded by another skill | One ticket, failing check first, observed proof |
@@ -74,27 +74,27 @@ flowchart LR
 Seven core skills are typed, and the same seven are listed to the model, so an
 agent can call one by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`).
 With the harness add-on's `factory-setup`, which is typed and not listed, eight
-skills are typed. Their descriptions total 652 characters, as
-`node scripts/validate.mjs` prints ("12 core skills, 2 harness skills, 652
-description chars for typed skills"). The seven listed ones alone total 583.
+skills are typed. Their descriptions total 736 characters, as
+`node scripts/validate.mjs` prints ("12 core skills, 2 harness skills, 736
+description chars for typed skills"). The seven listed ones alone total 667.
 The other five core skills are read by path only, so none is loaded until a
 step points at it. A brief names a skill by its phrase, never by a file path
 (the table under "Naming a skill" in `skills/dispatch/helper-start.md`).
 
 ### Cost at a glance
 
-What `node scripts/load.mjs` prints on 0.4.0: the skill text each thread type
+What `node scripts/load.mjs` prints on 0.5.0: the skill text each thread type
 is sent to at start, against its budget. It is an upper bound on what the
 skill text sends a thread to, not one run's reads.
 
 | Thread type | Start-up skill text | Files |
 |---|---|---|
-| review voice | 3,998 tokens | 5 |
-| orchestrator | 8,999 tokens | 11 |
-| worker build | 4,999 tokens | 10 |
-| worker plan | 5,959 tokens | 8 |
-| worker frame | 3,670 tokens | 6 |
-| worker typed | 6,666 tokens | 10 |
+| review voice | 4,004 tokens | 5 |
+| orchestrator | 9,070 tokens | 11 |
+| worker build | 5,048 tokens | 10 |
+| worker plan | 6,027 tokens | 8 |
+| worker frame | 3,732 tokens | 6 |
+| worker typed | 6,728 tokens | 10 |
 
 The first turn of a session is mostly the harness, not the skills. Median
 first turn of a top-level Claude thread: about 46K before the tool deny list

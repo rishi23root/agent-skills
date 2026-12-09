@@ -8,7 +8,7 @@ metadata:
   reads: "dispatch principles"
 ---
 
-# handoff
+# factory-handoff
 
 **Owns:** Handoff note
 

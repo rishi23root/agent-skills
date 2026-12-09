@@ -15,17 +15,17 @@ flowchart TD
     F[factory]
   end
   subgraph L1["Layer 1: Worker"]
-    W[worker]
+    W[factory-worker]
   end
   subgraph L2["Layer 2: Procedures"]
-    I[improve]
-    SP[spec]
+    I[factory-improve]
+    SP[factory-spec]
     TK[tickets]
     D[dispatch]
     B[build]
-    R[review]
-    SH[ship]
-    H[handoff]
+    R[factory-review]
+    SH[factory-ship]
+    H[factory-handoff]
     PR[principles]
     PO[policy]
   end
@@ -63,12 +63,12 @@ contract on top, and under it only the procedures that mode runs.
 
 ```mermaid
 flowchart TD
-  F[factory] --> I[improve]
-  F --> W[worker]
+  F[factory] --> I[factory-improve]
+  F --> W[factory-worker]
   W --> B[build mode] & P[plan mode] & FR[frame mode]
-  B --> B1[build] & B2[ship: PR, checks, start the review] & B3[review] & B4[handoff]
-  P --> P1[spec] & P2[tickets] & P3[dispatch: helpers] & P4[handoff]
-  FR --> F1[spec] & F2[tickets] & F3[dispatch: helpers] & F4[review] & F5[handoff]
+  B --> B1[build] & B2[factory-ship: PR, checks, start the review] & B3[factory-review] & B4[factory-handoff]
+  P --> P1[factory-spec] & P2[tickets] & P3[dispatch: helpers] & P4[factory-handoff]
+  FR --> F1[factory-spec] & F2[tickets] & F3[dispatch: helpers] & F4[factory-review] & F5[factory-handoff]
 ```
 
 Three things follow from this shape.
@@ -123,7 +123,7 @@ sequenceDiagram
   participant W as Issue thread (a worker)
   participant R as Reviewer (a helper, not the author)
   O->>F: task, any wording
-  F->>F: improve: brief, size, risk
+  F->>F: factory-improve: brief, size, risk
   F->>O: issues filed, open questions, "go ahead?"
   O->>F: go ahead on #N
   F->>W: brief (pointers, boundaries, done-when)
@@ -134,7 +134,7 @@ sequenceDiagram
     W->>W: fixes and evidence
     W->>R: recheck
   end
-  W->>W: ship: PR at the merge gate
+  W->>W: factory-ship: PR at the merge gate
   W->>F: report: status code and evidence
   F->>F: lesson for the next run
   F->>O: what was done, proof, what is open, cost
@@ -205,8 +205,8 @@ the list is read from under this heading.
    its description. Seven skills (`factory`, `factory-worker`, `factory-improve`, `factory-review`,
    `factory-spec`, `factory-ship`, `factory-handoff`) are listed to the model so an agent can call one
    by name (the `MODEL_INVOKED` list in `scripts/validate.mjs`). Their
-   descriptions total 583 characters; with `factory-setup`, typed but not
-   listed, the eight typed skills total 652 (`node scripts/validate.mjs`). A brief
+   descriptions total 667 characters; with `factory-setup`, typed but not
+   listed, the eight typed skills total 736 (`node scripts/validate.mjs`). A brief
    names one by its phrase ("Naming a skill" in `skills/dispatch/helper-start.md`).
    When ten were listed, they cost about 285 tokens a session (2026-11-29).
    The other five core skills (`tickets`, `dispatch`, `build`, `principles`,

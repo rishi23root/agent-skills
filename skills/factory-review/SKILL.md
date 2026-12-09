@@ -8,7 +8,7 @@ metadata:
   reads: "dispatch principles policy"
 ---
 
-# review
+# factory-review
 
 **Owns:** Findings and verdict (voice.md, sections "Findings", "Verdict"); Reviewer's level (section "Who reviews", and level.md); Review pack (section "Recording the verdict", and voice.md, sections "Where a voice reads", "Reviewing from a pack", and council.md, section "Where a voice reads")
 

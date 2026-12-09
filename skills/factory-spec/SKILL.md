@@ -9,7 +9,7 @@ metadata:
   reads: "dispatch factory-review policy"
 ---
 
-# spec
+# factory-spec
 
 **Owns:** Spec
 
@@ -86,7 +86,7 @@ on the ticket. The waiver is the record. Use it rarely.
 
 - For a choice that is expensive to reverse, or where the options differ in
   kind, use a council. Read
-  the `factory-spec` row of `../factory-review/pattern.md`, and `../factory-review/council.md`, when
+  the `spec` row of `../factory-review/pattern.md`, and `../factory-review/council.md`, when
   the spec needs a council: the second says who starts the voices and where
   scores go. Read `../dispatch/helper-start.md` before you start a voice.
 - Ask the owner open questions in one batch, each with its options and their

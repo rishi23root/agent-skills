@@ -9,7 +9,7 @@ metadata:
   reads: "dispatch policy principles"
 ---
 
-# ship
+# factory-ship
 
 **Owns:** Merge gate; When a review starts, and who starts it (section "Start the review")
 

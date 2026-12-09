@@ -31,7 +31,7 @@ gives a verdict:
 
 Always full, whatever the switch: the final PR of a run, a change at risk
 `high` and the `irreversible` row. The switch changes no row's voices, models,
-bar or rounds, and not which diff a later round reads. `factory-spec` and
+bar or rounds, and not which diff a later round reads. `spec` and
 `quick read` keep their own "Given".
 
 ## Cases the table leaves out

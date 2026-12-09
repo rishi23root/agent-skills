@@ -874,7 +874,7 @@ test('the message is the brief of dispatch, with no line of the issue and no pat
   assert.match(message, /^\*\*Skill:\*\* `factory mid`, the factory's `factory-worker` skill/m);
   assert.match(message, /No skill holds it:\s+say so and stop/);
   // The skill is named by its phrase: no skill file and no skill folder.
-  assert.doesNotMatch(message, /SKILL\.md|(?<!\.\.\/)\b(?:skills\/|worker\/)/);
+  assert.doesNotMatch(message, /SKILL\.md|(?<!\.\.\/)\b(?:skills\/|factory-worker\/)/);
   assert.match(message, /Begin your first reply, and your report, with one line/);
   assert.ok(message.includes(`**Ticket:** ${REPO}/issues/7`));
   assert.match(message, /\*\*Permission mode:\*\* Fully on its own \(`auto`\)/);

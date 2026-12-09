@@ -9,7 +9,7 @@ metadata:
   reads: "dispatch principles policy"
 ---
 
-# worker
+# factory-worker
 
 Your level sets your model tier and what you decide alone. Your mode sets the
 work.

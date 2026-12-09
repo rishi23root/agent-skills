@@ -273,7 +273,7 @@ test('the policy folder is at layer 2 and loads and reads nothing', () => {
   const shape = 'policy: a policy folder is at layer 2 and loads and reads no skill';
   failsWith(validateChange(POLICY, (t) => t.replace('layer: "2"', 'layer: "1"')), shape);
   failsWith(validateChange(POLICY, (t) => t.replace('requires: ""', 'requires: "principles"')), shape);
-  // The exemption goes with the role. dispatch, factory, review, ship, spec and worker read the folder, so
+  // The exemption goes with the role. dispatch, factory, factory-review, factory-ship, factory-spec and factory-worker read the folder, so
   // those links are dropped first: with one, the folder is reachable whatever
   // its role.
   const links = ['dispatch', 'factory', 'factory-review', 'factory-ship', 'factory-spec', 'factory-worker'].map((name) => {
@@ -370,7 +370,7 @@ test('a skill in requires that none of its thread types reads at start fails', (
 });
 
 test('a thread type over its budget fails the build', () => {
-  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9068 |', '| 100 |')), 'orchestrator reads ');
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9071 |', '| 100 |')), 'orchestrator reads ');
 });
 
 test('AGENTS.md over its size cap fails', () => {
