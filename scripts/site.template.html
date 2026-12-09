@@ -270,11 +270,11 @@
       <p>The manager. It works out what you are asking, decides how much process the task deserves, gives the work to a worker at the right level, has it reviewed by someone who did not write it, and brings back a pull request for you to merge.</p>
     </div>
     <div class="card" style="--c:var(--front)">
-      {{cmd:improve <task>}}
+      {{cmd:factory-improve <task>}}
       <p>The front door only. It works out what you are asking, checks it against the project as it is today, and writes a brief: a short, clear statement of the task for the next agent. Then it stops. It writes no code.</p>
     </div>
   </div>
-  <p class="small">A worker does the work. Its level (junior, mid or senior) sets how much it decides alone, and its mode (build, plan or frame) sets the kind of work. You can also call one directly: {{cmd:worker}}.</p>
+  <p class="small">A worker does the work. Its level (junior, mid or senior) sets how much it decides alone, and its mode (build, plan or frame) sets the kind of work. You can also call one directly: {{cmd:factory-worker}}.</p>
   <p class="small">To run one step by itself, on work you already have, type {{typed:procedures}}.</p>
 </section>
 
@@ -286,27 +286,27 @@
     <li style="--c:var(--front)">
       <span class="n">1</span><h3>Understand</h3>
       <p>Your words become a brief, with a size and a risk. If something is unclear, big or risky, it stops and asks you first.</p>
-      <div class="sks">{{skill:factory}}{{skill:improve}}</div>
+      <div class="sks">{{skill:factory}}{{skill:factory-improve}}</div>
     </li>
     <li style="--c:var(--manager)">
       <span class="n">2</span><h3>Hand over</h3>
       <p>The manager gives the work to a worker at the lowest level that can do it well. A trivial change is made on the spot, with no worker.</p>
-      <div class="sks">{{skill:factory}}{{skill:worker}}</div>
+      <div class="sks">{{skill:factory}}{{skill:factory-worker}}</div>
     </li>
     <li style="--c:var(--worker)">
       <span class="n">3</span><h3>Build</h3>
       <p>The worker does the work and reports back with proof that it ran. A claim without evidence does not count as done.</p>
-      <div class="sks">{{skill:worker}}{{skill:tickets}}{{skill:build}}</div>
+      <div class="sks">{{skill:factory-worker}}{{skill:tickets}}{{skill:build}}</div>
     </li>
     <li style="--c:var(--procedure)">
       <span class="n">4</span><h3>Review</h3>
       <p>Someone who did not write the change checks it. If they find a problem it goes back to be fixed, for a capped number of rounds.</p>
-      <div class="sks">{{skill:review}}</div>
+      <div class="sks">{{skill:factory-review}}</div>
     </li>
     <li style="--c:var(--procedure)">
       <span class="n">5</span><h3>Ship</h3>
       <p>The change becomes a pull request and waits at the merge gate: the checks it must pass first. You get a report.</p>
-      <div class="sks">{{skill:ship}}</div>
+      <div class="sks">{{skill:factory-ship}}</div>
     </li>
   </ol>
   <div class="ends"><span class="sk any">You</span> say &ldquo;merge&rdquo;. Nothing is merged before that.</div>
@@ -321,17 +321,17 @@
       <p>Decides how much process a task needs, picks the level, checks what comes back, and reports to you in plain words.</p>
     </div>
     <div class="card" style="--c:var(--worker)">
-      <h3>{{skill:worker}} in build mode</h3>
+      <h3>{{skill:factory-worker}} in build mode</h3>
       <p>Builds one ready ticket, proves it works, and opens one small pull request.</p>
       <p class="gets">Gets: a small task, or a rescue.</p>
     </div>
     <div class="card" style="--c:var(--worker)">
-      <h3>{{skill:worker}} in plan mode</h3>
+      <h3>{{skill:factory-worker}} in plan mode</h3>
       <p>Owns the written plan for a feature or a project. Slices it into tickets, files each as a child issue with the level that fits, and says which may be built at once. It builds none of them.</p>
       <p class="gets">Gets: a feature or a project.</p>
     </div>
     <div class="card" style="--c:var(--worker)">
-      <h3>{{skill:worker}} in frame mode</h3>
+      <h3>{{skill:factory-worker}} in frame mode</h3>
       <p>Steps in only when the team is blocked or nobody can yet say what done looks like. Frames the problem and leaves.</p>
       <p class="gets">Gets: unclear scope.</p>
     </div>
@@ -372,7 +372,7 @@
   <h2>Install</h2>
   <p>One command per agent. Each one installs every skill and the scripts, and updates itself when a new version is released.</p>
   {{install}}
-  <p>Restart the agent session, then type {{cmd:factory}} or {{cmd:improve}} followed by a task.</p>
+  <p>Restart the agent session, then type {{cmd:factory}} or {{cmd:factory-improve}} followed by a task.</p>
   <p class="small">{{requirements}}</p>
 </section>
 

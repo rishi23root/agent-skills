@@ -370,7 +370,7 @@ test('a skill in requires that none of its thread types reads at start fails', (
 });
 
 test('a thread type over its budget fails the build', () => {
-  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
+  failsWith(validateChange(BUDGETS, (t) => t.replace('| 9068 |', '| 100 |')), 'orchestrator reads ');
 });
 
 test('AGENTS.md over its size cap fails', () => {

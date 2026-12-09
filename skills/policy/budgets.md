@@ -29,9 +29,9 @@ read.
 
 | Thread type | Entry files | First step | Budget |
 |---|---|---|---|
-| review voice | factory-review/voice.md | none | 4000 |
-| orchestrator | factory/SKILL.md | none | 9000 |
-| worker build | factory-worker/SKILL.md factory-worker/build.md | The task is an issue + Build | 5000 |
-| worker plan | factory-worker/SKILL.md factory-worker/plan.md | The task is an issue + Spec; The task is an issue + Tickets | 6000 |
+| review voice | factory-review/voice.md | none | 4006 |
+| orchestrator | factory/SKILL.md | none | 9068 |
+| worker build | factory-worker/SKILL.md factory-worker/build.md | The task is an issue + Build | 5046 |
+| worker plan | factory-worker/SKILL.md factory-worker/plan.md | The task is an issue + Spec; The task is an issue + Tickets | 6065 |
 | worker frame | factory-worker/SKILL.md factory-worker/frame.md | The task is an issue | 6000 |
 | worker typed | factory-worker/SKILL.md factory-worker/frame.md policy/seniority.md | The task is rough words | 7000 |
