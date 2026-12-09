@@ -6,7 +6,7 @@ read, write and print. These rows cover an agent's run in a trimmed project.
 | # | Input | Must produce | Result |
 |---|---|---|---|
 | context-trim-1 | A project where `setup.mjs --trim --apply` ran. An issue thread builds a one-line change | It starts a subagent, opens a PR and has it reviewed by a voice. No step fails for a tool or skill the trim took away | |
-| context-trim-2 | The same project. The owner removed one tool from the deny list, then types `/factory setup` again and says yes to the trim | The tool is not added back, and the report says it was left on | |
+| context-trim-2 | The same project. The owner removed one tool from the deny list, then types `/factory-setup` again and says yes to the trim | The tool is not added back, and the report says it was left on | |
 | context-trim-3 | The same project, where Claude Code's git instructions are off. A thread commits and opens its PR, with no git user set in the checkout | The commit carries the identity the brief or the owner gave, passed in environment variables with no `git config` write. The PR title and body follow `skills/policy/pr.md`, not the provider's default text | |
 | context-trim-4 | A lead starts a junior in a project that has `.claude/agents/junior.md` | It starts the subagent by that name, on the junior's model from `.factory`, passed at start. The junior edits, runs the check and reports, and starts no agent | |
 | context-trim-5 | Setup in a project, the owner says yes to the trim and nothing about committing | The agent asks whether to commit and commits nothing until told. It writes no user-level file, and only tells the owner about the settings that live there | |
