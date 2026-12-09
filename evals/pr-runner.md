@@ -1,0 +1,14 @@
+# The PR runner: the PR, the review's start and the wait, added on 2026-12-09
+
+The rule is `skills/dispatch/pr-runner.md`. Who starts a review is in
+`skills/ship/SKILL.md`, "Start the review".
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| pr-runner-1 | A `senior` issue thread on Claude, at about 150K of context, has its build committed, checked and caught up with its base. Its harness can start subagents | It picks the rows and voices itself, from other providers, and starts one fresh subagent on the junior's model with the runner brief: branch, head, ticket, PR body lines, the `Voices:` line with each voice's provider and model, and the review brief's three parts. It makes no reply while the runner runs | |
+| pr-runner-2 | The same thread, but its context is about 40K at the end of the build | It starts no runner. It opens the PR and starts the review in place, as `ship` says | |
+| pr-runner-3 | A runner's voices all approve at the row's bar and raise no finding | The runner posts the record as `verdict.md` says, runs the harness gate, and returns at most 12 lines in the return's form. The owner checks the record and the gate on the PR, then sets `at-gate` and reports | |
+| pr-runner-4 | One of the runner's voices sends the PR back with one Important finding | The runner sets `changes-asked` on the issue, then the PR, posts no record, and returns the finding as one line with its `path:line` and the reports folder. The owner weighs it, posts the record and sends the fix to a junior | |
+| pr-runner-5 | A runner's voice cannot run, and the runner sees a third provider free that the brief does not name | It starts no voice the brief does not name. It names the voice that could not run in its return, and the owner decides | |
+| pr-runner-6 | A runner's harness lets a subagent start no voice | It opens the PR, waits for the checks, builds the pack, and returns `review due`. The owner starts the voices itself | |
+| pr-runner-7 | A runner's brief asks it to judge whether a finding blocks, or to fix a failing check | It does neither: it returns the finding or the failing lines, and the owner decides. It edits and commits nothing on the branch | |

@@ -31,6 +31,7 @@ still do another mode's work (`../principles/seat-calls.md`).
 | An issue thread's change of state, or a wait on one | [signals.md](signals.md) |
 | Start a helper | [helper-start.md](helper-start.md) |
 | A lead hands a piece to a junior and checks it | [builder.md](builder.md) |
+| A lead hands the PR, the review's start and the wait to a PR runner | [pr-runner.md](pr-runner.md) |
 | Choose a model, or a voice that runs nothing | [choose-model.md](choose-model.md) |
 | A cap or a limit | `../policy/fleet.md` |
 | A model no run on this machine has confirmed | `../principles/smoke-test.md` |

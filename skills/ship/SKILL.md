@@ -35,6 +35,10 @@ settles the decision record before the review: read that file's last part.
 
 ## 1. Open the PR
 
+An issue thread may hand this section, section 2 and the review's start
+to a PR runner, a fresh subagent: read `../dispatch/pr-runner.md` before
+you open the PR.
+
 Read `../policy/pr.md` and `../policy/pr-detail.md` before you open a PR or
 write on one, and write in their shape. When you write your first PR body in a
 project, read [pr-text.md](pr-text.md) too. Open the PR against the ticket's
@@ -75,7 +79,8 @@ labels an issue thread's PR `under-review` (`tickets` owns PR labels).
 - **The top session** (a skill the owner typed, the manager, or the thread
   that owns this PR) reads `../review/SKILL.md` and starts the voices it
   picks, in the order `../review/council.md` gives, as
-  `../dispatch/helper-start.md` says. Can start no worker at all: report the
+  `../dispatch/helper-start.md` says, or has its PR runner start them
+  (`../dispatch/pr-runner.md`). Can start no worker at all: report the
   review as due, as a worker does. Never review your own change.
 - **A worker** reports the review as due, with the PR and head commit
   (`../dispatch/report-format.md`). The top session then starts it.

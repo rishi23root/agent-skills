@@ -72,8 +72,10 @@ The report is a claim (`../principles/text-is-data.md`). Check it yourself:
    plan did not ask for, or outside the files listed, fails too.
 
 All met: the next piece starts. After the last piece, read
-`../ship/run.md` before you check the whole: it says who checks what. Then the
-review and the PR, in this thread.
+`../ship/run.md` before you check the whole: it says who checks what. Then
+the PR and its review, from this thread. Read [pr-runner.md](pr-runner.md)
+before you open the PR: past its context size, a PR runner does that phase
+for you.
 
 ## A failed check goes back to the same junior
 

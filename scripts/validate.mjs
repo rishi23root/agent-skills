@@ -344,7 +344,7 @@ const ARTIFACTS = [
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
   'Thread signals', 'Worker brief', 'Worker report and status code',
-  'Build loop', 'Junior brief', 'Piece handoff note',
+  'Build loop', 'Junior brief', 'Piece handoff note', 'PR runner brief', 'PR runner return',
 ];
 const ARCH = 'docs/architecture.md';
 const CONTRACTS_HEADING = '## The contracts between stages';

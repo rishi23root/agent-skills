@@ -30,5 +30,6 @@ threads and helpers together; the rest wait or run elsewhere.
 |---|---|
 | A council counts as | one review in flight, and each voice as one helper |
 | A subagent building a piece counts as | one helper in flight, while it runs |
+| A PR runner counts as | one helper in flight, while it runs; the voices it starts count as its thread's review |
 | A helper's mode | its parent's, or stricter. Read-only by its brief |
 | Fleet mode with no profile, or no mode in it | pilot |

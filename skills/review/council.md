@@ -51,9 +51,10 @@ replacement.
 
 The top session starts the voices as `../dispatch/helper-start.md` says: for a
 PR, as subagents of the thread that owns it, never in a thread started for
-them. A worker starts no voices: it writes the `Voices:` line and its reason
-in its report. A voice that cannot start as its brief asks is skipped, and
-the record says which and why.
+them. A worker starts no voices: it writes the `Voices:` line and its reason in
+its report. The thread may have its PR runner start them: read
+`../dispatch/pr-runner.md` when you hand it that step. A voice that cannot
+start as its brief asks is skipped, and the record says which and why.
 
 1. **Known fixes first.** Before the voices start, the PR's thread fixes
    what it already knows is wrong, settles open PR comments and bot
