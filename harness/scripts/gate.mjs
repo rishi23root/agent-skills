@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks the parts of the merge gate that can be read from a PR's real state.
-// See skills/ship/SKILL.md. Needs the GitHub CLI (`gh`), run inside the repo.
+// See skills/factory-ship/SKILL.md. Needs the GitHub CLI (`gh`), run inside the repo.
 //
 //   node harness/scripts/gate.mjs <PR number or URL>
 //   node harness/scripts/gate.mjs --local <base> <head> '<Factory-Review line>'
@@ -78,7 +78,7 @@ function judge(last, { head, getBase, patchNow }) {
   const { base, why } = getBase();
   const s = base ? sinceVerdict(reviewed, head, base) : { kind: 'unknown', why };
   if (s.kind === 'clean') return { ok: true, detail: `verdict was for ${short(reviewed)}; since then only catch-up merges git resolved alone (${s.merges.join(', ')})` };
-  if (s.kind === 'hand') return { ok: false, detail: `verdict was for ${short(reviewed)}; catch-up merge ${s.merges.join(', ')} resolved ${s.files.length} file(s) by hand: ${s.files.join(', ')}. A recheck of those files only is due (skills/review/recheck.md)` };
+  if (s.kind === 'hand') return { ok: false, detail: `verdict was for ${short(reviewed)}; catch-up merge ${s.merges.join(', ')} resolved ${s.files.length} file(s) by hand: ${s.files.join(', ')}. A recheck of those files only is due (skills/factory-review/recheck.md)` };
   const pid = !patch ? 'the verdict has no patch id' : id ? 'the patch id differs' : 'the current patch id could not be computed';
   return { ok: false, detail: `${was}: ${s.why}, and ${pid}` };
 }
@@ -87,7 +87,7 @@ function judge(last, { head, getBase, patchNow }) {
 // comment, so the script sees what the page shows (docs/decisions/gh-263.md).
 // It reads every table headed `Voice` outside a <details> and a <pre> element,
 // which every code block is; GitHub has already dropped HTML comments.
-// skills/review/verdict.md shapes the table: one row per voice, then one column
+// skills/factory-review/verdict.md shapes the table: one row per voice, then one column
 // per round, oldest first; a provider or model column is not a round. Each
 // table is judged alone and each row alone: a row's verdict is the last cell
 // that says the voice gave one (a cell that says it did not run, and why, gave
@@ -236,7 +236,7 @@ const SAME = 'from an account with write access. GitHub cannot show that the rev
 const noTable = against ? '' : '. Its comment has no table of voices this script can read';
 check(3, 'independent approval of this commit', unread || against?.length ? false : approval ? true : j.ok,
   unread ? `the line says APPROVE, but the record could not be read as GitHub renders it: ${unread}`
-    : against?.length ? `the line says APPROVE, but the table of voices does not: ${against.join('; ')}. See skills/review/verdict.md`
+    : against?.length ? `the line says APPROVE, but the table of voices does not: ${against.join('; ')}. See skills/factory-review/verdict.md`
     : approval ? `approved on GitHub by ${approval.author.login}` : j.ok ? `${j.detail}, ${SAME}${noTable}` : j.detail);
 
 // 5. No person has requested changes.

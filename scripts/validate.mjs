@@ -21,12 +21,12 @@ const LAYERS = { 0: 'Manager', 1: 'Worker', 2: 'Procedures' };
 const PROCEDURES = 2;
 // The procedures the owner may also type. Each says what it does when typed
 // with no ticket. Every other procedure is loaded only.
-const TYPED_PROCEDURES = ['improve', 'review', 'spec', 'ship', 'handoff'];
+const TYPED_PROCEDURES = ['factory-improve', 'factory-review', 'factory-spec', 'factory-ship', 'factory-handoff'];
 // The skills an agent may load through its harness's skill loader, as well as
 // by path: the manager, the worker and the typed procedures. Named, not taken
 // from the layer. Every other skill sets disable-model-invocation: true and is
 // read by path only. Each one listed costs its description in every session.
-const MODEL_INVOKED = ['factory', 'worker', 'improve', 'review', 'ship', 'spec', 'handoff'];
+const MODEL_INVOKED = ['factory', 'factory-worker', 'factory-improve', 'factory-review', 'factory-ship', 'factory-spec', 'factory-handoff'];
 // `steps` names the skills read at a later, gated step. It is an edge like
 // `requires` and `reads`, so the layer and cycle checks cover all three.
 const stepsOf = (s) => (s?.fm?.data.metadata?.steps || '').split(/\s+/).filter(Boolean);
@@ -79,7 +79,7 @@ for (const s of [...skills, ...harness]) {
   const mayType = isHarness ? s.typed : s.layer < PROCEDURES || TYPED_PROCEDURES.includes(s.dir);
   if (!mayType && s.typed) err(s.dir, 'this procedure is loaded only: set user-invocable: false, or add it to TYPED_PROCEDURES');
   if (mayType && !s.typed) err(s.dir, 'the manager, the worker and the typed procedures must stay user-invocable');
-  if (s.layer === PROCEDURES && s.typed && s.dir !== 'improve' && !s.body.includes('## Typed by the owner, with no ticket')) err(s.dir, 'a typed procedure needs a "## Typed by the owner, with no ticket" section');
+  if (s.layer === PROCEDURES && s.typed && s.dir !== 'factory-improve' && !s.body.includes('## Typed by the owner, with no ticket')) err(s.dir, 'a typed procedure needs a "## Typed by the owner, with no ticket" section');
 
   const lines = s.text.trimEnd().split('\n').length;
   const bytes = Buffer.byteLength(s.text);
@@ -574,13 +574,13 @@ const UNGATED_ALLOWED = {
   'dispatch/harness-t3.md': ['dispatch/harness.md'],
   'dispatch/harness.md': ['dispatch/harness-t3.md'],
   'dispatch/issue-start.md': ['principles/bounded-output.md', 'principles/text-is-data.md'],
-  'factory/SKILL.md': ['improve/SKILL.md', 'improve/sizing.md', 'principles/be-empirical.md', 'principles/command-check.md'],
-  'improve/SKILL.md': ['improve/sizing.md', 'improve/brief-format.md', 'principles/bounded-output.md', 'principles/terse-output.md'],
-  'improve/brief-format.md': ['principles/terse-output.md'],
-  'review/attacks.md': ['principles/evidence.md', 'review/voice.md'],
-  'review/voice.md': ['principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
+  'factory/SKILL.md': ['factory-improve/SKILL.md', 'factory-improve/sizing.md', 'principles/be-empirical.md', 'principles/command-check.md'],
+  'factory-improve/SKILL.md': ['factory-improve/sizing.md', 'factory-improve/brief-format.md', 'principles/bounded-output.md', 'principles/terse-output.md'],
+  'factory-improve/brief-format.md': ['principles/terse-output.md'],
+  'factory-review/attacks.md': ['principles/evidence.md', 'factory-review/voice.md'],
+  'factory-review/voice.md': ['principles/command-check.md', 'principles/evidence.md', 'factory-review/attacks.md'],
   'tickets/SKILL.md': ['tickets/ticket-format.md', 'principles/command-check.md'],
-  'worker/frame.md': ['principles/command-check.md'],
+  'factory-worker/frame.md': ['principles/command-check.md'],
 };
 try {
   const budgets = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));

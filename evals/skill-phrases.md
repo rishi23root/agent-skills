@@ -2,7 +2,7 @@
 
 The rules are the phrase table and "Naming a skill" in
 `skills/dispatch/helper-start.md`, and the briefs in
-`skills/dispatch/brief.md` and `skills/review/level.md`.
+`skills/dispatch/brief.md` and `skills/factory-review/level.md`.
 
 The runs below were cold and read only, graded from the transcript by the
 author's session, with the changed skills installed in a throwaway project:

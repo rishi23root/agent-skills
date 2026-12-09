@@ -41,7 +41,7 @@ flowchart LR
   D -->|independent review| E[Approved commit]
   E -->|merge gate| F[Gate met]
   F -->|"on the owner's word"| G[Merged]
-  F -.->|"child PR of a run (skills/ship/run-orchestrator.md)"| H["Merged into the run's integration branch"]
+  F -.->|"child PR of a run (skills/factory-ship/run-orchestrator.md)"| H["Merged into the run's integration branch"]
 ```
 
 | Check | Question | Fails when |
@@ -63,15 +63,15 @@ the spec section and the diff. It reviews two axes separately: does the diff
 do what was asked, and is it sound. It reports findings with a severity and a
 concrete case, skips style, and gives one verdict. How many voices, on which
 model, what each is given and the bar come from one table,
-`skills/policy/review.md`, read as `skills/review/pattern.md` says: a small PR gets a cheap first read of the diff,
+`skills/policy/review.md`, read as `skills/factory-review/pattern.md` says: a small PR gets a cheap first read of the diff,
 and anything bound for the default branch gets a full review by several voices
 from different providers. Voices run as subagents in the thread that owns the
-PR, each from a clean brief (`skills/review/council.md`). That thread weighs
+PR, each from a clean brief (`skills/factory-review/council.md`). That thread weighs
 every finding on
 its merits, settles each contradiction by evidence or asks the owner, writes
 an outcome for each, and fixes from one plan. The verdict stays the voices'. A
 fresh round follows a blocking fix, up to the row's cap
-(`skills/review/fix-loop.md`); at the cap the owner decides. Each round goes in
+(`skills/factory-review/fix-loop.md`); at the cap the owner decides. Each round goes in
 one record on the PR. Fixes, rounds and rebases stay in that thread.
 
 ## Mechanism or prose
@@ -100,23 +100,23 @@ which is which.
 | A revert or a later defect gets logged | Instruction in `runlog` | **Prose only** |
 | A run that hit the round cap is counted as such | Outcome `capped`, shown by `runlog.mjs summary` | **Mechanism**, once it is logged that way |
 | A shared rule exists once, is short, and is cited | `validate.mjs` checks every file in `skills/principles/` | **Mechanism** |
-| A council's verdict line follows the voices' own verdicts, and every declined finding is listed with its reason | `skills/review/council.md`, "Independence". The PR's thread writes the record; the gate checks that a verdict line covers the head and, under `APPROVE`, that each row of every `Voice` table outside a block ends in an approval (`skills/review/verdict.md`) | **Prose** |
-| An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
-| A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
-| A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
-| A review is at the level one above the author (a `senior` or `10x` author is reviewed at `senior`), and the reviewer loads no `worker` skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
+| A council's verdict line follows the voices' own verdicts, and every declined finding is listed with its reason | `skills/factory-review/council.md`, "Independence". The PR's thread writes the record; the gate checks that a verdict line covers the head and, under `APPROVE`, that each row of every `Voice` table outside a block ends in an approval (`skills/factory-review/verdict.md`) | **Prose** |
+| An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/factory-review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
+| A blocking finding comes with a command and its output | `skills/factory-review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
+| A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/factory-ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
+| A review is at the level one above the author (a `senior` or `10x` author is reviewed at `senior`), and the reviewer loads no `worker` skill | `skills/factory-review/SKILL.md`, "Who reviews", `skills/factory-review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
 | Project rules are applied to every diff | The project's `checks/` folder, read by the reviewer | Prose, with a fixed PASS or FAIL output |
 | A skill is changed only after three matching lessons and the owner's yes | `harness/skills/runlog/reflect.md` | Prose |
 | Required checks green, approval on the head commit, no changes requested, no conflicts | `harness/scripts/gate.mjs` reads the PR, when the add-on is installed. Without it, `ship` checks each by hand | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
-| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "What a child may edit", and `skills/worker/build.md`. It starts helpers, the reviewer `ship` calls for among them. The children that may edit are listed in `roles.md`. Nothing stops an agent that ignores the files | Prose |
+| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "What a child may edit", and `skills/factory-worker/build.md`. It starts helpers, the reviewer `ship` calls for among them. The children that may edit are listed in `roles.md`. Nothing stops an agent that ignores the files | Prose |
 | A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
-| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/roles.md`) | Prose |
+| The author does not review their own work | Reviewer is started fresh, by the top session (`skills/factory-ship/SKILL.md`, "Start the review"; `skills/dispatch/roles.md`) | Prose |
 | Proof was actually observed | Reviewer and gate read the quoted output | Prose, checked by a second agent |
 | The run row is written, when the harness run log is installed | Instruction in `harness/skills/runlog`, at the hooks `dispatch` and `factory` name | **Prose only** |
 | The gate script is run, when the add-on is installed | Instruction in `ship` | **Prose only** |
 | Caps and the clone gate | Instruction in `dispatch` | **Prose only** |
-| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/ship/run-orchestrator.md`) | Instruction in `ship` | **Prose only** |
+| Merge only on the owner's word. One exception: the orchestrator may merge a reviewed child PR into its own run's integration branch (`skills/factory-ship/run-orchestrator.md`) | Instruction in `ship` | **Prose only** |
 | No agent rewrites or pushes to main, rewrites a branch that is not its own PR's, changes git config or abuses the system, at any mode | `skills/principles/command-check.md`, named on the Forbidden line of every brief. No prompt holds it: at auto and full access nothing asks | **Prose only** |
 | No role and no thread runs at full access (decision #155) | `skills/dispatch/roles.md`, "Modes", and the mode set by hand on every start (`harness/docs/t3.md`). T3 refuses a child above its parent's mode. A session the owner opens at T3's default, full access, is caught only by the owner lowering that default | **Prose only**, with T3's refusal for children |
 

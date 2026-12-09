@@ -15,12 +15,12 @@ a tidy-up goes in its own commit after it, where a review can see it.
 
 ## What happens to the approval
 
-What a verdict covers, in `../review/verdict.md`, decides:
+What a verdict covers, in `../factory-review/verdict.md`, decides:
 
 - **Git resolved the merge alone:** the verdict stands. No review starts.
   Read the checks on the new head before the gate.
 - **You resolved files by hand:** the verdict is void for those files only.
-  Start a recheck of them (`../review/recheck.md`) at once, unasked, the way
+  Start a recheck of them (`../factory-review/recheck.md`) at once, unasked, the way
   "Start the review" starts a review. Inside a run, they get the `catch-up`
   review ([run-child.md](run-child.md), rule 5). List the files in
   your report and on the PR.

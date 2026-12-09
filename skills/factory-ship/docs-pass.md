@@ -8,7 +8,7 @@ record".
 
 **When.** On the finished diff, after the build's proof and before the review
 that gates the merge. A verdict covers only the diff it saw
-(`../review/verdict.md`), so a docs edit after an approval voids it. A
+(`../factory-review/verdict.md`), so a docs edit after an approval voids it. A
 send-back fix that changes behaviour: run the pass again before the next
 review.
 

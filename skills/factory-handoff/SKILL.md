@@ -1,5 +1,5 @@
 ---
-name: handoff
+name: factory-handoff
 description: Writes the note that lets a fresh session continue the work.
 metadata:
   layer: "2"

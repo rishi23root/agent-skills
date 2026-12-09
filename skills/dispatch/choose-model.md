@@ -19,7 +19,7 @@ procedure's. Then, for any run you start:
    watches. Skip a provider
    that asks before each read outside its workspace for unattended work that
    must read outside it; a review voice need not, as its pack sits in its
-   workspace (`../review/council.md` says where a voice reads). Where the
+   workspace (`../factory-review/council.md` says where a voice reads). Where the
    machine keeps a health record (the `runlog` skill, when installed next to
    this one, says how to read it), skip a candidate it marks down, and
    one it marks limited for work that needs what it lacks. Name each one
@@ -36,7 +36,7 @@ procedure's. Then, for any run you start:
    (`docs/agents/factory.md`) comes first: it is the owner's choice. The
    families left in the tier are peers; none is another's fallback. For a
    review, the provider rules
-   (`../principles/independent-review.md`, `../review/council.md`) filter
+   (`../principles/independent-review.md`, `../factory-review/council.md`) filter
    them first. Then the first of these that decides: measured outcomes, when
    a run record holds at least ten runs for this task type and model (one bad
    run moves no model down a tier); for a builder, playtester or copywriter,
@@ -48,7 +48,7 @@ procedure's. Then, for any run you start:
    once, without asking the owner, and name each skipped model and its error
    in your report. Ask the owner only when the tier has no candidate left.
    For a review, that is not yet the point: run the same-provider review that
-   `../review/SKILL.md` gives, and the gap reaches the
+   `../factory-review/SKILL.md` gives, and the gap reaches the
    owner at the gate. Step 3 still holds.
 6. **Size the context.** A large context window only when the run must hold
    a large part of the repository.
@@ -57,10 +57,10 @@ procedure's. Then, for any run you start:
 
 A provider that asks before each shell command is a normal choice, by fit,
 for a council voice on a PR that reads a review pack and returns text
-(`../review/voice.md` says how), a voice on a spec, and a
+(`../factory-review/voice.md` says how), a voice on a spec, and a
 design draft returned as text. The pack must carry every check's output,
 since this voice runs none: a pack with none is not for this voice. What it
-can count for is in `../review/council.md`. Today that is Antigravity in T3
+can count for is in `../factory-review/council.md`. Today that is Antigravity in T3
 where its mode list has no `auto`; with `auto`, it is like any other
 provider for work whose reads stay inside its workspace. Before you start
 one, or skip it for work that runs no command, read the row "Place work that

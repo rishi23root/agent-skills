@@ -42,7 +42,7 @@ block. **A status update or a merge ask** takes this shape:
 - **Last line:** when something waits for approval, the exact reply that
   approves: `merge 12`, or `go ahead on #14`. A merge reply holds PR numbers
   only, and names each second approval a final PR needs: `merge 200, second
-  approval 186` (`../ship/run-final.md`). Several PRs ready:
+  approval 186` (`../factory-ship/run-final.md`). Several PRs ready:
   one reply for all, `merge 12, 15`, and say whether
   their order matters.
 
@@ -72,5 +72,5 @@ Reply `merge 12`.
 When fewer voices ran, the review line counts those that did, and the gap line
 names what is missing and why: "Gaps: two of three voices ran; the third
 provider was under the quota floor." Make your call as the merge gate says
-(`../ship/SKILL.md` holds its conditions;
+(`../factory-ship/SKILL.md` holds its conditions;
 this one is the second approval).

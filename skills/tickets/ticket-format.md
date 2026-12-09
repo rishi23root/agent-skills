@@ -47,10 +47,10 @@
 | Runs on | Two builders use one port or local database. A worktree separates files, not ports or data |
 | Blocked by | A ticket is built before the thing it needs exists |
 | Base | A stacked ticket is cut from the wrong branch and cannot merge |
-| One PR with | A group's thread leaves a member unbuilt (read `../ship/run.md` before you write this line) |
+| One PR with | A group's thread leaves a member unbuilt (read `../factory-ship/run.md` before you write this line) |
 | Sub-issue of | No one knows which task's lead checks a sub-issue |
 
-**Level** names the lead's seat: read `../improve/lead.md` when you write the
+**Level** names the lead's seat: read `../factory-improve/lead.md` when you write the
 line. `junior` is allowed
 too, for a ticket with no lead: a build with no plan step.
 

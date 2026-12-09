@@ -39,14 +39,14 @@ for each.
 - Search the project's decision record, never reading it whole, for the files
   or modules the plan touches.
 - When your reading changes an acceptance point, read
-  `../review/requirements.md` before you file anything on it: one voice reads
+  `../factory-review/requirements.md` before you file anything on it: one voice reads
   the change.
 
 ## Procedures
 
 | Step | Read |
 |---|---|
-| Spec | `../spec/SKILL.md` |
+| Spec | `../factory-spec/SKILL.md` |
 | Tickets | `../tickets/SKILL.md` |
 | Send an errand or start a helper | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
-| Context past about 60 percent | `../handoff/SKILL.md` |
+| Context past about 60 percent | `../factory-handoff/SKILL.md` |

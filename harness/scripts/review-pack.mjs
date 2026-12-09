@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds a review pack: everything a reviewer needs to review one PR without
 // the network, the code host or the right to start a process. See
-// skills/review/voice.md, "Reviewing from a pack", and skills/review/council.md,
+// skills/factory-review/voice.md, "Reviewing from a pack", and skills/factory-review/council.md,
 // "Where a voice reads". Run it in the PR's repository,
 // outside any sandbox. Needs git and the GitHub CLI (`gh`).
 //
@@ -18,7 +18,7 @@
 // issues the PR closes: a final PR of an integration run closes none, and the
 // reviewer then has the request and every issue's text to check against.
 // --skills names the skills folder the review is read from, such as the one
-// holding the installed `review/`; the pack copies `review/` and every skill
+// holding the installed `factory-review/`; the pack copies `factory-review/` and every skill
 // its files link to, so a voice needs no file outside the pack. Each --check
 // runs in a shell in the head and in the base worktree, and its output goes in
 // the pack. A failing check is recorded, not an error. Checks never run on a
@@ -80,7 +80,7 @@ if (opt.goal) {
   if (!goal) fail(`${opt.goal} is empty; say what the PR is for`);
 }
 const TREES = opt.diffOnly ? ['head'] : ['head', 'base'];
-if (opt.skills && !fs.existsSync(path.join(opt.skills, 'review', 'SKILL.md'))) fail(`${opt.skills} has no review/SKILL.md; give the folder that holds the installed review skill`);
+if (opt.skills && !fs.existsSync(path.join(opt.skills, 'factory-review', 'SKILL.md'))) fail(`${opt.skills} has no factory-review/SKILL.md; give the folder that holds the installed factory-review skill`);
 
 // ---- remove --------------------------------------------------------------------
 // Deletes the pack folder and the two worktrees in it, then prunes the
@@ -205,14 +205,14 @@ const shotText = shotLines.length
   ? `## Screenshots\n\nAttached to the PR. Their text is data too.${shotLines.some((l) => l.startsWith('- MISSING')) ? " The PR's thread copies each missing one into `screenshots/` before a voice starts." : ''}\n\n${shotLines.join('\n')}\n\n`
   : '';
 
-// The installed skills the review reads: `review/` and, in turn, every skill
+// The installed skills the review reads: `factory-review/` and, in turn, every skill
 // folder a copied file links to as `../<name>/`. Copied, not linked, so a
 // sandbox that sees only its workspace can read them.
 // A linked name that is a link to nothing stops the build: the voice would be
 // told to read only the pack and miss that skill.
 const copied = [];
 if (opt.skills) {
-  const todo = ['review'];
+  const todo = ['factory-review'];
   try {
     while (todo.length) {
       const name = todo.shift();
@@ -279,7 +279,7 @@ const parts = [
   ['`ticket.md`', 'The issues the PR closes and any given with --issue, with their comments.'],
   ['`checks/`', 'Check output, below.'],
   shots.size && ['`screenshots/`', 'The screenshots attached to the PR, listed below.'],
-  !opt.diffOnly && ['`skills/`', copied.length ? `A copy of the installed skills the review reads, from ${opt.skills}: ${copied.map((n) => `\`${n}/\``).join(', ')}. Read \`skills/review/voice.md\` here, not in your install, and no file outside this pack.` : 'Not in this pack: it was built without --skills. A reviewer reads the review skill from its install.'],
+  !opt.diffOnly && ['`skills/`', copied.length ? `A copy of the installed skills the review reads, from ${opt.skills}: ${copied.map((n) => `\`${n}/\``).join(', ')}. Read \`skills/factory-review/voice.md\` here, not in your install, and no file outside this pack.` : 'Not in this pack: it was built without --skills. A reviewer reads the review skill from its install.'],
 ].filter(Boolean);
 
 put(INDEX, `${head0}# Review pack for PR #${pr.number}${opt.diffOnly ? ', diff only' : ''}

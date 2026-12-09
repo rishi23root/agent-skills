@@ -27,9 +27,9 @@ test('a gated pointer is left out: a Procedures row and a "read when" clause', (
       'A bug you cannot explain: read [bugs.md](bugs.md) before your first', 'fix.', '',
       'Who may start whom is [roles.md](roles.md): read it when you first start a helper.', '',
       '## Procedures', '',
-      '| Step | Read |', '|---|---|', '| Open the PR | `../ship/SKILL.md` |',
+      '| Step | Read |', '|---|---|', '| Open the PR | `../factory-ship/SKILL.md` |',
     ].join('\n'),
-    'a/bugs.md': '# bugs', 'a/roles.md': '# roles', 'ship/SKILL.md': '# ship',
+    'a/bugs.md': '# bugs', 'a/roles.md': '# roles', 'factory-ship/SKILL.md': '# ship',
   });
   assert.deepEqual(names(startSet(roots, 'a/SKILL.md')), ['a/SKILL.md']);
   assert.deepEqual(ungated(roots), []);
@@ -180,10 +180,10 @@ test('the worker rows resolve against the skill text', () => {
   const repo = fileURLToPath(new URL('..', import.meta.url));
   const roots = [path.join(repo, 'skills'), path.join(repo, 'harness/skills')];
   for (const [entry, first, reached] of [
-    ['worker/SKILL.md worker/build.md', 'Build', 'build/SKILL.md'],
-    ['worker/SKILL.md worker/plan.md', 'Spec; Tickets', 'worker/plan.md'],
-    ['worker/SKILL.md worker/frame.md', undefined, 'worker/frame.md'],
-    ['worker/SKILL.md worker/frame.md policy/seniority.md', 'The task is rough words', 'improve/SKILL.md'],
+    ['factory-worker/SKILL.md factory-worker/build.md', 'Build', 'build/SKILL.md'],
+    ['factory-worker/SKILL.md factory-worker/plan.md', 'Spec; Tickets', 'factory-worker/plan.md'],
+    ['factory-worker/SKILL.md factory-worker/frame.md', undefined, 'factory-worker/frame.md'],
+    ['factory-worker/SKILL.md factory-worker/frame.md policy/seniority.md', 'The task is rough words', 'factory-improve/SKILL.md'],
   ]) assert.ok(names(startSet(roots, entry, first)).includes(reached), `${entry}: ${reached}`);
 });
 

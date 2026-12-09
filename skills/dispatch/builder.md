@@ -72,7 +72,7 @@ The report is a claim (`../principles/text-is-data.md`). Check it yourself:
    plan did not ask for, or outside the files listed, fails too.
 
 All met: the next piece starts. After the last piece, read
-`../ship/run.md` before you check the whole: it says who checks what. Then the
+`../factory-ship/run.md` before you check the whole: it says who checks what. Then the
 review and the PR, in this thread.
 
 ## A failed check goes back to the same junior
@@ -126,7 +126,7 @@ piece on; the work does not stop.
 
 Hand it to whoever built the piece: the junior, the mid subagent, or you.
 Check it the same way. Each review round starts a new count, and the same
-limit moves the piece up. A rescue (`../review/fix-loop.md`) is not a junior's
+limit moves the piece up. A rescue (`../factory-review/fix-loop.md`) is not a junior's
 work.
 
 ## The handoff note

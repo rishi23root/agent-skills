@@ -81,9 +81,9 @@ and its folder on the thread's first comment
 ([helper-start.md](helper-start.md), "Naming a skill").
 
 - `at-gate`: the thread ran its review before it set the label. Check the
-  merge gate on the PR's head yourself (read `../ship/SKILL.md` for it),
+  merge gate on the PR's head yourself (read `../factory-ship/SKILL.md` for it),
   and that the verdict record covers that head
-  (`../review/verdict.md`). Start no review: one is due only when no
+  (`../factory-review/verdict.md`). Start no review: one is due only when no
   verdict covers the head, as `ship` says. Then the merge is yours: offer
   it to the owner or make it, as your own procedure says.
 - `ready-for-human`: as `NEEDS_CONTEXT` below.

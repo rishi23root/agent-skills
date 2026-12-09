@@ -32,7 +32,7 @@ A map of the problem and a plan as tickets, on the issue. No PR of code.
 
 When the task asks for one of these in place of the map, leave that:
 
-- A **spec** ready for the gate. Read `../spec/SKILL.md` when the task asks
+- A **spec** ready for the gate. Read `../factory-spec/SKILL.md` when the task asks
   for a spec.
 - A **reproduction**: the smallest case that shows the bug, and the cause.
 
@@ -58,7 +58,7 @@ When the task asks for one of these in place of the map, leave that:
 | Step | Read |
 |---|---|
 | Start scouts, council members or design drafts | `../dispatch/role-issue-thread.md`, then `../dispatch/helper-start.md` |
-| Run a council | `../review/SKILL.md` |
-| Turn the result into a spec | `../spec/SKILL.md` |
+| Run a council | `../factory-review/SKILL.md` |
+| Turn the result into a spec | `../factory-spec/SKILL.md` |
 | Cut the plan into tickets | `../tickets/SKILL.md` |
-| Hand back | `../handoff/SKILL.md` |
+| Hand back | `../factory-handoff/SKILL.md` |

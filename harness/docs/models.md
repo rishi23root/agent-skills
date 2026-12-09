@@ -111,7 +111,7 @@ child task now. No quota shown: say so in the run row.
 ## Council voices on this machine
 
 How many voices is set by the rows in `skills/policy/review.md`; how their answers merge is
-`skills/review/council.md`.
+`skills/factory-review/council.md`.
 On this machine:
 
 - **One model per provider.** Each voice is the strongest model its provider

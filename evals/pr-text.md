@@ -2,7 +2,7 @@
 
 The rules are `../skills/policy/pr.md` and
 `../skills/policy/pr-detail.md`; a worked example is
-`../skills/ship/pr-text.md`.
+`../skills/factory-ship/pr-text.md`.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|

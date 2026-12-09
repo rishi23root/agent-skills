@@ -83,7 +83,7 @@ it:
   `../principles/locations.md` says: `node <script> <PR> --check
   '<command>' [--issue <n>] --skills <folder>`, one `--check` per check
   command in the profile; for a PR that closes no issue, one `--issue` per
-  issue it delivers; and the skills folder that holds `review/`. Else it
+  issue it delivers; and the skills folder that holds `factory-review/`. Else it
   builds the pack by hand, with everything the script would put in. It goes in
   `.review-pack-<PR>-<head>/` at the top of the checkout the thread runs in,
   never a temporary folder, and stays out of git. The voices start in that

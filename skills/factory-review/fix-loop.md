@@ -39,7 +39,7 @@ is not a round.
    head.
 4. **The bar** is the "To pass" cell of the review's row. Where it asks for a
    score, a round below it records `SEND-BACK` (a final PR's stages before the
-   last aside: `../ship/run-final.md`), even if every cell
+   last aside: `../factory-ship/run-final.md`), even if every cell
    says `approve`: fix what holds the score down and start a new round. A voice
    below the bar that lists nothing to fix is asked once what does. On a row
    with no score, a round clears when every voice approved.

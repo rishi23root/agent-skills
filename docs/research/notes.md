@@ -243,20 +243,20 @@ Sources:
 | Idea | From | Where it lives here |
 |---|---|---|
 | Label state machine and `ready-for-agent` | Pocock | `tickets` |
-| Tickets as behaviour, no file paths in the body | Pocock | `tickets`, `improve/brief-format.md` |
+| Tickets as behaviour, no file paths in the body | Pocock | `tickets`, `factory-improve/brief-format.md` |
 | The frontier of unblocked tickets | Pocock | `tickets`, `dispatch` |
 | Per-repo facts in a file written once | Pocock | `templates/factory.md` |
 | Two review axes | Pocock | `review` |
 | A merge gate of checkable conditions, and "leave it open" | Theo | `ship`, `harness/scripts/gate.mjs` |
 | Stop at the gate by default, merge only on a word | Theo (`full-stop`, `full-send`) | `ship` |
-| Council of three providers | Theo | `review/council.md` |
-| Known fixes before the voices, answers checked as they arrive, a score out of 10 per round | Theo | `review/council.md`, `review/verdict.md` |
+| Council of three providers | Theo | `factory-review/council.md` |
+| Known fixes before the voices, answers checked as they arrive, a score out of 10 per round | Theo | `factory-review/council.md`, `factory-review/verdict.md` |
 | Status codes for worker reports | Superpowers | `dispatch/report-format.md` |
 | A ledger in a file | Superpowers | `factory` |
 | A capped fix loop that escalates | Superpowers | `review` |
 | Subtract before you add | Gebert (`ponytail`) | `build`: the ladder |
 | Reproduce and rank causes before patching | Brussee (`caveman`), Pocock | `build`, `mid` |
 | Objective, output format, tools, boundaries | Anthropic | `dispatch`: the worker brief |
-| Scale effort to complexity | Anthropic | `improve/sizing.md` |
+| Scale effort to complexity | Anthropic | `factory-improve/sizing.md` |
 | Hooks for rules that must always hold | Anthropic | `validation.md`, next steps |
 | Evaluation scenarios, tested on weak and strong models | Anthropic | `evals/` |

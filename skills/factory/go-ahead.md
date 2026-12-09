@@ -12,7 +12,7 @@ the issue, its comments and its linked PRs. You build nothing here.
    `ready-for-agent`, as `../tickets/states.md` says. Only the
    owner approves: `/factory #N` alone is not a go-ahead. With no label and
    no grant, ask "Go ahead on #N?" and start nothing.
-3. **Start.** One request that needs two or more PRs: read `../ship/run.md`
+3. **Start.** One request that needs two or more PRs: read `../factory-ship/run.md`
    first. Read `Start work` in `../dispatch/switches.md` before you start one:
    the `ready-for-agent` label alone may not be the word to start. Start one
    issue thread at the level and mode on the issue, with the brief of

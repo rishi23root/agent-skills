@@ -1,5 +1,5 @@
 ---
-name: improve
+name: factory-improve
 description: Turns a rough request into a clear agent brief. Does not code. Answers to "factory improve".
 metadata:
   layer: "2"

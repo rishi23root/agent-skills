@@ -17,11 +17,11 @@ instead: a follow-up reverts it.
 It is ready when every issue is merged or left out, git merges it into the
 default branch with no conflict, and the task's lead has checked the whole
 ([run.md](run.md), "Who checks what"). Its review takes the `final, one stage`
-or the `final` row of `../review/pattern.md`, which gives the voices of each
+or the `final` row of `../factory-review/pattern.md`, which gives the voices of each
 stage, the bar and the cap. Every voice is fresh, with a clean context. The
 review pack holds the request and the text of every issue, since the PR has no
 closing keyword. In every stage the level is what `review` says for more than
-one author (`../review/level.md`), and at least one voice is from a provider
+one author (`../factory-review/level.md`), and at least one voice is from a provider
 that built none of it.
 
 **The stages,** on the `final` row:
@@ -54,7 +54,7 @@ record says `Factory-Review: APPROVE`, which covers the head for gate
 conditions 3 and 7.
 
 Each stage is a round of the fix loop, and so is each repeat of one. They
-share the row's bar and its one cap (`../review/fix-loop.md`): at the cap,
+share the row's bar and its one cap (`../factory-review/fix-loop.md`): at the cap,
 tell the owner, as for any PR. A stage that cleared stays cleared when the
 head moves: the stages after it read the new head. A voice that cannot run in
 a stage is a gap for the owner under gate condition 7. A repeat of a stage is

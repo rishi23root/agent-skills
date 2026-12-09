@@ -60,10 +60,10 @@ What its rows cover:
 **Risk raises the review, not the builder.** The builder's tier comes from
 its level alone, also at risk `high` and on a rule another skill reads: a
 frontier voice reads every change before the default branch takes it
-(`../review/pattern.md`). Below `senior`, the frontier tier builds only the
+(`../factory-review/pattern.md`). Below `senior`, the frontier tier builds only the
 heavy or case-sensitive row, and a rescue: the fix after the rounds of review
 that did not clear, counted by the limit in `../policy/review.md`
-(`../review/fix-loop.md` says how).
+(`../factory-review/fix-loop.md` says how).
 
 Never run the strongest model at maximum effort by default: it costs far
 more and is reported to do worse.

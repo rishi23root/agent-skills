@@ -27,7 +27,7 @@ The values and defaults are in `../policy/switches.md`: read it with this page.
 - **Owner questions**, a question at intake that only the owner can answer.
   `ask`: stop and ask. `decide`: the orchestrator picks the most careful
   answer and records it on the issue.
-- **Review**: how much a code review reads, `../review/level.md`.
+- **Review**: how much a code review reads, `../factory-review/level.md`.
 - **Threads at most**: a number takes the place of the cap on open issue
   threads in `../policy/fleet.md`. Its other limits still hold.
 - **Project on hold**: rule 6 below.
@@ -39,13 +39,13 @@ A branch is one of three kinds:
 - **Protected:** the default branch, each branch listed under
   `Protected branches`, and any branch the host protects or that deploys,
   publishes or migrates. Its row is `Merge into a protected branch`.
-- **Integration:** made by the factory for one split task (`../ship/run.md`).
+- **Integration:** made by the factory for one split task (`../factory-ship/run.md`).
   Its row is `Merge into an integration branch`.
 - **Any other:** follows the integration row.
 
 `ask`: the merge waits for the owner's word for that PR. `auto` and `all`: the
 switch is that word, given ahead. `small`: it is that word only for a change
-that is small, as `../review/pattern.md` defines it, and at risk `normal`. In
+that is small, as `../factory-review/pattern.md` defines it, and at risk `normal`. In
 doubt, ask.
 
 A merge a switch allows still pins the head
@@ -55,7 +55,7 @@ own branch. The harness refuses it: stop and tell the owner.
 ## Rules no switch removes
 
 1. Nothing merges without the full gate: green checks and a code council
-   verdict on the head. Read the gate in `../ship/SKILL.md` before a merge. A
+   verdict on the head. Read the gate in `../factory-ship/SKILL.md` before a merge. A
    repository with no checks asks the owner.
 2. A merge is done by the orchestrator. Where there is none, because the owner
    started the issue thread directly, that thread may merge when the switch
