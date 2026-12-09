@@ -38,8 +38,9 @@ The orchestrator still waits on the issue's label (decision #336).
 1. Pick the review rows and the voices, as `../review/SKILL.md` and
    `../review/council.md` say: read them before you write the brief. Write
    the `Voices:` line, and for each voice its provider, model and reasoning.
-2. Write the three parts every review brief opens with: read
-   `../review/level.md` before you write them.
+2. Write the Task and Plan parts every review brief opens with: read
+   `../review/level.md` before you write them. The runner adds the Diff
+   part once the PR and the pack exist.
 3. Start the runner as a subagent ("Subagent in this session", on your
    harness page), on the junior's model ([choose-model.md](choose-model.md)).
    Never from the `junior` seat definition: that seat cannot start a voice.
@@ -62,7 +63,8 @@ line, a command and its result; the docs-pass note; what to try before
 merging; screenshots; the `Closes #<n>` lines. Write `none` for a part
 with nothing.
 **Review:** the `Level:` line; the `Voices:` line; per voice: provider,
-model, reasoning, row; the project's `Review` switch
+model, reasoning, row, and on a ladder its stage, `check` or
+`top-tier`; the project's `Review` switch
 **Review brief parts:** <the Task and Plan parts, as written; the runner
 adds the Diff part once the PR and the pack exist>
 **Earlier rounds:** <the record's link, the head it reviewed, and your
@@ -88,29 +90,32 @@ You act for the PR's thread in these steps only. Check every command first
 3. **Wait for the checks.** Use your harness's watch for a PR's checks,
    else one command that returns when they finish. Never a loop of reads. A
    failed check or a bot finding: stop and return it.
-4. **Start the review.** Set the `under-review` label on the issue, then on
-   the PR (`../tickets/pr-labels.md`). Read `../review/council.md` before you
-   build the pack: it says where a voice reads. Read `../review/level.md`
-   before you write each voice's brief, and add the Diff part. A later round
-   also reads `../review/recheck.md` first. Start each voice the brief
-   names, in its rows' order: on a ladder, the top-tier voice only after
-   every check cleared. Do your harness's look for a voice's pending
-   approval.
+4. **Start the review.** Set the `under-review` label on the issue, then on the
+   PR (`../tickets/pr-labels.md`). Read `../review/council.md` before you build
+   the pack: it says where a voice reads. Read `../review/level.md` before you
+   write each voice's brief, and add the Diff part. A later round also reads
+   `../review/recheck.md` first. Start each voice the brief names for the stage
+   or row now due: on a ladder, the checks first, and the top-tier voice only
+   after every check cleared. A pack of an earlier row on the same head is
+   removed first, as `council.md` says. Do your harness's look for a voice's
+   pending approval.
 5. **Wait for the voices** as your harness page's "Wait for a worker" row
    says for a subagent or a delegate, never by a loop of reads. A voice
    still running is no answer: return only once each one has answered, or
    the pending-approval look cancelled it. Save each report word for word,
    as it came back, in a `reports/` folder inside the pack.
-6. **Check each answer.** Its first line names the skill or the pack's
-   `voice.md`. Read `../review/verdict.md` before you check the rest. A
-   missing answer for a point, or a verdict in other words, gets one ask
-   to that voice, as that file says.
+6. **Check each answer.** A voice that loaded a skill, or reads a full pack,
+   names it or the pack's `voice.md` on its first line; a `task, plan, diff`
+   voice loads none. Read `../review/verdict.md` before you check the rest. A
+   missing answer for a point, or a verdict in other words, gets one ask to
+   that voice, as that file says.
 7. **Record, or hand back.** Read `../review/pattern.md` before you write a
    record: an `early` row into the default branch records `COMMENT`, never
    `APPROVE`.
    - Every voice approved, at its row's bar, with no finding and no
-     suspicion: post the record as `verdict.md` says. A row of the brief is
-     still to run: start it, from step 4. The last row cleared: run the
+     suspicion: post the record as `verdict.md` says. A ladder stage or a
+     row of the brief is still to run: start it, from step 4. The last
+     stage of the last row cleared: run the
      harness gate, where it is installed (`../principles/locations.md`
      says where).
    - Anything else: post no record. On a send-back, set `changes-asked` on
@@ -123,7 +128,8 @@ harness lets a subagent start no voice: stop after the pack and return
 
 ## The return
 
-At most 13 lines, in this form:
+At most 13 lines, in this form. More findings than fit: give their count,
+and the reports hold them.
 
 ```markdown
 **PR:** <link>   **Head:** <commit>   **Patch:** <patch id>
@@ -145,9 +151,11 @@ the gate's output on the PR before you act on them.
 - **Posted, gate passed:** check gate condition 7 yourself, as
   `../ship/SKILL.md` says: every voice of the `Voices:` line ran. Then set
   `at-gate` and report, as [report-format.md](report-format.md) says.
-- **Findings or a send-back:** read the reports you need from its folder.
-  Weigh every finding and post the record as `../review/council.md` and
-  `../review/verdict.md` say, then fix as `../review/fix-loop.md` says.
+- **Findings, suspicions or a send-back:** read the reports you need from
+  its folder. Weigh every finding and suspicion, and post the record as
+  `../review/council.md` and `../review/verdict.md` say. The round
+  cleared: run the harness gate and go on as in the first bullet. Else fix
+  as `../review/fix-loop.md` says.
 - **The next round:** send the new head, the PR and the earlier rounds to
   the same runner where your harness can continue it, else to a fresh one
   with this brief.
