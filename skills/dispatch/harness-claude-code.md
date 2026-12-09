@@ -22,5 +22,6 @@ The rules for these rows are in [harness.md](harness.md).
 | Settle an issue's thread after its PR merges | Nothing to settle: the session ends |
 | Another machine | Not available |
 | Set a worker's permission mode on start | `permissionMode` in the agent definition, or `--permission-mode` on its own session |
+| Set a seat's model and reasoning on start | `model` and `effort` on the Agent tool. `model` takes the tool's short name for the row's model, from the list the tool gives. Either left out: the subagent runs on your model, at your level. The subagent's record shows both |
 | Place work that runs no command on a provider that asks before each command | n/a |
 | A value only the owner has | The owner runs the command in their own terminal |

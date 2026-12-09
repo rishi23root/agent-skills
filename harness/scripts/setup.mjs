@@ -1097,7 +1097,7 @@ function tomlAdd(textIn, items) {
 }
 
 // One definition file per seat that runs as a subagent, from templates/seats/.
-// The file names no model: the lead passes it from .factory when it starts the seat.
+// The file names no model or reasoning: the lead passes both from .factory when it starts the seat.
 // Only for a provider whose page shows a subagent was started by that name.
 function seatFiles(provider, offered) {
   if (provider !== 'claude') return [];
@@ -1111,7 +1111,7 @@ function seatFiles(provider, offered) {
     const [, head, body] = source.match(/^---\n([\s\S]*?)\n---\n\n?([\s\S]*)$/);
     const field = (name) => head.match(new RegExp(`^${name}: (.*)$`, 'm'))[1];
     const textOut = ['---', `name: ${seat}`, `description: ${field('description')}`, `tools: ${field('tools')}`, '---', '', body].join('\n');
-    return { id, seat, file, text: textOut, note: 'new; the lead passes the model from .factory' };
+    return { id, seat, file, text: textOut, note: 'new; the lead passes the model and reasoning from .factory' };
   });
 }
 

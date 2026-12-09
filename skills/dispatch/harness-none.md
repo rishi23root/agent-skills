@@ -22,6 +22,7 @@ The rules for these rows are in [harness.md](harness.md).
 | Settle an issue's thread after its PR merges | n/a |
 | Another machine | Not available |
 | Set a worker's permission mode on start | n/a |
+| Set a seat's model and reasoning on start | n/a: there is no subagent |
 | Place work that runs no command on a provider that asks before each command | n/a |
 | A value only the owner has | The owner runs the command in their own terminal |
 

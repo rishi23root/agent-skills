@@ -114,7 +114,7 @@ path of that `voice.md`; the report's `Worst` lines come right after it.
 
 The voice loads no skill, so the skill-line check of
 `../dispatch/helper-start.md` does not apply to it: check instead that its
-first line names the pack's `voice.md`.
+first line, after a seat's model line, names the pack's `voice.md`.
 
 ### A task, plan and diff review
 

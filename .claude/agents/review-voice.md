@@ -35,5 +35,8 @@ your brief names.
 
 ## Your report
 
-Report in the shape `voice.md` gives, with one of its verdicts: Approve,
+Your first reply and your report open with `Model: <id>`, the exact id of the
+model you run on. The thread that started you checks it against the model it
+meant to start; the line your brief or `voice.md` asks you to begin with comes
+next. Report in the shape `voice.md` gives, with one of its verdicts: Approve,
 Send back or Comment. Name each check you ran and each you could not run.

@@ -57,7 +57,25 @@ such a file replaces Claude Code's standard instructions, so the template in
 `templates/seats/` carries the brief format, when to stop and the rules on
 commands.
 
-The file names no model and no reasoning: the model comes from `.factory` alone, and the lead passes it when it starts the seat (#362).
+The file names no model and no reasoning: both come from `.factory` alone,
+and the lead passes them when it starts the seat, as `model` and `effort` on
+the Agent tool (#362). Tried 9 Dec 2026 in a T3 thread, from a lead on the largest model at
+reasoning `high`, the `junior` seat, a one-line errand:
+
+| Started with | The seat's record | Its first line |
+|---|---|---|
+| `model: haiku`, `effort: low` | the smallest model, `effort` `low` | `Model: claude-haiku-5-5` |
+| neither | the lead's model, `effort` `high`; its `.meta.json` has `modelNotNamed: true` | `Model: claude-opus-5-5` |
+
+So a lead can set a native subagent's reasoning at start, and a seat started
+without it runs at the lead's level, not the harness default. A seat cannot
+see its own reasoning, so only its model goes in its first line.
+
+No mechanical guard stops a start with no model: a native subagent starts
+from the Agent tool, with no script of ours in between. The smallest one
+would be a `PreToolUse` hook on that tool, a new kind of project file setup
+would write: not built. The seat's model line, checked by the lead, is the
+guard.
 
 ## Measured
 
@@ -120,3 +138,8 @@ Started from a T3 thread on the smallest model, with a one-line prompt (#362):
 The denied T3 tools saved 509 tokens a thread and none for a seat, whose tool
 list leaves them out already. They are not in the list: the saving is too
 small to take those tools from the owner's own chats.
+
+After the seat files gained their model line, 9 Dec 2026, three runs each
+with `context.mjs`: thread 16,875 / 16,876 / 16,879; `junior` 10,281 /
+10,277 / 10,275; `review-voice` 8,526 / 8,527 / 8,522. The medians are in
+`skills/policy/budgets.md`, "First turn"; no budget moved.
