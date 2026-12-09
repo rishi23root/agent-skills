@@ -1,7 +1,126 @@
-# Profile, verification and guards
+# Project files, context trim, profile, verification and guards
 
-Detail for the Profile, Verification and Guards sections of
-[SKILL.md](SKILL.md).
+Detail for the Project files, Context, Profile, Verification and Guards
+sections of [SKILL.md](SKILL.md).
+
+## Project files
+
+What `/factory` needs in the project: `.factory` (the owner's models and
+switches), a very small `AGENTS.md`, and `decisions.md`. One script writes all
+of them, so do not write any by hand.
+
+```
+node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file>
+```
+
+It prints each file whole and writes nothing. The same command with `--apply`
+writes them. It creates only what is absent, and never overwrites a file. Keep
+the two input files in a temporary folder, never in the project.
+
+1. **Models.** Read [fleet.md](fleet.md), "Models". It gives you `--report`
+   and the `models` and `councils` rows.
+2. **Mode,** right after the models. Show, in one message:
+   - the current value of every switch, from the `.factory` there, else from
+     `<repo>/templates/dot-factory.md`, and one line on what each does, from
+     the comment above that template's table;
+   - the table under "Modes" below;
+   - the mode you recommend, with one line of reason. Ask what kind of work
+     this project is, and match it to the "For" column. No answer: recommend
+     `Ask at every stage`.
+   - the session settings for each mode: `<repo>/harness/docs/t3.md`,
+     "Session settings per mode". Show them. Change none.
+3. **"Go with the flow"** means the recommended mode exactly: put its name in
+   `mode` and no `switches`. Otherwise the owner picks a mode, then may change
+   single switches: put only those in `switches`.
+4. **Ask once** whether to commit `.factory` instead of keeping it local, and
+   for three one-line facts for a new `AGENTS.md`: what the project is, the
+   command that checks a change, and what an agent must never touch. Fill what
+   the repository already says, and ask for the rest.
+5. **Write the choices file.** Leave out any key with no answer.
+
+   ```json
+   {
+     "models": [{ "seat": "junior", "provider": "", "model": "", "default": "", "highest": "" }],
+     "councils": [{ "provider": "", "model": "", "default": "", "highest": "" }],
+     "mode": "Review",
+     "switches": { "Threads at most": "4" },
+     "commit": false,
+     "agents": { "project": "", "check": "", "never": "" },
+     "skip": ["AGENTS.md"]
+   }
+   ```
+
+   A model with no reasoning levels has no `default` and no `highest`. `skip`
+   names a file the owner said no to.
+6. **Show the script's output whole,** the tables included, and ask for a yes.
+   On a yes, run the same command with `--apply`, with both input files
+   unchanged. A change after the yes means a new preview and a new yes.
+7. **Commit nothing.** The owner reads the diff first.
+
+- **An existing `AGENTS.md`:** write nothing to it. Read it, and say which of
+  the three facts it does not state. With no layout rules in it, show the
+  "Layout" section of `<repo>/templates/agents.md` for the owner to paste.
+- **An existing `.factory`:** the script lists what is missing and each row
+  that cannot run now. Propose a replacement for each, as fleet.md says. The
+  owner edits the file.
+- **A folder of records** (`docs/adr`, `docs/decisions`) stays as it is.
+  Convert nothing.
+
+## Modes
+
+A mode only fills in switch values. `.factory` holds the values, never the
+mode's name. The rules no switch removes hold in every mode. The script reads
+this table.
+
+| Mode | For | File issues | Start work | Owner questions | Merge into an integration branch | Review | Merge into a protected branch |
+|---|---|---|---|---|---|---|---|
+| Ask at every stage | client or production work | `draft` | `ask` | `ask` | `ask` | `full` | `ask` |
+| Review | a product the owner ships: agents work, the owner reviews the result | `draft` | `auto` | `ask` | `auto` | `full` | `ask` |
+| Partly automated | a personal project | `ready` | `auto` | `decide` | `auto` | `diff` | `small` |
+| Fully automated | a prototype or throwaway work | `ready` | `auto` | `decide` | `auto` | `diff` | `all` |
+
+## Context trim
+
+Every session reads each tool's and skill's description before its first
+step. One page per provider, `<repo>/harness/docs/context-<name>.md`, lists
+what a project can turn off, or says there is no known way.
+
+1. **Measure first,** on a yes: it runs one tiny prompt per provider.
+
+   ```
+   node <repo>/harness/scripts/context.mjs
+   node <repo>/harness/scripts/context.mjs --provider claude --agent junior
+   node <repo>/harness/scripts/context.mjs --provider claude --agent review-voice
+   ```
+
+   The last two measure each seat's first turn against its budget, from its
+   definition file in `.claude/agents/`; skip one whose file is not there yet.
+
+2. **Show what would be written,** whole, as the script prints it:
+
+   ```
+   node <repo>/harness/scripts/setup.mjs --trim
+   ```
+
+3. **Ask in one batch:** write it? Keep any item on? Commit the files? Name
+   the cost: the files apply to every session in this project, the owner's own
+   chats too.
+4. **On a yes,** run the same command with `--apply`, and one `--keep <item>`
+   for each item to leave on. It writes inside the project only, keeps every
+   value already there, and records what it offered in
+   `docs/agents/context-trim.json`, so an item the owner later removes stays
+   removed.
+5. **Commit only if they said so,** with that record. Otherwise leave the
+   files uncommitted. Codex reads its file only in a folder the owner has
+   trusted.
+6. **Measure again** with the same commands as step 1. Put both numbers in
+   your report, per provider, and per seat too. A row `over` its budget: say
+   so, and run `context.mjs --provider <name> --attribute` on a yes to find
+   the item.
+
+- **User-level settings are only told.** Pass on the script's "Only you can
+  set these" lines. Never write them.
+- **Cursor and Antigravity:** their pages say there is no known way. Say that.
 
 ## Profile
 
@@ -36,6 +155,33 @@ first, so its facts are not guessed again each run. Its template is
    edit, after one ticket has gone the whole way.
 7. **Show the whole file, then write on a yes,** as an uncommitted change in
    the project. Do not commit or push it: the owner reads the diff first.
+
+## Hot files
+
+A hot file is one that most changes edit, so threads that run at once meet
+there. The check script reads them from the git history and prints one line
+each, with the usual fix.
+
+- **Report and propose.** Show each line, then open the file and say whether
+  the proposed fix suits it: the script guesses from the name.
+- **Change no code.** Each fix the owner wants is a task they can give
+  `/factory`.
+- **Import rules in CI.** Where the project's language has a tool that fails a
+  check on a wrong import (such as `dependency-cruiser` for JavaScript,
+  `import-linter` for Python, `depguard` for Go), offer it once, with the rules
+  it would hold: imports go through a group's entry file, and only to a layer
+  below. On a yes, that too is a task for `/factory`. Setup adds no tool.
+
+## Decision record
+
+Part of the Profile section. `decisions.md` is the project's append-only
+record of why things are as they are. "Project files" above creates it, with
+its `decisions.md merge=union` line in `.gitattributes`.
+
+- **The profile's `Decision records` line** names the record. In a profile
+  that exists, change only that line and the reading rule under it, as the
+  template words it, and only when the line is missing, empty, `none` or
+  `not set`. Show it first.
 
 ## Verification
 
@@ -112,8 +258,8 @@ administrators exempt the owner's own token can merge past a red check.
 
 ### Tracker labels
 
-A ticket moves through seven states and an open PR through its stages, each a
-label: the tables in `skills/tickets/states.md`, "States", and
+A ticket and its open PR each show their state as one label, `blocked` and
+`paused` among them: the tables in `skills/tickets/states.md`, "States", and
 `skills/tickets/pr-labels.md`, "PR labels". The
 profile may rename them in its "Used here" column. Fill that in first, so the
 script checks the names this project uses. A cell empty or `not set` means the

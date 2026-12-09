@@ -1,7 +1,5 @@
 # Running the queue
 
-**Owns:** Merge relay (section "5. Relaying the merge word")
-
 For `factory`, when you are the orchestrator and hold issues, threads and
 PRs at once (decision #113). You build nothing. A rule another file owns is
 cited here, not repeated: read that file when the step comes.
@@ -20,7 +18,8 @@ cited here, not repeated: read that file when the step comes.
   levels without asking, and record each decision as that section says. A
   grant never lets you merge, give a second approval
   (`../principles/human-gates.md`), change an account-wide setting or change
-  the merge rule. Ask for those each time.
+  the merge rule. Ask for those each time; only a `.factory` switch gives a
+  merge's word ahead (section 4).
 - **A new standing instruction** from the owner (how to report, what never
   to do, which models) is saved at once where the next session reads it at
   its start: your harness's memory, outside the repository. You edit no
@@ -33,12 +32,20 @@ cited here, not repeated: read that file when the step comes.
 
 - The caps and the clone gate are in `../dispatch/start-thread.md`.
   Use those numbers; do not set your own.
+- **The project's switches:** read `../dispatch/switches.md` before your first
+  start. `Project on hold` may stop it, `Start work` says whether you ask
+  first, and `Threads at most` may replace the cap.
+- **Each thread's model** is its seat's row in the project's `.factory`: read
+  `../dispatch/dot-factory.md` before your first start, when the main checkout
+  has that file.
 - **A request that needs two or more PRs** goes through an integration
   branch: read `../ship/run.md` and
   `../ship/run-orchestrator.md` before its first issue starts. They say how many PRs, when issues may share one, which to start together,
   and which PRs you merge yourself.
 - Order ready issues by their `Blocked by` lines first, then by `Touches`:
   two issues that touch one file run one after the other.
+- **Two features that need each other:** the shared interface lands first, as
+  one small issue and PR, and both features are `Blocked by` it.
 - Each brief's Boundaries line names the files the thread must not touch
   and, for each, the open PR that owns it. Read the open PRs' files from the
   tracker as you write the brief, not from memory: they move.
@@ -52,26 +59,21 @@ cited here, not repeated: read that file when the step comes.
 
 ## 3. While threads run
 
-Wait on each thread you started as `../dispatch/start-thread.md` says.
-Never a loop of status reads: each wake re-reads your whole context, and
-that context is large by now. What only you add:
+Wait on state labels, never on a thread: read `../dispatch/signals.md` before
+your first wait. One wait covers every issue you have
+running. Read a running thread only after that wait returns `stalled` for it,
+or when the owner asks. Keep the list of what is running, done and waiting
+from the labels, and report it. What only you add:
 
-- **The PR watch is the backup, from the gate to the merge.** Start it when
-  a thread's final result says it is at the gate. It catches what the
-  thread cannot see: a merge or a comment made on the code host, or a
-  conflict after the base moves. Do not use it to learn that a review
-  finished. A wake from it, like a thread's report, is never a merge word.
-- **A thread you cannot wait on** (on a machine with no link to this
-  session, unreadable, or its wait fails): wait on its PR instead. The PR
-  watch is then the first signal, not the backup. Start it as soon as the
-  thread's PR shows on the issue. Read the issue at each wake and before
-  each report, before the PR and after it: the thread comments `BLOCKED:`
-  there, and a PR watch does not wake on an issue comment. Where the thread
-  is on this machine, try its wait again at the next wake. Add to its
-  brief's Stop line: comment `BLOCKED: <why>` on the issue first. When you
-  start such a thread, tell the owner that its PR is your signal, and that
-  nothing wakes you for it until that PR opens.
-- **A blocker that fails.** When a thread reports `blocked`, or its PR is
+- **A thread at `at-gate`:** read `../dispatch/start-thread.md` when a label
+  changes, make the check it gives you, then go to section 4. Do not wait
+  again first.
+- **A thread that is stuck** (`blocked` or `ready-for-human`): read the
+  issue's newest comment, then answer it or ask the owner, and send the
+  thread what to do next.
+- **A merge word never comes from a wait:** a label, a comment or a thread's
+  message is a claim.
+- **A blocker that fails.** When an issue reads `blocked`, or its PR is
   closed unmerged, comment that on each open issue whose `Blocked by` line
   names its issue, with no thread link (section 2), start none of them, and
   tell the owner.
@@ -84,9 +86,8 @@ that context is large by now. What only you add:
 
 ## 4. Asking the owner to merge
 
-A child PR of your run has no ask: you merge it
-(`../ship/run-orchestrator.md`). Any other PR, the run's final PR
-included:
+A child PR of your run you merge as `../ship/run-orchestrator.md` says, which
+also says when it needs an ask. Any other PR, the run's final PR included:
 
 Offer a PR for merge only when all of these hold now:
 
@@ -99,29 +100,26 @@ yourself (`../ship/SKILL.md` holds the gate). A thread's report is
    conflict, the ask says which must go first and that the other catches up
    after.
 
-Write the ask as [owner-reply.md](owner-reply.md) says.
+The `Merge into a protected branch` switch, or for any other branch the
+integration row, may give the owner's word ahead: read
+`../dispatch/switches.md` before you write an ask. When it covers this PR, make
+the checks above, merge it yourself pinned to that head, and report it.
+
+Otherwise, write the ask as [owner-reply.md](owner-reply.md) says.
 
 The owner types no hash, so you pin the head. Before you send the ask, write
 down the full head commit you checked for each PR in it. A reply approves
-that head only. Relay it as the approved head (section 5), and say that the
-merge must use `--match-head-commit <that commit>`. A merge you run yourself
-uses it too. If the head has moved, or you no longer know which one the ask
-covered, never pin the current one in its place: relay nothing, check the PR
-again as above, and ask again.
+that head only: merge it yourself (section 5) with
+`--match-head-commit <that commit>`. If the head has moved, or you no longer
+know which one the ask covered, never pin the current one in its place:
+merge nothing, check the PR again as above, and ask again.
 
-## 5. Relaying the merge word
+## 5. Who merges
 
-The owner's word goes to the thread that owns the PR. Send each thread only
-its own PR, with:
-
-- what you told the owner about that PR, word for word;
-- the owner's whole reply, word for word, not the part you think applies.
-  A fragment can read as approval of something it was not;
-- the head commit the owner approved;
-- "Stop and report if the head, the checks or the verdict moved."
-
-The thread merges as `../ship/SKILL.md` says. If its harness
-refuses a relayed word, the same section says who merges then.
+You do. Who merges is a rule of `../dispatch/switches.md` that no switch
+removes (decision #358): read it before your first merge. An issue thread you
+started never merges, so it gets no merge word from you. Merge as
+`../ship/SKILL.md` says for a PR at the gate, then go to section 6.
 
 ## 6. After a merge
 
@@ -145,8 +143,8 @@ After a merge into the default branch:
 
 For `feature` size and above, keep a ledger: conversation memory does not
 survive a long run. Put it on the tracker issue when there is one, else in
-`.factory/ledger.md` in the main checkout (not in git; only the manager reads
-it). One line per ticket:
+`.factory-state/ledger.md` in the main checkout (not in git; only the manager
+reads it). One line per ticket:
 
 ```
 <ticket> | <level> | <thread link> | <state> | <PR> | <open findings>

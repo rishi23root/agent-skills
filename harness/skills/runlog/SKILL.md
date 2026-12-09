@@ -45,7 +45,7 @@ JSON object with the same fields by hand.
 | `t` | ISO time, set by the script |
 | `type` | The brief's Type (`bug`, `feature`, `refactor`, `research`, `ops`, `docs`), or for a worker that is not building: `search`, `review`, `spec` |
 | `size` | `trivial`, `small`, `feature`, `project`, `fog` |
-| `level` | `junior`, `mid`, `senior`, `manager`. A row written before levels has `seat` in its place |
+| `level` | `junior`, `mid`, `senior`, `10x`, `manager`. A row written before levels has `seat` in its place |
 | `mode` | `build`, `plan`, `frame`. Left out for the manager and a helper |
 | `placement` | `here`, `subagent`, `thread` |
 | `provider`, `model`, `effort` | what actually ran |

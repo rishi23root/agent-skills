@@ -29,7 +29,7 @@ You usually type one of two commands.
   at the level and mode named on the issue, to one PR that closes it.
 
 Behind those is one **worker**, which you can also call directly. Its level
-(`junior`, `mid` or `senior`) sets what it decides alone, and its mode
+(`junior`, `mid`, `senior` or `10x`) sets what it decides alone, and its mode
 (`build`, `plan` or `frame`) sets the kind of work. It loads the
 **procedures** one at a time, only when a step needs them. `improve` is one of
 them: the worker loads it when you hand it rough words. Whichever door you use, a PR's review starts by itself
@@ -56,7 +56,7 @@ flowchart LR
 | Layer | Skill | You type it | What it is |
 |---|---|---|---|
 | 0 Manager | `factory` | yes | Runs the whole loop and owns the ledger |
-| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid or senior |
+| 1 Worker | `worker` | yes | Builds, plans or frames one task at its level: junior, mid, senior or 10x |
 | 2 Procedures | `improve` | yes | The front door. Rough words in, agent brief out. Stops |
 | | `spec` | yes | The spec and its gate |
 | | `tickets` | no | Vertical slices with file ownership |
@@ -195,15 +195,15 @@ as files beside the core.
 |---|---|
 | `harness/skills/factory-setup` | `/factory-setup`, the first-run interview: checks a machine and a project, asks for what it cannot detect, and writes only on a yes |
 | `harness/skills/runlog` | One row per run, the lesson, and how a lesson becomes a change. `dispatch` and `factory` read it when it is installed next to them (their `optional` metadata) |
-| `harness/scripts/launch.mjs` | Prints whether an issue may start its thread, and its level, work mode, tier, model, permission mode, base ref and first message. Starts nothing. The dispatcher template runs it |
+| `harness/scripts/launch.mjs` | Prints whether an issue may start its thread, and its level, work mode, tier, model, permission mode, base ref, thread title and first message. Starts nothing. The dispatcher template runs it |
+| `harness/scripts/wait.mjs` | Waits, with no model, until a state label changes on the issues and PRs given, or one working label stands too long. Reads labels only. The orchestrator's one wait |
 | `harness/scripts/gate.mjs` | Reads a PR's real state and checks the merge gate. Never merges. `ship` runs it when it is installed and checks by hand either way |
 | `harness/scripts/runlog.mjs` | Adds, closes, summarises and audits run log rows, logs smoke tests, and prints which providers are down or limited. The log is append-only |
 | `harness/scripts/review-pack.mjs` | Builds a review pack for one PR, for a reviewer in a sandbox: the diff, the PR body, the ticket, the patch id, worktrees of the head and the base, and each check's output on both. `--diff-only` builds the smaller one: the goal and the diff, the head alone. `--remove` deletes it |
 | `harness/scripts/usage.mjs` | Reads Claude Code session records and prints token, context and time numbers for the run log. It prints no message text |
-| `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. Writes nothing. `--draft-profile` prints a filled `docs/agents/factory.md` |
+| `harness/scripts/setup.mjs` | The checks behind `/factory-setup`. Prints one table of `ok`, `missing` or `unknown`, with the fix for each line. The checks write nothing. `--move-state` moves an old `.factory/` folder to `.factory-state/`. `--draft-profile` prints a filled `docs/agents/factory.md` |
 | `harness/templates/automation/` | Prompts for runs that start with nobody at the desk: PR review, daily triage, dispatcher |
 | `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
-| `harness/policy/` | The models this machine starts a thread on, per tier. `launch.mjs` reads it |
 | `harness/evals/` | The add-on's cases: one file per section |
 
 To install the add-on skills too, add `--harness`:

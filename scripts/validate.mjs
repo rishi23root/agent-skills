@@ -188,7 +188,7 @@ if (fs.existsSync(pdir)) {
 // carries the override rule itself.
 for (const s of skills) if (s.role === 'policy' && (s.layer !== PROCEDURES || s.requires.length || s.reads.length)) err(s.dir, 'a policy folder is at layer 2 and loads and reads no skill');
 const POLICY_BYTES = 2048;
-const POLICY_LARGER = { 'pr.md': 4096, 'pr-detail.md': 4096, 'review.md': 5120 };
+const POLICY_LARGER = { 'seniority.md': 3072, 'pr.md': 4096, 'pr-detail.md': 4096, 'review.md': 5120 };
 const OVERRIDE = "A project's profile may name its own copy of this file under `## Policy`; then read that copy instead, whole.";
 const poldir = path.join(SKILLS, 'policy');
 if (fs.existsSync(poldir)) {
@@ -205,6 +205,21 @@ if (fs.existsSync(poldir)) {
   }
 }
 
+const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
+// A fence closes only on the same character, at least as long as the opening
+// one, with nothing after it: a shorter or other fence inside is text.
+// fenceTracker().next(line) is true for a fence line and for a line inside one.
+const fenceTracker = () => {
+  let open = null;
+  return {
+    next(line) {
+      const m = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+      if (!open) return m ? ((open = { ch: m[1][0], len: m[1].length }), true) : false;
+      if (m && m[1][0] === open.ch && m[1].length >= open.len && !m[2].trim()) open = null;
+      return true;
+    },
+  };
+};
 // ---- brief templates: a skill is named, never addressed by a path ------------
 // A sender cannot know the receiver's folders, so no template leaves a
 // "<path>/" for it to fill in, or writes where a skill sits under a home folder
@@ -219,6 +234,53 @@ for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) 
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     if (SENDER_PATH.test(line)) errors.push(`${path.relative(ROOT, file).split(path.sep).join('/')}:${i + 1}: a sender's path to a file; name the skill, and write other files as ../<skill>/<file>`);
   });
+}
+
+// ---- model names: a project names its models, no file a run reads does -------
+// A project's .factory names them (skills/dispatch/dot-factory.md). Examples
+// stay in harness/docs/. local.md describes one machine and is not committed.
+const MODEL_NAME = /\b(?:claude[- ](?:opus|sonnet|haiku|fable|\d)|(?:opus|sonnet|haiku|fable)[- ]?\d|gpt-?(?:\d|oss)|gemini[- ](?:\d|pro\b|flash\b)|grok[- ]?\d|composer-\d|qwen|llama[- ]?\d)/i;
+// A family's bare name, capitalised: as a word it is rarely anything else here.
+const FAMILY_NAME = /\b(?:Opus|Sonnet|Haiku|Fable|Gemini \d)\b/;
+const filesUnder = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []).flatMap((e) => {
+  const p = path.join(dir, e.name);
+  return e.isDirectory() ? filesUnder(p) : e.name === 'local.md' ? [] : [p];
+});
+for (const file of [SKILLS, path.join(ROOT, 'harness', 'policy'), path.join(ROOT, 'templates')].flatMap(filesUnder)) {
+  fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+    if (MODEL_NAME.test(line) || FAMILY_NAME.test(line)) errors.push(`${rel(file)}:${i + 1}: names a model; write a tier or a seat. A project's .factory names models, and examples go in harness/docs/`);
+  });
+}
+
+// A brief template is a code block. None of them addresses a skill by its file:
+// no SKILL.md, and no "<skill>/<file>" but "../<skill>/<file>", which is read
+// from the folder the receiver itself loaded.
+const SKILL_PATH = new RegExp(`SKILL\\.md|(?<![\\w./-])(?:\\./)?(?:skills/(?:${[...byName.keys()].join('|')})\\b|(?:${[...byName.keys()].join('|')})/[\\w-]+\\.md)`);
+// The automation prompts in harness/templates/ are briefs too.
+for (const file of [SKILLS, path.join(ROOT, 'harness')].flatMap(markdownUnder)) {
+  const fence = fenceTracker();
+  lf(file).forEach((line, i) => {
+    if (fence.next(line) && SKILL_PATH.test(line)) errors.push(`${rel(file)}:${i + 1}: a skill's file path in a brief template; name the skill by its phrase (skills/dispatch/helper-start.md)`);
+  });
+}
+// A seat file is a whole brief, so every line counts, not only fenced ones. A
+// bare name (`review`, or "review skill") may load a provider's own skill.
+const SKILL_NAMES = [...byName.keys()].join('|');
+const BARE_SKILL = new RegExp(`\`(?:${SKILL_NAMES})\`|\\b(?:${SKILL_NAMES}) skill\\b`);
+for (const file of markdownUnder(path.join(ROOT, 'templates', 'seats'))) {
+  lf(file).forEach((line, i) => {
+    if (SKILL_PATH.test(line) || BARE_SKILL.test(line)) errors.push(`${rel(file)}:${i + 1}: a seat file names a skill by its path or bare name; name it by its phrase (skills/dispatch/helper-start.md, "Naming a skill")`);
+  });
+}
+
+// ---- phrases: each is in its skill's description ----------------------------
+const PHRASES = 'skills/dispatch/helper-start.md';
+const phraseRows = fs.existsSync(path.join(ROOT, PHRASES)) ? [...fs.readFileSync(path.join(ROOT, PHRASES), 'utf8').matchAll(/^\| `(factory [a-z0-9]+)` \| `([a-z-]+)` \|/gm)] : [];
+if (!phraseRows.length) errors.push(`${PHRASES}: has no row of the phrase table`);
+for (const [, phrase, name] of phraseRows) {
+  // Only a skill an agent may load can be found by its phrase.
+  if (!MODEL_INVOKED.includes(name) || !byName.get(name)?.description?.includes(`"${phrase}"`)) errors.push(`${PHRASES}: the description of "${name}" must hold "${phrase}", and the skill must be in MODEL_INVOKED`);
+  for (const s of [...skills, ...harness]) if (s.dir !== name && s.description?.includes(`"${phrase}"`)) err(s.label, `its description holds "${phrase}", which is ${name}'s`);
 }
 
 // ---- decisions: one file each, every cited one exists -----------------------
@@ -276,12 +338,13 @@ for (const file of mdFiles(ROOT)) {
 // whose text is the format (decision #164). A new artifact adds its name here.
 const ARTIFACTS = [
   'Agent brief', 'Calling a mode or naming a skill in a brief', 'Decision record', 'Eval scenario',
-  'Findings and verdict', 'Handoff note', 'Integration branch', 'Starting from an issue number',
+  'Findings and verdict', 'Handoff note', 'Integration branch', 'Task split', 'Starting from an issue number',
   'Issue states, who approves, and the issue for work found on the way', 'Locator map', 'Merge ask',
-  'Merge gate', 'Merge relay', 'Owner reply', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'PR labels', 'Project check', 'Reader reply', 'Repo profile',
+  'Merge gate', 'Owner reply', 'Picking the lead', 'Project settings file', 'Policy: budgets', 'Policy: fleet', 'Policy: git', 'Policy: models', 'Policy: pr', 'Policy: pr-detail', 'Policy: review', 'Policy: seniority', 'Policy: switches', 'Project switches', 'PR labels', 'Project check', 'Project decision record', 'Reader reply', 'Repo profile',
   "Reviewer's level", 'Review pack', 'Review pattern', 'When a review starts, and who starts it', 'Review voices', 'Roles',
   'A rule shared by several skills', 'Size and risk', 'Spec', 'Ticket and its Technical Dependencies block',
-  'Worker brief', 'Worker report and status code',
+  'Thread signals', 'Worker brief', 'Worker report and status code',
+  'Build loop', 'Junior brief', 'Piece handoff note',
 ];
 const ARCH = 'docs/architecture.md';
 const CONTRACTS_HEADING = '## The contracts between stages';
@@ -291,21 +354,6 @@ const own = (name, where) => {
   const key = name.toLowerCase();
   if (!known.has(key)) errors.push(`${where}: owns "${name}", which is not an artifact in the list in scripts/validate.mjs`);
   else owners.get(key).push(where);
-};
-const lf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
-// A fence closes only on the same character, at least as long as the opening
-// one, with nothing after it: a shorter or other fence inside is text.
-// fenceTracker().next(line) is true for a fence line and for a line inside one.
-const fenceTracker = () => {
-  let open = null;
-  return {
-    next(line) {
-      const m = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
-      if (!open) return m ? ((open = { ch: m[1][0], len: m[1].length }), true) : false;
-      if (m && m[1][0] === open.ch && m[1].length >= open.len && !m[2].trim()) open = null;
-      return true;
-    },
-  };
 };
 // A "#" line inside a code fence is not a heading.
 const headingsOf = (file) => {
@@ -530,10 +578,9 @@ const UNGATED_ALLOWED = {
   'improve/SKILL.md': ['improve/sizing.md', 'improve/brief-format.md', 'principles/bounded-output.md', 'principles/terse-output.md'],
   'improve/brief-format.md': ['principles/terse-output.md'],
   'review/attacks.md': ['principles/evidence.md', 'review/voice.md'],
-  'review/voice.md': ['principles/independent-review.md', 'principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
+  'review/voice.md': ['principles/command-check.md', 'principles/evidence.md', 'review/attacks.md'],
   'tickets/SKILL.md': ['tickets/ticket-format.md', 'principles/command-check.md'],
   'worker/frame.md': ['principles/command-check.md'],
-  'worker/plan.md': ['principles/command-check.md'],
 };
 try {
   const budgets = readBudgets(path.join(SKILLS, 'policy', 'budgets.md'));
@@ -611,6 +658,15 @@ for (const [file, text] of coreText) {
     }
   }
 }
+
+// ---- AGENTS.md: every task reads it first, so it stays small ----------------
+function checkAgentsSize(limit = 6144) {
+  const file = path.join(ROOT, 'AGENTS.md');
+  if (!fs.existsSync(file)) return;
+  const bytes = Buffer.byteLength(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+  if (bytes > limit) errors.push(`AGENTS.md is ${bytes} bytes (limit ${limit}); every task reads it, so move detail to a file read when needed`);
+}
+checkAgentsSize();
 
 // ---- generated files --------------------------------------------------------
 const id = (n) => 's_' + n.replace(/[^a-z0-9]/g, '_');

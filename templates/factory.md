@@ -14,7 +14,8 @@
 
 - **Spec:** path or tracker link
 - **Glossary:** path, or none
-- **Decision records:** path, or none
+- **Decision records:** path, or none (setup makes `decisions.md`)
+  A build never opens these, not even to check a fact: skip them unless your job is to plan, to review, or to find what caused a regression. Then search for the file or module (`grep -n -A5 <name> decisions.md`); never read the whole file, however short.
 - **Notes outside the repo:** path to a hub or notes folder, or none
 - **Docs paths:** the files and folders the docs pass in `ship` may edit (default: the README, and a changelog if there is one)
 - **Checks folder:** path to the plain-English review checks, or none (default `checks/`)
@@ -31,6 +32,8 @@
 | `needs-owner` | |
 | `ready-for-agent` | |
 | `in-progress` | |
+| `blocked` | |
+| `paused` | |
 | `ready-for-human` | |
 | `wontfix` | |
 | `under-review` | |

@@ -335,8 +335,8 @@ test('a gated pointer, a "## Start-up" one and one off every start-up path pass'
 });
 
 test('a listed exception whose pointer is gone fails', () => {
-  failsWith(validateChange('skills/worker/plan.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
-    'UNGATED_ALLOWED lists worker/plan.md -> principles/command-check.md');
+  failsWith(validateChange('skills/worker/frame.md', (t) => t.replace('`../principles/command-check.md`', 'the command check')),
+    'UNGATED_ALLOWED lists worker/frame.md -> principles/command-check.md');
 });
 
 test('a policy value restated outside skills/policy/ fails, and the file that owns it is named', () => {
@@ -371,4 +371,90 @@ test('a skill in requires that none of its thread types reads at start fails', (
 
 test('a thread type over its budget fails the build', () => {
   failsWith(validateChange(BUDGETS, (t) => t.replace('| 9000 |', '| 100 |')), 'orchestrator reads ');
+});
+
+test('AGENTS.md over its size cap fails', () => {
+  failsWith(validateChange('AGENTS.md', (t) => t + 'x'.repeat(6144)), 'AGENTS.md is ');
+});
+
+test('two branches that each append a decision entry merge and rebase with no conflict', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'decision-merge-'));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+  const git = (...a) => {
+    const r = spawnSync('git', a, { cwd: dir, env, encoding: 'utf8' });
+    assert.equal(r.status, 0, `git ${a.join(' ')}\n${r.stdout}${r.stderr}`);
+  };
+  const record = path.join(dir, 'decisions.md');
+  // The two share their date and a line, as real entries do.
+  const entry = (n) => `\n## 2026-01-02: pick ${n}\n- **Why:** ${n} is smaller\n- **Turned down:** none\n- **How it works now:** ${n} loads\n- **Links:** issue ${n}, PR ${n}\n`;
+  try {
+    git('init', '-q', '-b', 'main');
+    for (const f of ['.gitattributes', 'templates/decision.md']) fs.copyFileSync(path.join(ROOT, f), path.join(dir, path.basename(f)));
+    fs.renameSync(path.join(dir, 'decision.md'), record);
+    git('add', '.');
+    git('commit', '-qm', 'base');
+    for (const n of ['one', 'two']) {
+      git('switch', '-qc', n, 'main');
+      fs.appendFileSync(record, entry(n));
+      git('commit', '-qam', n);
+    }
+    const bothWhole = () => {
+      const text = fs.readFileSync(record, 'utf8');
+      for (const n of ['one', 'two']) assert.ok(text.includes(entry(n).trim()), `entry ${n} is not whole:\n${text}`);
+      assert.doesNotMatch(text, /^(<{7}|>{7})/m);
+    };
+    git('switch', '-qc', 'merged', 'two');
+    git('merge', '-q', '--no-edit', 'one');
+    bothWhole();
+    git('switch', '-q', 'two');
+    git('rebase', '-q', 'one');
+    bothWhole();
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a model named under skills/, harness/policy/ or templates/ fails', () => {
+  fs.mkdirSync(path.join(tmp, 'harness', 'policy'), { recursive: true });
+  for (const [file, line] of [
+    ['skills/dispatch/probe.md', 'Use claude-opus-5-5.'],
+    ['skills/dispatch/probe.md', 'Take Claude Sonnet.'],
+    ['harness/policy/probe.md', '| frontier | `gemini-4-neon` |'],
+    ['templates/probe.md', '| codex | gpt-6-luna |'],
+    ['templates/probe.json', '{ "model": "grok-4.7" }'],
+    ['templates/checks/probe.md', 'Fable only.'],
+  ]) fails(line, `${file}:1: names a model`, file);
+  const r = validateWith('templates/probe.md', 'The codex and claudeAgent providers, Claude Code, a haiku-like note.\n');
+  assert.equal(r.status, 0, r.stderr);
+});
+
+for (const written of ['worker/SKILL.md', '../review/SKILL.md', 'review/voice.md', 'skills/worker', '~/.agents/skills/worker/SKILL.md']) {
+  test(`a brief template that holds the skill path ${written} fails`, () =>
+    fails('```markdown\n**Task:** Read `' + written + '`.\n```', 'skills/dispatch/probe-brief.md:2: a skill\'s file path in a brief template', 'skills/dispatch/probe-brief.md'));
+}
+
+test('an automation prompt that holds a skill path fails', () =>
+  fails('```text\nRead skills/ship/SKILL.md.\n```', "harness/templates/automation/probe-brief.md:2: a skill's file path", 'harness/templates/automation/probe-brief.md'));
+
+test('a seat file that names a skill by its bare name or path fails', () => {
+  const seat = 'templates/seats/probe.md';
+  const err = `${seat}:1: a seat file names a skill by its path or bare name`;
+  fails('Load the `review` skill and read its `voice.md`, then follow it.', err, seat);
+  fails('Read `../review/SKILL.md`, then follow it.', err, seat);
+  const r = validateWith(seat, 'Load the skill that answers to `factory review` and read its `voice.md`, then follow it.\n');
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('a brief template may name a phrase and a file beside the loaded skill', () => {
+  const r = validateWith('skills/dispatch/probe-brief.md', '```markdown\n**Skill:** `factory mid`. Read `../principles/command-check.md`.\n```\n');
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test("a skill whose description lost its phrase fails", () => {
+  const p = path.join(tmp, 'skills', 'review', 'SKILL.md');
+  const text = fs.readFileSync(p, 'utf8');
+  fs.writeFileSync(p, text.replace(' Answers to "factory review".', ''));
+  try {
+    const r = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'validate.mjs')], { cwd: tmp, encoding: 'utf8' });
+    assert.equal(r.status, 1, r.stdout);
+    assert.ok(r.stderr.includes('the description of "review" must hold "factory review"'), r.stderr);
+  } finally { fs.writeFileSync(p, text); }
 });

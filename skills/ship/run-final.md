@@ -14,9 +14,10 @@ instead: a follow-up reverts it.
 
 ## 9. The final PR
 
-It is ready when every issue is merged or left out and git merges it into the
-default branch with no conflict. Its review takes the `final, one stage` or
-the `final` row of `../review/pattern.md`, which gives the voices of each
+It is ready when every issue is merged or left out, git merges it into the
+default branch with no conflict, and the task's lead has checked the whole
+([run.md](run.md), "Who checks what"). Its review takes the `final, one stage`
+or the `final` row of `../review/pattern.md`, which gives the voices of each
 stage, the bar and the cap. Every voice is fresh, with a clean context. The
 review pack holds the request and the text of every issue, since the PR has no
 closing keyword. In every stage the level is what `review` says for more than
@@ -71,7 +72,9 @@ that, work goes on, and a new ask is made on the new head.
 
 **The merge.** The default branch takes it only on the owner's word for this
 PR, pinned to the head asked about. No standing grant, plan or earlier word
-covers it.
+covers it. One thing gives that word ahead: the project's
+`Merge into a protected branch` switch. Read `../dispatch/switches.md` before
+the ask; where it covers this PR, merge on it, with no ask.
 
 **After the merge.** Before its branch is deleted (so before the merge, on a
 host that deletes it by itself), close each left-out child PR. A left-out

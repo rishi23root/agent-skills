@@ -17,7 +17,7 @@
 ### Out of scope
 
 ### Technical Dependencies
-- **Level:** junior | mid | senior
+- **Level:** mid | senior | 10x
 - **Mode:** build | plan | frame
 - **Risk:** normal | high
 - **Weight:** heavy | rescue (only on heavy work or a rescue; else leave the line out)
@@ -29,6 +29,7 @@
 - **Blocked by:** <ticket links, or an open final PR, or none>
 - **Base:** default branch | <branch of the blocking ticket> | <the run's integration branch>
 - **One PR with:** <issues> (only on a group's lead; else leave the line out)
+- **Sub-issue of:** <the task's issue> (only on a sub-issue; else leave the line out)
 ```
 
 ## Why each line exists
@@ -47,9 +48,15 @@
 | Blocked by | A ticket is built before the thing it needs exists |
 | Base | A stacked ticket is cut from the wrong branch and cannot merge |
 | One PR with | A group's thread leaves a member unbuilt (read `../ship/run.md` before you write this line) |
+| Sub-issue of | No one knows which task's lead checks a sub-issue |
+
+**Level** names the lead's seat: read `../improve/lead.md` when you write the
+line. `junior` is allowed
+too, for a ticket with no lead: a build with no plan step.
 
 **Weight** is the one line that takes a builder off its level's tier: the
-thread starts on the heavy row of the seniority policy. Write `rescue` for a
+thread starts on the heavy row of the seniority policy, unless its level's tier
+is already above that row's. Write `rescue` for a
 rescue, and `heavy` for any other heavy or case-sensitive work (`dispatch`,
 `heavy-child.md`). Risk `high` alone is neither: it raises the review. Put the word
 first; a reason may follow in brackets.

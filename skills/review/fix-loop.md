@@ -13,12 +13,13 @@ is not a round.
 
 1. **One plan, one fix pass.** The PR's thread weighs every finding, makes
    one plan ([council.md](council.md), "Weighing the answers") and fixes it
-   in one pass, from the ticket, the PR and the outcomes. After the rounds that did not clear, counted by the limit in
+   in one pass, from the ticket, the PR and the outcomes. A lead hands that
+   fix to the piece's builder: read `../dispatch/builder.md` before it. After the rounds that did not clear, counted by the limit in
    `../policy/review.md`, on a row that still
    has a round left, the fix is a
    rescue: the thread's one heavy child makes it
    (`../dispatch/heavy-child.md`), unless the thread already runs on the
-   frontier tier. A second rescue on one PR is made by the same heavy child,
+   frontier tier or above. A second rescue on one PR is made by the same heavy child,
    one at a time, never by a second one.
 2. **A fresh round only after a blocking fix, or a round below the bar**
    (point 4). Then all the voices run again, as a new round, in the order

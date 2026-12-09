@@ -1,6 +1,6 @@
 ---
 name: improve
-description: Turns a rough request into a clear agent brief. Does not code.
+description: Turns a rough request into a clear agent brief. Does not code. Answers to "factory improve".
 metadata:
   layer: "2"
   role: front-door
@@ -74,15 +74,15 @@ question and stops.
    never into the goal.
 
 7. **Size it and rate the risk** with [sizing.md](sizing.md). State the size,
-   the risk and the level and mode the table points to. It is a
+   the risk, the mode and the level, a seat of the seniority policy. It is a
    recommendation: `factory` or the owner decides. A worker that called you
-   builds the brief only when the table points at its level or a lower one;
+   builds the brief only when that level is its own or a lower one;
    otherwise it escalates with the brief attached.
 
 8. **Leave holes open.** A missing fact that would change the design goes
    under Open questions, each with a recommended answer drawn from this
    project, not other products, worded so "yes" accepts it. It stays open
-   until the owner answers: never act on your own recommendation. When a quick
+   until the owner or a switch answers: never act on your own recommendation. When a quick
    experiment could settle it, say so instead of asking for an opinion. A
    missing fact that would not change the design goes under Assumptions with
    the choice you made.

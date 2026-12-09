@@ -20,6 +20,8 @@ thread reads only the rule another file sends it to.
 - **Final PR:** the PR from the integration branch into the default branch.
 - **Child PR:** an issue thread's PR whose base is the integration branch.
 - **Group:** three or more approved issues built as one PR (rule 1).
+- **Sub-issue:** an issue a task's lead filed for one feature, because the
+  task could not stay one thread. Its `Sub-issue of` line names the task.
 - **Orchestrator:** here, the session the owner opened with `factory`, or one
   handed its run by a handoff note. Never the dispatcher, a worker, a helper or
   an issue thread.
@@ -31,8 +33,9 @@ Plan the PRs before the first issue starts.
 1. **One issue, one PR.** The hard default. A request that needs one PR: that
    PR goes to the default branch, with no integration branch.
 2. **Two or more PRs for one request:** an integration branch. An example is
-   a feature whose parts are only usable, and only worth judging, together.
-   Each issue is still one PR.
+   a task split into sub-issues: several features that depend on each other
+   and are too large to review as one diff. Each issue is still one PR, and
+   the final PR is the one integration PR.
 3. **A group.** Three or more issues that are all about the same thing share
    one PR. It is rare. It is allowed only when all four of these hold,
    written on the lead issue with the reason:
@@ -67,6 +70,34 @@ into the default branch finishes there. An issue is in one run at a time.
   keyword. Into an integration branch, you close the members first, then the
   lead, and take `ready-for-agent` off each.
 - **The lead is dropped:** take the lead off the members' `Blocked by` lines.
+
+## Who checks what
+
+The check follows the split, in both forms: pieces that subagents build
+inside one thread, and sub-issues in a run.
+
+1. **Whoever handed a piece out checks it first,** against the plan written
+   for that piece. Inside a thread, the lead checks each piece
+   (read `../dispatch/builder.md` when you hand one out). In a run, each
+   sub-issue's lead checks its own pieces that way; then the task's lead
+   checks the sub-issue's PR against the plan it wrote for that sub-issue,
+   before the child merges (rule 4).
+2. **The lead that took the task checks the whole:** the full plan beside
+   what was built, piece by piece, and whether the pieces work together.
+   Inside a thread, after the last piece and before the review starts. In a
+   run, on the integration branch, before the final PR's review starts
+   (rule 9).
+
+In a run, the task's lead is the thread on the task issue that filed the
+sub-issues. When it has ended, the orchestrator starts a thread on the task
+issue again, at its Level, for these checks. Each check is a comment on the
+PR it covers that starts `LEAD CHECK: pass` or `LEAD CHECK: fail`, and names
+the head it read. A failed check goes back to whoever built the piece, as a
+review finding does.
+
+Small checks at each step, then one clear read at the top: the review, at
+the strongest model its row allows. No check skips a level, at risk `normal`
+or `high`, and a review never stands in for one of these checks.
 
 ## 6. Conflicts, follow-ups and a moved base
 

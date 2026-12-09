@@ -1,6 +1,6 @@
 ---
 name: factory
-description: Manager. Turns any task into a reviewed result. Start here if unsure.
+description: Manager. Turns any task into a reviewed result. Start here if unsure. Answers to "factory orchestration" only.
 metadata:
   layer: "0"
   role: manager
@@ -31,6 +31,13 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
 `../principles/command-check.md`. Unless the task is an issue or
 `/factory #N`, step 1 opens with `../improve/SKILL.md`: read it now.
 
+When the main checkout has a `.factory`, read its `## Switches` and `## Notes`
+before step 1 (which copy: `../dispatch/dot-factory.md`). If it says `Project
+on hold: yes`, or a row names no switch, read `../dispatch/switches.md`
+before you act: step 1 starts no locator and no council voice, and step 2
+files no issue. On hold: say so and stop. A row with no switch: ask the
+owner to fix it.
+
 ## The loop
 
 1. **Intake.** A run another agent started on an issue is its thread,
@@ -43,11 +50,15 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    risk and, unless it was a plain question, a brief with a suggested level.
    `trivial` goes to step 3, anything larger to step 2.
 
+   As the orchestrator, title this thread `Orchestrator: <the task in a few
+   words>` at your first step, and again when the task changes.
+
 2. **File, then stop.** Above `trivial`, whatever the size and risk, the
    owner reads the issue before anything is built, unless a standing grant
    covers it. You edit no product file, open no PR and start no thread.
    - **Look for a twin first** in the open issues and PRs: a match gets a
      comment with what is new, not a second issue.
+   - **Code change**: read `../review/requirements.md` before you file.
    - **File one issue per unit that will be one PR**: read
      `../tickets/ticket-format.md` before you file, and fill it from the brief: its size, and each
      open question with a recommended answer. Mark `Touches` expected. Label
@@ -66,12 +77,11 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    `trivial` task: answer it, or make the change here and leave it
    uncommitted with the check you ran. Do not commit to the default branch,
    and do not push. Go to step 8: no worker, no review thread, no log row.
-   When you pick a level, read `../policy/seniority.md`. `small` goes to one
-   `worker`, `junior` or `mid`, in build mode. `feature` goes to `mid` and
-   `project` to `senior`, each in plan mode, starting with the spec gate
-   (read `../spec/SKILL.md` when that gate starts: it lists the exemptions).
-   `fog` goes to `senior` in frame mode, which frames it and hands back; then
-   size it again.
+   When you pick a level, read `../improve/lead.md`. `small` goes to one
+   `worker` in build mode. `feature` and `project` are plan mode, starting
+   with the spec gate (read `../spec/SKILL.md` when that gate starts: it
+   lists the exemptions). `fog` is frame mode, which frames it and hands
+   back; then size it again.
 
 4. **Run the worker.** Before you start a thread, read
    `../dispatch/role-orchestrator.md` and `../policy/fleet.md`. As the
@@ -79,18 +89,17 @@ Before step 1, read `../dispatch/harness.md` and the page it sends you to,
    with no tracker each brief the owner approved here, gets its own thread
    ("The go-ahead"). Your context holds the plan. Once the owner
    approves an issue, read [orchestrator.md](orchestrator.md): how you read
-   the owner, run the queue, keep the ledger, ask to merge and relay the word.
+   the owner, run the queue, keep the ledger, ask to merge, and merge.
    If your brief says to start nothing, start nothing and report.
 
 5. **Check what comes back**: read `../dispatch/start-thread.md` when a
-   thread reports. A
-   "done" is a claim, and someone not the author reviews the work. Start
-   the review without asking the owner. When work comes back, read
-   `../ship/SKILL.md` for when the review is due, for a worker's PR and your
-   own, and `../review/SKILL.md` for how, with its fix loop and round cap.
+   thread's label changes or a worker reports: it says what each one asks
+   of you. A "done" is a claim, and someone not the author reviews the
+   work. Read `../ship/SKILL.md` for when a review is due and who starts
+   it, and `../review/SKILL.md` for how, with its fix loop and round cap.
 
-6. **Ship.** Once a PR is up to ship, read `../ship/SKILL.md`. Merge only when the owner has said to
-   merge this change, or it is a child PR of your own integration run (read
+6. **Ship.** Once a PR is up to ship, read `../ship/SKILL.md`. Merge only on the owner's word for this
+   change or a `.factory` switch, or when it is a child PR of your own integration run (read
    `../ship/run-orchestrator.md` when you run one). Gate not met: the PR stays open and you
    say why.
 

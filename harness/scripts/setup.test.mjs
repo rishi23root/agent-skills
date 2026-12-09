@@ -21,12 +21,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT } from '../../scripts/lib.mjs';
+import { tableUnder } from './context.mjs';
 import { tempDir } from './test-tmp.mjs';
 
 const SETUP = path.join(ROOT, 'harness', 'scripts', 'setup.mjs');
 const TOKEN = 'gho_NEVERPRINTTHISTOKEN';
 const EMAIL = 'never-print@example.com';
-const ISSUE_LABELS = ['needs-triage', 'needs-info', 'needs-owner', 'ready-for-agent', 'in-progress', 'ready-for-human', 'wontfix'];
+const ISSUE_LABELS = ['needs-triage', 'needs-info', 'needs-owner', 'ready-for-agent', 'in-progress', 'blocked', 'paused', 'ready-for-human', 'wontfix'];
 // needs-owner serves both.
 const PR_LABELS = ['under-review', 'changes-asked', 'at-gate'];
 const LABELS = [...ISSUE_LABELS, ...PR_LABELS];
@@ -239,7 +240,7 @@ test('a name that is not plain text never reaches a command', () => {
   const profile = `- **Mode:** pilot\n\n| Default | Used here |\n|---|---|\n| \`ready-for-agent\` | \`${evil}\` |\n`;
   const w = world({ answers: { 'gh label list *': say([]), [PROTECTION]: UNPROTECTED }, files: { 'docs/agents/factory.md': profile } });
   const labels = find(w.rows().rows, 'Tracker labels');
-  assert.equal(labels.fix.match(/gh label create/g).length, 9, 'the nine plain names still get their command');
+  assert.equal(labels.fix.match(/gh label create/g).length, 11, 'the eleven plain names still get their command');
   assert.match(labels.fix, /1 name in the profile's "Used here" column/);
   const check = find(w.rows('--require-check', 'ci`id`,$(id)').rows, 'protected');
   assert.doesNotMatch(check.fix, /gh api/);
@@ -462,13 +463,13 @@ test('missing labels are named, each with its create command; the profile can re
   const some = { 'gh label list *': say([{ name: 'wontfix' }, { name: 'agent-ready' }]) };
   const plain = find(world({ answers: some }).rows().rows, 'Tracker labels');
   assert.equal(plain.state, 'missing');
-  assert.equal(plain.fix.split(' ; ').length, 9);
+  assert.equal(plain.fix.split(' ; ').length, 11);
   assert.match(plain.fix, /gh label create "ready-for-agent" --repo octo\/demo/);
 
   const profile = '- **Mode:** pilot\n\n| Default | Used here |\n|---|---|\n| `ready-for-agent` | `agent-ready` |\n';
   const renamed = find(world({ answers: some, files: { 'docs/agents/factory.md': profile } }).rows().rows, 'Tracker labels');
   assert.doesNotMatch(renamed.fix, /ready-for-agent|agent-ready/);
-  assert.equal(renamed.fix.split(' ; ').length, 8);
+  assert.equal(renamed.fix.split(' ; ').length, 10);
 
   // A "Used here" cell that only says the line is open is not a label name.
   const open = '- **Mode:** pilot\n\n| Default | Used here |\n|---|---|\n| `needs-info` | not set |\n| `needs-triage` | none |\n';
@@ -599,13 +600,13 @@ test('an override line launch.mjs would refuse, a file that is not there, and a 
 
 test('the draft profile fills what the repository shows and leaves the rest open', () => {
   const pkg = JSON.stringify({ scripts: { test: 'vitest', lint: 'eslint .', build: 'tsc -b', dev: 'vite' } });
-  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}', 'README.md': '# demo', 'CHANGELOG.md': '' } });
+  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}', 'README.md': '# demo', 'CHANGELOG.md': '', 'decisions.md': '' } });
   const { code, out } = w.setup('--draft-profile');
   assert.equal(code, 0);
   for (const line of [
     '- **Name:** demo', '- **Default branch:** main', '- **Docs paths:** README.md, CHANGELOG.md', '- **Kind:** GitHub issues',
     '| Install | `npm ci` |', '| Unit tests | `npm run test` |', '| Lint | `npm run lint` |', '| Build | `npm run build` |', '| Run the app | `npm run dev` |',
-    '- **Merge method:** squash', '| Type check | |', '- **Glossary:** path, or none',
+    '- **Decision records:** decisions.md', '- **Merge method:** squash', '| Type check | |', '- **Glossary:** path, or none',
   ]) assert.ok(out.includes(line + '\n'), `draft has the line: ${line}`);
   assert.match(out, /^- \*\*Mode:\*\* pilot\./m);
   assert.doesNotMatch(out, /Copy this file/);
@@ -684,6 +685,95 @@ test('the AppArmor profile names the bwrap found on this machine, with version f
   const none = run(path.join(w.tmp, 'bin'));
   assert.equal(none.status, 1, 'a codex with no bundled bwrap next to it gives no profile');
   assert.equal(none.stdout, '');
+});
+
+test('--move-state moves the old .factory/ folder, keeps its ledger and ignores the new names', () => {
+  const w = world();
+  const dir = tempDir('move-state-');
+  const at = (...p) => path.join(dir, ...p);
+  const move = () => node([SETUP, '--move-state', '--project', dir], { env: w.env });
+  sh('git', ['init', '-q'], { cwd: dir, env: w.env });
+  fs.mkdirSync(at('.factory'));
+  fs.writeFileSync(at('.factory', 'ledger.md'), 'ledger line\n');
+  fs.writeFileSync(at('.factory', 'dispatcher-cursor.md'), 'cursor line\n');
+  fs.writeFileSync(at('.gitignore'), 'node_modules/\n.factory/');
+  const r = move();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
+  assert.equal(fs.readFileSync(at('.factory-state', 'dispatcher-cursor.md'), 'utf8'), 'cursor line\n');
+  assert.ok(!fs.existsSync(at('.factory')), 'the name is free for the settings file');
+  assert.equal(fs.readFileSync(at('.gitignore'), 'utf8'), 'node_modules/\n.factory/\n.factory-state/\n.factory\n');
+  assert.match(move().stdout, /Nothing to move/);
+  // A ledger already in the new folder is never overwritten, and the old one stays.
+  fs.mkdirSync(at('.factory'));
+  fs.writeFileSync(at('.factory', 'ledger.md'), 'second ledger\n');
+  const kept = move();
+  assert.equal(kept.status, 1);
+  assert.match(kept.stderr, /ledger\.md/);
+  assert.equal(fs.readFileSync(at('.factory-state', 'ledger.md'), 'utf8'), 'ledger line\n');
+  assert.equal(fs.readFileSync(at('.factory', 'ledger.md'), 'utf8'), 'second ledger\n');
+});
+
+test('--move-state asks git: a .factory rule that a later line takes back is added again', () => {
+  const w = world();
+  const git = (...a) => sh('git', a, { cwd: w.proj, env: w.env });
+  const move = () => {
+    fs.mkdirSync(path.join(w.proj, '.factory'));
+    fs.writeFileSync(path.join(w.proj, '.factory', 'ledger.md'), 'x\n');
+    const r = node([SETUP, '--move-state', '--project', w.proj], { env: w.env });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    fs.rmSync(path.join(w.proj, '.factory-state'), { recursive: true });
+  };
+  const ignore = () => fs.readFileSync(path.join(w.proj, '.gitignore'), 'utf8');
+  const BACK = '.factory-state/\n.factory\n!.factory\n';
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), BACK);
+  move();
+  assert.equal(ignore(), `${BACK}.factory\n`);
+  assert.match(git('check-ignore', '-v', '.factory'), /^\.gitignore:4:\.factory\t/);
+  // A rule that holds is not written twice.
+  move();
+  assert.equal(ignore(), `${BACK}.factory\n`);
+  // A rule kept on this machine only does not count.
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory-state/\n');
+  fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
+  fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
+  move();
+  assert.equal(ignore(), '.factory-state/\n.factory\n');
+});
+
+test('the settings file line: missing, the old folder with its move command, present', () => {
+  const line = (files) => find(world({ files }).rows().rows, 'Settings file');
+  assert.equal(line({}).state, 'missing');
+  assert.match(line({}).fix, /Project files/);
+  assert.match(line({ '.factory/ledger.md': 'x\n' }).fix, /--move-state/);
+  assert.equal(line({ '.factory': '## Notes\n', '.gitignore': '.factory\n' }).state, 'ok');
+});
+
+test('a .factory the project neither ignores nor tracks is reported; ignored or committed is ok', () => {
+  const w = world({ files: { '.factory': '## Notes\n' } });
+  const line = () => find(w.rows().rows, 'Settings file');
+  assert.equal(line().state, 'missing');
+  assert.match(line().fix, /\.gitignore/);
+  // A rule kept on this machine does not count: a global exclude, or the
+  // repository's local exclude file.
+  const global = path.join(w.home, 'ignore-everywhere');
+  fs.writeFileSync(global, '.factory\n');
+  sh('git', ['config', 'core.excludesFile', global], { cwd: w.proj, env: w.env });
+  sh('git', ['check-ignore', '-q', '.factory'], { cwd: w.proj, env: w.env });
+  assert.equal(line().state, 'missing', 'a global exclude');
+  sh('git', ['config', '--unset', 'core.excludesFile'], { cwd: w.proj, env: w.env });
+  fs.mkdirSync(path.join(w.proj, '.git', 'info'), { recursive: true });
+  fs.writeFileSync(path.join(w.proj, '.git', 'info', 'exclude'), '.factory\n');
+  assert.equal(line().state, 'missing', 'the local exclude file');
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n!.factory\n');
+  assert.equal(line().state, 'missing', 'a rule taken back');
+  fs.writeFileSync(path.join(w.proj, '.gitignore'), '.factory\n');
+  assert.equal(line().state, 'ok');
+  fs.rmSync(path.join(w.proj, '.gitignore'));
+  fs.rmSync(path.join(w.proj, '.git', 'info', 'exclude'));
+  sh('git', ['add', '.factory'], { cwd: w.proj, env: w.env });
+  assert.equal(line().state, 'ok');
+  assert.match(line().found, /committed/);
 });
 
 test('the harness line is one unknown line that points at the settings table', () => {
@@ -838,12 +928,194 @@ test('unused tools: the check writes nothing', () => {
   assert.deepEqual([snapshot(w.home), snapshot(w.proj)], before);
 });
 
-test("this repository's own settings file holds the deny list and nothing else, and the docs give the same list", () => {
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8')), { permissions: { deny: UNUSED } });
+test("this repository's own settings file holds the deny list and the three start-up switches and nothing else, and the docs give the same list", () => {
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, '.claude', 'settings.json'), 'utf8')), { disableBundledSkills: true, disableClaudeAiConnectors: true, includeGitInstructions: false, permissions: { deny: UNUSED } });
   const row = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 't3.md'), 'utf8').split('\n').find((l) => l.startsWith('| Unused tools denied |'));
-  const guide = fs.readFileSync(path.join(ROOT, 'harness', 'skills', 'factory-setup', 'machine.md'), 'utf8');
-  for (const name of UNUSED) for (const [where, textIn] of [['t3.md row', row], ['machine.md', guide]]) assert.ok(textIn?.includes(`\`${name}\``) || textIn?.includes(`"${name}"`), `${where} names ${name}`);
-  for (const textIn of [row, guide]) assert.match(textIn, /43,848 to 26,066/);
+  const page = fs.readFileSync(path.join(ROOT, 'harness', 'docs', 'context-claude.md'), 'utf8');
+  for (const name of UNUSED) for (const [where, textIn] of [['t3.md row', row], ['context-claude.md', page]]) assert.ok(textIn?.includes(`\`${name}\``) || textIn?.includes(`"${name}"`), `${where} names ${name}`);
+  for (const textIn of [row, page]) assert.match(textIn, /43,848 to 26,066/);
+});
+
+// ---- the context trim ----
+const FACTORY = `## Models
+
+| Seat | Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|---|
+| junior | claudeAgent | small-model | low | medium |
+| junior | codex | other-small | high | high |
+
+## Councils
+
+| Provider | Model | Reasoning: default | Reasoning: highest |
+|---|---|---|---|
+| claudeAgent | big-model | high | max |
+`;
+// Codex's plugin list is answered "absent" unless a test says otherwise: a failed
+// answer reads as "unclear", which the trim now treats as a reason to hold plugin lines.
+const trimWorld = (files = {}, { answers = {}, ...opts } = {}) => world({
+  files: { '.factory': FACTORY, ...files },
+  answers: { 'codex plugin list --json': say([]), ...answers },
+  ...opts,
+});
+const at = (w, file) => fs.readFileSync(path.join(w.proj, file), 'utf8');
+const trimRun = (w, ...a) => { const r = w.setup('--trim', ...a); assert.equal(r.code, 0, r.err + r.out); return r.out; };
+const contextLine = (w) => find(w.rows().rows, 'Unused tools and skills off in this project');
+
+test('trim: without --apply it shows what it would write and writes nothing', () => {
+  const w = trimWorld();
+  const before = [snapshot(w.home), snapshot(w.proj)];
+  const out = trimRun(w);
+  assert.match(out, /Nothing is written without --apply/);
+  assert.match(out, /add deny Artifact/);
+  assert.match(out, /add web_search = "disabled"/);
+  assert.match(out, /Cursor\n {2}No known way\. Checked/);
+  assert.match(out, /Antigravity\n {2}No known way\. Checked/);
+  assert.match(out, /Only you can set these[\s\S]*syncClaudeAiSkills/);
+  assert.deepEqual([snapshot(w.home), snapshot(w.proj)], before);
+});
+
+test('trim: --apply writes the settings and the seat files; a second run changes nothing', () => {
+  const w = trimWorld();
+  assert.equal(contextLine(w).state, 'missing');
+  const home = snapshot(w.home);
+  trimRun(w, '--apply');
+  const settings = JSON.parse(at(w, '.claude/settings.json'));
+  assert.deepEqual(settings.permissions.deny, UNUSED);
+  assert.deepEqual([settings.disableBundledSkills, settings.disableClaudeAiConnectors, settings.includeGitInstructions], [true, true, false]);
+  assert.doesNotMatch(at(w, '.claude/settings.json'), /syncClaudeAi/);
+  assert.equal(at(w, '.codex/config.toml'), 'web_search = "disabled"\n\n[skills.bundled]\nenabled = false\n\n[apps._default]\nenabled = false\n\n[plugins._default]\nenabled = false\n');
+  const junior = at(w, '.claude/agents/junior.md');
+  assert.match(junior, /^---\nname: junior\ndescription: .+\nmodel: small-model\neffort: low\ntools: .+\n---\n/);
+  assert.doesNotMatch(junior.match(/^tools: (.*)$/m)[1], /Agent|Task/);
+  const voice = at(w, '.claude/agents/review-voice.md');
+  assert.match(voice, /\nmodel: big-model\neffort: high\n/);
+  assert.doesNotMatch(voice.match(/^tools: (.*)$/m)[1], /Agent|Task|Edit|Write/);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.codex', 'agents')), 'no seat file for a provider that cannot start one by name');
+  const once = snapshot(w.proj);
+  assert.match(trimRun(w, '--apply'), /nothing to add/);
+  assert.equal(snapshot(w.proj), once);
+  assert.equal(snapshot(w.home), home, 'nothing user-level is written');
+  assert.equal(contextLine(w).state, 'ok');
+});
+
+test('trim: an existing settings file keeps every line it had, and its own values', () => {
+  const settings = '{\n  "model": "x",\n  "includeGitInstructions": true,\n  "permissions": {\n    "allow": ["Bash(ls)"],\n    "deny": [\n      "Bash(rm *)",\n      "Artifact"\n    ]\n  }\n}\n';
+  const config = '# mine\nmodel = "m"\nweb_search = "cached"\nnotes = """\n[not.a.table]\n"""\n\n[skills.bundled]\n# why\nother = 1\n\n[apps]\n_default = { enabled = true }\n';
+  const w = trimWorld({ '.claude/settings.json': settings, '.codex/config.toml': config, '.claude/agents/junior.md': 'my own junior\n' });
+  const out = trimRun(w, '--apply');
+  const [json, toml] = [at(w, '.claude/settings.json'), at(w, '.codex/config.toml')];
+  for (const [before, after] of [[settings, json], [config, toml]]) {
+    const left = after.split('\n');
+    for (const line of before.split('\n')) assert.ok(left.splice(left.indexOf(line), left.includes(line) ? 1 : 0).length, `lost: ${line}`);
+  }
+  const data = JSON.parse(json);
+  assert.equal(data.includeGitInstructions, true);
+  assert.deepEqual([...data.permissions.deny].sort(), [...UNUSED, 'Bash(rm *)'].sort());
+  assert.deepEqual(data.permissions.allow, ['Bash(ls)']);
+  assert.match(toml, /\[skills\.bundled\]\nenabled = false\n# why/);
+  assert.doesNotMatch(toml, /"disabled"|\[apps\._default\]/);
+  assert.match(toml, /\[plugins\._default\]\nenabled = false/);
+  assert.equal(at(w, '.claude/agents/junior.md'), 'my own junior\n');
+  assert.match(out, /kept your value of includeGitInstructions/);
+});
+
+test('trim: Codex plugin lines are held while the factory may be a Codex plugin', () => {
+  const plugin = (answer) => ({ answers: { 'codex plugin list --json': answer } });
+  for (const state of ['on', 'unclear']) {
+    const answer = state === 'on' ? say([{ id: 'agent-skills@rishi23root', enabled: true }]) : say('not json');
+    const w = trimWorld({}, plugin(answer));
+    const out = trimRun(w, '--apply', '--provider', 'codex');
+    const toml = at(w, '.codex/config.toml');
+    assert.doesNotMatch(toml, /plugins\._default/, state);
+    assert.match(toml, /\[apps\._default\]\nenabled = false/, state);
+    assert.match(out, new RegExp(`left out plugins\\._default\\.enabled: the factory may be installed as a Codex plugin here \\(\`codex plugin list\` says ${state}\\)`), state);
+    const record = JSON.parse(at(w, 'docs/agents/context-trim.json'));
+    assert.ok(!record.codex.includes('plugins._default.enabled'), state);
+  }
+  const off = trimWorld({}, plugin(say([{ id: 'agent-skills@rishi23root', enabled: false }])));
+  const out = trimRun(off, '--apply', '--provider', 'codex');
+  assert.match(at(off, '.codex/config.toml'), /\[plugins\._default\]\nenabled = false/);
+  assert.doesNotMatch(out, /left out/);
+});
+
+test('trim: a file with Windows line endings keeps them', () => {
+  const w = trimWorld({ '.codex/config.toml': 'model = "m"\r\n\r\n[a]\r\nb = 1\r\n' });
+  trimRun(w, '--apply', '--provider', 'codex');
+  assert.doesNotMatch(at(w, '.codex/config.toml'), /(?<!\r)\n/);
+});
+
+test('trim: small settings files stay valid', () => {
+  for (const before of ['{}', '{"permissions":{}}', '{"permissions":{"deny":[]}}', '{"a":"[{\\"}","permissions":{"allow":[]}}', '']) {
+    const w = trimWorld({ '.claude/settings.json': before });
+    trimRun(w, '--apply', '--provider', 'claude');
+    const data = JSON.parse(at(w, '.claude/settings.json'));
+    assert.deepEqual(data.permissions.deny, UNUSED, before);
+    assert.equal(data.disableBundledSkills, true, before);
+  }
+});
+
+test('trim: a tool the owner kept or removed stays on', () => {
+  const w = trimWorld();
+  trimRun(w, '--apply', '--keep', 'Workflow', '--keep', 'seat:review-voice');
+  const deny = () => JSON.parse(at(w, '.claude/settings.json')).permissions.deny;
+  assert.ok(!deny().includes('Workflow'));
+  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents/review-voice.md')));
+  const data = JSON.parse(at(w, '.claude/settings.json'));
+  data.permissions.deny = data.permissions.deny.filter((t) => t !== 'Artifact');
+  delete data.disableBundledSkills;
+  fs.writeFileSync(path.join(w.proj, '.claude/settings.json'), JSON.stringify(data));
+  fs.rmSync(path.join(w.proj, '.claude/agents/junior.md'));
+  const out = trimRun(w, '--apply');
+  assert.match(out, /left on: Artifact/);
+  assert.ok(!deny().includes('Artifact') && !deny().includes('Workflow'));
+  assert.equal(JSON.parse(at(w, '.claude/settings.json')).disableBundledSkills, undefined);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents/junior.md')));
+  assert.equal(contextLine(w).state, 'ok');
+});
+
+test('trim: with no .factory no seat file is written, and one added later gets them', () => {
+  const w = world();
+  assert.match(trimRun(w, '--apply'), /\.factory names no model/);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.claude/agents')));
+  fs.writeFileSync(path.join(w.proj, '.factory'), FACTORY);
+  trimRun(w, '--apply');
+  assert.ok(fs.existsSync(path.join(w.proj, '.claude/agents/junior.md')));
+});
+
+test('trim: nothing is written to a user-level folder, through a link, or over a file it cannot read', { skip: process.platform === 'win32' }, () => {
+  // The home folder as the project: its .claude folder is the user-level one.
+  const w = trimWorld();
+  fs.writeFileSync(path.join(w.home, '.factory'), FACTORY);
+  const home = snapshot(w.home);
+  const r = node([SETUP, '--project', w.home, '--trim', '--apply'], { env: w.env });
+  assert.match(r.stdout, /Claude Code\n {2}nothing written/);
+  assert.equal(snapshot(w.home), home);
+
+  const linked = trimWorld();
+  fs.mkdirSync(path.join(linked.proj, '.claude'));
+  fs.symlinkSync(path.join(linked.home, 'elsewhere.json'), path.join(linked.proj, '.claude', 'settings.json'));
+  assert.match(trimRun(linked, '--apply', '--provider', 'claude'), /nothing written/);
+  assert.ok(!fs.existsSync(path.join(linked.home, 'elsewhere.json')));
+
+  const broken = trimWorld({ '.claude/settings.json': '{ // mine\n}' });
+  assert.match(trimRun(broken, '--apply', '--provider', 'claude'), /fix it by hand/);
+  assert.equal(at(broken, '.claude/settings.json'), '{ // mine\n}');
+});
+
+test('trim: a provider with no project file to trim is never run', () => {
+  const w = trimWorld();
+  // Cursor has no project file to trim, so its CLI must not be run at all.
+  const marker = path.join(w.tmp, 'cursor-ran');
+  fs.writeFileSync(path.join(w.tmp, 'bin', 'cursor-agent'), `#!/usr/bin/env node\nrequire('fs').writeFileSync(${JSON.stringify(marker)}, 'ran');\n`, { mode: 0o755 });
+  trimRun(w);
+  assert.ok(!fs.existsSync(marker), 'cursor-agent was run by --trim');
+});
+
+test('trim: its options are refused outside it, and a --keep that names nothing stops', () => {
+  const w = trimWorld();
+  for (const a of [['--apply'], ['--keep', 'Artifact'], ['--trim', '--keep', 'Artefact'], ['--trim', '--provider', 'pi']]) {
+    assert.equal(w.setup(...a).code, 2, a.join(' '));
+  }
 });
 
 test('running it twice changes nothing in the home folder or the project', () => {
@@ -951,4 +1223,220 @@ test('install writes the owner line only when asked, and keeps it on a later run
     assert.match(note(), new RegExp(`^- owner: ${NAME}$`, 'm'), 'a run without --owner keeps the line');
     assert.equal(install('--owner').status, 1, '--owner with no name stops');
   }
+});
+
+// ---- the project's own files (--init) -----------------------------------------
+const model = (id, ...levels) => ({ id, ...(levels.length ? { options: [{ id: 'fastMode', values: [false, true] }, { id: 'effort', values: levels }] } : {}) });
+const REPORT = { providers: [
+  { providerInstanceId: 'alpha', canRunChildTask: true, models: [model('a-small', 'low', 'medium'), model('a-mid', 'low', 'high', 'ultra'), model('a-big', 'high', 'max')] },
+  { providerInstanceId: 'beta', canRunChildTask: true, omittedModels: 2, models: [model('b-auto')] },
+  { providerInstanceId: 'gamma', canRunChildTask: false, models: [model('g-off', 'low')] },
+] };
+const row = (seat, id, level = 'low') => ({ seat, provider: 'alpha', model: id, default: level, highest: level });
+const CHOICES = {
+  models: [row('junior', 'a-small'), row('mid', 'a-mid'), row('senior', 'a-big', 'high'), { seat: '10x', provider: 'beta', model: 'b-auto' }],
+  councils: [{ provider: 'beta', model: 'b-auto' }],
+  agents: { project: 'A demo.', check: '`npm test`' },
+};
+// A project with the report and the choices outside it, and the --init command.
+function initWorld(choices = CHOICES, files = {}, report = REPORT) {
+  const w = world({ files });
+  const input = (name, data) => { const f = path.join(w.tmp, name); fs.writeFileSync(f, JSON.stringify(data)); return f; };
+  const base = ['--init', '--report', input('report.json', report), ...(choices ? ['--choices', input('choices.json', choices)] : [])];
+  return { ...w, input, init: (...a) => w.setup(...base, ...a) };
+}
+const switchRows = (md) => Object.fromEntries(tableUnder(md, 'Switches').map((r) => [r.Switch, r.Value]));
+
+test('init: an empty repository gets the files and the git lines, and a second run changes nothing', () => {
+  const w = initWorld();
+  const empty = snapshot(w.proj);
+  const preview = w.init();
+  assert.equal(preview.code, 0, preview.err);
+  assert.equal(snapshot(w.proj), empty, 'the preview writes nothing');
+  assert.equal(w.init('--apply').code, 0);
+  assert.equal(at(w, '.gitignore'), '.factory\n');
+  assert.equal(at(w, '.gitattributes'), 'decisions.md merge=union\n');
+  assert.equal(at(w, 'decisions.md'), fs.readFileSync(path.join(ROOT, 'templates', 'decision.md'), 'utf8'));
+  assert.match(at(w, 'AGENTS.md'), /What it is:\*\* A demo\.\n.*`npm test`\n.*Never touch:\*\* not set\n/);
+  for (const file of ['.factory', 'AGENTS.md']) assert.ok(preview.out.includes(at(w, file)), `${file}: shown is written`);
+  const after = snapshot(w.proj);
+  const again = w.init('--apply');
+  assert.equal(again.code, 0, again.err);
+  assert.match(again.out, /Nothing to write/);
+  assert.equal(snapshot(w.proj), after);
+  assert.equal(find(w.rows().rows, 'Agent instructions').state, 'ok');
+});
+
+test('init: the file holds the accepted rows and no other, and the seats read back', () => {
+  const w = initWorld({ models: [row('junior', 'a-small')] });
+  assert.equal(w.init('--apply').code, 0);
+  const md = at(w, '.factory').replace(/<!--[\s\S]*?-->/g, '');
+  assert.deepEqual(tableUnder(md, 'Models').map((r) => [r.Seat, r.Model]), [['junior', 'a-small'], ['mid', ''], ['senior', ''], ['10x', '']]);
+  assert.deepEqual(tableUnder(md, 'Councils').map((r) => r.Model), ['']);
+});
+
+test('init: in a worktree it says where .factory goes, and in the main checkout it does not', () => {
+  const w = initWorld();
+  sh('git', ['commit', '--quiet', '--allow-empty', '-m', 'base'], { cwd: w.proj, env: w.env });
+  const wt = path.join(w.tmp, 'wt');
+  sh('git', ['worktree', 'add', '--quiet', '-b', 'side', wt], { cwd: w.proj, env: w.env });
+  const main = fs.realpathSync(w.proj);
+  const base = ['--init', '--report', w.input('report.json', REPORT), '--choices', w.input('choices.json', CHOICES)];
+  const inWorktree = node([SETUP, '--project', wt, ...base], { env: w.env });
+  assert.equal(inWorktree.status, 0, inWorktree.stderr);
+  assert.match(inWorktree.stdout, /This is a worktree\./);
+  assert.ok(inWorktree.stdout.includes(main), 'the note names the main checkout');
+  const inMain = w.init();
+  assert.equal(inMain.code, 0, inMain.err);
+  assert.doesNotMatch(inMain.out, /This is a worktree\./);
+});
+
+test('init: an AGENTS.md that exists is not written, and a folder of records stays as it is', () => {
+  const w = initWorld(CHOICES, { 'AGENTS.md': 'mine\n', 'docs/adr/0001.md': 'old\n' });
+  const r = w.init('--apply');
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /AGENTS\.md: exists, kept as it is/);
+  assert.equal(at(w, 'AGENTS.md'), 'mine\n');
+  assert.ok(!fs.existsSync(path.join(w.proj, 'decisions.md')));
+});
+
+test('init: the list has every model that can run and none that cannot', () => {
+  const out = initWorld(null).init().out;
+  for (const id of ['a-small', 'a-mid', 'a-big', 'b-auto']) assert.match(out, new RegExp(`\\| ${id} \\|`));
+  assert.doesNotMatch(out, /g-off|gamma|ultra/);
+  assert.match(out, /Not complete: beta has 2 more/);
+});
+
+test('init: a model that cannot run, or a level it does not offer, is refused and nothing is written', () => {
+  for (const [models, why] of [
+    [[{ seat: 'junior', provider: 'gamma', model: 'g-off', default: 'low', highest: 'low' }], /cannot run now/],
+    [[row('junior', 'a-small', 'max')], /must each be one of low, medium/],
+    [[{ ...row('junior', 'a-small'), default: 'medium' }], /default is above the highest/],
+    [[row('boss', 'a-small')], /no seat "boss"/],
+  ]) {
+    const w = initWorld({ models });
+    const before = snapshot(w.proj);
+    const r = w.init('--apply');
+    assert.equal(r.code, 2);
+    assert.match(r.err, why);
+    assert.equal(snapshot(w.proj), before);
+  }
+});
+
+test('init: seats that share a model are named, as a lack of models or as a poor pick', () => {
+  const two = { models: [row('junior', 'a-small'), row('mid', 'a-small')] };
+  assert.match(initWorld(two).init().out, /junior and mid seats share a-small, though 4 models can run/);
+  const one = { providers: [{ providerInstanceId: 'alpha', canRunChildTask: true, models: [model('a-small', 'low')] }] };
+  assert.match(initWorld(two, {}, one).init().out, /Only 1 model can run, so the junior and mid seats share a-small/);
+  assert.doesNotMatch(initWorld().init().out, /seats share/);
+});
+
+test('init: a mode fills the switches, no answer takes the careful one, and the name is not stored', () => {
+  const written = (choices) => { const w = initWorld(choices); assert.equal(w.init('--apply').code, 0); return at(w, '.factory'); };
+  const careful = switchRows(written({}));
+  assert.deepEqual([careful['Start work'], careful['Merge into an integration branch'], careful.Review], ['ask', 'ask', 'full']);
+  const full = written({ mode: 'fully automated', switches: { 'Threads at most': '3' } });
+  assert.deepEqual(switchRows(full), { 'File issues': 'ready', 'Start work': 'auto', 'Owner questions': 'decide', 'Merge into an integration branch': 'auto',
+    Review: 'diff', 'Merge into a protected branch': 'all', 'Protected branches': 'default', 'Threads at most': '3', 'Project on hold': 'no' });
+  assert.doesNotMatch(full, /automated/i);
+  assert.match(initWorld({ switches: { Review: 'none' } }).init().err, /"none" is not a value of Review/);
+});
+
+test('init: a committed .factory gets no ignore line', () => {
+  const w = initWorld({ ...CHOICES, commit: true });
+  assert.equal(w.init('--apply').code, 0);
+  assert.ok(!fs.existsSync(path.join(w.proj, '.gitignore')));
+});
+
+test('init: typed again, it names the rows that cannot run and leaves the file alone', () => {
+  const old = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| junior | gamma | g-off | | |\n| mid | beta | b-other | | |\n| senior | alpha | a-big | | |\n';
+  const w = initWorld(null, { '.factory': old });
+  const r = w.init('--apply');
+  assert.match(r.out, /junior seat: gamma g-off cannot run now/);
+  assert.match(r.out, /mid seat: beta b-other is not named in the report/);
+  assert.match(r.out, /no model for the 10x seat/);
+  assert.match(r.out, /no "## Switches" section/);
+  assert.doesNotMatch(r.out, /a-big cannot/);
+  assert.equal(at(w, '.factory'), old);
+});
+
+test('init: a backticked model and a seat in another case count; a reasoning value not allowed is a gap with its message', () => {
+  const md = '## Models\n\n| Seat | Provider | Model | Reasoning: default | Reasoning: highest |\n|---|---|---|---|---|\n| Junior | gamma | `g-small` | | |\n| mid | beta | b-big | huge | high |\n| senior | alpha | a-big | | |\n';
+  const w = initWorld(null, { '.factory': md });
+  const r = w.init('--apply');
+  assert.doesNotMatch(r.out, /no model for the junior seat/);
+  assert.match(r.out, /a row of seat "mid" needs both reasoning cells from low, medium, high, xhigh, max/);
+  assert.equal(at(w, '.factory'), md);
+});
+
+test('init: a file that is a link out of the project is not written', { skip: process.platform === 'win32' }, () => {
+  const w = initWorld();
+  const outside = path.join(w.home, 'attributes');
+  fs.writeFileSync(outside, 'theirs\n');
+  fs.symlinkSync(outside, path.join(w.proj, '.gitattributes'));
+  assert.equal(w.init('--apply').code, 1);
+  assert.equal(fs.readFileSync(outside, 'utf8'), 'theirs\n');
+});
+
+test('init: a .factory that is there but not ignored gets the line, and the file stays', () => {
+  const w = initWorld(null, { '.factory': '## Notes\n' });
+  assert.match(w.init().out, /\.gitignore: add the line `\.factory`/);
+  assert.equal(w.init('--apply').code, 0);
+  assert.equal(at(w, '.gitignore'), '.factory\n');
+  assert.equal(at(w, '.factory'), '## Notes\n');
+});
+
+// A project with a history: one commit per entry, each writing the files named.
+function historyWorld(commits, files = {}) {
+  const w = world({ files });
+  const git = (...a) => sh('git', a, { cwd: w.proj, env: w.env });
+  commits.forEach((names, i) => {
+    for (const name of names) {
+      fs.mkdirSync(path.dirname(path.join(w.proj, name)), { recursive: true });
+      fs.appendFileSync(path.join(w.proj, name), `change ${i}\n`);
+    }
+    git('add', '-A');
+    git('commit', '--quiet', '-m', `change ${i}`);
+  });
+  return { ...w, git };
+}
+const hot = (rows) => rows.filter((r) => r.check.startsWith('Hot file'));
+
+test('hot files: one file touched by most commits is named with a fix, and nothing is edited', () => {
+  const w = historyWorld(Array.from({ length: 12 }, (_, i) => (i % 4 ? ['src/routes.js', `src/f${i}.js`] : [`src/f${i}.js`])));
+  const before = snapshot(w.proj);
+  const { rows } = w.rows();
+  assert.deepEqual(hot(rows).map((r) => [r.check, r.state, r.need, r.found]),
+    [['Hot file `src/routes.js`', 'missing', 'optional', 'changed by 9 of the last 12 changes']]);
+  assert.match(hot(rows)[0].fix, /discovery by file name or folder/);
+  assert.equal(snapshot(w.proj), before, 'setup edits nothing');
+});
+
+test('hot files: each kind gets its own fix, and one git already merges by union is left out', () => {
+  const names = ['CHANGELOG.md', 'db/schema.sql', 'api/client.generated.ts', 'package-lock.json', 'web/page.html', 'decisions.md'];
+  const w = historyWorld(Array.from({ length: 10 }, () => [...names, 'api/old.js']), { '.gitattributes': 'decisions.md merge=union\n', 'web/page.html': '<!-- Generated by a script. -->\n' });
+  // Taken out of git but still on disk: nobody can collide on it any more.
+  w.git('rm', '--quiet', '--cached', 'api/old.js');
+  const fix = Object.fromEntries(hot(w.rows().rows).map((r) => [r.check.slice(10, -1), r.fix]));
+  assert.deepEqual(Object.keys(fix).sort(), ['CHANGELOG.md', 'api/client.generated.ts', 'db/schema.sql', 'package-lock.json', 'web/page.html']);
+  assert.match(fix['CHANGELOG.md'], /merge=union/);
+  assert.match(fix['db/schema.sql'], /new migration file/);
+  assert.match(fix['api/client.generated.ts'], /not committed/);
+  assert.match(fix['web/page.html'], /not committed/);
+  assert.match(fix['package-lock.json'], /install again/);
+});
+
+test('hot files: a merged branch counts once, and a short history says so', () => {
+  const w = historyWorld(Array.from({ length: 9 }, (_, i) => [`f${i}.js`]));
+  assert.deepEqual(hot(w.rows().rows).map((r) => r.state), ['unknown']);
+  // Three commits to one file on a branch, merged as one change: not hot.
+  w.git('checkout', '--quiet', '-b', 'side');
+  for (const i of [1, 2, 3]) {
+    fs.appendFileSync(path.join(w.proj, 'list.js'), `${i}\n`);
+    w.git('add', '-A');
+    w.git('commit', '--quiet', '-m', `side ${i}`);
+  }
+  w.git('checkout', '--quiet', 'main');
+  w.git('merge', '--quiet', '--no-ff', '-m', 'Merge pull request #1', 'side');
+  assert.deepEqual(hot(w.rows().rows).map((r) => [r.check, r.state]), [['Hot files', 'ok']]);
 });

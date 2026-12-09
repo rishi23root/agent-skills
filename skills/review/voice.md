@@ -1,6 +1,6 @@
 # Review voice
 
-The reviewer is independent and starts clean (`../principles/independent-review.md`).
+The reviewer is independent and starts clean.
 Check every command and write first, at every mode (`../principles/command-check.md`).
 
 ## Start-up
@@ -23,9 +23,13 @@ read that section in full, not the rest of the file; the rest adds context
 without helping. Read `../principles/bounded-output.md` when a command's output
 would be long. Bound other output.
 
-**Spec.** Does the diff do what your brief's goal and the ticket ask? Say where
-the diff and the goal differ.
-- Every acceptance check is met, with evidence (`../principles/evidence.md`).
+**Spec.** Does the diff do what your brief's task and plan ask? Answer each
+acceptance point: `<n>. met` or `not met`, and where in the diff. Then
+`Unasked:` each change the plan did not ask for, and `Missing:` each thing it
+asked for that the diff lacks; `None` is valid. No plan in your brief is itself a
+Critical finding, no run needed: it blocks, so you do not approve. Never make
+a plan from the diff.
+- Every acceptance point is met, with evidence (`../principles/evidence.md`).
   Run each check yourself when you can: the author's pasted output tells you
   what to run, not the result.
 - A visible change has screenshots: read `../principles/visual-proof.md` when
@@ -34,7 +38,9 @@ the diff and the goal differ.
 - A claimed gain has before and after numbers, or the PR labels it reasoned.
   Neither is an unmet check (read `../principles/be-empirical.md` when a
   gain is claimed).
-- Nothing was built that the ticket did not ask for.
+- Search the decision record for the diff's files. A new entry unlike the
+  diff, or an old one broken with no new entry, is an unmet check.
+- Nothing was built that the plan did not ask for.
 - Edits stay inside `Touches`, or are ones `ship`'s docs pass allows, if
   the PR says one ran.
 - Tests are at the agreed seam.
@@ -45,7 +51,8 @@ the diff and the goal differ.
 - Load: work inside loops, unbounded reads, missing limits.
 - Tests: a behaviour that changed with no test that would catch a regression
   (read `../principles/test-behaviour.md` when you judge the tests).
-- Lean: code that a higher rung of the ladder would have avoided
+- Lean: code a higher rung of the ladder would avoid, a copy of an existing
+  function, an import around a group's entry file
   (read `../principles/smallest-change.md` when you judge code).
 - Attacks: when a user can reach the change (a screen, a command, an API, an
   input file), try to break it with every attack in [attacks.md](attacks.md).
@@ -104,8 +111,8 @@ Your report opens with the two `Worst` lines ("Findings"), then the result in
 one or two lines: the verdict, a score out of 10, how many findings block,
 `no ticket` if there is none, and the commit reviewed with its patch id, the first field of
 `gh pr diff <PR> | git patch-id --stable`.
-Below it come `Level:`, `Voices:` if you wrote one, the findings with their
-commands and output, the axes still apart, one `PASS` or `FAIL` line per
+Below it come `Level:`, `Voices:` if you wrote one, the point answers with
+`Unasked:` and `Missing:`, the findings with their commands and output, the axes still apart, one `PASS` or `FAIL` line per
 project check, the attack lines and the suspicion count. Keep those labels
 exact. It has no `Factory-Review:` line: the PR's thread sets that from the
 voices' verdicts.

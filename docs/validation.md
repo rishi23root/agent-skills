@@ -9,7 +9,8 @@ code and which only by instruction.
 flowchart BT
   J[junior] -- escalates --> M[mid]
   M -- escalates --> S[senior]
-  S -- escalates --> O[Owner]
+  S -- escalates --> X[10x]
+  X -- escalates --> O[Owner]
   M -. "level its review is at" .-> J
   S -. "level its review is at" .-> M
 ```
@@ -22,7 +23,8 @@ the values below.
 |---|---|---|
 | junior | How to build what the ticket says | Anything outside the ticket, any missing fact, a new abstraction, dependency, schema or public interface |
 | mid | Design inside one module, and how a feature splits into tickets | Design across modules |
-| senior | Design across modules, and which issues may be built at once | Open design questions, and the word to merge |
+| senior | Design across modules, and which issues may be built at once | Design across the whole system; the owner's choices and the word to merge |
+| 10x | Design across the whole system, and the way out when an attempt below failed | Open design questions, and the word to merge |
 | owner | Accepting a spec, answering design questions, merging | n/a |
 
 Escalation moves the problem up with the evidence attached. It is not a
@@ -102,11 +104,11 @@ which is which.
 | An approval survives a rebase only if the patch id is unchanged, and a catch-up merge only if git resolved it alone; hand-resolved files need a recheck | The rule is in `skills/review/verdict.md`. `gate.mjs` compares the patch id, and redoes each merge since the reviewed commit to find files resolved by hand. Tested on fixture repositories (`harness/scripts/gate.test.mjs`) | **Mechanism** when the add-on is installed and called. By hand otherwise |
 | A blocking finding comes with a command and its output | `skills/review/SKILL.md`. The author and owner can rerun the command | Prose, but checkable by anyone |
 | A reviewer is from another provider, at every risk | `skills/principles/independent-review.md`, gate condition 7 in `skills/ship/SKILL.md` | Prose. `gate.mjs` cannot see providers; the owner confirms condition 7 |
-| A review is at the level one above the author (a `senior` author is reviewed at `senior`), and the reviewer loads no `worker` skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
+| A review is at the level one above the author (a `senior` or `10x` author is reviewed at `senior`), and the reviewer loads no `worker` skill | `skills/review/SKILL.md`, "Who reviews", `skills/review/level.md`, gate condition 7 | Prose. The review's `Level:` line is what the owner of the gate reads |
 | Project rules are applied to every diff | The project's `checks/` folder, read by the reviewer | Prose, with a fixed PASS or FAIL output |
 | A skill is changed only after three matching lessons and the owner's yes | `harness/skills/runlog/reflect.md` | Prose |
 | Required checks green, approval on the head commit, no changes requested, no conflicts | `harness/scripts/gate.mjs` reads the PR, when the add-on is installed. Without it, `ship` checks each by hand | **Mechanism**, once it is called. Weak where a repository requires no checks, and where author and reviewer share one account |
-| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "No builder is ever a child", and `skills/worker/build.md`. It starts helpers, the reviewer `ship` calls for among them. The one exception, a heavy child, is in `roles.md`. Nothing stops an agent that ignores the files | Prose |
+| A worker starts no builder and does not approve its own PR | `skills/dispatch/roles.md`, "What a child may edit", and `skills/worker/build.md`. It starts helpers, the reviewer `ship` calls for among them. The children that may edit are listed in `roles.md`. Nothing stops an agent that ignores the files | Prose |
 | A review starts by itself once a PR is open and its checks settle | Instruction in `ship`, "Start the review". A PR made outside the skills is covered by the `pr-opened` prompt in `harness/templates/automation`, once the owner wires it | **Prose only** |
 | Builders stay inside `Touches` | Reviewer checks the diff against the ticket | Prose, checked by a second agent |
 | The author does not review their own work | Reviewer is started fresh, by the top session (`skills/ship/SKILL.md`, "Start the review"; `skills/dispatch/roles.md`) | Prose |

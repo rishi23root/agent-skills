@@ -82,6 +82,8 @@ read before `gh` is signed in).
 | Locations | the scripts are where the skills look for them; the owner's name for chat | `local.md`, through the installer | [machine.md](machine.md) |
 | Providers | which providers can run, who manages, builds and reviews, and that a second provider can review | the Families line of the profile | [fleet.md](fleet.md) |
 | Harness settings | the settings a run relies on: permission modes, fallback, resume | nothing: the owner sets them | [fleet.md](fleet.md) |
+| Project files | `.factory` with the owner's models and mode, `AGENTS.md`, `decisions.md` | those files, `.gitignore` and `.gitattributes`, in the project | [project.md](project.md) |
+| Context | unused tools and skills are off in this project, and each seat has its definition file | the provider's settings and agent files in the project, and `docs/agents/context-trim.json` | [project.md](project.md) |
 | Profile | `docs/agents/factory.md` exists and has a mode | that file, in the project | [project.md](project.md) |
 | Verification | the project's checks fail on a wrong change, with nobody there | nothing: gaps are reported | [project.md](project.md) |
 | Guards | the default branch is protected, the tracker labels exist | the repository's settings | [project.md](project.md) |
@@ -94,7 +96,10 @@ For each section:
 1. Read its lines in the table. Every line `ok`: say so in one line and move
    on, without reading its detail file. Locations has one question the script
    does not ask: with a `local.md` next to this skill and no `owner:` line in
-   it, read [machine.md](machine.md), "The owner's name".
+   it, read [machine.md](machine.md), "The owner's name". Project files has one
+   too: with a `.factory` there, read [fleet.md](fleet.md), "Models", step 6.
+   Its `Hot files` line has one more, every time, `ok` included: make the
+   offer under "Import rules in CI" in [project.md](project.md), "Hot files".
 2. Otherwise read that section's part of the detail file: what to ask, what a
    yes allows, and what must stay the owner's act.
 3. Ask the section's questions in one batch, each with the answer you

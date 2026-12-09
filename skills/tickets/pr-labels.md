@@ -15,6 +15,13 @@ the others off. Names map per repository as the issue states do.
 | `at-gate` | Reviewed, and waits for a merge | The thread, when its final result says `at the gate` |
 | `needs-owner` | Waits for the owner's word on anything but the merge | Whoever asks the owner |
 
+- **The issue first.** The issue's label is the state its starter waits on
+  ([states.md](states.md)). Set it there, then the matching PR label,
+  where the PR has one:
+  `under-review`, `changes-asked` and `at-gate` match the issue state of the
+  same name, and `needs-owner` matches `ready-for-human`, or `blocked` only
+  when it waits for the owner's word. `in-progress` and `paused` have none:
+  leave the PR's label as it is.
 - **Never proof.** A label is a sign for people. No merge, approval or gate
   reads one: the review record for the exact head stays the test.
 - **A push to a PR at `at-gate`:** whoever pushed takes that label off at

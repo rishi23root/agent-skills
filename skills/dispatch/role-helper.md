@@ -5,4 +5,4 @@ shares.
 
 | Role | What it is | May start | Builds | Mode |
 |---|---|---|---|---|
-| **Helper** | A read-only subagent: a reader, locator, reviewer, council voice or an orchestrator's waiting helper | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |
+| **Helper** | A read-only subagent: a junior on an errand (a reader, a locator), a reviewer or a council voice | Nothing | Nothing | Its parent's, or stricter. Read-only by its brief |

@@ -1,20 +1,36 @@
 #!/usr/bin/env node
-// The checks behind the factory-setup skill (harness/skills/factory-setup/SKILL.md). It only reads:
-// it runs commands that report state, reads files, and writes nothing. The
-// skill does the asking and, on the owner's yes, the writing.
+// The checks behind the factory-setup skill (harness/skills/factory-setup/SKILL.md). The checks only
+// read: they run commands that report state and read files. The skill does the
+// asking and, on the owner's yes, the writing. Three forms write, each inside the
+// project only: --trim with --apply, --init with --apply, and --move-state.
 //
 //   node harness/scripts/setup.mjs [--project <dir>] [--require-check <name>]... [--json]
 //   node harness/scripts/setup.mjs --draft-profile [--project <dir>]
 //   node harness/scripts/setup.mjs --codex-apparmor
+//   node harness/scripts/setup.mjs --trim [--apply] [--provider <name>] [--keep <item>]... [--project <dir>]
+//   node harness/scripts/setup.mjs --move-state [--project <dir>]
+//   node harness/scripts/setup.mjs --init [--report <file>] [--choices <file>] [--apply] [--project <dir>]
 //
 // Give --require-check once per check. Each value is one name, taken whole:
 // a matrix job such as `test (ubuntu-latest, 18.x)` holds a comma.
 // The first form prints one table. Every line is `ok`, `missing` or `unknown`,
-// and every line that is not `ok` says how to fix it. `required` means a
+// and every line that is not `ok` says how to fix it. It names the hot files,
+// the ones most changes edit, one line each. `required` means a
 // factory run cannot finish without it: a logged PR at the merge gate.
 // The second form prints templates/factory.md with what it detected filled in.
 // The third prints the AppArmor profile that lets Codex's sandbox start on a
 // Linux that restricts user namespaces.
+// The fourth shows what turns each provider's unused tools and skills off in
+// the project, and writes it with --apply: its settings file and, for Claude
+// Code, one definition file per seat. Give --keep once per item to leave on.
+// The fifth moves the old `.factory/` state folder of the project's main
+// checkout to `.factory-state/`, so the name is free for the settings file, and
+// adds the ignore lines.
+// The sixth shows the project's files (`.factory`, AGENTS.md, decisions.md and
+// their git lines), and writes the absent ones with --apply. --report is what
+// the harness says can run, --choices what the owner agreed to
+// (harness/skills/factory-setup/project.md, "Project files"). A file that
+// exists is never overwritten.
 //
 // Exit code 0: no required line is missing. 1: at least one is. 2: bad usage.
 import fs from 'node:fs';
@@ -22,13 +38,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, parseArgs, posix, runlogFile } from '../../scripts/lib.mjs';
+import { PROVIDERS, readPage, readToml, seatModel, tableUnder } from './context.mjs';
+import { mainCheckout, modelRows, readSettings } from './dot-factory.mjs';
 
 const argv = process.argv.slice(2);
 const args = parseArgs(argv);
 // An option that is misspelled or has no value must not be dropped in silence:
 // the table would then answer a question the owner did not ask.
-const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false };
-const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor`); process.exit(2); };
+const OPTIONS = { project: true, 'require-check': true, json: false, 'draft-profile': false, 'codex-apparmor': false, trim: false, apply: false, provider: true, keep: true, 'move-state': false, init: false, report: true, choices: true };
+const usage = (why) => { console.error(`${why}\nusage: setup.mjs [--project <dir>] [--require-check <name>]... [--json] | --draft-profile [--project <dir>] | --codex-apparmor | --trim [--apply] [--provider <name>] [--keep <item>]... | --move-state [--project <dir>] | --init [--report <file>] [--choices <file>] [--apply] [--project <dir>]`); process.exit(2); };
 if (args._.length) usage(`unexpected argument: ${args._[0]}`);
 for (const [name, value] of Object.entries(args)) {
   if (name === '_') continue;
@@ -37,13 +55,17 @@ for (const [name, value] of Object.entries(args)) {
 }
 // --require-check may be given more than once, and parseArgs keeps only the
 // last, so every occurrence is read here, each with its own value.
-const want = [];
-argv.forEach((a, i) => {
-  if (a !== '--require-check') return;
+const every = (option) => argv.flatMap((a, i) => {
+  if (a !== option) return [];
   const v = argv[i + 1];
-  if (v === undefined || v.startsWith('--')) usage('--require-check needs a value');
-  if (v.trim()) want.push(v.trim());
+  if (v === undefined || v.startsWith('--')) usage(`${option} needs a value`);
+  return v.trim() ? [v.trim()] : [];
 });
+const want = every('--require-check');
+if (!args.trim && (args.keep || args.provider)) usage('--keep and --provider belong to --trim');
+if (!args.trim && !args.init && args.apply) usage('--apply belongs to --trim and --init');
+if (!args.init && (args.report || args.choices)) usage('--report and --choices belong to --init');
+if (args.provider && !(args.provider in PROVIDERS)) usage(`unknown provider: ${args.provider}`);
 const project = path.resolve(args.project || process.cwd());
 if (!fs.existsSync(project)) usage('no such folder: ' + project);
 if (args['codex-apparmor']) { process.stdout.write(codexProfile()); process.exit(0); }
@@ -79,6 +101,19 @@ function run(cmd, cmdArgs, { cwd = project, timeout = 15000 } = {}) {
 }
 const json = (r) => { try { return JSON.parse(r.out); } catch { return null; } };
 const uniq = (xs) => [...new Set(xs)];
+const HAS = (provider) => !run(PROVIDERS[provider].cmd, ['--version'], { timeout: 10000 }).gone;
+// Read before the --trim exit below, which needs them too.
+const plugin = readJson(path.join(ROOT, '.claude-plugin', 'plugin.json')) || {};
+const market = readJson(path.join(ROOT, '.claude-plugin', 'marketplace.json')) || {};
+const pluginId = `${plugin.name}@${market.name}`;
+const codexHome = process.env.CODEX_HOME || path.join(HOME, '.codex');
+// Codex's plugin list is asked once per run: the trim and the check both ask.
+// Declared here, not next to trimPlan, because the --trim exit runs first.
+let codexPlugin;
+const codexPluginState = () => (codexPlugin ??= pluginState('codex', codexHome));
+if (args.trim) { trim(every('--keep')); process.exit(0); }
+if (args['move-state']) process.exit(moveState(mainCheckout(project)));
+if (args.init) process.exit(init());
 
 const rows = [];
 const add = (section, check, need, state, found, fix = '') => rows.push({ section, check, need, state, found, fix });
@@ -122,8 +157,7 @@ else {
 // file and the user's count as one. Both are only read: the user-level file is
 // the owner's, and the script prints nothing from either but these names. The
 // numbers are in "Settings the factory relies on" in harness/docs/t3.md.
-const UNUSED_TOOLS = ['Artifact', 'Workflow', 'ScheduleWakeup', 'ReportFindings', 'NotebookEdit', 'CronCreate', 'CronDelete', 'CronList',
-  'RemoteTrigger', 'PushNotification', 'DesignSync', 'SendToProject', 'SendToProjectContext'];
+const UNUSED_TOOLS = readPage('claude').items.filter((i) => i.deny).map((i) => i.id);
 const claudeHome = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, '.claude');
 const settingsFiles = [['the project file', path.join(project, '.claude', 'settings.json')], ['the user-level file', path.join(claudeHome, 'settings.json')]].map(([name, file]) => {
   const data = readJson(file);
@@ -135,6 +169,16 @@ add('Machine', `Unused Claude Code tools denied (${UNUSED_TOOLS.length})`, 'opti
   [kept.length ? `${kept.length} of ${UNUSED_TOOLS.length} not denied: ${kept.join(', ')}` : `all ${UNUSED_TOOLS.length} denied`,
     ...settingsFiles.filter((f) => f.broken).map((f) => `${f.name} cannot be read as JSON`)].join('; '),
   kept.length ? 'Only if you use Claude Code: the factory-setup skill shows the list and the measured numbers, then asks you: "Unused tools" in harness/skills/factory-setup/machine.md' : '');
+
+// What --trim would still add. It reads only, as every line here does.
+const untrimmed = ['claude', 'codex'].filter((p) => HAS(p)).flatMap((p) => {
+  const plan = trimPlan(p);
+  const n = plan.problem ? 0 : plan.add.length + plan.seats.filter((x) => x.text).length;
+  return plan.problem ? [`${p}: ${plan.problem}`] : n ? [`${p}: ${n} to add`] : [];
+});
+add('Context', 'Unused tools and skills off in this project', 'optional', untrimmed.length ? 'missing' : 'ok',
+  untrimmed.join('; ') || 'nothing left to add',
+  untrimmed.length ? 'The factory-setup skill shows what it would write and asks: "Context trim" in harness/skills/factory-setup/project.md' : '');
 
 // ---- 2. GitHub --------------------------------------------------------------
 add('GitHub', 'GitHub CLI (`gh`)', 'required', hasGh ? 'ok' : 'missing',
@@ -213,9 +257,6 @@ const profile = readText(path.join(project, PROFILE));
 if (args['draft-profile']) { process.stdout.write(draftProfile()); process.exit(0); }
 
 // ---- 3. skills reachable ----------------------------------------------------
-const plugin = readJson(path.join(ROOT, '.claude-plugin', 'plugin.json')) || {};
-const market = readJson(path.join(ROOT, '.claude-plugin', 'marketplace.json')) || {};
-const pluginId = `${plugin.name}@${market.name}`;
 const marketRepo = (String(plugin.repository || '').match(/github\.com\/([^/]+\/[^/.]+)/) || [])[1];
 const linkCmd = `node ${repoPath}/scripts/install.mjs --project ${projectPath}`;
 
@@ -265,7 +306,6 @@ function agent(name, cmd, cliHome, dirs, installFix, offFix = installFix) {
   reach.push(state);
 }
 const at = (...p) => path.join(...p, 'skills');
-const codexHome = process.env.CODEX_HOME || path.join(HOME, '.codex');
 agent('Claude Code', 'claude', claudeHome, [at(project, '.claude'), at(HOME, '.claude')],
   `claude plugin install ${plugin.name} --marketplace ${marketRepo}`, `claude plugin enable ${pluginId}`);
 agent('Codex', 'codex', codexHome, [at(project, '.agents'), at(HOME, '.agents'), at(HOME, '.codex')],
@@ -348,8 +388,13 @@ else {
     mode ? '' : `Set the Mode line in ${PROFILE} to \`pilot\`. Only the owner moves it to \`steady\``);
 }
 if (profile !== null) policyOverrides(profile);
+settingsFile(mainCheckout(project));
+const absent = [fs.existsSync(path.join(topFolder(), 'AGENTS.md')) ? '' : 'AGENTS.md', decisionRecord(topFolder()) ? '' : 'a decision record'].filter(Boolean);
+add('Project', 'Agent instructions and a decision record', 'optional', absent.length ? 'missing' : 'ok', absent.length ? `no ${absent.join(', no ')}` : 'both present',
+  absent.length ? 'The factory-setup skill shows them and writes them on a yes: "Project files" in harness/skills/factory-setup/project.md' : '');
 add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a script does not run a project\'s commands',
   'The factory-setup skill runs them on a yes: "Verification" in harness/skills/factory-setup/project.md');
+if (inRepo) hotFiles(topFolder());
 
 // ---- 8. repository guards ---------------------------------------------------
 if (!slug || !branch) {
@@ -476,6 +521,83 @@ add('Test run', 'A factory run is logged for this repository', 'optional', logge
   logged ? `${logged} logged run${logged > 1 ? 's' : ''} for ${slug}` : slug ? 'none in the run log' : 'the repository could not be read',
   logged ? '' : `In a fresh session, type: ${TEST_TASK}`);
 
+// ---- the project's .factory ---------------------------------------------------
+// git is asked, never the text of a file: a later "!" line takes a rule back.
+// Only the project's own .gitignore counts, since a rule kept on this machine
+// (a global exclude, .git/info/exclude) is not there on the next one.
+// -v prints "<file>:<line>:<pattern>".
+function ignoredByProject(main, name) {
+  return /^\.gitignore:\d+:(?!!)/.test(run('git', ['check-ignore', '--no-index', '-v', name], { cwd: main }).out);
+}
+// The file itself is tracked: the owner shares it. Files tracked inside the old
+// folder are not that choice.
+function committedSettings(main) {
+  return run('git', ['ls-files', '--', '.factory'], { cwd: main }).out === '.factory';
+}
+
+// The name is the settings file's (skills/dispatch/dot-factory.md). It was a
+// folder of local state, which moves to .factory-state/.
+function settingsFile(main) {
+  const found = main && fs.lstatSync(path.join(main, '.factory'), { throwIfNoEntry: false });
+  const folder = found?.isDirectory();
+  // git ignores it by default. A committed one is the owner's choice to share.
+  const inGit = found && !folder && run('git', ['rev-parse', '--git-dir'], { cwd: main }).ok;
+  const committed = inGit && committedSettings(main);
+  const loose = inGit && !committed && !ignoredByProject(main, '.factory');
+  add('Project', 'Settings file `.factory`', 'optional', found && !folder && !loose ? 'ok' : 'missing',
+    folder ? 'the old state folder holds the name' : loose ? 'present, but the project\'s `.gitignore` does not ignore it'
+      : committed ? 'committed: shared with the project' : found ? 'present' : 'none: each seat runs on the model of the session that starts it',
+    folder ? `node ${repoPath}/harness/scripts/setup.mjs --move-state --project ${projectPath}`
+      : loose ? 'Add the line `.factory` to `.gitignore`. To share the file instead, commit it'
+        : found ? '' : 'The factory-setup skill asks for your models and a mode, then writes it: "Project files" in harness/skills/factory-setup/project.md');
+}
+
+// Adds lines at the end of a file, keeping every line it had.
+function appendLines(file, lines) {
+  const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  fs.writeFileSync(file, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`);
+}
+
+// Moves, never overwrites: a file already in the new folder stays, and its old
+// twin stays where it was, so no ledger is lost.
+function moveState(main) {
+  const old = main && path.join(main, '.factory');
+  if (!old || !fs.lstatSync(old, { throwIfNoEntry: false })?.isDirectory()) {
+    console.log('Nothing to move: there is no `.factory/` folder.');
+    return 0;
+  }
+  const next = path.join(main, '.factory-state');
+  const there = fs.lstatSync(next, { throwIfNoEntry: false });
+  if (there && !there.isDirectory()) { console.error('`.factory-state` exists and is not a folder: nothing was moved.'); return 1; }
+  fs.mkdirSync(next, { recursive: true });
+  const kept = fs.readdirSync(old).filter((name) => {
+    if (fs.lstatSync(path.join(next, name), { throwIfNoEntry: false })) return true;
+    fs.renameSync(path.join(old, name), path.join(next, name));
+    return false;
+  });
+  // Outside git nothing can be committed, so there is no rule to write. The
+  // settings file's line goes last.
+  const ignore = path.join(main, '.gitignore');
+  const inGit = run('git', ['rev-parse', '--git-dir'], { cwd: main }).ok;
+  const wanted = !inGit ? [] : [['.factory-state', '.factory-state/'], ...(committedSettings(main) ? [] : [['.factory', '.factory']])];
+  // The old folder is gone before git is asked about the file's name.
+  if (!kept.length) fs.rmdirSync(old);
+  const missing = wanted.filter(([name]) => !ignoredByProject(main, name));
+  const lines = missing.map(([, line]) => line);
+  if (lines.length) appendLines(ignore, lines);
+  const still = missing.filter(([name]) => !ignoredByProject(main, name)).map(([name]) => name);
+  if (still.length) {
+    console.error(`git still does not ignore ${still.join(', ')} by the project's .gitignore. Fix that file by hand.`);
+    return 1;
+  }
+  if (kept.length) {
+    console.error(`Left in \`.factory/\`, because \`.factory-state/\` has the same name: ${kept.map(text).join(', ')}. Merge them by hand, then run this again.`);
+    return 1;
+  }
+  console.log(`Moved \`.factory/\` to \`.factory-state/\`.${lines.length ? ` Added to .gitignore: ${lines.join(', ')}.` : ''}`);
+  return 0;
+}
+
 // ---- the project's policy overrides ------------------------------------------
 // A project's copy of a policy file goes stale when the core file gains a
 // section, a column or a row (docs/specs/modular-load/policy.md). The lines are
@@ -598,7 +720,7 @@ function draftProfile() {
   set('Default branch', branch || (hasGit ? run('git', ['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']).out.replace(/^origin\//, '') : ''));
   set('Spec', here('docs/spec.md', 'SPEC.md', 'docs/specs'));
   set('Glossary', here('docs/glossary.md', 'GLOSSARY.md', 'CONTEXT.md'));
-  set('Decision records', here('docs/adr', 'docs/decisions'));
+  set('Decision records', here('decisions.md', 'docs/decisions.md', 'docs/adr', 'docs/decisions'));
   set('Docs paths', ['README.md', 'CHANGELOG.md'].filter((f) => here(f)).join(', '));
   set('Checks folder', here('checks') ? 'checks/' : '');
   set('Kind', repo?.hasIssuesEnabled ? 'GitHub issues' : here('docs/tickets') ? 'committed files in `docs/tickets/`' : '');
@@ -634,6 +756,465 @@ function draftProfile() {
   }
   set('Mode', 'pilot. Leave it as pilot until one ticket has gone the whole way. Only the owner changes this line');
   return text;
+}
+
+// ---- the context trim ---------------------------------------------------------
+// ---- hot files ----------------------------------------------------------------
+// The files most changes edit: threads that run at once meet there. One change
+// is one commit on the current branch's own line, so a merged PR counts once.
+// It reads the history and proposes; it changes no code.
+function hotFiles(top) {
+  const log = run('git', ['-c', 'core.quotePath=false', 'log', '--first-parent', '--diff-merges=first-parent', '--no-renames', '--name-only', '--format=%x01', '-n', '200'], { cwd: top });
+  const changes = log.out.split('\x01').map((c) => c.split('\n').filter(Boolean)).filter((c) => c.length);
+  if (!log.ok || changes.length < 10) {
+    return add('Project', 'Hot files', 'optional', 'unknown', log.ok ? `only ${changes.length} changes in the history: too few to tell` : 'the history could not be read',
+      'Run this again once the project has ten changes in its full history');
+  }
+  const count = new Map();
+  for (const file of changes.flat()) count.set(file, (count.get(file) || 0) + 1);
+  // Hot: in a fifth of the changes or more. A file git no longer tracks, or
+  // already merges by keeping both sides, is no longer a place to collide.
+  // Git is asked about the most changed first, and no more once five are found:
+  // one bulk commit can put hundreds of files over the line.
+  const over = [...count].filter(([, n]) => n * 5 >= changes.length).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const live = (file) => run('git', ['--literal-pathspecs', 'ls-files', '--error-unmatch', '--', file], { cwd: top }).ok
+    && !run('git', ['check-attr', 'merge', '--', file], { cwd: top }).out.endsWith(': union');
+  const hot = [];
+  for (const entry of over) if (hot.length < 5 && live(entry[0])) hot.push(entry);
+  if (!hot.length) return add('Project', 'Hot files', 'optional', 'ok', `no file is in a fifth of the last ${changes.length} changes`);
+  for (const [file, n] of hot) {
+    add('Project', `Hot file \`${text(file)}\``, 'optional', 'missing', `changed by ${n} of the last ${changes.length} changes`,
+      `${hotFix(top, file)}. Setup changes no code: "Hot files" in harness/skills/factory-setup/project.md`);
+  }
+}
+
+// The start of a file only: a hot file may be a large bundle.
+function firstBytes(file, size) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const buffer = Buffer.alloc(size);
+    return buffer.toString('utf8', 0, fs.readSync(fd, buffer, 0, size, 0));
+  } catch { return ''; } finally { if (fd !== undefined) fs.closeSync(fd); }
+}
+
+// The usual fix for each kind of hot file, told by its name or its first lines.
+function hotFix(top, file) {
+  const name = file.toLowerCase();
+  // A mark a generator leaves: its tag, its warning, or a comment saying so.
+  const marked = () => { const head = firstBytes(path.join(top, file), 1000); return /@generated|DO NOT EDIT/.test(head) || /^\s*(<!--|\/\/|\/\*|#)\s*generated by /im.test(head); };
+  if (/(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|cargo\.lock|go\.sum|poetry\.lock|uv\.lock|gemfile\.lock|composer\.lock)$/.test(name)) return 'A lockfile stays committed: after a conflict, run the install again instead of merging it by hand';
+  if (/(^|\/)(dist|build|generated|__generated__)\/|\.(min|generated)\./.test(name) || marked()) return 'A generated file is not committed: build it where it is used';
+  if (/(^|\/)(changelog|changes|history|news)(\.\w+)?$|(^|\/)decisions\.md$/.test(name)) return 'Mark an append-only file `merge=union` in `.gitattributes`, so git keeps both sides';
+  if (/schema/.test(name)) return 'A schema change is one new migration file, never an edit to a shared one';
+  if (/(^|\/)(locales?|i18n|translations?|lang)\/|\.(po|arb|strings)$/.test(name)) return 'Split the translations by domain, one file each, found by folder';
+  if (/(^|\/)(index|mod|__init__|routes?|router|urls|commands?|registry|container|providers?|exports)\.\w+$/.test(name)) return 'A central list becomes discovery by file name or folder';
+  return 'If each change adds an entry here, make it discovery by file name or folder; if not, split the file by domain';
+}
+
+// ---- the project's own files (--init) -----------------------------------------
+// The models come from the harness's report and the rows from the owner's
+// choices: no model is named in this repository. The preview and the write
+// build the same text, so the table shown is the table written.
+function topFolder() {
+  const r = run('git', ['rev-parse', '--show-toplevel']);
+  return r.ok ? r.out : project;
+}
+function decisionRecord(top) {
+  return ['decisions.md', 'docs/decisions', 'docs/adr'].find((p) => fs.existsSync(path.join(top, p)));
+}
+
+// A name that may stand in a table cell.
+function cellWord(v) { return typeof v === 'string' && /^[\w./:@[\]-]+$/.test(v); }
+
+// What can run a worker now, from the harness's report: provider -> model ->
+// its reasoning levels, and how many models the report did not name.
+function readReport(file) {
+  const data = readJson(path.resolve(file));
+  if (!Array.isArray(data?.providers)) usage(`--report ${file}: not JSON with a "providers" list`);
+  const can = new Map();
+  const unnamed = new Map();
+  const words = ['low', 'medium', 'high', 'xhigh', 'max'];
+  for (const p of data.providers) {
+    if (p?.canRunChildTask !== true || !cellWord(p.providerInstanceId)) continue;
+    const models = can.get(p.providerInstanceId) || new Map();
+    for (const m of p.models || []) {
+      if (!cellWord(m?.id)) continue;
+      const option = (m.options || []).find((o) => /effort|reasoning|thought|thinking/i.test(o?.id) && (o.values || []).some((v) => words.includes(v)));
+      models.set(m.id, words.filter((w) => option?.values.includes(w)));
+    }
+    can.set(p.providerInstanceId, models);
+    if (p.omittedModels > 0) unnamed.set(p.providerInstanceId, p.omittedModels);
+  }
+  return { can, unnamed };
+}
+
+// The modes of "Modes" in project.md, and the values of each switch.
+function switchPolicy() {
+  const page = (...p) => readText(path.join(ROOT, ...p));
+  const bare = (s) => s.replace(/`/g, '');
+  const modes = tableUnder(page('harness', 'skills', 'factory-setup', 'project.md'), 'Modes')
+    .map(({ Mode, For, ...values }) => ({ name: Mode, values: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, bare(v)])) }));
+  const values = new Map(tableUnder(page('skills', 'policy', 'switches.md'), 'Switches')
+    .map((r) => [r.Switch, [...r['Values, most careful first'].matchAll(/`([^`]+)`/g)].map((m) => m[1])]));
+  return { modes, values };
+}
+
+function readChoices(file, report, seats) {
+  if (!file) return {};
+  const choices = readJson(path.resolve(file));
+  const bad = (why) => usage(`--choices: ${why}`);
+  const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  if (!object(choices)) bad(`${file} is not a JSON object`);
+  const only = (o, keys, where) => Object.keys(o).forEach((k) => keys.includes(k) || bad(`unknown key "${k}"${where}`));
+  only(choices, ['models', 'councils', 'mode', 'switches', 'commit', 'agents', 'skip'], '');
+  for (const [list, keys] of [['models', ['seat']], ['councils', []]]) {
+    for (const row of choices[list] || []) {
+      only(row, [...keys, 'provider', 'model', 'default', 'highest'], ` in a row of ${list}`);
+      if (list === 'models' && !seats.includes(row.seat)) bad(`no seat "${row.seat}": the seats are ${seats.join(', ')}`);
+      if (!report) bad('a model row needs --report, so it is checked against what can run');
+      const levels = report.can.get(row.provider)?.get(row.model);
+      const name = `${text(row.provider)} ${text(row.model)}`;
+      if (!levels) bad(`${name} cannot run now, or the report does not name it`);
+      const [from, to] = [row.default || '', row.highest || ''];
+      if (!levels.length && (from || to)) bad(`${name} has no reasoning levels: leave default and highest out`);
+      if (levels.length && !(levels.includes(from) && levels.includes(to))) bad(`${name}: default and highest must each be one of ${levels.join(', ')}`);
+      if (levels.indexOf(from) > levels.indexOf(to)) bad(`${name}: the default is above the highest`);
+    }
+  }
+  only(choices.agents || {}, ['project', 'check', 'never'], ' in agents');
+  (choices.skip || []).forEach((f) => ['.factory', 'AGENTS.md', 'decisions.md'].includes(f) || bad(`nothing to skip is called "${f}"`));
+  return choices;
+}
+
+// The template with its three tables filled. Its comments stay.
+function settingsText(choices) {
+  const template = readText(path.join(ROOT, 'templates', 'dot-factory.md'));
+  const { modes, values } = switchPolicy();
+  const mode = choices.mode ? modes.find((m) => m.name.toLowerCase() === String(choices.mode).toLowerCase()) : modes[0];
+  if (!mode) usage(`--choices: no mode "${choices.mode}": the modes are ${modes.map((m) => m.name).join(', ')}`);
+  const switches = Object.fromEntries(tableUnder(template, 'Switches').map((r) => [r.Switch, r.Value]));
+  Object.assign(switches, mode.values);
+  for (const [name, value] of Object.entries(choices.switches || {})) {
+    if (!(name in switches)) usage(`--choices: no switch "${name}"`);
+    const ok = name === 'Protected branches' ? plain(String(value).replace(/,/g, ' '))
+      : name === 'Threads at most' ? /^([1-9]\d*|fleet)$/.test(value) : values.get(name)?.includes(value);
+    if (!ok) usage(`--choices: "${value}" is not a value of ${name}`);
+    switches[name] = String(value);
+  }
+  const line = (cells) => `|${cells.map((c) => (c ? ` ${c} ` : ' ')).join('|')}|`;
+  const fill = (md, heading, rows) => md.replace(new RegExp(`(\\n## ${heading}\\n[\\s\\S]*?\\n\\|---[^\\n]*\\n)(?:\\|[^\\n]*\\n)+`), (_, head) => `${head}${rows.map(line).join('\n')}\n`);
+  const cells = (r) => [r.provider, r.model, r.default, r.highest];
+  const models = tableUnder(template, 'Models').flatMap(({ Seat }) => {
+    const mine = (choices.models || []).filter((r) => r.seat === Seat);
+    return mine.length ? mine.map((r) => [Seat, ...cells(r)]) : [[Seat, '', '', '', '']];
+  });
+  let out = fill(template, 'Models', models);
+  if (choices.councils?.length) out = fill(out, 'Councils', choices.councils.map(cells));
+  return fill(out, 'Switches', Object.entries(switches));
+}
+
+// What an existing .factory lacks, and its rows that cannot run now.
+function settingsGaps(md, report) {
+  const template = readText(path.join(ROOT, 'templates', 'dot-factory.md'));
+  const out = ['Models', 'Councils', 'Switches', 'Notes'].filter((h) => !md.split('\n').includes(`## ${h}`)).map((h) => `no "## ${h}" section`);
+  // Model rows are read only by the shared reader: a bad row is a gap with its message.
+  const read = (seat) => {
+    try { return modelRows(md, seat); } catch (e) { out.push(e.message); return null; }
+  };
+  const seats = [];
+  for (const { Seat } of tableUnder(template, 'Models')) {
+    const rows = read(Seat);
+    if (rows?.length === 0) out.push(`no model for the ${Seat} seat`);
+    seats.push(...(rows || []).map((r) => [`${Seat} seat`, r]));
+  }
+  const pool = read(null);
+  if (pool?.length === 0) out.push('no council pool');
+  const have = tableUnder(md, 'Switches').map((r) => r.Switch);
+  for (const { Switch, Value } of tableUnder(template, 'Switches')) if (!have.includes(Switch)) out.push(`no row "${Switch}": it takes its default, ${Value}`);
+  if (!report) return [...out, 'models not checked: give --report'];
+  const rows = [...seats, ...(pool || []).map((r) => ['council pool', r])];
+  for (const [where, r] of rows) {
+    if (report.can.get(r.provider)?.has(r.model)) continue;
+    const name = `${where}: ${text(r.provider)} ${text(r.model)}`;
+    out.push(report.unnamed.has(r.provider) ? `${name} is not named in the report: search for it before you call it gone` : `${name} cannot run now: propose a replacement`);
+  }
+  return out;
+}
+
+function reportLines(report, choices, seats) {
+  console.log('\nModels that can run now:\n\n| Provider | Model | Reasoning levels |\n|---|---|---|');
+  for (const [provider, models] of report.can) for (const [model, levels] of models) console.log(`| ${provider} | ${model} | ${levels.join(', ') || 'none'} |`);
+  for (const [provider, n] of report.unnamed) console.log(`Not complete: ${provider} has ${n} more that the report does not name.`);
+  if (!choices.models?.length) return;
+  const first = seats.flatMap((s) => { const r = choices.models.find((x) => x.seat === s); return r ? [[s, r.model]] : []; });
+  const count = new Set([...report.can.values()].flatMap((m) => [...m.keys()])).size;
+  for (const model of uniq(first.map(([, m]) => m))) {
+    const share = first.filter(([, m]) => m === model).map(([s]) => s);
+    if (share.length < 2) continue;
+    console.log(count < seats.length ? `Only ${count} model${count === 1 ? '' : 's'} can run, so the ${share.join(' and ')} seats share ${model}.`
+      : `The ${share.join(' and ')} seats share ${model}, though ${count} models can run. Recommend a different one for each, unless the owner chose this.`);
+  }
+  const without = [...report.can.keys()].filter((p) => report.can.get(p).size && !(choices.councils || []).some((r) => r.provider === p));
+  if (without.length) console.log(`No council row for: ${without.join(', ')}.`);
+}
+
+function init() {
+  const top = topFolder();
+  const main = mainCheckout(project);
+  const seats = tableUnder(readText(path.join(ROOT, 'templates', 'dot-factory.md')), 'Models').map((r) => r.Seat);
+  const report = args.report ? readReport(args.report) : null;
+  const choices = readChoices(args.choices, report, seats);
+  const skip = new Set(choices.skip || []);
+  console.log(`Project files for ${posix(top)}. ${args.apply ? 'Writing.' : 'Nothing is written without --apply.'}`);
+  if (main && path.resolve(main) !== path.resolve(top)) console.log(`This is a worktree. .factory and its .gitignore line go to the main checkout, ${posix(main)}: that copy is the one that counts. AGENTS.md, decisions.md and .gitattributes go to this worktree, ${posix(top)}, on its branch.`);
+  if (report) reportLines(report, choices, seats);
+
+  // Each write: { root, file, show, append }.
+  const writes = [];
+  const create = (root, name, textOut) => writes.push({ root, name, textOut });
+  const append = (root, name, line) => writes.push({ root, name, textOut: line, append: true });
+  const note = (name, why) => console.log(`\n${name}: ${why}`);
+  const there = (p) => fs.lstatSync(p, { throwIfNoEntry: false });
+
+  const settings = main && there(path.join(main, '.factory'));
+  const inGit = main && run('git', ['rev-parse', '--git-dir'], { cwd: main }).ok;
+  if (!main) note('.factory', 'not written: this repository has no main checkout');
+  else if (settings?.isDirectory()) note('.factory', 'not written: the old state folder holds the name. Run --move-state first');
+  else if (settings) {
+    note('.factory', 'exists, kept as it is. Only the owner edits it.');
+    for (const gap of settingsGaps(readSettings(main).text || '', report)) console.log(`  - ${gap}`);
+    if (args.choices) console.log(`  Rows from your choices, for the owner to paste:\n\n${settingsText(choices).replace(/<!--[\s\S]*?-->\n*/g, '')}`);
+  } else if (skip.has('.factory')) note('.factory', 'skipped');
+  else create(main, '.factory', settingsText(choices));
+  // The ignore line, for a new file and for one that is there but loose.
+  const keptLocal = settings ? settings.isFile() && !committedSettings(main) : writes.some((w) => w.name === '.factory');
+  if (inGit && keptLocal && !choices.commit && !ignoredByProject(main, '.factory')) append(main, '.gitignore', '.factory');
+
+  const agents = choices.agents || {};
+  const fact = (v) => String(v || 'not set').replace(/\s+/g, ' ').trim();
+  if (there(path.join(top, 'AGENTS.md'))) note('AGENTS.md', 'exists, kept as it is');
+  else if (skip.has('AGENTS.md')) note('AGENTS.md', 'skipped');
+  else create(top, 'AGENTS.md', readText(path.join(ROOT, 'templates', 'agents.md')).replace(/<(project|check|never)>/g, (_, k) => fact(agents[k])));
+
+  const record = decisionRecord(top);
+  const union = 'decisions.md merge=union';
+  if (record && record !== 'decisions.md') note('decisions.md', `not written: ${record} holds the records, and stays as it is`);
+  else if (skip.has('decisions.md')) note('decisions.md', 'skipped');
+  else {
+    if (record) note('decisions.md', 'exists, kept as it is');
+    else create(top, 'decisions.md', readText(path.join(ROOT, 'templates', 'decision.md')));
+    if (!(readText(path.join(top, '.gitattributes')) || '').split('\n').includes(union)) append(top, '.gitattributes', union);
+  }
+
+  let failed = 0;
+  for (const w of writes) {
+    const full = path.join(w.root, w.name);
+    if (!mayWriteTo(full, w.root)) { note(w.name, 'not written: it is a link, or lies outside the project or in a user-level folder'); failed++; continue; }
+    note(w.name, w.append ? `add the line \`${w.textOut}\`` : `new\n\n\`\`\`\`markdown\n${w.textOut}\`\`\`\``);
+    if (!args.apply) continue;
+    if (w.append) appendLines(full, [w.textOut]);
+    else fs.writeFileSync(full, w.textOut, { flag: 'wx' });
+    if (w.name === '.gitignore' && !ignoredByProject(w.root, '.factory')) { note(w.name, 'git still does not ignore .factory. Fix that file by hand'); failed++; }
+  }
+  if (!writes.length) console.log('\nNothing to write.');
+  return failed ? 1 : 0;
+}
+
+// What each provider's page says to turn off, set in the project's own files.
+// A value the project already has stays. docs/agents/context-trim.json records
+// every item offered, so one the owner removed or kept is not added again.
+function trimRecord() { return path.join(project, 'docs', 'agents', 'context-trim.json'); }
+
+// A write may only land inside the project, never through a link that leads out
+// of it, and never in an agent's user-level folder.
+function mayWriteTo(file, root = project) {
+  const real = (p) => (fs.existsSync(p) ? fs.realpathSync(p) : path.join(real(path.dirname(p)), path.basename(p)));
+  const under = (child, dir) => child === dir || child.startsWith(dir + path.sep);
+  let isLink = false;
+  try { isLink = fs.lstatSync(file).isSymbolicLink(); } catch { /* not there */ }
+  const at = real(file);
+  const home = [process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), process.env.CODEX_HOME || path.join(os.homedir(), '.codex')];
+  return !isLink && under(at, real(root)) && !home.some((d) => under(at, real(d)));
+}
+
+// The index just inside the JSON object or array that `keys` leads to. The text
+// is known to parse.
+function jsonOpening(textIn, keys) {
+  let i = 0;
+  const space = () => { while (/\s/.test(textIn[i])) i++; };
+  const str = () => { const from = i++; while (textIn[i] !== '"') i += textIn[i] === '\\' ? 2 : 1; return JSON.parse(textIn.slice(from, ++i)); };
+  const skip = () => {
+    let depth = 0;
+    do {
+      if (textIn[i] === '"') { str(); continue; }
+      if ('{['.includes(textIn[i])) depth++;
+      else if ('}]'.includes(textIn[i])) depth--;
+      i++;
+    } while (depth > 0 || (i < textIn.length && !',}]'.includes(textIn[i])));
+  };
+  space();
+  for (const key of keys) {
+    i++;
+    for (;;) {
+      space();
+      const name = str();
+      space(); i++; space();
+      if (name === key) break;
+      skip(); space(); i++;
+    }
+  }
+  return i + 1;
+}
+
+// Adds entries at the top of an object or array, so no line already there changes.
+function jsonInsert(textIn, keys, entries) {
+  const at = jsonOpening(textIn, keys);
+  const empty = /^\s*[}\]]/.test(textIn.slice(at));
+  const pad = '  '.repeat(keys.length + 1);
+  return `${textIn.slice(0, at)}\n${entries.map((e) => pad + e).join(',\n')}${empty ? `\n${pad.slice(2)}` : ','}${textIn.slice(at)}`;
+}
+
+function tomlAdd(textIn, items) {
+  let out = textIn;
+  const tables = new Map();
+  for (const { id, value } of items) {
+    const dot = id.lastIndexOf('.');
+    const table = dot < 0 ? '' : id.slice(0, dot);
+    tables.set(table, [...(tables.get(table) || []), `${id.slice(dot + 1)} = ${value}`]);
+  }
+  for (const [table, lines] of tables) {
+    const rows = out.split('\n');
+    const { headers } = readToml(out);
+    if (table && headers.has(table)) rows.splice(headers.get(table) + 1, 0, ...lines);
+    else if (table) { out = `${out.replace(/\n*$/, '')}${out.trim() ? '\n\n' : ''}[${table}]\n${lines.join('\n')}\n`; continue; }
+    // A key outside any table goes before the first one, or it would join it.
+    else if (headers.size) rows.splice(Math.min(...headers.values()), 0, ...lines, '');
+    else { out = `${out.replace(/\n*$/, '')}${out.trim() ? '\n' : ''}${lines.join('\n')}\n`; continue; }
+    out = rows.join('\n');
+  }
+  return out;
+}
+
+// One definition file per seat that runs as a subagent, from templates/seats/.
+// Only for a provider whose page shows a subagent was started by that name.
+function seatFiles(provider, offered) {
+  if (provider !== 'claude') return [];
+  return ['junior', 'review-voice'].map((seat) => {
+    const id = `seat:${seat}`;
+    const file = `.claude/agents/${seat}.md`;
+    const full = path.join(project, file);
+    let chosen;
+    try { chosen = seatModel(project, provider, seat); } catch (e) { return { id, seat, file, note: `not written: ${e.message}`, open: true }; }
+    if (fs.existsSync(full)) {
+      const stale = chosen && !readText(full)?.includes(chosen.model);
+      return { id, seat, file, note: stale ? `kept as it is; .factory now says ${chosen.model}` : 'already there' };
+    }
+    if (offered.includes(id)) return { id, seat, file, note: 'not written: you removed it' };
+    if (!chosen) return { id, seat, file, note: 'not written: .factory names no model for this seat and provider', open: true };
+    const source = readText(path.join(ROOT, 'templates', 'seats', `${seat}.md`));
+    const [, head, body] = source.match(/^---\n([\s\S]*?)\n---\n\n?([\s\S]*)$/);
+    const field = (name) => head.match(new RegExp(`^${name}: (.*)$`, 'm'))[1];
+    const textOut = ['---', `name: ${seat}`, `description: ${field('description')}`, `model: ${chosen.model}`,
+      ...(chosen.effort ? [`effort: ${chosen.effort}`] : []), `tools: ${field('tools')}`, '---', '', body].join('\n');
+    return { id, seat, file, text: textOut, note: `new, model ${chosen.model}${chosen.effort ? `, reasoning ${chosen.effort}` : ''}` };
+  });
+}
+
+// What a run would do for one provider. Writes nothing.
+function trimPlan(provider, keep = []) {
+  const page = readPage(provider);
+  if (!page.file) return { page, add: [], seats: [], none: page.none };
+  const full = path.join(project, page.file);
+  const old = readText(full);
+  const offered = readJson(trimRecord())?.[provider] || [];
+  let have = () => null;
+  if (old?.trim() && page.kind === 'json') {
+    const data = readJson(full);
+    const deny = data?.permissions?.deny;
+    const object = (v) => v && typeof v === 'object' && !Array.isArray(v);
+    if (!object(data) || (data.permissions !== undefined && !object(data.permissions)) || (deny !== undefined && !Array.isArray(deny))) {
+      return { page, add: [], seats: [], problem: `${page.file} is not the JSON a settings file holds: fix it by hand` };
+    }
+    have = (item) => (item.deny ? (deny || []).includes(item.id) || null : item.id in data ? JSON.stringify(data[item.id]) : null);
+  } else if (old?.trim()) {
+    const { keys } = readToml(old);
+    // A table written inline, or as one value, is the project's own too.
+    have = (item) => {
+      const parts = item.id.split('.');
+      return parts.map((_, i) => keys.get(parts.slice(0, i + 1).join('.'))).find((v) => v !== undefined) ?? null;
+    };
+  }
+  const plan = { page, full, old, offered, add: [], there: [], theirs: [], left: [], held: [], seats: seatFiles(provider, offered) };
+  // The factory may be a Codex plugin here: its `plugins._default` line would turn its skills off.
+  const factoryPlugin = provider === 'codex' ? codexPluginState() : null;
+  const held = factoryPlugin === 'on' || factoryPlugin === 'unclear';
+  for (const item of page.items) {
+    const value = have(item);
+    if (held && item.id.startsWith('plugins._default')) plan.held.push({ ...item, state: factoryPlugin });
+    else if (value !== null) (item.deny || value === JSON.stringify(item.value) || value === item.value ? plan.there : plan.theirs).push(item);
+    else if (offered.includes(item.id) || keep.includes(item.id)) plan.left.push(item);
+    else plan.add.push(item);
+  }
+  return plan;
+}
+
+function trimmed({ page, old, add }) {
+  if (!old?.trim()) {
+    if (page.kind === 'toml') return tomlAdd('', add);
+    const data = Object.fromEntries(add.filter((i) => !i.deny).map((i) => [i.id, i.value]));
+    const deny = add.filter((i) => i.deny).map((i) => i.id);
+    return `${JSON.stringify(deny.length ? { ...data, permissions: { deny } } : data, null, 2)}\n`;
+  }
+  if (page.kind === 'toml') return tomlAdd(old, add);
+  const data = JSON.parse(old);
+  let out = old;
+  const top = add.filter((i) => !i.deny).map((i) => `${JSON.stringify(i.id)}: ${JSON.stringify(i.value)}`);
+  const deny = add.filter((i) => i.deny).map((i) => JSON.stringify(i.id));
+  if (deny.length && data.permissions?.deny) out = jsonInsert(out, ['permissions', 'deny'], deny);
+  else if (deny.length && data.permissions) out = jsonInsert(out, ['permissions'], [`"deny": [${deny.join(', ')}]`]);
+  else if (deny.length) top.push(`"permissions": { "deny": [${deny.join(', ')}] }`);
+  return top.length ? jsonInsert(out, [], top) : out;
+}
+
+function trim(keep) {
+  const providers = args.provider ? [args.provider] : Object.keys(PROVIDERS).filter((p) => p === 'antigravity' || !readPage(p).file || HAS(p));
+  const known = providers.flatMap((p) => [...readPage(p).items.map((i) => i.id), ...seatFiles(p, []).map((x) => x.id)]);
+  const odd = keep.find((k) => !known.includes(k));
+  if (odd) usage(`--keep ${odd}: no list has that item`);
+  console.log(`Context trim for ${posix(project)}. ${args.apply ? 'Writing.' : 'Nothing is written without --apply.'}`);
+  const record = readJson(trimRecord()) || {};
+  if (fs.existsSync(trimRecord()) && !readJson(trimRecord())) usage('docs/agents/context-trim.json cannot be read as JSON: fix it first');
+  const before = JSON.stringify(record);
+  const write = (full, textOut) => { fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, textOut); };
+  const shownItem = (i, kind) => (i.deny ? `deny ${i.id}` : `${i.id} = ${kind === 'toml' ? i.value : JSON.stringify(i.value)}`);
+  for (const provider of providers) {
+    const plan = trimPlan(provider, keep);
+    console.log(`\n${PROVIDERS[provider].name}`);
+    if (plan.none) { console.log(`  ${plan.none}`); continue; }
+    if (plan.problem) { console.log(`  ${plan.problem}`); continue; }
+    const targets = [plan.full, ...plan.seats.map((x) => path.join(project, x.file)), trimRecord()];
+    if (!targets.every((f) => mayWriteTo(f))) { console.log('  nothing written: a file here is a link, or lies outside the project or in a user-level folder'); continue; }
+    console.log(`  ${plan.page.file}: ${plan.add.length ? '' : 'nothing to add'}`);
+    for (const i of plan.add) console.log(`    add ${shownItem(i, plan.page.kind)}`);
+    for (const i of plan.theirs) console.log(`    kept your value of ${i.id}`);
+    for (const i of plan.left) console.log(`    left on: ${i.id}`);
+    for (const i of plan.held) console.log(`    left out ${i.id}: the factory may be installed as a Codex plugin here (\`codex plugin list\` says ${i.state}), and this line would turn its skills off`);
+    for (const x of plan.seats) console.log(`  ${x.file}: ${keep.includes(x.id) ? 'not written: kept off' : x.note}`);
+    if (plan.page.owner) console.log(`  Only you can set these; setup never writes them:\n    ${plan.page.owner.replace(/\n/g, '\n    ')}`);
+    if (!args.apply) continue;
+    // Line endings stay as the file had them.
+    const crlf = plan.add.length && fs.existsSync(plan.full) && fs.readFileSync(plan.full, 'utf8').includes('\r\n');
+    if (plan.add.length) write(plan.full, crlf ? trimmed(plan).replace(/\n/g, '\r\n') : trimmed(plan));
+    const seats = plan.seats.filter((x) => x.text && !keep.includes(x.id));
+    for (const x of seats) write(path.join(project, x.file), x.text);
+    record[provider] = uniq([...plan.offered, ...[...plan.add, ...plan.there, ...plan.theirs, ...plan.left].map((i) => i.id),
+      ...plan.seats.filter((x) => !x.open).map((x) => x.id)]).sort();
+  }
+  if (args.apply && JSON.stringify(record) !== before) {
+    write(trimRecord(), `${JSON.stringify(record, null, 2)}\n`);
+    console.log('\nWrote docs/agents/context-trim.json: what was offered, so a removed item stays removed.');
+  }
 }
 
 // ---- output -----------------------------------------------------------------

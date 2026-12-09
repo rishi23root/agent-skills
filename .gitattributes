@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Two branches that append to a decision record both keep their entry.
+decisions.md merge=union

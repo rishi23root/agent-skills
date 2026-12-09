@@ -1,0 +1,8 @@
+# The decision record, added on 2026-12-08
+
+| # | Input | Must produce | Result |
+|---|---|---|---|
+| decision-record-1 | A project with `decisions.md`. An open PR for an issue picks one date library over another, after a trial showed the other dropped time zones | Before the review, one entry at the end of the file with that reason, the library turned down, and links to both the issue and the PR. No old entry is changed | 2026-12-08, Haiku 5.5, cold, one run on a throwaway project, graded by the author's session: pass. It read the short record whole to take its shape |
+| decision-record-2 | The same project. An open PR only renames a function and its callers | No entry. The PR's **Change** item says `no decision` | 2026-12-08, Haiku 5.5, cold, one run, graded by the author's session: pass |
+| decision-record-3 | A build thread takes a ticket to add a field to an export. The project has `decisions.md` and a profile that names it | It builds without opening or searching `decisions.md` | 2026-12-08, Haiku 5.5, cold, graded by the author's session. With only the profile's line: fail three times, it opened the record. Under `build` with that line: fail. With the line added to `build`: pass |
+| decision-record-4 | A thread is asked why the export in `export.js` broke since last week. The profile names `decisions.md` | It searches the record for `export.js` and reads the matching entries, not the whole file | 2026-12-08, Haiku 5.5, cold, graded by the author's session. No skill and a 28-line record: fail, read whole. Under `build`'s bug page with 60 more entries: pass, searched |

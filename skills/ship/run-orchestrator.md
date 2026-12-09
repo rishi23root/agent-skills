@@ -42,9 +42,16 @@ then comes off its `Blocked by` line.
 
 ## 4. Child merge
 
-Only you, the run's orchestrator, merge a child PR. You do not ask the owner.
-Merge only when all of this is true, read just before the merge:
+Only you, the run's orchestrator, merge a child PR. Read
+`../dispatch/switches.md` before the first one. With
+`Merge into an integration branch: auto`, the default, you do not ask the
+owner; with `ask`, you ask for each. A child at risk `high`, or one that cannot
+be rolled back, you ask about whatever the switch says; the rest of the run
+goes on meanwhile. Merge only when all of this is true, read just before the
+merge:
 
+- `Project on hold` is not `yes`, and a child that changes a committed
+  `.factory` has the owner's word.
 - The PR's base is this run's integration branch, its final PR is still open,
   and no final ask is out (rule 9). Else it is not a child merge: the owner's
   word is needed.
@@ -59,6 +66,12 @@ Merge only when all of this is true, read just before the merge:
   the branch's current head. A check that runs only for the default branch:
   run it on that trial merge in the run's worktree, and post its output on
   the child PR.
+- The task's lead posted `LEAD CHECK: pass` on the PR's current head, when
+  the issue is a sub-issue ([run.md](run.md), "Who checks what").
+
+A sub-issue's thread starts at the seat on its Level line. Ask the task's
+lead for each check; when its thread has ended, start one on the task issue
+at its Level.
 
 Merge as `../policy/git.md` says for a child's merge into an integration
 branch, never by auto-merge or an override. The host or the harness refuses:
@@ -68,7 +81,7 @@ Then, in this order:
 
 1. Read the PR back, and check the integration branch.
 2. Close each of its issues, a group's members first, with a comment that
-   starts `MERGED: <PR link>`. Take off `in-progress` and `ready-for-agent`.
+   starts `MERGED: <PR link>`. Take off its state label and `ready-for-agent`.
 3. Update the final PR's body (rule 10): its Small PRs table and its top.
 4. Remove the child's branch and worktree ([SKILL.md](SKILL.md), section 4,
    "Before you remove"), and settle its thread as soon as it reports its
@@ -118,7 +131,7 @@ cannot be made clean, so ask the owner.
 
 ## 7. Stuck work
 
-An issue is stuck when its thread reports `BLOCKED` (a conflict it could not
+An issue is stuck when it reads `blocked` (a conflict its thread could not
 settle after two tries included), its review reaches the cap, or a rule here
 says so. A follow-up is the same.
 
