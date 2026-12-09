@@ -247,13 +247,48 @@ test('a build row on another model: only the model check is missing', () => {
   only(r.result, MODEL);
 });
 
-test('the same build row, with a Model row line in a comment: all ok', () => {
+test('the build on another row of the seat, with the escape line in a comment: all ok', () => {
   const r = world({
-    rows: [{ ...ROW_BUILD, provider: 'openai', model: 'gpt-6-luna' }, ROW_REVIEW],
-    comments: [{ body: VERDICT_LINE }, { body: 'Model row: 2 (cursor grok-4.7), the first row is out of quota.' }],
+    rows: [{ ...ROW_BUILD, provider: 'cursor', model: 'grok-4.7' }, ROW_REVIEW],
+    comments: [{ body: VERDICT_LINE }, { body: 'Model row: cursor grok-4.7, because the first row is out of quota.' }],
   }).run();
   assert.equal(r.code, 0);
-  assert.equal(found(r.result, MODEL), 'another row, and the PR says why');
+  assert.equal(found(r.result, MODEL), 'another row of the junior seat, and the PR says why');
+});
+
+test('"Model row: nope" in the PR: the model check is missing, and names the escape form', () => {
+  const r = world({
+    rows: [{ ...ROW_BUILD, provider: 'cursor', model: 'grok-4.7' }, ROW_REVIEW],
+    pr: { body: 'Setup test run.\n\nModel row: nope' },
+  }).run();
+  only(r.result, MODEL);
+  assert.equal(found(r.result, MODEL), 'the build ran on cursor grok-4.7, not the first row claudeAgent claude-haiku-5-5, and no "Model row: <provider> <model>, because <reason>" line names it');
+});
+
+test('the escape form in bold, in the PR body, naming a row of the seat: all ok', () => {
+  const r = world({
+    rows: [{ ...ROW_BUILD, provider: 'cursor', model: 'grok-4.7' }, ROW_REVIEW],
+    pr: { body: 'Setup test run.\n\n**Model row:** cursor grok-4.7, because the first row is out of quota.' },
+  }).run();
+  assert.equal(r.code, 0);
+  assert.equal(found(r.result, MODEL), 'another row of the junior seat, and the PR says why');
+});
+
+test('the escape form naming a model that is not a row of the seat: the model check is missing', () => {
+  const r = world({
+    rows: [{ ...ROW_BUILD, provider: 'openai', model: 'gpt-6-luna' }, ROW_REVIEW],
+    comments: [{ body: VERDICT_LINE }, { body: 'Model row: openai gpt-6-luna, because the first row is out of quota.' }],
+  }).run();
+  only(r.result, MODEL);
+  assert.equal(found(r.result, MODEL), 'openai gpt-6-luna is not a row of the junior seat in .factory');
+});
+
+test('--pr "#3" reads PR 3', () => {
+  const r = world({
+    answers: { 'gh pr view 3 *': say(prView({ number: 3, url: 'https://github.com/octo/demo/pull/3' })) },
+  }).run(['--pr', '#3']);
+  assert.equal(r.result.pr.number, 3);
+  assert.equal(r.result.pr.url, 'https://github.com/octo/demo/pull/3');
 });
 
 test('the profile is not on the base branch: only the base check is missing', () => {

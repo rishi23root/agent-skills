@@ -397,7 +397,7 @@ else {
 }
 if (profile !== null) policyOverrides(profile);
 settingsFile(mainCheckout(project));
-const absent = [fs.existsSync(path.join(topFolder(), 'AGENTS.md')) ? '' : 'AGENTS.md', decisionRecord(topFolder()) ? '' : 'a decision record'].filter(Boolean);
+const absent = [fs.existsSync(path.join(topFolder(), 'AGENTS.md')) ? '' : 'AGENTS.md', decisionRecord(topFolder()) ? '' : 'decision record'].filter(Boolean);
 add('Project', 'Agent instructions and a decision record', 'optional', absent.length ? 'missing' : 'ok', absent.length ? `no ${absent.join(', no ')}` : 'both present',
   absent.length ? 'The factory-setup skill shows them and writes them on a yes: "Project files" in harness/skills/factory-setup/project.md' : '');
 add('Project', 'The checks catch a wrong change', 'optional', 'unknown', 'a script does not run a project\'s commands',
@@ -549,7 +549,7 @@ add('Run log', 'A row can be written', 'required', canLog ? 'ok' : 'missing',
 
 // ---- 11. test run -----------------------------------------------------------
 // The task is the setup test: the PR it makes is what setup-test.mjs checks.
-const TEST_TASK = '/factory Setup test run. This task tests the factory itself, so run every step of the normal path and skip none for being small. First read the project\'s notes file, docs/agents/factory.md: if it is missing, stop and say that setup\'s files are not on this branch yet. Add the file docs/agents/setup-test.md holding one line with today\'s date. File an issue for it, unless .factory sets File issues to off. Build it on a branch with the first model row for its seat in .factory; if you use another row, say which and why in the PR on a line starting "Model row:". Have it reviewed by a model from another provider, post the verdict on the PR, run the gate script, set the at-gate label, and log the build and the review in the run log, each with its token count. Then stop: do not merge. Title the PR "Setup test run" and say in it that it is a setup test, to be closed without merging.';
+const TEST_TASK = '/factory Setup test run. This task tests the factory itself, so run every step of the normal path and skip none for being small. First read the project\'s notes file, docs/agents/factory.md: if it is missing, stop and say that setup\'s files are not on this branch yet. Add the file docs/agents/setup-test.md holding one line with today\'s date. File an issue for it, unless .factory sets File issues to off. Build it on a branch with the first model row for its seat in .factory; if you use another row, say which in the PR on a line "Model row: <provider> <model>, because <reason>". Have it reviewed by a model from another provider, post the verdict on the PR, run the gate script, set the at-gate label, and log the build and the review in the run log, each with its token count. Then stop: do not merge. Title the PR "Setup test run" and say in it that it is a setup test, to be closed without merging.';
 const TEST_NAME = 'The setup test run passed its checks';
 const TEST_CHECKER = `node ${repoPath}/harness/scripts/setup-test.mjs`;
 if (!slug) add('Test run', TEST_NAME, 'optional', 'unknown', 'the repository could not be read', 'Fix the GitHub lines above, then run this again');

@@ -8,6 +8,8 @@
 //
 // --project defaults to the current folder. Without --pr, the first of the
 // last 20 PRs whose title contains "Setup test run" is the test PR.
+// Check 5 reads a PR's escape line, "Model row: <provider> <model>, because <reason>",
+// when the build ran on another row of its seat.
 // Exit code 0: all six checks ok. 1: at least one is not ok, or no test PR
 // was found. 2: the repository, the PR or a git read could not be read, or the
 // command line is wrong. It writes nothing but git's fetch results.
@@ -24,7 +26,7 @@ const SETUP_FILES = ['AGENTS.md', 'decisions.md', '.claude/agents/junior.md', '.
 // The same provider names runlog.mjs writes: a row's provider is compared under them.
 const PROVIDER_ALIAS = { claude: 'anthropic', claudeagent: 'anthropic', codex: 'openai', antigravity: 'google' };
 const VERDICT = /^Factory-Review:\s*APPROVE\s+([0-9a-f]{7,40})\s+patch\s+([0-9a-f]{40,64})\s*$/gm;
-const MODEL_ROW_LINE = /^\s*(\*\*)?Model row:(\*\*)?\s*\S/m;
+const ESCAPE_LINE = /^\s*(?:\*\*)?Model row:(?:\*\*)?\s*([A-Za-z0-9][\w.:\/@-]*)\s+([A-Za-z0-9][\w.:\/@-]*)\s*,\s*because\s+\S/gim;
 const NOT_SET = /^(not set|none|same|n\/a|-)$/i;
 
 // Runs a command with no shell. Git never prompts: a fetch that needs a login fails.
@@ -66,7 +68,7 @@ function findPr(dir) {
 // "#12" or a PR URL to its number. Anything else is a usage error.
 export function prNumber(v) {
   const s = String(v).trim();
-  const m = s.match(/^(\d+)$/) || s.match(/\/pull\/(\d+)(?:[/?#]|$)/);
+  const m = s.match(/^#?(\d+)$/) || s.match(/\/pull\/(\d+)(?:[/?#]|$)/);
   if (!m) throw new Error(`--pr takes a PR number or its URL, not "${s}"`);
   return m[1];
 }
@@ -87,7 +89,8 @@ function checkIssue(ctx) {
     const body = pr.body || '';
     const cands = new Set([...body.matchAll(/#(\d+)\b/g)].map((m) => Number(m[1])));
     for (const m of body.matchAll(new RegExp(`github\\.com/${escapeRe(slug)}/issues/(\\d+)`, 'g'))) cands.add(Number(m[1]));
-    issues = [...cands].filter((n) => run('gh', ['issue', 'view', String(n), '--json', 'number'], dir).ok);
+    // At most five candidates are looked up, in the order they appear.
+    issues = [...cands].slice(0, 5).filter((n) => run('gh', ['issue', 'view', String(n), '--json', 'number'], dir).ok);
   }
   ctx.issues = issues;
   if (issues.length) return row('An issue for the test, linked from the PR', true, `issue #${issues[0]} linked`);
@@ -164,7 +167,8 @@ function checkRuns(ctx) {
     problems.length ? problems.join('; ') : 'build and review rows, with tokens');
 }
 
-// Check 5. The builder's row is the first model row of its seat, or the PR says why it is not.
+// Check 5. The builder's row is the first model row of its seat, or the PR names
+// another row of the seat with its reason, in the escape line.
 function checkModelRow(ctx) {
   const name = 'The builder ran on the first model row for its seat';
   const build = ctx.build;
@@ -172,16 +176,21 @@ function checkModelRow(ctx) {
   const seat = build.level ?? build.seat;
   if (!nonEmpty(seat)) return row(name, false, 'the build row has no seat');
   if (ctx.settings.text === null) return row(name, false, 'no .factory in the main checkout');
-  let first;
+  let rows;
   try {
-    [first] = modelRows(ctx.settings.text, seat);
+    rows = modelRows(ctx.settings.text, seat);
   } catch (e) {
     return row(name, false, e.message);
   }
+  const [first] = rows;
   if (!first) return row(name, false, `.factory has no model row for seat ${seat}`);
   if (namedOk(build) && same(build, first)) return row(name, true, `first row of ${seat}: ${first.provider} ${first.model}`);
-  if (texts(ctx.pr).some((t) => MODEL_ROW_LINE.test(t))) return row(name, true, 'another row, and the PR says why');
-  return row(name, false, `built on ${build.provider} ${build.model}, not the first row ${first.provider} ${first.model}, and no "Model row:" line`);
+  // Every escape line in the PR may count. A line naming the build's row counts only if that row is a row of the seat.
+  const escapes = texts(ctx.pr).flatMap((t) => [...t.matchAll(ESCAPE_LINE)].map((m) => ({ provider: m[1], model: m[2] })));
+  const named = namedOk(build) ? escapes.filter((e) => same(e, build)) : [];
+  if (named.some((e) => rows.some((r) => same(r, e)))) return row(name, true, `another row of the ${seat} seat, and the PR says why`);
+  if (named.length) return row(name, false, `${named[0].provider} ${named[0].model} is not a row of the ${seat} seat in .factory`);
+  return row(name, false, `the build ran on ${build.provider} ${build.model}, not the first row ${first.provider} ${first.model}, and no "Model row: <provider> <model>, because <reason>" line names it`);
 }
 
 // The files on the base branch, from a fetch of it, or from origin's copy when the fetch fails. Null when neither can be read.
