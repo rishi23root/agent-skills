@@ -155,7 +155,7 @@ codex plugin add agent-skills@rishi23root
 
 Tested: the plugin installs and Codex lists the 14 skills, named
 `agent-skills:<skill>`. Not verified: running a task from it. Codex has no
-seat files here. Update: `codex plugin marketplace upgrade`.
+seat files here. Update with `codex plugin marketplace upgrade` (not verified).
 
 **Antigravity, Cursor and others** have no plugin route: use the clone route
 below.
