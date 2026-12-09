@@ -78,9 +78,12 @@ For the Project files section. `.factory` names the models; no skill does.
    propose comes from this run's report: never a model from memory, an older
    run or another project, unless the report names it. The script refuses the
    others.
-2. **Show the list** the script prints from it, whole. It leaves out what
-   cannot run. A "Not complete" line: get the missing names before you
-   recommend, or tell the owner how many the harness would not name.
+2. **Do not show the list** the script prints from it. Say to the owner how
+   many models can run, how many the report did not name, and that the owner
+   can ask for the whole list. It leaves out what cannot run. A "Not complete"
+   line: get the missing names before you recommend, or say to the owner, in
+   plain words, how many models the app did not name. Never show a harness's
+   own provider id in a message.
 3. **Recommend** a table for every seat and for the council pool, as
    `<repo>/harness/docs/models.md`, "Ranking what the harness reports", says.
    Give each row one line of reason.

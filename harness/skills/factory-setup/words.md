@@ -11,6 +11,7 @@ the skill's instructions to the agent, which keep their own words.
 | merge gate, gate | "the last check before merging" |
 | profile | "the project's notes file for agents (`docs/agents/factory.md`)" |
 | harness | "the app you run agents in" |
+| model | "the company and the model's id, such as Anthropic, <model id>" |
 | switch | "a rule for what agents may do without asking" |
 | mode | only the four modes in [project.md](project.md), "Modes": "how much runs without asking". Never call `pilot`, `steady` or the `Start work` row a mode |
 | `pilot` | "the factory starts careful: it asks more until one task has gone all the way" |
