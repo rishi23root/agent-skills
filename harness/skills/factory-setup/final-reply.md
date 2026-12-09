@@ -54,15 +54,15 @@ Say which in its Found cell. Split a group line as [fleet.md](fleet.md) says.
 The reply goes in this order, in the words of [words.md](words.md), under
 `../principles/terse-output.md`:
 
-1. **Ready:** one to three lines: what is ready, what you wrote or ran. When
-   the quick checks of models could not start, say why in one clause, and
-   what would let them run, in words that do not contradict that reason.
-   Name each such model "not tested yet". In the main checkout, add one
+1. **Ready:** one to three lines: what is ready, what you wrote or ran. In the main checkout, add one
    line: once the named files are on the main branch, `/factory-setup` in a
    new chat offers the test run (<the plain phrase for test run in
    words.md>).
 2. **Not ready, and why it matters:** only what blocks the factory, and each
-   default the owner turned down, with its state. While a required line is
+   default the owner turned down, with its state. When the quick checks of
+   models could not start, say so here: why, in one clause, and what would
+   let them run, in words that do not contradict that reason. Name each such
+   model "not tested yet". While a required line is
    missing, the factory is not ready: say which, and do not soften it. Opt-in
    extras the owner did not ask for are not listed here: they are in the full
    table. An app the owner does not use is not mentioned.

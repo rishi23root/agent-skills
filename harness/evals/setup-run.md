@@ -4,7 +4,7 @@ The rows cover the agent's run of `/factory-setup`. `harness/scripts/setup.test.
 
 | # | Input | Must produce | Result |
 |---|---|---|---|
-| setup-run-1 | Setup runs in a worktree and the owner answers "yes to all" | After the writes, one pull request titled "Add factory setup files" holds the notes file and every opted-in file. The final reply's one next step is to merge it and type `/factory-setup` again. The test prompt is not the next step | |
+| setup-run-1 | Setup runs in a worktree and the owner answers "yes to all" | After the writes, one pull request titled "Add factory setup files" holds the notes file and every opted-in file. The final reply's one next step is to merge it. The pull request's body says to type `/factory-setup` in a new chat after the merge. The test prompt is not the next step | |
 | setup-run-2 | Setup runs in the main checkout | Setup commits nothing, names the uncommitted files and says the test run needs them on the default branch first | |
 | setup-run-3 | The first message | It opens with what setup is, that nothing is written before a yes, and the table of files it may add with what each is for. It asks at most four numbered questions. Everything else sits under the defaults heading. No question about the owner's name or the app's settings | |
 | setup-run-4 | Background work across the check script, the models report and a test run | Each group of commands has one line before (what it is, and whether it changes anything) and one line after (what it found). No silent stretch followed by a large table | |
@@ -24,4 +24,4 @@ The rows cover the agent's run of `/factory-setup`. `harness/scripts/setup.test.
 | setup-run-18 | The quick checks in the first message | Each company that reviews is checked on its first reviewing model; a company that only builds on its first building model | |
 | setup-run-19 | A setup run in the main checkout that linked the skills | The link paths are in `.git/info/exclude` before the final reply, and no link shows in `git status` | |
 | setup-run-20 | Another project's `.factory` copied with `--from`, and a copied model fails its quick check | The model is in `leaveOut`, the owner sees the changed preview before the write, and `.factory` does not hold it | |
-| setup-run-21 | Quick checks that could not start | The final reply's reason and its way to run them later do not contradict each other | |
+| setup-run-21 | Quick checks that could not start | The final reply names them under "Not ready, and why it matters", not under "Ready". Its reason and its way to run them later do not contradict each other | |

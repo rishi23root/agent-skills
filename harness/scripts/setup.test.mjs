@@ -1584,12 +1584,19 @@ test('--from: a model in leaveOut is not copied, in a seat or the council pool, 
 });
 
 test('--choices: leaveOut must be a list of { provider, model }', () => {
-  for (const leaveOut of ['alpha', [{ provider: 'alpha', model: 'a-mid', seat: 'mid' }]]) {
+  for (const leaveOut of ['alpha', [{ provider: 'alpha', model: 'a-mid', seat: 'mid' }], [{}], [{ provider: 'alpha' }]]) {
     const w = initWorld({ leaveOut });
     const r = w.init();
     assert.notEqual(r.code, 0);
     assert.match(r.err, /leaveOut/);
   }
+});
+
+test('--choices: a model in leaveOut and in a row of models is a usage error', () => {
+  const w = initWorld({ models: [row('junior', 'a-small')], leaveOut: [{ provider: 'alpha', model: 'a-small' }] });
+  const r = w.init();
+  assert.notEqual(r.code, 0);
+  assert.match(r.err, /is in leaveOut and in a row/);
 });
 
 test('--from: a model whose reasoning level the report no longer offers is dropped with its line', () => {

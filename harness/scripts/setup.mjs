@@ -936,6 +936,9 @@ function readChoices(file, report, seats) {
   for (const row of choices.leaveOut || []) {
     if (!object(row)) bad('leaveOut must be a list of { provider, model }');
     only(row, ['provider', 'model'], ' in a row of leaveOut');
+    if (![row.provider, row.model].every((v) => typeof v === 'string' && v)) bad('each row of leaveOut needs a provider and a model');
+    const kept = [...(choices.models || []), ...(choices.councils || [])].some((r) => r.provider === row.provider && r.model === row.model);
+    if (kept) bad(`${text(row.provider)} ${text(row.model)} is in leaveOut and in a row: leave it in one place`);
   }
   for (const [list, keys] of [['models', ['seat']], ['councils', []]]) {
     for (const row of choices[list] || []) {
