@@ -44,6 +44,9 @@ The reply goes in this order, in the words of [words.md](words.md), under
    soften it. Optional lines the owner cannot act on stay in the full table.
 3. **You can set these yourself:** each harness setting from
    [fleet.md](fleet.md), one line each, with its step. Never ask about them.
+   It also holds the session settings for the mode the owner chose
+   (`<repo>/harness/docs/t3.md`, "Session settings per mode"), shown and
+   never changed.
 4. **Next:** exactly one step. In a worktree with a setup pull request open:
    "Merge <the PR's link>. Then type `/factory-setup` again: it checks the
    files are in place and gives you the test run." In the main checkout: "commit

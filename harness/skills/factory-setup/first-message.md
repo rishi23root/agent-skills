@@ -88,7 +88,7 @@ Then a numbered list, one line each, with what setup will do:
 Then one line: "Not done unless you ask:" and the optional extras in plain
 words: `AGENTS.md`, `decisions.md`, the lighter agent start, protecting the
 default branch, a review that starts when any pull request opens, a daily
-triage, and the check of hot files (files that many threads would edit at once).
+triage, a check in CI that fails on a wrong import, and the list of files that many tasks edit at once.
 
 ## The last line
 
