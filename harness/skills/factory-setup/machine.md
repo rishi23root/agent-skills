@@ -67,7 +67,10 @@ skills, or `/factory` cannot be typed anywhere.
 
 - Installing is the owner's decision. Say what the command changes before
   the yes: a plugin installs for the user, in every project; the linker adds
-  two skills folders to this project and nothing outside it.
+  two skills folders and two links in `.claude/agents` to this project, and
+  writes a `local.md` into each skill folder it links from; nothing else
+  outside the project changes. In the first message this choice is a default ([first-message.md](first-message.md)), and
+  the plugin is the owner's alternative.
 - Run the linker with `--dry-run` first and show what it printed.
 - Skip a line for an agent the owner does not use. One agent is enough.
 - `unknown`: the agent's own plugin list did not answer. Ask the owner to
@@ -98,16 +101,3 @@ The rule is `../principles/locations.md`. The script follows it.
 
 A plugin install has no `local.md` and needs none: the scripts are found two
 folders above each skill.
-
-### The owner's name
-
-Everything written names people by role; a chat reply to the owner may use
-their name (`../principles/roles.md`). It is stored only in `local.md`, which
-is not in git.
-
-| When | Ask | On a yes |
-|---|---|---|
-| `local.md` next to this skill has no `owner:` line | "What name may chat use for you? It stays on this machine. Skip it and chat says \"you\"." Never fill in one from git or the account | Show, then run the linker again with the options this install used (`--project` or `--target`, `--copy` if copied) plus `--owner "<name>"`. It writes the line into each skill's `local.md`, and later runs keep it |
-
-Ask once. A line already there is left alone. A plugin install has no
-`local.md`: do not ask, and chat says "you".

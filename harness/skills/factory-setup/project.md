@@ -10,32 +10,38 @@ switches), a very small `AGENTS.md`, and `decisions.md`. One script writes all
 of them, so do not write any by hand.
 
 ```
-node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file>
+node <repo>/harness/scripts/setup.mjs --init --report <file> --choices <file> [--from <file>]
 ```
 
 It prints each file whole and writes nothing. The same command with `--apply`
 writes them. It creates only what is absent, and never overwrites a file. Keep
-the two input files in a temporary folder, never in the project.
+the two input files in a temporary folder, never in the project. Keep `--from`
+on the preview and on `--apply` when the owner named another project's `.factory`.
 
 1. **Models.** Read [fleet.md](fleet.md), "Models". It gives you `--report`
    and the `models` and `councils` rows.
-2. **Mode,** right after the models. Show, in one message:
-   - the current value of every switch, from the `.factory` there, else from
-     `<repo>/templates/dot-factory.md`, and one line on what each does, from
-     the comment above that template's table;
-   - the table under "Modes" below;
-   - the mode you recommend, with one line of reason. Ask what kind of work
-     this project is, and match it to the "For" column. No answer: recommend
-     `Ask at every stage`.
-   - the session settings for each mode: `<repo>/harness/docs/t3.md`,
-     "Session settings per mode". Show them. Change none.
+2. **Mode, question 2 of the first message.** Name the setting "how much runs
+   without asking" ([words.md](words.md)). Show the four modes one line each,
+   in the words of [first-message.md](first-message.md), "Four questions",
+   item 2: they say what runs and merges without asking. The "For" column of
+   "Modes" below helps you choose. Say which one you recommend,
+   with one line of reason. Recommend one that fits what the project is, from
+   what the repository shows; with no clear fit, recommend `Ask at every
+   stage`. Do not list the switches: no question here asks about them. The
+   session settings for each mode (`<repo>/harness/docs/t3.md`, "Session
+   settings per mode") change nothing here: list them under "You can set
+   these yourself" in the final reply, one line each, as steps the owner
+   takes.
 3. **"Go with the flow"** means the recommended mode exactly: put its name in
    `mode` and no `switches`. Otherwise the owner picks a mode, then may change
    single switches: put only those in `switches`.
-4. **Ask once** whether to commit `.factory` instead of keeping it local, and
-   for three one-line facts for a new `AGENTS.md`: what the project is, the
-   command that checks a change, and what an agent must never touch. Fill what
-   the repository already says, and ask for the rest.
+4. **Defaults and facts.** `.factory` stays on this machine (`commit: false`)
+   by default; that is one of the defaults. `AGENTS.md` and `decisions.md` are
+   written only when the owner asked for them; otherwise put both in `skip`.
+   When the owner asked for `AGENTS.md`, fill its three facts from what you
+   already have, and ask nothing more: what the project is (the README), the
+   command that checks a change (the notes file's check command), and what an
+   agent must never touch (the answer to question 3).
 5. **Write the choices file.** Leave out any key with no answer.
 
    ```json
@@ -46,16 +52,24 @@ the two input files in a temporary folder, never in the project.
      "switches": { "Threads at most": "4" },
      "commit": false,
      "agents": { "project": "", "check": "", "never": "" },
-     "skip": ["AGENTS.md"]
+     "skip": ["AGENTS.md"],
+     "leaveOut": [{ "provider": "", "model": "" }]
    }
    ```
 
    A model with no reasoning levels has no `default` and no `highest`. `skip`
-   names a file the owner said no to.
-6. **Show the script's output whole,** the tables included, and ask for a yes.
-   On a yes, run the same command with `--apply`, with both input files
-   unchanged. A change after the yes means a new preview and a new yes.
-7. **Commit nothing.** The owner reads the diff first.
+   names a file the owner said no to. `leaveOut` names each model whose
+   quick check failed, so no row copied with `--from` brings it back.
+6. **Show the files in the defaults list.** "Show" here means the defaults
+   list of the first message: each file, where it lands and what it holds,
+   one line each. `.factory` also gets its folded preview there
+   ([first-message.md](first-message.md)). The whole text of each file is in
+   the setup PR, which the owner reads before it merges. On a yes, run the
+   same command with `--apply`, with both input files unchanged. A change
+   after the yes means a new preview and a new yes.
+7. **Commit nothing in this section.** [final-reply.md](final-reply.md),
+   "Land the files, then test", commits the repository files at the end.
+   `.factory` is never committed unless the owner asked.
 
 - **An existing `AGENTS.md`:** write nothing to it. Read it, and say which of
   the three facts it does not state. With no layout rules in it, show the
@@ -80,6 +94,9 @@ this table.
 | Fully automated | a prototype or throwaway work | `ready` | `auto` | `decide` | `auto` | `diff` | `all` |
 
 ## Context trim
+
+This section is offered only as one line under "Not done unless you ask" in
+the first message. When the owner asks for it, go on as below.
 
 Every session reads each tool's and skill's description before its first
 step. One page per provider, `<repo>/harness/docs/context-<name>.md`, lists
@@ -146,18 +163,23 @@ first, so its facts are not guessed again each run. Its template is
    CI workflow usually name the test and lint commands. Five reads at most.
    Mark each line filled this way with the file it came from, so the owner
    can check it.
-4. **Ask for the rest in one batch:** every line still holding the template's
-   own words, usually the one-line description, the paths agents must never
-   touch, what counts as high risk here, the release note, machines and
-   ports. "None" is an answer. A skipped line is written as `not set`, so
-   nobody mistakes the template's words for a fact.
+4. **Ask only what the first message asks.** Two answers may fill lines: the
+   paths agents must never touch (question 3), and the merge method (question
+   4, when the draft says "Confirm it"). "None" is an answer. Every other line
+   still holding the template's own words is written as `not set`, so nobody
+   mistakes the template's words for a fact. The defaults list gives the
+   number of lines that stay open, so the owner knows how many to fill later.
 5. **Confirm the merge method** when the draft says "Confirm it": it was read
-   from how the last PRs landed, a habit, not a rule.
+   from how the last PRs landed, a habit, not a rule. Question 4 of the first
+   message asks it.
 6. **The mode is `pilot`.** Always, in a new profile. Do not ask, and do not
-   offer `steady`. Only the owner changes that line, later, by their own
-   edit, after one ticket has gone the whole way.
-7. **Show the whole file, then write on a yes,** as an uncommitted change in
-   the project. Do not commit or push it: the owner reads the diff first.
+   offer `steady`. Tell the user in [words.md](words.md)'s words, not as a
+   mode name. Only the owner changes that line, later, by their own edit,
+   after one ticket has gone the whole way.
+7. **Write the profile on the first answer's yes,** as part of the files the
+   setup PR lands ([final-reply.md](final-reply.md), "Land the files, then
+   test"). Show it in the defaults list, and in whole in the PR, which the
+   owner reads before it merges. Do not commit or push it in this section.
 
 ## Hot files
 
@@ -165,15 +187,17 @@ A hot file is one that most changes edit, so threads that run at once meet
 there. The check script reads them from the git history and prints one line
 each, with the usual fix.
 
-- **Report and propose.** Show each line, then open the file and say whether
-  the proposed fix suits it: the script guesses from the name.
+- **Report and propose.** When the script names hot files, show each line,
+  then open the file and say whether the fix suits it: the script guesses
+  from the name. Mention the hot files line only when it names some.
 - **Change no code.** Each fix the owner wants is a task they can give
   `/factory`.
 - **Import rules in CI.** Where the project's language has a tool that fails a
   check on a wrong import (such as `dependency-cruiser` for JavaScript,
-  `import-linter` for Python, `depguard` for Go), offer it once, with the rules
-  it would hold: imports go through a group's entry file, and only to a layer
-  below. On a yes, that too is a task for `/factory`. Setup adds no tool.
+  `import-linter` for Python, `depguard` for Go), offer it as one line under
+  "Not done unless you ask" in the first message. Name the rules it would
+  hold: imports go through a group's entry file, and only to a layer below.
+  On a yes, that too is a task for `/factory`. Setup adds no tool.
 
 ## Decision record
 
@@ -193,10 +217,10 @@ profile is a claim until it has run, so this section runs them.
 
 Take the commands from the profile, or from the draft when there is none.
 Read what each one runs before you offer it. Never offer one that deploys,
-publishes, migrates or reaches a live service or real data. Ask one yes for
-the whole set, and show each command, the install step it needs, and where it
-runs: a throwaway checkout of the current commit, so no edit of the owner's
-is touched. A separate checkout is not a sandbox: the project's code runs
+publishes, migrates or reaches a live service or real data. The yes for the
+whole set is one of the defaults of the first message. Name each command, the
+install step it needs, and say that it runs in a throwaway checkout of the
+current commit, so no edit of the owner's is touched. A separate checkout is not a sandbox: the project's code runs
 with the owner's access.
 
 | Check | Passes when |
@@ -220,6 +244,11 @@ with the owner's access.
 ## Guards
 
 Two guards. Both are settings on the repository, so each needs its own yes.
+Creating the missing labels is one of the defaults of the first message: it
+only adds. Protecting the default branch is not. It is one line under "Not
+done unless you ask", and it names as the checks it would require the ones
+that recent pull requests ran (the check script's "Checks that run on pull
+requests" line). When the owner asks for it, go on as this section says.
 
 ### The default branch
 
@@ -268,7 +297,8 @@ profile may rename them in its "Used here" column. Fill that in first, so the
 script checks the names this project uses. A cell empty or `not set` means the
 default name.
 
-- On a yes, run the create commands from the table. They add labels. Never
+- On the first message's yes, run the create commands from the table. They
+  add labels. Never
   rename or delete a label that is already there.
 - When issues are off, tickets are files in `docs/tickets/`, and no label is
   needed.
