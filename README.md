@@ -171,8 +171,8 @@ already use are not affected.
 git clone https://github.com/rishi23root/agent-skills.git
 cd agent-skills
 node scripts/validate.mjs                       # check the skills and the graph
-node scripts/install.mjs --project <project> --dry-run
-node scripts/install.mjs --project <project>
+node scripts/install.mjs --project <project> --harness --dry-run
+node scripts/install.mjs --project <project> --harness
 ```
 
 `--project` links the skills into two folders, for every agent that opens
@@ -240,9 +240,9 @@ add-on skills (`factory-setup`, `runlog`) with the core.
 | `harness/docs/` | The fleet notes, T3 Code settings, the per-machine model state, council quota and caps |
 | `harness/evals/` | The add-on's cases: one file per section |
 
-To install the add-on skills too, add `--harness`:
-`node scripts/install.mjs --project <project> --harness`. `--remove` takes out
-both. The plugin already includes them.
+The two commands above include `--harness`, which adds the add-on skills
+`factory-setup` and `runlog`. Without it, only the core is linked. `--remove`
+takes out both. The plugin already includes them.
 
 ## What is proven and what is not
 

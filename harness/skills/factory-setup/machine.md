@@ -63,7 +63,7 @@ skills, or `/factory` cannot be typed anywhere.
 | Way to install | Offer it when | Command |
 |---|---|---|
 | Plugin | The owner wants the skills in every project, updating themselves | The line in the table, the one in the repository's README |
-| Linked into this project | They want to try one project first, or they work on the skills from a clone | `node <repo>/scripts/install.mjs --project <project>` |
+| Linked into this project | They want to try one project first, or they work on the skills from a clone | `node <repo>/scripts/install.mjs --project <project> --harness` |
 
 - Installing is the owner's decision. Say what the command changes before
   the yes: a plugin installs for the user, in every project; the linker adds

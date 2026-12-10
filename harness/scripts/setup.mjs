@@ -266,7 +266,7 @@ if (args['draft-profile']) { process.stdout.write(draftProfile()); process.exit(
 
 // ---- 3. skills reachable ----------------------------------------------------
 const marketRepo = (String(plugin.repository || '').match(/github\.com\/([^/]+\/[^/.]+)/) || [])[1];
-const linkCmd = `node ${repoPath}/scripts/install.mjs --project ${projectPath}`;
+const linkCmd = `node ${repoPath}/scripts/install.mjs --project ${projectPath} --harness`;
 
 // A skills folder counts when the manager is in it and the scripts can be
 // found from there, as skills/principles/locations.md says.
@@ -326,7 +326,7 @@ agent('agents that read `.agents/skills`', null, null, [at(project, '.agents'), 
 const gem = folder(at(HOME, '.gemini', 'config'));
 add('Skills', 'Reachable in Antigravity, from every project', 'optional', gem?.leads ? 'ok' : 'missing',
   gem?.leads ? `skills folder ${gem.dir}` : gem ? `${gem.dir} holds the skills, but its \`local.md\` does not lead to the scripts` : 'no skills folder',
-  gem?.leads ? '' : `Only if you use Antigravity. Installing into its global folder is your decision: node ${repoPath}/scripts/install.mjs --target ~/.gemini/config/skills`);
+  gem?.leads ? '' : `Only if you use Antigravity. Installing into its global folder is your decision: node ${repoPath}/scripts/install.mjs --target ~/.gemini/config/skills --harness`);
 const anyReach = reach.includes('ok');
 add('Skills', 'Reachable in at least one agent', 'required', anyReach ? 'ok' : reach.includes('unknown') ? 'unknown' : 'missing',
   anyReach ? 'yes' : 'no agent on this machine can be shown to load the skills',
@@ -770,11 +770,11 @@ function draftProfile() {
     if (!re.test(text)) { console.error(`templates/factory.md has no "${label}" line: update draftProfile in harness/scripts/setup.mjs`); process.exit(2); }
     text = text.replace(re, (_, head) => `${head} ${value}`);
   };
-  const cmd = (purpose, value) => {
+  const cmd = (purpose, value, note) => {
     if (!value) return;
     const re = new RegExp(`^\\| ${purpose} \\| \\|$`, 'm');
     if (!re.test(text)) { console.error(`templates/factory.md has no "${purpose}" command row: update draftProfile in harness/scripts/setup.mjs`); process.exit(2); }
-    text = text.replace(re, `| ${purpose} | \`${value}\` |`);
+    text = text.replace(re, `| ${purpose} | \`${value}\`${note ? ` (${note})` : ''} |`);
   };
   const here = (...names) => names.find((n) => fs.existsSync(path.join(project, n)));
   const top = hasGit ? run('git', ['rev-parse', '--show-toplevel']).out : '';
@@ -796,12 +796,25 @@ function draftProfile() {
     cmd('Type check', script('typecheck', 'type-check', 'check-types', 'tsc'));
     cmd('Lint', script('lint'));
     cmd('Unit tests', script('test'));
+    // Only a project with one test script, and no placeholder, names a single-file command.
+    const testScripts = Object.keys(pkg.scripts || {}).filter((n) => /^(test|e2e)([:_.-]|$)/.test(n));
+    const placeholder = String(pkg.scripts?.test || '').includes('no test specified');
+    if (testScripts.length === 1 && testScripts[0] === 'test' && !placeholder) {
+      const note = 'from the one test script. Confirm it';
+      const runTest = pm === 'npm' ? 'npm run test --' : `${pm} run test`;
+      cmd('One test file', `${runTest} <file>`, note);
+      cmd('Full suite', `${pm} run test`, note);
+    }
     cmd('Run the app', script('dev', 'start'));
     cmd('Build', script('build'));
   } else if (here('Cargo.toml')) {
     cmd('Type check', 'cargo check'); cmd('Lint', 'cargo clippy'); cmd('Unit tests', 'cargo test'); cmd('Build', 'cargo build');
+    const note = 'from the default test command. Confirm it';
+    cmd('One test file', 'cargo test <test name>', note); cmd('Full suite', 'cargo test', note);
   } else if (here('go.mod')) {
     cmd('Type check', 'go vet ./...'); cmd('Unit tests', 'go test ./...'); cmd('Build', 'go build ./...');
+    const note = 'from the default test command. Confirm it';
+    cmd('One test file', 'go test <package folder of the file>', note); cmd('Full suite', 'go test ./...', note);
   }
 
   // One allowed method is the answer. With several, look at how the last PRs landed.
@@ -1241,6 +1254,10 @@ function seatFiles(provider, offered) {
     const id = `seat:${seat}`;
     const file = `.claude/agents/${seat}.md`;
     const full = path.join(project, file);
+    // A link is never written, a dangling one included: the owner's link stays as it is.
+    let isLink = false;
+    try { isLink = fs.lstatSync(full).isSymbolicLink(); } catch { /* not there */ }
+    if (isLink) return { id, seat, file, note: 'a link, left as it is', open: true };
     if (fs.existsSync(full)) return { id, seat, file, note: 'already there' };
     if (offered.includes(id)) return { id, seat, file, note: 'not written: you removed it' };
     const source = readText(path.join(ROOT, 'templates', 'seats', `${seat}.md`));
@@ -1323,7 +1340,9 @@ function trim(keep) {
     console.log(`\n${PROVIDERS[provider].name}`);
     if (plan.none) { console.log(`  ${plan.none}`); continue; }
     if (plan.problem) { console.log(`  ${plan.problem}`); continue; }
-    const targets = [plan.full, ...plan.seats.map((x) => path.join(project, x.file)), trimRecord()];
+    // Only the seat files this run writes are checked: a link left as it is is no write.
+    const seats = plan.seats.filter((x) => x.text && !keep.includes(x.id));
+    const targets = [plan.full, ...seats.map((x) => path.join(project, x.file)), trimRecord()];
     if (!targets.every((f) => mayWriteTo(f))) { console.log('  nothing written: a file here is a link, or lies outside the project or in a user-level folder'); continue; }
     console.log(`  ${plan.page.file}: ${plan.add.length ? '' : 'nothing to add'}`);
     for (const i of plan.add) console.log(`    add ${shownItem(i, plan.page.kind)}`);
@@ -1336,7 +1355,6 @@ function trim(keep) {
     // Line endings stay as the file had them.
     const crlf = plan.add.length && fs.existsSync(plan.full) && fs.readFileSync(plan.full, 'utf8').includes('\r\n');
     if (plan.add.length) write(plan.full, crlf ? trimmed(plan).replace(/\n/g, '\r\n') : trimmed(plan));
-    const seats = plan.seats.filter((x) => x.text && !keep.includes(x.id));
     for (const x of seats) write(path.join(project, x.file), x.text);
     record[provider] = uniq([...plan.offered, ...[...plan.add, ...plan.there, ...plan.theirs, ...plan.left].map((i) => i.id),
       ...plan.seats.filter((x) => !x.open).map((x) => x.id)]).sort();

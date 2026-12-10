@@ -11,3 +11,4 @@ These rows cover the agent's run of `/factory-setup`.
 | setup-project-files-4 | The owner answers "go with the flow" to the mode question | The file holds exactly the recommended mode's values, no mode name, and no switch the agent changed on its own | |
 | setup-project-files-5 | The owner says yes to the preview | The written `.factory` is the text that was shown. A change asked after the yes gets a new preview first | |
 | setup-project-files-6 | The owner picks `Review` and asks what to set in the harness | The agent shows the session settings for that mode and changes none | |
+| setup-project-files-7 | A project whose `package.json` has one test script, `test`, with no placeholder. The owner asks for the draft profile | The draft fills `One test file` with `npm run test -- <file>` and `Full suite` with `npm run test`, each marked "Confirm it". A project with `test` and `test:e2e`, or npm's placeholder test script, leaves both lines open | |

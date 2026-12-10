@@ -656,6 +656,36 @@ test('the draft profile fills what the repository shows and leaves the rest open
   assert.ok(!fs.existsSync(path.join(w.proj, 'docs')), 'the draft is printed, not written');
 });
 
+test('the draft profile names one test file and the full suite when the project has one test script', () => {
+  const pkg = JSON.stringify({ scripts: { test: 'node --test' } });
+  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}' } });
+  const { code, out } = w.setup('--draft-profile');
+  assert.equal(code, 0);
+  assert.ok(out.includes('| One test file | `npm run test -- <file>` (from the one test script. Confirm it) |\n'), out);
+  assert.ok(out.includes('| Full suite | `npm run test` (from the one test script. Confirm it) |\n'), out);
+});
+
+test('the draft profile leaves both test lines open when there is a test:e2e script too', () => {
+  const pkg = JSON.stringify({ scripts: { test: 'node --test', 'test:e2e': 'playwright test' } });
+  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}' } });
+  const { out } = w.setup('--draft-profile');
+  assert.ok(out.includes('| One test file | |\n') && out.includes('| Full suite | |\n'), out);
+});
+
+test('the draft profile leaves both test lines open for npm\'s placeholder test script', () => {
+  const pkg = JSON.stringify({ scripts: { test: 'echo "Error: no test specified" && exit 1' } });
+  const w = world({ files: { 'package.json': pkg, 'package-lock.json': '{}' } });
+  const { out } = w.setup('--draft-profile');
+  assert.ok(out.includes('| One test file | |\n') && out.includes('| Full suite | |\n'), out);
+});
+
+test('the draft profile names the cargo test commands with the note', () => {
+  const w = world({ files: { 'Cargo.toml': '[package]\nname = "demo"\n' } });
+  const { out } = w.setup('--draft-profile');
+  assert.ok(out.includes('| One test file | `cargo test <test name>` (from the default test command. Confirm it) |\n'), out);
+  assert.ok(out.includes('| Full suite | `cargo test` (from the default test command. Confirm it) |\n'), out);
+});
+
 test('no output ever holds the token or an account email', () => {
   const w = world({ identity: false });
   for (const a of [[], ['--json'], ['--draft-profile']]) {
@@ -1169,6 +1199,82 @@ test('trim: small settings files stay valid', () => {
     assert.deepEqual(data.permissions.deny, UNUSED, before);
     assert.equal(data.disableBundledSkills, true, before);
   }
+});
+
+// A copy of the parts the installer reads, so it writes its local.md there, never in this checkout.
+function repoCopy() {
+  const tmp = tempDir('install-copy-');
+  const skip = new Set(['.git', 'node_modules', '.factory', 'local.md']);
+  for (const e of ['scripts', 'skills', 'harness', '.claude-plugin']) {
+    fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true, filter: (f) => !skip.has(path.basename(f)) });
+  }
+  fs.mkdirSync(path.join(tmp, '.claude'));
+  fs.cpSync(path.join(ROOT, '.claude', 'agents'), path.join(tmp, '.claude', 'agents'), { recursive: true });
+  return tmp;
+}
+const installCopy = (copy, ...a) => node([path.join(copy, 'scripts', 'install.mjs'), ...a], { cwd: copy });
+// Each seat link in the project: its target and its content, as the trim would see them.
+const seatLinks = (w) => ['junior.md', 'review-voice.md'].map((f) => {
+  const p = path.join(w.proj, '.claude', 'agents', f);
+  return { f, link: fs.lstatSync(p).isSymbolicLink() ? fs.readlinkSync(p) : null, text: fs.readFileSync(p, 'utf8') };
+});
+
+test('trim after --project --harness: the settings are written and the seat links stay links', { skip: process.platform === 'win32' }, () => {
+  const copy = repoCopy();
+  const w = trimWorld();
+  const a = installCopy(copy, '--project', w.proj, '--harness');
+  assert.equal(a.status, 0, a.stderr);
+  const before = seatLinks(w);
+  assert.ok(before.every((x) => x.link), 'both seat files are links after the install');
+  const out = trimRun(w, '--apply');
+  assert.ok(fs.existsSync(path.join(w.proj, '.claude', 'settings.json')), 'the settings are written');
+  assert.deepEqual(seatLinks(w), before, 'the seat links keep their targets and content');
+  assert.equal(JSON.parse(at(w, 'docs/agents/context-trim.json'))?.claude?.some((id) => id.startsWith('seat:')), false);
+  assert.doesNotMatch(out, /nothing written/);
+});
+
+test('trim: a dangling link at a seat path is left alone and the settings are still written', { skip: process.platform === 'win32' }, () => {
+  const w = trimWorld();
+  fs.mkdirSync(path.join(w.proj, '.claude', 'agents'), { recursive: true });
+  const target = path.join(w.tmp, 'gone.md');
+  const link = path.join(w.proj, '.claude', 'agents', 'junior.md');
+  fs.symlinkSync(target, link);
+  const out = trimRun(w, '--apply');
+  assert.ok(fs.lstatSync(link).isSymbolicLink(), 'the dangling link is still a link');
+  assert.equal(fs.readlinkSync(link), target);
+  assert.match(out, /junior\.md: a link, left as it is/);
+  assert.ok(fs.existsSync(path.join(w.proj, '.claude', 'settings.json')), 'the settings are written');
+  assert.doesNotMatch(out, /nothing written/);
+});
+
+test('the fix for an unreached skills folder names --harness, and that command installs the add-on skills', { skip: process.platform === 'win32' }, () => {
+  const w = world({ fresh: true, answers: { 'claude plugin list --json': say([]) } });
+  const fixes = w.rows().rows.map((r) => r.fix).filter((f) => f.includes('install.mjs --project'));
+  assert.ok(fixes.length > 0, 'a line names the install command');
+  for (const f of fixes) assert.match(f, /install\.mjs --project \S+ --harness/);
+  const fix = fixes[0];
+  const copy = repoCopy();
+  const r = installCopy(copy, ...fix.slice(fix.indexOf('install.mjs') + 'install.mjs'.length).trim().split(/\s+/));
+  assert.equal(r.status, 0, r.stderr);
+  for (const dir of ['.claude', '.agents']) {
+    for (const s of ['factory-setup', 'runlog']) {
+      assert.ok(fs.existsSync(path.join(w.proj, dir, 'skills', s, 'SKILL.md')), `${dir}/skills/${s}`);
+    }
+  }
+});
+
+test('every printed install command for a project or a folder names --harness, except --remove', () => {
+  const files = ['harness/scripts/setup.mjs', 'scripts/install.mjs', 'README.md',
+    ...fs.readdirSync(path.join(ROOT, 'harness', 'skills', 'factory-setup')).filter((f) => f.endsWith('.md')).map((f) => path.join('harness', 'skills', 'factory-setup', f))];
+  let seen = 0;
+  for (const f of files) {
+    for (const line of fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n')) {
+      if (!/install\.mjs --(project|target)\b/.test(line) || /--remove/.test(line)) continue;
+      seen++;
+      assert.match(line, /--harness/, `${f}: ${line.trim()}`);
+    }
+  }
+  assert.ok(seen >= 5, `found ${seen} install commands`);
 });
 
 test('trim: a tool the owner kept or removed stays on', () => {

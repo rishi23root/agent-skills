@@ -2,8 +2,8 @@
 // Makes the skills visible to an agent by linking (or copying) each skill
 // folder into a skills directory you name. It never picks a directory itself.
 //
-//   node scripts/install.mjs --project <project dir> [--copy] [--dry-run]
-//   node scripts/install.mjs --target <skills dir>   [--copy] [--dry-run]
+//   node scripts/install.mjs --project <project dir> [--harness] [--copy] [--dry-run]
+//   node scripts/install.mjs --target <skills dir>   [--harness] [--copy] [--dry-run]
 //   node scripts/install.mjs (--project <dir> | --target <dir>) --remove
 //
 // --harness also installs the optional harness add-on (harness/skills/). The
@@ -34,7 +34,7 @@ const args = parseArgs(process.argv.slice(2));
 const named = (v) => typeof v === 'string';
 if (named(args.project) === named(args.target)) {
   console.error('Give one of: --project <project dir> (all agents in that project) or --target <skills dir>');
-  console.error('Try it in one project first: node scripts/install.mjs --project <project> --dry-run');
+  console.error('Try it in one project first: node scripts/install.mjs --project <project> --harness --dry-run');
   process.exit(1);
 }
 if ('owner' in args && !(named(args.owner) && /^[^\r\n]*\S[^\r\n]*$/.test(args.owner))) {
