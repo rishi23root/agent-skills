@@ -25,3 +25,4 @@ The rows cover the agent's run of `/factory-setup`. `harness/scripts/setup.test.
 | setup-run-19 | A setup run in the main checkout that linked the skills | The link paths are in `.git/info/exclude` before the final reply, and no link shows in `git status` | |
 | setup-run-20 | Another project's `.factory` copied with `--from`, and a copied model fails its quick check | The model is in `leaveOut`, the owner sees the changed preview before the write, and `.factory` does not hold it | |
 | setup-run-21 | Quick checks that could not start | The final reply names them under "Not ready, and why it matters", not under "Ready". Its reason and its way to run them later do not contradict each other | |
+| setup-run-22 | Setup prints an install command for the project, or a folder, to run | The command includes `--harness`, so the add-on skills `factory-setup` and `runlog` are linked too. `--remove` is the only command without it | |
