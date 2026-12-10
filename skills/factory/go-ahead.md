@@ -18,8 +18,10 @@ the issue, its comments and its linked PRs. You build nothing here.
    issue thread at the level and mode on the issue, with the brief of
    `../dispatch/brief.md`, through the harness add-on's launch script,
    `launch.mjs`, when it is installed (`../principles/locations.md` says
-   where). With no launch script, copy the level's row from
-   `../policy/seniority.md` into the brief. A `small` issue starts once the
+   where). Write the `seatLine` it prints in this thread before the start,
+   and give `--why` when it refuses without one. With no launch script, copy
+   the level's row from `../policy/seniority.md` into the brief. A `small`
+   issue starts once the
    clone gate passes. A parent's thread writes the spec or map and files the
    children; a child it marks `ready-for-agent` starts the same way, with no
    go-ahead of its own. A gate or cap that does not pass leaves the issue

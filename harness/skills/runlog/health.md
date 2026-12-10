@@ -25,7 +25,9 @@ they are. It is never written by hand.
 - `--cannot`: what a worker that did start could not do, whatever its status.
   A comma list of `network`, `code-host`, `git-write`, `outside-write`
   (writing outside its checkout), `child-process`, `unattended` (it asks a
-  person to approve each command).
+  person to approve each command). `tokens` may be there too: the harness
+  returned no token count. It says nothing about the provider, and health
+  skips it.
 
 A skipped provider gets no runs, so only a smoke test brings it back. When
 the owner says it is fixed, run the smoke test (`../principles/smoke-test.md`)

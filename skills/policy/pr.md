@@ -66,7 +66,8 @@ between them:
    review, and anything not live yet. Second approvals, and the issues a final
    PR left out, get one bullet for each PR or issue, so no line carries them
    all. When that would pass the part's six bullets, give a count and put the
-   list in a block.
+   list in a block. A missing profile is one bullet:
+   `Profile: missing; assumed <what you used in its place>`.
 5. **Where it stands**, a small table: the build, the checks and the review.
    Each check has its result and its number. When rows run out, passing checks
    share one. A check that failed or did not run keeps its own row.

@@ -107,9 +107,24 @@ meets no condition, and a push takes `at-gate` off (`tickets` owns PR labels).
    no other provider able to run, leaves this unmet: tell the owner, who may
    waive it in writing on the PR.
 
-Check each condition by hand with `gh pr view` and `gh pr checks`. If the
-harness gate is installed (`../principles/locations.md`), run it and put
-its output in your gate comment.
+Check each condition by hand with `gh pr view` and `gh pr checks`. Then run
+the harness gate, `node <harness add-on>/scripts/gate.mjs <PR>`
+(`../principles/locations.md` says where the add-on is), and put its whole
+output in a new comment on the PR. Not installed: see the last paragraph.
+
+**"At the gate" is a result, not a judgement.** Do not say, in any words,
+that the gate is met: not "at the gate", "gate met", "all gate conditions
+are met", "ready to merge" or "Ready for the owner's merge word", in a reply
+or on the PR, until all three hold on the PR's head commit:
+
+- the gate script ran on that commit and exited 0;
+- its output, naming that commit, is in a comment on the PR;
+- the PR has the `at-gate` label (no such label: the gate comment names the state).
+
+A task that looks small changes none of this: the script's output is how
+the owner knows the gate was checked. No script installed: check each
+condition by hand, and write "gate checked by hand, script not installed",
+in those words, in the gate comment and in the reply. A push starts it over.
 
 ## 4. At the gate
 

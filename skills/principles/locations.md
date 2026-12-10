@@ -4,13 +4,14 @@ The repository is the folder that holds `scripts/`. Take the first that
 exists:
 
 1. The `repo` line in `local.md` next to the skill.
-2. Two folders above the skill's own folder, when `scripts/lib.mjs` is there
-   (a plugin install).
+2. The nearest folder up to three levels above the skill's folder that
+   holds `scripts/lib.mjs` (a plugin install).
 
-Neither exists: the scripts are not installed. Carry on without them and say
-so in your report.
+Neither exists: the scripts are not installed. Carry on and say so in your
+report.
 
-The harness add-on's scripts are in the repository too: in `scripts` inside
-its `harness` folder. The step that runs one names the file.
+The harness add-on is the repository's `harness` folder. An add-on skill
+(`runlog`) is installed when it is next to your skill or, in a plugin, in
+the add-on's own `skills` folder.
 
-**Applies when:** a step runs a factory script.
+**Applies when:** you need a factory script or an add-on skill.

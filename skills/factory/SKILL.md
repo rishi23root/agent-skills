@@ -105,8 +105,9 @@ owner to fix it.
 
 7. **Lesson.** Add one sentence to your report on what would make the next
    run of this kind cheaper or safer, from what this run measured or saw
-   (`../principles/be-empirical.md`). If `../runlog/SKILL.md` is installed
-   next to this skill, read it and check every run it asks for has its row.
+   (`../principles/be-empirical.md`). Read `../principles/locations.md` when
+   you look for the `runlog` add-on. If it is installed, read its `SKILL.md`
+   and check every run it asks for has its row.
 
 8. **Report.** Every reply to the owner follows
    [owner-reply.md](owner-reply.md): read it before your first one.
